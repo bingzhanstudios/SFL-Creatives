@@ -4,6 +4,12 @@
 // mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.4', date: '2026-10-24',
+    notes: [
+      'Segurança: motor do app atualizado (Electron 44, com as correções mais recentes do Chromium) e travas internas que impedem usar o executável para outra coisa',
+    ],
+  },
+  {
     version: '1.0.3', date: '2026-10-24',
     notes: [
       'Segurança: links abrem no navegador só se forem endereços da web; projetos importados (.effvideo) são conferidos antes de abrir; o app não pede câmera, microfone nem localização',

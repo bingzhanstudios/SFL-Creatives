@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "author": "Bingzhan Studios",
   "contributors": [
@@ -21,14 +21,23 @@
     "leia": "onde o app procura os patches: as Releases do repositório público myangdae/effects-dae-atualizacoes (npm run publicar). Ver app/README.md"
   },
   "dependencies": {
-    "electron-updater": "6.3.9"
+    "electron-updater": "6.8.10"
   },
   "devDependencies": {
-    "electron": "33.2.1",
-    "electron-builder": "25.1.8"
+    "electron": "44.9.3",
+    "electron-builder": "26.17.0"
   },
   "build": {
     "appId": "com.bingzhanstudios.effects",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
     "productName": "safelayer editor",
     "copyright": "© 2026 Bingzhan Studios · Aurea Sub Studio",
     "directories": {
