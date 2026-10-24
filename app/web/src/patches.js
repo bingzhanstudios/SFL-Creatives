@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.7', date: '2026-10-24',
+    notes: [
+      'Redesenhamos a caixa de progresso do safelayer vídeo: a barra verde avança sobre um trilho listrado com o que falta, e embaixo mostramos o que está acontecendo com o percentual (Baixando, Ouvindo, Gravando), quantos MB já vieram e quanto tempo falta. Enquanto ainda não dá para medir, a barra fica só com as listras andando',
+      'Corrigimos o total do download do modelo de voz, que aparecia menor no começo e ia crescendo; agora ele já mostra o tamanho certo desde o início',
+    ],
+  },
+  {
     version: '1.0.6', date: '2026-10-24',
     notes: [
       'Criamos a legenda automática no safelayer vídeo: em Títulos → Legenda automática, o app ouve a fala e escreve as legendas na linha do tempo, já com o tempo certo. Tudo roda no seu computador, e o áudio nunca vai para a internet. Na primeira vez, baixamos o modelo de voz (cerca de 80 MB) e, depois disso, funciona sem internet',

@@ -431,7 +431,7 @@ function frame(now) {
   if (st.side === 'mixer' && st.open) drawMeters(now);
   if (st.open) placeStage();
   if (st.playing && selClip()?.kf && Object.keys(selClip().kf).length && (now | 0) % 6 === 0) kfRefresh();   /* valores animados no inspetor */
-  if (st.rec) { const a = playStart(), k = end > a ? (st.t - a) / (end - a) : 0; $('busyFill').style.width = `${k * 100}%`; $('busyText').textContent = `${P.timecode(st.t - a, p.fps)} de ${P.timecode(end - a, p.fps)} · tempo real${st.rec.audioOnly ? ', só áudio' : ', com som'}`; }
+  if (st.rec) { const a = playStart(), k = end > a ? (st.t - a) / (end - a) : 0; setBusy(k, `${P.timecode(st.t - a, p.fps)} de ${P.timecode(end - a, p.fps)} · tempo real${st.rec.audioOnly ? ', só áudio' : ', com som'}`, 'Gravando'); }
 }
 requestAnimationFrame(frame);
 /* tocando: a linha do tempo acompanha o cursor */
@@ -1016,6 +1016,17 @@ async function mixdown(a, b) {
   }
   return (await ctx.startRendering()).getChannelData(0);
 }
+/* a caixa de progresso (gravar, baixar, ouvir): k de 0 a 1, ou null quando ainda não dá para medir (listras) */
+/* verb: o que está acontecendo, ao lado do percentual ("Baixando 12%") */
+function setBusy(k, text, verb = '') {
+  const bar = $('busyBar'), on = k !== null && k !== undefined, pct = on ? Math.round(Math.max(0, Math.min(1, k)) * 100) : 0;
+  bar.classList.toggle('is-wait', !on);
+  bar.style.setProperty('--k', `${pct}%`);
+  if (on) bar.setAttribute('aria-valuenow', String(pct)); else bar.removeAttribute('aria-valuenow');
+  $('busyVerb').textContent = verb; $('busyPct').textContent = on ? `${pct}%` : '';
+  $('busyText').textContent = text;
+}
+const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0).replace('.', ',');
 function stopCaptions(cancel) {
   cap.worker?.terminate(); cap.worker = null;
   $('busy').hidden = true; $('exportBtn').disabled = !p.clips.length;
@@ -1024,8 +1035,8 @@ function stopCaptions(cancel) {
 async function runCaptions() {
   const [a, b] = capRange(); if (b - a < 0.3) return;
   const o = { ...cap.opts }, chunks = [], files = new Map();
-  const ready = await modelCached(o.model);   /* já baixado: o progresso é só a leitura do disco */
-  $('busyTitle').textContent = 'Preparando o áudio…'; $('busyText').textContent = ''; $('busyFill').style.width = '0%';
+  const ready = await modelCached(o.model), dl = {};   /* já baixado: o progresso é só a leitura do disco; dl: velocidade */
+  $('busyTitle').textContent = 'Preparando o áudio…'; setBusy(null, '');
   $('busy').hidden = false; $('exportBtn').disabled = true; play(false);
   cap.worker = new Worker(new URL('./ouvir.js', import.meta.url), { type: 'module' });
   const w = cap.worker;
@@ -1039,14 +1050,17 @@ async function runCaptions() {
     if (d.type === 'baixando') {
       files.set(d.file, [d.loaded || 0, d.total || 0]);
       let l = 0, t = 0; for (const [x, y] of files.values()) { l += x; t += y; }
-      $('busyTitle').textContent = ready ? 'Carregando o modelo de voz…' : 'Baixando o modelo de voz…';
-      $('busyFill').style.width = `${t ? (l / t) * 100 : 0}%`;
-      $('busyText').textContent = ready ? '' : `${(l / 1e6).toFixed(0)} de ${(t / 1e6).toFixed(0)} MB · só na primeira vez`;
+      if (ready) { $('busyTitle').textContent = 'Carregando o modelo de voz…'; setBusy(null, ''); return; }
+      /* o total cresce conforme cada arquivo do modelo começa: usamos o tamanho conhecido para o número não pular */
+      t = Math.max(t, MODEL_MB[o.model] * 1e6);
+      const now = performance.now(); dl.t0 ??= now; dl.l0 ??= l;
+      const rate = now - dl.t0 > 800 ? (l - dl.l0) / ((now - dl.t0) / 1000) : 0, left = rate > 0 ? (t - l) / rate : 0;
+      $('busyTitle').textContent = 'Baixando o modelo de voz…';
+      setBusy(l / t, [`${mb(l)} de ${mb(t)} MB`, left > 1 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Baixando');
     } else if (d.type === 'ouvindo') {
       chunks.push(...d.chunks);
       $('busyTitle').textContent = 'Ouvindo a fala…';
-      $('busyFill').style.width = `${d.k * 100}%`;
-      $('busyText').textContent = `${Math.round(d.k * 100)}% · no seu computador, nada vai para a internet`;
+      setBusy(d.k, 'No seu computador', 'Ouvindo');
     } else if (d.type === 'pronto') {
       stopCaptions();
       placeCaptions(toCaptions(chunks.map((c) => ({ ...c, s: c.s + a, e: Math.min(c.e, b - a) + a }))), o);
@@ -1056,7 +1070,7 @@ async function runCaptions() {
     }
   };
   w.onerror = (e) => { if (cap.worker !== w) return; stopCaptions(); notice({ title: 'Não deu para criar as legendas', text: e.message || 'O motor de voz não abriu', timeout: 7000 }); };
-  $('busyTitle').textContent = 'Carregando o modelo de voz…';
+  $('busyTitle').textContent = 'Carregando o modelo de voz…'; setBusy(null, '');
   w.postMessage({ audio, model: o.model, lang: o.lang || null, windows }, [audio.buffer]);
 }
 function placeCaptions(caps, o, fromFile = '') {
