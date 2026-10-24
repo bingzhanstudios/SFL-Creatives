@@ -4,6 +4,12 @@
 // mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.2', date: '2026-10-24',
+    notes: [
+      'Correção: depois de atualizar (ou ao abrir o app duas vezes), a tela de abertura podia ficar girando sem abrir. Agora a segunda cópia fecha na hora e a abertura nunca passa de 12 segundos',
+    ],
+  },
+  {
     version: '1.0.1', date: '2026-10-24',
     notes: [
       'O app agora se chama safelayer editor: safelayer imagem, safelayer vídeo e safelayer motion. Seus projetos e configurações continuam aqui',

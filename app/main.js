@@ -36,9 +36,19 @@ try { conf = { ...conf, ...JSON.parse(require('node:fs').readFileSync(CONFIG(), 
 ipcMain.on('config:save', (_e, c) => { conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); });
 ipcMain.on('app:quit', () => app.quit());
 
-/* um só safelayer editor aberto: abrir de novo traz o launcher para a frente */
-if (!app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => { if (launcher) { launcher.show(); launcher.focus(); } });
+/* um só safelayer editor aberto: abrir de novo traz a janela que já está aberta para a frente.
+   A cópia que perde a trava sai na hora (app.exit, não app.quit): com app.quit ela ainda seguia a inicialização,
+   criava a abertura e o launcher no meio do fechamento e ficava presa na abertura — acontecia ao fim da
+   atualização, quando o instalador abre o app enquanto a versão antiga ainda está fechando */
+const firstInstance = app.requestSingleInstanceLock();
+if (!firstInstance) app.exit(0);
+app.on('second-instance', () => {
+  const w = [...editors].find((e) => e.isVisible()) || (launcher?.isVisible() ? launcher : null) || [...editors][0] || launcher;
+  if (!w) return;
+  if (w.isMinimized()) w.restore();
+  w.show(); w.focus();
+  if (!launcher?.isVisible() && !editors.size) launcher?.show();
+});
 
 const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') };
 /* janela sem moldura nativa: o topo da página é a barra de título; minimizar, maximizar e fechar na cor do app */
@@ -80,6 +90,16 @@ function createLauncher() {
     }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
   });
   launcher.on('closed', () => { launcher = null; app.quit(); });
+  /* se a página não carregar (ou o processo dela cair), carrega de novo */
+  let tries = 0;
+  launcher.webContents.on('did-fail-load', (_e, code, _d, _u, isMain) => { if (isMain && code !== -3 && tries++ < 3) setTimeout(() => launcher?.loadURL('app://effects/launcher.html'), 600); });
+  launcher.webContents.on('render-process-gone', () => { if (tries++ < 3) launcher?.loadURL('app://effects/launcher.html'); });
+  /* a abertura nunca fica para sempre: depois de 12 s ela fecha e o launcher aparece, pronto ou não */
+  setTimeout(() => {
+    if (!splash) return;
+    splash.close();
+    if (launcher && !launcher.isVisible() && !editors.size) launcher.show();
+  }, 12000);
 }
 
 /* ---------- os softwares: o editor travado num modo ---------- */
@@ -167,6 +187,7 @@ ipcMain.on('update:check', checkNow);
 ipcMain.on('open:external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 
 app.whenReady().then(() => {
+  if (!firstInstance) return;   /* esta cópia está saindo: o app já está aberto */
   /* serve os arquivos do editor, sem deixar sair da pasta web */
   protocol.handle('app', (req) => {
     const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '') || 'index.html';

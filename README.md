@@ -33,6 +33,7 @@ Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exp
 - `PRD.md` — estado atual, como cada efeito funciona, sistema visual e próximos passos
 
 ## Decisões
+- 2026-10-24 — a cópia do app que perde a trava de instância única sai na hora (`app.exit`), sem inicializar; antes ela seguia com `app.quit` pendente, criava a abertura e o launcher no meio do fechamento e ficava presa na abertura (acontecia no fim da atualização). A abertura ganhou tempo máximo de 12 s e o launcher recarrega se falhar. Versão 1.0.2.
 - 2026-10-24 — o software passa a se chamar **safelayer editor** (marca da Safelayer Inc., do dono do projeto): safelayer imagem, safelayer vídeo e safelayer motion. "effects dae" usava o nome do dono; "aurea" já é marca registrada de software de outra empresa. Por baixo nada muda (appId, repositório de atualizações, chaves de dados e a pasta de dados "effects dae"), para quem tem o app instalado receber a atualização e manter projetos e configurações. Versão 1.0.1.
 - 2026-10-24 — o histórico foi zerado: esta é a primeira versão publicada, 1.0.0 (um commit só). Número 1.0.0, e não 0.1.0, porque o app instalado só aceita versão maior que a dele; daqui para frente as versões sobem a partir dela.
 - 2026-10-24 — textos da interface passam a ter a primeira letra maiúscula, siglas e teclas em maiúsculas (padrão das ferramentas profissionais no Windows); só a marca segue em minúsculas. O dicionário de idiomas trata "texto" e "Texto" como a mesma entrada. Versão 0.8.1.
