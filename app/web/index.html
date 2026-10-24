@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- política de conteúdo: só arquivos do próprio app (app://), imagens e vídeos abertos pelo usuário (blob:) e estilos em linha (usados pela interface) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:">
+<title>effects dae · threshold</title>
+<meta name="description" content="Editor de imagens e vídeos feito de efeitos. Software da Bingzhan Studios, pela equipe Aurea Sub Studio: para melhorar as edições e criar features dentro dos games.">
+<meta name="author" content="Bingzhan Studios · Aurea Sub Studio">
+<link rel="stylesheet" href="src/fonts.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="src/menu.css">
+</head>
+<body>
+<a class="skip" href="#panel">Pular para os ajustes</a>
+<p class="sr" id="status" aria-live="polite"></p>
+<div class="app" id="app">
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="effects dae, início">
+      <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+      <span class="brand__pill">effects</span>
+    </a>
+    <p class="crumb"><span>Projeto</span><span aria-hidden="true">/</span><b id="fileName">Sem arquivo</b></p>
+    <div class="histbar" role="group" aria-label="Histórico">
+      <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" title="Desfazer · Ctrl+Z" disabled>↶</button>
+      <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" title="Refazer · Ctrl+Shift+Z" disabled>↷</button>
+    </div>
+    <nav class="modes" role="tablist" aria-label="Modo de edição">
+      <button class="modes__tab" type="button" role="tab" data-pickmode="imagem" aria-selected="true" title="Imagem · Ctrl+1">Imagem</button>
+      <button class="modes__tab" type="button" role="tab" data-pickmode="video" aria-selected="false" title="Vídeo · Ctrl+2">Vídeo</button>
+      <button class="modes__tab" type="button" role="tab" data-pickmode="motion" aria-selected="false" title="Motion · Ctrl+3">Motion</button>
+    </nav>
+    <div class="fxmenu" id="fxMenu">
+      <button class="fxmenu__btn" type="button" id="fxBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fxList">
+        <span class="tag">Efeito</span><span class="fxmenu__name" id="fxName">Threshold</span><span class="fxmenu__caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="fxmenu__list" id="fxList" role="menu" aria-label="Efeitos" hidden></div>
+    </div>
+    <div class="top__actions">
+      <button class="btn btn--update" type="button" id="updPill" hidden>Reiniciar para atualizar</button>
+      <div class="dd" id="arrange">
+        <button class="dd__btn" type="button" id="arrangeBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Arranjo das janelas"><span id="arrangeLabel">Painel à direita</span></button>
+        <div class="dd__list" id="arrangeList" role="listbox" aria-label="Arranjo das janelas" hidden>
+          <button class="dd__opt" type="button" role="option" data-arr="direita">Painel à direita</button>
+          <button class="dd__opt" type="button" role="option" data-arr="esquerda">Painel à esquerda</button>
+          <button class="dd__opt" type="button" role="option" data-arr="solto">Janelas soltas</button>
+        </div>
+      </div>
+      <button class="iconbtn" type="button" id="panelBtn" aria-pressed="true" aria-label="Mostrar ou esconder os ajustes" title="Ajustes · \">▤</button>
+      <button class="btn" type="button" id="openBtn">Abrir imagem</button>
+      <button class="btn" type="button" id="svgBtn" data-only="relevo halftone" disabled>SVG</button>
+      <button class="btn btn--lime" type="button" id="exportBtn" disabled>Exportar PNG</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Ferramentas">
+    <button class="rail__btn" type="button" data-tool="mover" id="toolMove" aria-pressed="true" aria-label="Mover · V" data-tip="Mover · V"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5l13 6.2-5.6 1.9-1.9 5.6z"/></svg></button>
+    <button class="rail__btn" type="button" data-tool="pincel" id="toolBrush" aria-pressed="false" aria-label="Pincel de desmanchar · P" data-tip="Desmanchar · P"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3.5l3 3-8.6 8.6-3-3z"/><path d="M8.6 12.4c-2.8 0-4.6 1.8-4.6 4.4 0 1-.8 2-2 2 2.8 1.8 8.6.9 8.6-3.4"/></svg></button>
+    <button class="rail__btn" type="button" data-tool="conta" id="toolPick" aria-pressed="false" aria-label="Conta-gotas: retirar uma cor · I" data-tip="Conta-gotas · I"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.8l5.7 5.7-2.3 2.3-5.7-5.7z"/><path d="M13.3 7.8l-8 8V20h4.2l8-8"/></svg></button>
+    <span class="rail__sep" aria-hidden="true"></span>
+    <button class="rail__btn" type="button" id="toolText" aria-pressed="false" aria-label="Usar um texto como origem · T" data-tip="Texto · T"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg></button>
+    <button class="rail__btn" type="button" id="rulerBtn" aria-pressed="true" aria-label="Réguas" data-tip="Réguas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></svg></button>
+    <span class="rail__end"></span>
+    <button class="rail__btn" type="button" id="toolNews" aria-label="Atualizações e novidades" data-tip="Atualizações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v8M8.5 12.5L12 16l3.5-3.5"/></svg></button>
+    <button class="rail__btn" type="button" id="toolKeys" aria-label="Atalhos · ?" data-tip="Atalhos · ?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+  </nav>
+
+  <main class="stage has-rulers" id="stage">
+    <canvas class="ruler ruler--x" id="rulerX" aria-hidden="true"></canvas>
+    <canvas class="ruler ruler--y" id="rulerY" aria-hidden="true"></canvas>
+    <button class="ruler__corner" type="button" id="unitBtn" title="Trocar a unidade da régua">mm</button>
+    <div class="drop" id="drop">
+      <p class="drop__star" aria-hidden="true">✦</p>
+      <p class="drop__title" id="dropTitle">Solte uma imagem aqui</p>
+      <p class="drop__sub" id="dropSub">Ou clique para escolher · também dá para colar (Ctrl+V)</p>
+      <div class="drop__actions">
+        <button class="btn btn--lime" type="button" id="dropPick">Escolher arquivo</button>
+        <button class="btn" type="button" id="sampleBtn">Usar um exemplo</button>
+      </div>
+    </div>
+    <canvas class="view" id="view" hidden aria-label="Imagem com o efeito threshold"></canvas>
+    <canvas class="view" id="tv" hidden aria-label="Vídeo com o efeito tubo"></canvas>
+    <div class="brush" id="brush" hidden></div>
+    <svg class="gizmo" id="gizmo" hidden aria-hidden="true"></svg>
+    <svg class="gizmo" id="spinGizmo" hidden aria-hidden="true"></svg>
+    <video id="video" playsinline preload="auto" hidden></video>
+    <div class="stage__bar" id="stageBar" hidden>
+      <div class="stage__group">
+        <button class="chip" type="button" id="beforeBtn" aria-pressed="false" aria-label="Segure para ver o antes"><span class="more">Segure para ver o </span>antes</button>
+      </div>
+      <div class="stage__group">
+        <span class="chip chip--ghost" id="posInfo" hidden></span>
+        <span class="chip chip--ghost" id="sizeInfo"></span>
+      </div>
+    </div>
+  </main>
+
+  <div class="transport" id="transport" hidden>
+    <button class="chip chip--play" type="button" id="playBtn" data-media="video" aria-pressed="true" title="Tocar / pausar · espaço">Pausar</button>
+    <button class="chip chip--play" type="button" id="moPlay" data-mode="motion" aria-pressed="false" title="Tocar / pausar · espaço">Tocar</button>
+    <p class="clock"><b id="tTime">00:00:000</b><span id="tLen">00:00:000</span></p>
+    <div class="timeline" id="moTimeline" title="Arraste para ir a um ponto">
+      <span class="timeline__ticks"></span>
+      <span class="timeline__track"><i></i></span>
+      <span class="timeline__key" data-k="start"></span>
+      <span class="timeline__key" data-k="end"></span>
+      <span class="timeline__head" id="moHead"></span>
+    </div>
+    <div class="keys" data-mode="motion">
+      <button class="keybtn" type="button" id="moStart" title="Marcar o início com os ajustes de agora"><b>Início</b><span id="moStartSt">Clique para marcar</span></button>
+      <button class="keybtn" type="button" id="moEnd" title="Marcar o fim com os ajustes de agora"><b>Fim</b><span id="moEndSt">Clique para marcar</span></button>
+      <button class="link" type="button" id="moClear">Limpar</button>
+    </div>
+    <button class="chip" type="button" id="soundBtn" data-media="video" aria-pressed="false">Som desligado</button>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Ajustes do threshold" tabindex="-1">
+    <div class="panel__head">
+      <p class="panel__title">Ajustes · <b id="panelFx">Threshold</b></p>
+      <span class="fold"><button class="link" type="button" id="foldAll">Recolher tudo</button><button class="link" type="button" id="unfoldAll">Abrir tudo</button></span>
+    </div>
+    <p class="panel__idle" id="idleNote">Abra uma imagem ou um vídeo (ou use o exemplo) para ver o efeito. Dá para ajustar antes: fica guardado</p>
+
+    <p class="group" data-group>Efeito</p>
+
+    <!-- vídeo: pack de looks (efeito + predefinição num clique) -->
+    <section class="sec" data-mode="video">
+      <div class="sec__head"><h2>Pack de looks</h2><output class="val" id="lookVal">—</output></div>
+      <div class="looks" id="looks" role="group" aria-label="Looks do pack"></div>
+      <p class="hint">Um clique aplica o efeito já ajustado; os detalhes ficam nos blocos de baixo</p>
+    </section>
+
+    <section class="sec" data-only="tubo">
+      <div class="sec__head"><h2>Predefinição</h2></div>
+      <div class="seg" role="group" aria-label="Predefinição do tubo">
+        <button class="chip" type="button" data-preset="trinitron">Trinitron</button>
+        <button class="chip" type="button" data-preset="fosforo">Fósforo</button>
+        <button class="chip" type="button" data-preset="quarto">TV de quarto</button>
+      </div>
+      <p class="hint">Ponto de partida; depois ajuste à vontade</p>
+    </section>
+
+    <section class="sec" data-only="tubo">
+      <div class="sec__head"><h2>Cor</h2><button class="link" type="button" id="tvInvert" aria-pressed="false">Inverter</button></div>
+      <div class="seg" role="group" aria-label="Cor do tubo">
+        <button class="chip" type="button" data-tvcolor="original" aria-pressed="true">Original</button>
+        <button class="chip" type="button" data-tvcolor="fosforo" aria-pressed="false">Fósforo</button>
+        <label class="swatch swatch--inline"><input type="color" id="tvTint" value="#c6ff00"><span>Cor do fósforo</span></label>
+      </div>
+      <p class="hint">Fósforo: tubo de uma cor só, como monitor antigo</p>
+    </section>
+
+    <section class="sec" data-only="tubo">
+      <div class="sec__head"><h2>Gráfico</h2></div>
+      <div class="seg" role="group" aria-label="Máscara de fósforo">
+        <button class="chip" type="button" data-mask="grade" aria-pressed="true">Grade</button>
+        <button class="chip" type="button" data-mask="sombra" aria-pressed="false">Sombra</button>
+        <button class="chip" type="button" data-mask="fenda" aria-pressed="false">Fenda</button>
+        <button class="chip" type="button" data-mask="linhas" aria-pressed="false">Só linhas</button>
+      </div>
+      <p class="hint" id="maskHint"></p>
+    </section>
+
+    <section class="sec" data-only="tubo">
+      <div class="sec__head"><h2>Tubo</h2></div>
+      <label class="row"><span>Linhas</span><input class="range" type="range" id="tvLines" min="90" max="540" step="10" value="240"><output class="val" id="tvLinesVal">240</output></label>
+      <label class="row"><span>Curva</span><input class="range" type="range" id="tvCurve" min="0" max="100" value="35"><output class="val" id="tvCurveVal">35</output></label>
+      <label class="row"><span>Halo</span><input class="range" type="range" id="tvGlow" min="0" max="100" value="45"><output class="val" id="tvGlowVal">45</output></label>
+      <label class="row"><span>Reação</span><input class="range" type="range" id="tvReact" min="0" max="100" value="60"><output class="val" id="tvReactVal">60</output></label>
+      <label class="row"><span>Ruído</span><input class="range" type="range" id="tvNoise" min="0" max="100" value="15"><output class="val" id="tvNoiseVal">15</output></label>
+      <p class="hint">Reação: o feixe engorda no claro, a tela respira e o halo cresce com o vídeo</p>
+    </section>
+
+    <section class="sec" data-only="vhs">
+      <div class="sec__head"><h2>Fita</h2></div>
+      <div class="seg" role="group" aria-label="Predefinição da fita">
+        <button class="chip" type="button" data-vhspreset="locadora">Locadora</button>
+        <button class="chip" type="button" data-vhspreset="gravada">Gravada da TV</button>
+        <button class="chip" type="button" data-vhspreset="limpa">Quase limpa</button>
+      </div>
+      <label class="row"><span>Distorção</span><input class="range" type="range" id="vhsWarp" min="0" max="100" value="35"><output class="val" id="vhsWarpVal">35</output></label>
+      <label class="row"><span>Ruído</span><input class="range" type="range" id="vhsNoise" min="0" max="100" value="25"><output class="val" id="vhsNoiseVal">25</output></label>
+      <label class="row"><span>Vazar</span><input class="range" type="range" id="vhsBleed" min="0" max="100" value="55"><output class="val" id="vhsBleedVal">55</output></label>
+      <label class="row"><span>Desalinho</span><input class="range" type="range" id="vhsTrack" min="0" max="100" value="15"><output class="val" id="vhsTrackVal">15</output></label>
+      <p class="hint">A cor da fita tem menos resolução que o brilho e escorre para a direita; o desalinho é a faixa que desce pela tela</p>
+    </section>
+
+    <section class="sec" data-only="glifos">
+      <div class="sec__head"><h2>Símbolos</h2><output class="val" id="glCount"></output></div>
+      <input class="text text--line" type="text" id="glChars" value="0123456789" spellcheck="false" aria-label="Símbolos usados, na ordem">
+      <div class="seg" role="group" aria-label="Conjuntos de símbolos">
+        <button class="chip" type="button" data-glset="numeros">0–9</button>
+        <button class="chip" type="button" data-glset="binario">01</button>
+        <button class="chip" type="button" data-glset="hex">Hex</button>
+        <button class="chip" type="button" data-glset="sinais">#$%&amp;</button>
+      </div>
+      <p class="hint" id="glHint">Digite os seus; espaço e emoji ficam de fora. Até 40</p>
+    </section>
+
+    <section class="sec" data-only="glifos">
+      <div class="sec__head"><h2>Quadrados</h2></div>
+      <div class="stops stops--3">
+        <label class="stop"><input type="color" id="glBg" value="#ececec" aria-label="Cor do fundo"><span>Fundo</span></label>
+        <label class="stop"><input type="color" id="glInk" value="#111111" aria-label="Cor do quadrado"><span>Quadrado</span></label>
+        <label class="stop"><input type="color" id="glSym" value="#f5f5f5" aria-label="Cor do símbolo"><span>Símbolo</span></label>
+      </div>
+      <div class="seg seg--gap" role="group" aria-label="Cor do quadrado">
+        <button class="chip" type="button" data-inkmode="cor" aria-pressed="true">Quadrado escolhido</button>
+        <button class="chip" type="button" data-inkmode="imagem" aria-pressed="false">Cor da imagem</button>
+      </div>
+      <label class="row"><span>Célula</span><input class="range" type="range" id="glCell" min="4" max="48" value="14" aria-label="Tamanho do quadrado em px da imagem"><output class="val" id="glCellVal">14 px</output></label>
+      <label class="row"><span>Cheios</span><input class="range" type="range" id="glSquares" min="0" max="100" value="45" aria-label="Quanto vira quadrado"><output class="val" id="glSquaresVal">45</output></label>
+      <label class="row"><span>Soltos</span><input class="range" type="range" id="glLoose" min="0" max="100" value="35" aria-label="Quanto vira símbolo solto"><output class="val" id="glLooseVal">35</output></label>
+      <label class="row"><span>Canto</span><input class="range" type="range" id="glRound" min="0" max="50" value="22" aria-label="Arredondar o canto"><output class="val" id="glRoundVal">22</output></label>
+      <label class="row"><span>Troca</span><input class="range" type="range" id="glRate" min="0" max="100" value="0" aria-label="Velocidade da troca dos símbolos"><output class="val" id="glRateVal">0</output></label>
+      <div class="sec__head sec__head--sub"><h2>Aparece no</h2></div>
+      <div class="seg" role="group" aria-label="Onde aparecem os quadrados">
+        <button class="chip" type="button" data-glup="escuro" aria-pressed="true">Escuro</button>
+        <button class="chip" type="button" data-glup="claro" aria-pressed="false">Claro</button>
+      </div>
+      <div class="sec__head sec__head--sub"><h2>Escolha</h2></div>
+      <div class="seg" role="group" aria-label="Como o símbolo é escolhido">
+        <button class="chip" type="button" data-glpick="sorteio" aria-pressed="true">Sorteio</button>
+        <button class="chip" type="button" data-glpick="tom" aria-pressed="false">Pelo tom</button>
+      </div>
+      <p class="hint">Cheios: o escuro vira quadrado; soltos: os meios-tons viram símbolos sem quadrado. Pelo tom: o primeiro símbolo da lista vai no mais cheio. Troca: os símbolos mudam com o vídeo</p>
+    </section>
+
+    <section class="sec" data-only="termico">
+      <div class="sec__head"><h2>Paleta</h2></div>
+      <div class="seg" id="thPals" role="group" aria-label="Paleta do mapa de calor"></div>
+      <div class="sec__head sec__head--sub"><h2>Quente no</h2></div>
+      <div class="seg" role="group" aria-label="O que é quente">
+        <button class="chip" type="button" data-thup="escuro" aria-pressed="true">Escuro</button>
+        <button class="chip" type="button" data-thup="claro" aria-pressed="false">Claro</button>
+      </div>
+      <label class="row"><span>Difusão</span><input class="range" type="range" id="thBlur" min="0" max="100" value="45" aria-label="O calor se espalha"><output class="val" id="thBlurVal">45</output></label>
+      <label class="row"><span>Faixas</span><input class="range" type="range" id="thBands" min="0" max="12" value="0" aria-label="Faixas de temperatura (0 = suave)"><output class="val" id="thBandsVal">Suave</output></label>
+      <label class="row"><span>Ruído</span><input class="range" type="range" id="thNoise" min="0" max="100" value="20" aria-label="Ruído do sensor"><output class="val" id="thNoiseVal">20</output></label>
+      <label class="row"><span>Exposição</span><input class="range" type="range" id="thExpo" min="-50" max="50" value="0" aria-label="Exposição"><output class="val" id="thExpoVal">0</output></label>
+      <p class="hint">O "calor" é o tom da imagem: pessoa escura contra fundo claro, use escuro; o contraste se ajusta sozinho</p>
+    </section>
+
+    <section class="sec" data-only="termico">
+      <div class="sec__head"><h2>Rastro</h2><button class="link" type="button" id="trailReset">Zerar</button></div>
+      <div class="seg" role="group" aria-label="Rastro">
+        <button class="chip chip--lead" type="button" id="trailBtn" aria-pressed="false">Rastro</button>
+        <button class="chip" type="button" id="trailEdit" aria-pressed="true">Seta na imagem</button>
+      </div>
+      <label class="row"><span>Tamanho</span><input class="range" type="range" id="trLen" min="0" max="100" value="40" aria-label="Comprimento do rastro"><output class="val" id="trLenVal">40%</output></label>
+      <label class="row"><span>Ângulo</span><input class="range range--ruler" type="range" id="trAngle" min="0" max="359" value="90" aria-label="Direção do rastro"><output class="val" id="trAngleVal">90°</output></label>
+      <label class="row"><span>Curva</span><input class="range" type="range" id="trBend" min="-100" max="100" value="0" aria-label="Quanto o rastro entorta"><output class="val" id="trBendVal">0</output></label>
+      <label class="row"><span>Some</span><input class="range" type="range" id="trFade" min="0" max="100" value="50" aria-label="Quanto o rastro some com a distância"><output class="val" id="trFadeVal">50</output></label>
+      <label class="row"><span>Abre</span><input class="range" type="range" id="trSpread" min="0" max="100" value="30" aria-label="Quanto o rastro desfoca e abre"><output class="val" id="trSpreadVal">30</output></label>
+      <p class="hint">O calor escorre pela seta: arraste a ponta (direção e tamanho) e o ponto do meio (curva); a base só muda a seta de lugar. Letra quente escorrendo: paleta ferro</p>
+    </section>
+
+    <section class="sec" data-only="crt">
+      <div class="sec__head"><h2>Tela</h2><button class="link" type="button" id="crtInvert" aria-pressed="false">Inverter</button></div>
+      <div class="seg" role="group" aria-label="Predefinição da tela">
+        <button class="chip" type="button" data-crtpreset="matriz">Matriz de pontos</button>
+        <button class="chip" type="button" data-crtpreset="tv">TV antiga</button>
+        <button class="chip" type="button" data-crtpreset="neon">Neon de linhas</button>
+      </div>
+      <div class="sec__head sec__head--sub"><h2>Pixel</h2></div>
+      <div class="seg" role="group" aria-label="Forma do pixel">
+        <button class="chip" type="button" data-crtpat="pontos" aria-pressed="true"><span aria-hidden="true">●</span> Pontos</button>
+        <button class="chip" type="button" data-crtpat="grade" aria-pressed="false"><span aria-hidden="true">■</span> Grade</button>
+        <button class="chip" type="button" data-crtpat="listras" aria-pressed="false"><span aria-hidden="true">▥</span> RGB</button>
+        <button class="chip" type="button" data-crtpat="linhas" aria-pressed="false"><span aria-hidden="true">‖</span> Linhas</button>
+      </div>
+      <div class="sec__head sec__head--sub"><h2>Cor</h2></div>
+      <div class="seg" id="crtCols" role="group" aria-label="Cor da tela"></div>
+      <p class="hint">Texto acende sozinho (inverter já vem ligado); foto escura sobre fundo claro também pede inverter</p>
+    </section>
+
+    <section class="sec" data-only="crt">
+      <div class="sec__head"><h2>Sinal</h2></div>
+      <label class="row"><span>Pixels</span><input class="range" type="range" id="crtRows" min="40" max="300" step="2" value="110" aria-label="Quantos pixels na altura da tela"><output class="val" id="crtRowsVal">110</output></label>
+      <label class="row"><span>Brilho</span><input class="range" type="range" id="crtGlow" min="0" max="100" value="55" aria-label="Brilho em volta das luzes"><output class="val" id="crtGlowVal">55</output></label>
+      <label class="row"><span>RGB</span><input class="range" type="range" id="crtShift" min="0" max="100" value="25" aria-label="Vermelho e azul separados"><output class="val" id="crtShiftVal">25</output></label>
+      <label class="row"><span>Onda</span><input class="range" type="range" id="crtWave" min="0" max="100" value="25" aria-label="A imagem ondula"><output class="val" id="crtWaveVal">25</output></label>
+      <label class="row"><span>Falha</span><input class="range" type="range" id="crtGlitch" min="0" max="100" value="15" aria-label="Faixas que escorregam de lado"><output class="val" id="crtGlitchVal">15</output></label>
+      <label class="row"><span>Curva</span><input class="range" type="range" id="crtBend" min="0" max="100" value="20" aria-label="Curvatura da tela"><output class="val" id="crtBendVal">20</output></label>
+      <p class="hint">Pixels: quantos cabem na altura (menos = maiores). Onda e falha andam sozinhas no vídeo</p>
+    </section>
+
+    <section class="sec" data-only="neon">
+      <div class="sec__head"><h2>Paleta</h2></div>
+      <div class="seg" id="nnPals" role="group" aria-label="Paleta do neon"></div>
+      <div class="stops" id="nnStops"></div>
+      <div class="seg seg--gap" role="group" aria-label="De onde vem a cor">
+        <button class="chip" type="button" data-inkmode="cor" aria-pressed="true">Cores da paleta</button>
+        <button class="chip" type="button" data-inkmode="imagem" aria-pressed="false">Cor da imagem</button>
+      </div>
+      <p class="hint">Do escuro para o claro; a última é a cor da luz na borda</p>
+    </section>
+
+    <section class="sec" data-only="neon">
+      <div class="sec__head"><h2>Luz na borda</h2><output class="val" id="nnLightVal"></output></div>
+      <div class="light">
+        <canvas class="dial" id="nnDial" width="240" height="240" tabindex="0"></canvas>
+        <p class="hint">Arraste o ponto para o lado de onde a luz vem; longe do centro, mais forte; no centro, apaga</p>
+      </div>
+    </section>
+
+    <section class="sec" data-only="neon">
+      <div class="sec__head"><h2>Acende no</h2></div>
+      <div class="seg" role="group" aria-label="O que acende">
+        <button class="chip" type="button" data-nnup="claro" aria-pressed="true">Claro</button>
+        <button class="chip" type="button" data-nnup="escuro" aria-pressed="false">Escuro</button>
+      </div>
+      <div class="sec__head sec__head--sub"><h2>Pontilhado</h2></div>
+      <div class="seg" role="group" aria-label="Padrão do pontilhado">
+        <button class="chip" type="button" data-nnpat="bayer" aria-pressed="true">Grade fixa</button>
+        <button class="chip" type="button" data-nnpat="ruido" aria-pressed="false">Ruído vivo</button>
+      </div>
+      <label class="row"><span>Exposição</span><input class="range" type="range" id="nnExpo" min="-50" max="50" value="0" aria-label="Exposição"><output class="val" id="nnExpoVal">0</output></label>
+      <p class="hint">O contraste se ajusta sozinho, também quadro a quadro no vídeo; ruído vivo cintila</p>
+    </section>
+
+    <section class="sec" data-only="bitmap neon">
+      <div class="sec__head"><h2>Tamanho do pixel</h2><output class="val" id="pxVal">2 px</output></div>
+      <input class="range" type="range" id="pxSize" min="1" max="24" value="2" aria-label="Tamanho de cada ponto">
+      <p class="hint">Cada ponto ocupa esse tanto da imagem original</p>
+    </section>
+
+    <section class="sec" data-only="bitmap">
+      <div class="sec__head"><h2>Método</h2></div>
+      <div class="seg" role="group" aria-label="Método do bitmap">
+        <button class="chip" type="button" data-method="difusao" aria-pressed="true">Difusão</button>
+        <button class="chip" type="button" data-method="atkinson" aria-pressed="false">Atkinson</button>
+        <button class="chip" type="button" data-method="ordenado" aria-pressed="false">Ordenado</button>
+      </div>
+      <p class="hint" id="methodHint"></p>
+    </section>
+
+    <section class="sec" data-only="halftone">
+      <div class="sec__head"><h2>Retícula</h2></div>
+      <div class="seg" role="group" aria-label="Predefinição da retícula">
+        <button class="chip" type="button" data-htpreset="jornal">Jornal</button>
+        <button class="chip" type="button" data-htpreset="pop">Pop art</button>
+        <button class="chip" type="button" data-htpreset="gota">Gotas</button>
+        <button class="chip" type="button" data-htpreset="gravura">Gravura</button>
+      </div>
+      <div class="sec__head sec__head--sub"><h2>Forma</h2></div>
+      <div class="seg" role="group" aria-label="Forma do ponto">
+        <button class="chip" type="button" data-htshape="circulo" aria-pressed="true"><span aria-hidden="true">●</span> Círculo</button>
+        <button class="chip" type="button" data-htshape="quadrado" aria-pressed="false"><span aria-hidden="true">■</span> Quadrado</button>
+        <button class="chip" type="button" data-htshape="losango" aria-pressed="false"><span aria-hidden="true">◆</span> Losango</button>
+        <button class="chip" type="button" data-htshape="linha" aria-pressed="false"><span aria-hidden="true">▬</span> Linha</button>
+      </div>
+      <div class="seg seg--gap">
+        <button class="chip chip--lead" type="button" id="htCmyk" aria-pressed="false">Separação CMYK</button>
+      </div>
+      <label class="row"><span>Retícula</span><input class="range" type="range" id="htCell" min="3" max="60" value="10" aria-label="Tamanho da célula em px da imagem"><output class="val" id="htCellVal">10 px</output></label>
+      <label class="row"><span>Ângulo</span><input class="range range--ruler" type="range" id="htAngle" min="0" max="90" value="45" aria-label="Ângulo da grade"><output class="val" id="htAngleVal">45°</output></label>
+      <label class="row"><span>Irregular</span><input class="range" type="range" id="htJitter" min="0" max="100" value="0" aria-label="Irregularidade dos pontos"><output class="val" id="htJitterVal">0</output></label>
+      <label class="row"><span>Fundir</span><input class="range" type="range" id="htMerge" min="0" max="100" value="0" aria-label="Fundir os pontos em gotas"><output class="val" id="htMergeVal">0</output></label>
+      <p class="hint">O ponto cresce onde a imagem é escura; fundir gruda os vizinhos em gotas. CMYK: quatro tintas em ângulos diferentes, como revista. Grão de papel: acabamento. O SVG sai em vetor, sem fundir</p>
+    </section>
+
+    <section class="sec" data-only="relevo">
+      <div class="sec__head"><h2>Relevo</h2></div>
+      <label class="row"><span>Linhas</span><input class="range" type="range" id="rlLines" min="10" max="200" value="60" aria-label="Número de linhas"><output class="val" id="rlLinesVal">60</output></label>
+      <label class="row"><span>Altura</span><input class="range" type="range" id="rlAmp" min="0" max="100" value="45" aria-label="Altura dos picos"><output class="val" id="rlAmpVal">45</output></label>
+      <label class="row"><span>Traço</span><input class="range" type="range" id="rlStroke" min="0.5" max="12" step="0.5" value="2" aria-label="Espessura do traço em px do arquivo"><output class="val" id="rlStrokeVal">2 px</output></label>
+      <p class="hint">Traço em px do arquivo final: muda junto com o tamanho</p>
+    </section>
+
+    <section class="sec" data-only="relevo">
+      <div class="sec__head"><h2>Sobe no</h2></div>
+      <div class="seg" role="group" aria-label="O que faz a linha subir">
+        <button class="chip" type="button" data-rlup="claro" aria-pressed="true">Claro</button>
+        <button class="chip" type="button" data-rlup="escuro" aria-pressed="false">Escuro</button>
+      </div>
+      <div class="sec__head sec__head--sub"><h2>Linhas de trás</h2></div>
+      <div class="seg" role="group" aria-label="Linhas de trás">
+        <button class="chip" type="button" data-rlfill="esconder" aria-pressed="true">Escondidas</button>
+        <button class="chip" type="button" data-rlfill="mostrar" aria-pressed="false">Aparecendo</button>
+      </div>
+      <p class="hint">Escondidas: cada linha cobre as de trás, como uma cordilheira; o SVG sai com medida real</p>
+    </section>
+
+
+    <p class="group" data-group>Ajustes da imagem</p>
+
+    <section class="sec" data-only="threshold bitmap relevo halftone">
+      <div class="sec__head"><h2>Tons</h2><span class="sec__links"><button class="link" type="button" id="tonesAuto">Auto</button><button class="link" type="button" id="tonesReset">Zerar</button></span></div>
+      <canvas class="tones" id="tones" width="560" height="150" tabindex="0"></canvas>
+      <p class="readout" id="tonesVal"></p>
+      <p class="hint" id="tonesHint"></p>
+    </section>
+
+    <section class="sec" data-only="threshold bitmap relevo halftone neon glifos termico crt">
+      <div class="sec__head"><h2>Curva</h2><button class="link" type="button" id="curveReset">Zerar</button></div>
+      <canvas class="curve" id="curve" width="560" height="380" tabindex="0" aria-label="Editor de curva: clique para criar um ponto, arraste para mover, duplo clique remove"></canvas>
+      <p class="hint">Clique cria um ponto · arraste move · duplo clique apaga · teclado: setas, n troca de ponto</p>
+    </section>
+
+    <section class="sec" data-only="threshold bitmap relevo halftone">
+      <div class="sec__head"><h2>Cores</h2><button class="link" type="button" id="swapBtn">Inverter</button></div>
+      <div class="seg seg--gap" role="group" aria-label="Cor da tinta" data-only="threshold bitmap halftone">
+        <button class="chip" type="button" data-inkmode="cor" aria-pressed="true">Tinta escolhida</button>
+        <button class="chip" type="button" data-inkmode="imagem" aria-pressed="false">Cor da imagem</button>
+      </div>
+      <div class="colors">
+        <label class="swatch"><input type="color" id="inkColor" value="#0e0e0e"><span>Tinta</span></label>
+        <label class="swatch"><input type="color" id="paperColor" value="#c6ff00"><span>Fundo</span></label>
+      </div>
+    </section>
+
+    <section class="sec" data-fold-default="closed" data-only="threshold bitmap relevo halftone">
+      <div class="sec__head"><h2>Suavizar</h2><output class="val" id="blurVal">0 px</output></div>
+      <input class="range" type="range" id="blur" min="0" max="12" step="0.5" value="0" aria-label="Desfoque antes do efeito">
+      <p class="hint">Desfoca antes do efeito: bordas mais limpas, menos ruído</p>
+    </section>
+
+
+    <p class="group" data-group>Origem e fundo</p>
+
+    <section class="sec" data-media="imagem" data-mode="imagem motion">
+      <div class="sec__head"><h2>Origem</h2></div>
+      <div class="seg" role="group" aria-label="Origem">
+        <button class="chip" type="button" data-src="imagem" aria-pressed="true">Imagem</button>
+        <button class="chip" type="button" data-src="texto" aria-pressed="false">Texto</button>
+      </div>
+    </section>
+
+    <section class="sec" data-source="texto">
+      <div class="sec__head"><h2>Texto</h2></div>
+      <textarea class="text" id="txt" rows="3" spellcheck="false" aria-label="Texto">effects dae</textarea>
+      <div class="seg" role="group" aria-label="Fonte">
+        <button class="chip" type="button" data-font="grotesk" aria-pressed="true">Grotesk</button>
+        <button class="chip" type="button" data-font="mono" aria-pressed="false">Mono</button>
+      </div>
+      <label class="row"><span>Tamanho</span><input class="range" type="range" id="txtSize" min="24" max="480" step="4" value="160"><output class="val" id="txtSizeVal">160</output></label>
+    </section>
+
+    <section class="sec" data-source="texto">
+      <div class="sec__head"><h2>Degradê</h2><button class="link" type="button" id="gradSwap">Inverter</button></div>
+      <div class="seg" role="group" aria-label="Direção do degradê">
+        <button class="chip" type="button" data-dir="baixo" aria-pressed="true" aria-label="De cima para baixo">↓</button>
+        <button class="chip" type="button" data-dir="cima" aria-pressed="false" aria-label="De baixo para cima">↑</button>
+        <button class="chip" type="button" data-dir="direita" aria-pressed="false" aria-label="Da esquerda para a direita">→</button>
+        <button class="chip" type="button" data-dir="esquerda" aria-pressed="false" aria-label="Da direita para a esquerda">←</button>
+      </div>
+      <label class="row"><span>Início</span><input class="range" type="range" id="opFrom" min="0" max="100" value="100" aria-label="Opacidade no início do degradê"><output class="val" id="opFromVal">100%</output></label>
+      <label class="row"><span>Fim</span><input class="range" type="range" id="opTo" min="0" max="100" value="0" aria-label="Opacidade no fim do degradê"><output class="val" id="opToVal">0%</output></label>
+      <p class="hint">Opacidade do texto; no bitmap vira densidade de pontos</p>
+    </section>
+
+    <section class="sec" data-mode="imagem" data-only="threshold bitmap relevo halftone neon glifos">
+      <div class="sec__head"><h2>Fundo</h2></div>
+      <div class="seg" role="group" aria-label="Fundo">
+        <button class="chip" type="button" data-bg="manter" aria-pressed="true">Manter</button>
+        <button class="chip" type="button" data-bg="transparente" aria-pressed="false">Transparente</button>
+      </div>
+      <p class="hint">Transparente: a cor de fundo sai vazia no PNG; no texto, sobra só a letra</p>
+      <div class="key" data-source="imagem" data-only="threshold bitmap relevo halftone">
+        <p class="key__title">Retirar uma cor da imagem</p>
+        <div class="seg">
+          <button class="chip" type="button" id="pickBtn" aria-pressed="false">Conta-gotas</button>
+          <label class="swatch swatch--inline"><input type="color" id="keyColor" value="#ffffff"><span>Cor</span></label>
+          <button class="link" type="button" id="keyReset">Limpar</button>
+        </div>
+        <label class="row"><span>Tolerância</span><input class="range" type="range" id="keyTol" min="0" max="60" value="0" aria-label="Tolerância da cor retirada"><output class="val" id="keyTolVal">0</output></label>
+        <p class="hint">Clique no conta-gotas e depois na cor do fundo da imagem (parede, céu, tela verde); 0 = desligado</p>
+      </div>
+    </section>
+
+
+    <p class="group" data-group>Vídeo</p>
+
+    <section class="sec" data-media="video">
+      <div class="sec__head"><h2>Reprodução</h2><output class="val" id="frameVal">0,0 s</output></div>
+      <div class="seg" role="group" aria-label="Velocidade">
+        <button class="chip" type="button" data-speed="0.5" aria-pressed="false">0,5×</button>
+        <button class="chip" type="button" data-speed="1" aria-pressed="true">1×</button>
+        <button class="chip" type="button" data-speed="2" aria-pressed="false">2×</button>
+      </div>
+      <button class="btn btn--wide" type="button" id="frameBtn">PNG deste quadro</button>
+      <p class="hint">Arraste a linha do tempo, embaixo do palco, para ir a um quadro (pausa o vídeo); a velocidade também vale para a gravação</p>
+    </section>
+
+    <section class="sec" data-media="video" id="trimSec" hidden>
+      <div class="sec__head"><h2>Trecho</h2><output class="val" id="trimVal">0,0 s</output></div>
+      <input class="range" type="range" id="trim" min="0" max="0" step="0.1" value="0" aria-label="Início do trecho de 20 segundos">
+      <p class="hint">O vídeo passa de 20 s: escolha onde começa o trecho</p>
+    </section>
+
+
+    <p class="group" data-group>Motion</p>
+
+    <section class="sec" data-mode="motion">
+      <div class="sec__head"><h2>Animação</h2><output class="val" id="moTime">0,0 / 4,0 s</output></div>
+      <div class="seg">
+        <button class="chip" type="button" data-mofps="24" aria-pressed="false">24 q/s</button>
+        <button class="chip" type="button" data-mofps="30" aria-pressed="true">30 q/s</button>
+        <button class="chip" type="button" data-mofps="60" aria-pressed="false">60 q/s</button>
+      </div>
+      <label class="row"><span>Duração</span><input class="range" type="range" id="moDur" min="1" max="12" step="0.5" value="4" aria-label="Duração da animação"><output class="val" id="moDurVal">4 s</output></label>
+      <div class="sec__head sec__head--sub"><h2>Movimento</h2></div>
+      <div class="seg" role="group" aria-label="Curva do movimento">
+        <button class="chip" type="button" data-moease="suave" aria-pressed="true">Suave</button>
+        <button class="chip" type="button" data-moease="linear" aria-pressed="false">Linear</button>
+        <button class="chip" type="button" data-moloop="volta" aria-pressed="true">Vai e volta</button>
+        <button class="chip" type="button" data-moloop="ida" aria-pressed="false">Só ida</button>
+      </div>
+      <p class="hint">Ajuste o efeito e marque o ◆ início (embaixo do palco); mude e marque o ◆ fim: o app anima entre os dois. Ruído, onda e troca andam sozinhos. Exportar grava o vídeo da animação</p>
+    </section>
+
+    <p class="group" data-group>Camadas</p>
+
+    <section class="sec">
+      <div class="sec__head"><h2>Giro</h2><button class="link" type="button" id="spinReset">Zerar</button></div>
+      <div class="seg" role="group" aria-label="Giro">
+        <button class="chip chip--lead" type="button" id="spinBtn" aria-pressed="false">Giro</button>
+        <button class="chip" type="button" id="spinEdit" aria-pressed="true">Centro na imagem</button>
+      </div>
+      <label class="row"><span>Giro</span><input class="range range--ruler" type="range" id="spAmount" min="0" max="100" value="45" aria-label="Quanto a imagem gira no desfoque"><output class="val" id="spAmountVal">45</output></label>
+      <label class="row"><span>Zoom</span><input class="range" type="range" id="spZoom" min="0" max="100" value="15" aria-label="Desfoque saindo do centro"><output class="val" id="spZoomVal">15</output></label>
+      <label class="row"><span>Foco</span><input class="range" type="range" id="spFocus" min="0" max="100" value="30" aria-label="Tamanho da área nítida no centro"><output class="val" id="spFocusVal">30</output></label>
+      <button class="btn btn--wide" type="button" id="spinPreset">Usar com o halftone</button>
+      <p class="hint">Arraste o centro na imagem; o anel marca o que fica nítido. Vale embaixo de qualquer efeito. No halftone, o estilo é seu: ponto maior e uma tinta ficam leves; CMYK e grão pesam mais</p>
+    </section>
+
+    <section class="sec" data-fold-default="closed">
+      <div class="sec__head"><h2>Desmanchar</h2><button class="link" type="button" id="warpReset">Limpar</button></div>
+      <div class="seg" role="group" aria-label="Pincel">
+        <button class="chip chip--lead" type="button" id="warpBtn" aria-pressed="false">Pincel</button>
+        <button class="chip" type="button" data-warpmode="puxar" aria-pressed="true">Puxar</button>
+        <button class="chip" type="button" data-warpmode="girar" aria-pressed="false">Girar</button>
+        <button class="chip" type="button" data-warpmode="voltar" aria-pressed="false">Voltar</button>
+      </div>
+      <label class="row"><span>Tamanho</span><input class="range" type="range" id="warpSize" min="2" max="40" value="12" aria-label="Tamanho do pincel"><output class="val" id="warpSizeVal">12</output></label>
+      <label class="row"><span>Força</span><input class="range" type="range" id="warpForce" min="5" max="100" value="60" aria-label="Força do pincel"><output class="val" id="warpForceVal">60</output></label>
+      <label class="row"><span>Derreter</span><input class="range" type="range" id="warpMelt" min="0" max="100" value="0" aria-label="O claro escorre para baixo"><output class="val" id="warpMeltVal">0</output></label>
+      <p class="hint">Ligue o pincel e arraste na imagem: os pixels vêm junto, como tinta molhada. Voltar desfaz onde passar; derreter escorre o claro. Vale embaixo de qualquer efeito, também no vídeo</p>
+    </section>
+
+    <section class="sec">
+      <div class="sec__head"><h2>Acabamento</h2><button class="link" type="button" id="postReset">Zerar</button></div>
+      <label class="row"><span>Brilho</span><input class="range" type="range" id="postBloom" min="0" max="100" value="0" aria-label="Brilho que vaza das luzes"><output class="val" id="postBloomVal">0</output></label>
+      <label class="row"><span>Grão</span><input class="range" type="range" id="postGrain" min="0" max="100" value="0" aria-label="Grão"><output class="val" id="postGrainVal">0</output></label>
+      <label class="row"><span>Cromático</span><input class="range" type="range" id="postChroma" min="0" max="100" value="0" aria-label="Aberração cromática"><output class="val" id="postChromaVal">0</output></label>
+      <label class="row"><span>Linhas</span><input class="range" type="range" id="postLines" min="0" max="100" value="0" aria-label="Linhas de varredura"><output class="val" id="postLinesVal">0</output></label>
+      <label class="row"><span>Vinheta</span><input class="range" type="range" id="postVig" min="0" max="100" value="0" aria-label="Vinheta"><output class="val" id="postVigVal">0</output></label>
+      <p class="hint">Vale para qualquer efeito; 0 = desligado. O grão anda junto com o vídeo e a animação</p>
+    </section>
+
+
+    <p class="group" data-group>Arquivo</p>
+
+    <section class="sec" data-fold-default="closed" data-mode="imagem">
+      <div class="sec__head"><h2>Tamanho do arquivo</h2><button class="link" type="button" id="sizeReset">Original</button></div>
+      <div class="seg" role="group" aria-label="Unidade de medida">
+        <button class="chip" type="button" data-unit="px" aria-pressed="false">px</button>
+        <button class="chip" type="button" data-unit="mm" aria-pressed="true">mm</button>
+        <button class="chip" type="button" data-unit="cm" aria-pressed="false">cm</button>
+        <button class="chip" type="button" data-unit="pol" aria-pressed="false">pol</button>
+      </div>
+      <div class="dims" data-media="imagem">
+        <label class="num"><span>Largura</span><input type="number" id="fileW" min="0" step="any" inputmode="decimal"></label>
+        <button class="chip dims__lock" type="button" id="lockBtn" aria-pressed="true" title="Manter a proporção">⛓</button>
+        <label class="num"><span>Altura</span><input type="number" id="fileH" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="dims">
+        <label class="num"><span>Resolução</span><input type="number" id="filePPI" min="1" max="2400" step="1" value="300"><em>ppi</em></label>
+        <div class="seg">
+          <button class="chip" type="button" data-ppi="72">72</button>
+          <button class="chip" type="button" data-ppi="150">150</button>
+          <button class="chip" type="button" data-ppi="300">300</button>
+        </div>
+      </div>
+      <p class="hint" id="fileHint">As réguas medem o arquivo final; o PNG sai nesse tamanho, com a resolução gravada (para impressão)</p>
+    </section>
+
+    <section class="sec" data-mode="video motion">
+      <div class="sec__head"><h2>Saída</h2><output class="val" id="outVal"></output></div>
+      <p class="hint">O vídeo sai no tamanho do quadro do efeito, com 30 quadros por segundo (motion: o que estiver marcado acima)</p>
+    </section>
+
+    <footer class="credit">effects dae · <b>Bingzhan Studios</b> · equipe Aurea Sub Studio</footer>
+
+  </aside>
+</div>
+<!-- notificações (patches): canto de baixo, à direita; leitor de tela anuncia -->
+<div class="notices" id="notices" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="keyshelp" id="patchDlg" role="dialog" aria-modal="true" aria-labelledby="patchTitle" hidden>
+  <div class="keyshelp__box">
+    <div class="sec__head"><h2 id="patchTitle">Atualizações</h2><button class="link" type="button" id="patchClose">Fechar · Esc</button></div>
+    <div class="upd" id="upd" aria-live="polite">
+      <div class="upd__row">
+        <span class="upd__dot" id="updDot" aria-hidden="true"></span>
+        <div class="upd__info"><p class="upd__title" id="updTitle"></p><p class="upd__text" id="updText"></p></div>
+        <div class="upd__actions"><button class="btn" type="button" id="patchCheck">Procurar agora</button><button class="btn btn--lime" type="button" id="updInstall" hidden>Reiniciar e atualizar</button></div>
+      </div>
+      <div class="notice__bar" id="updBar" hidden><i id="updFill"></i></div>
+      <div class="upd__notes" id="updNotes" hidden></div>
+    </div>
+    <p class="patches__label">Novidades das versões</p>
+    <div class="patches" id="patchList"></div>
+    <p class="about">effects dae · <b>Bingzhan Studios</b> · equipe Aurea Sub Studio<br>Softwares para melhorar as edições e criar features para dentro dos games da Bingzhan · dono: Renato Sousa</p>
+  </div>
+</div>
+<div class="keyshelp" id="keysHelp" role="dialog" aria-modal="true" aria-labelledby="keysTitle" hidden>
+  <div class="keyshelp__box">
+    <div class="sec__head"><h2 id="keysTitle">Atalhos</h2><button class="link" type="button" id="keysClose">Fechar · Esc</button></div>
+    <dl>
+      <dt>Ctrl+Z · Ctrl+Shift+Z</dt><dd>Desfazer · refazer</dd>
+      <dt>Ctrl+1 · 2 · 3</dt><dd>Modo imagem · vídeo · motion</dd>
+      <dt>Ctrl+O</dt><dd>Abrir</dd>
+      <dt>Ctrl+E</dt><dd>Exportar</dd>
+      <dt>B (segurar)</dt><dd>Ver o antes</dd>
+      <dt>Espaço</dt><dd>Tocar / pausar (vídeo e motion)</dd>
+      <dt>\</dt><dd>Mostrar / esconder os ajustes</dd>
+      <dt>V · P · I · T</dt><dd>Mover · pincel · conta-gotas · texto</dd>
+      <dt>Clique no número</dt><dd>Digitar o valor exato de um ajuste</dd>
+      <dt>Esc</dt><dd>Fecha menu, pincel e esta janela</dd>
+      <dt>?</dt><dd>Esta lista</dd>
+    </dl>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

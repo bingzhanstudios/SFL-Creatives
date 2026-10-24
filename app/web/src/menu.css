@@ -1,0 +1,46 @@
+/* menu do Esc e configurações (menu.js): painel no centro, navegação à esquerda, sem sombras */
+.emenu{ position:fixed; inset:0; z-index:85; display:grid; place-items:center; padding:24px; background:rgba(11,11,12,.72); animation:pop var(--fast) var(--ease) }
+.emenu[hidden]{ display:none }
+.emenu__box{ display:grid; grid-template-columns:220px minmax(0, 1fr); width:min(880px, 100%); height:min(600px, 100%); background:var(--panel); border:1px solid var(--line-2); border-radius:18px; overflow:hidden }
+.emenu__side{ display:flex; flex-direction:column; gap:2px; padding:16px 12px; border-right:1px solid var(--line); background:var(--bg); overflow:auto }
+.emenu__title{ margin:2px 8px 14px; font-family:'Space Grotesk', Inter, sans-serif; font-size:20px; font-weight:600 }
+.emenu__title small{ display:block; margin-top:2px; font-family:Inter, sans-serif; font-size:11px; font-weight:400; color:var(--faint) }
+.emenu__acts{ display:grid; gap:2px; margin-bottom:14px }
+.emenu__act, .emenu__sec{ height:34px; padding:0 10px; border:0; border-radius:9px; background:transparent; color:var(--muted); font:inherit; font-size:13px; text-align:left; cursor:pointer; transition:background var(--fast), color var(--fast) }
+.emenu__act:hover, .emenu__sec:hover{ background:var(--card); color:var(--ink) }
+.emenu__act.is-main{ background:var(--lime); color:var(--lime-ink); font-weight:600 }
+.emenu__sec[aria-pressed="true"]{ background:var(--raise); color:var(--ink); font-weight:500 }
+.emenu__label{ margin:10px 10px 4px; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint) }
+.emenu__main{ position:relative; display:flex; flex-direction:column; gap:4px; padding:22px 26px 26px; overflow:auto }
+.emenu__head{ margin-bottom:10px }
+.emenu__head h2{ margin:0; font-size:18px; font-weight:600 }
+.emenu__head p{ margin:4px 0 0; font-size:12.5px; color:var(--muted) }
+.emenu__row{ display:grid; grid-template-columns:minmax(150px, 220px) minmax(0, 1fr); align-items:center; gap:16px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13px }
+.emenu__row > span small{ display:block; margin-top:2px; font-size:11px; color:var(--faint) }
+.emenu__row .seg{ justify-self:start }
+.emenu__ver{ display:flex; align-items:center; gap:12px }
+.emenu__ver b{ font-weight:600 }
+.emenu__reset{ align-self:start; margin-top:14px }
+.emenu__resetall{ align-self:start; margin-top:18px }
+.emenu__flash{ position:sticky; bottom:0; align-self:start; margin:10px 0 0; padding:7px 12px; border-radius:9px; background:var(--ink); color:var(--bg); font-size:12px; font-weight:500 }
+.emenu__apps{ align-self:start; margin-bottom:8px }
+.emenu__keys{ display:grid; gap:2px }
+.emenu__key{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; padding:4px 10px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--ink); font:inherit; font-size:13px; text-align:left; cursor:pointer }
+.emenu__key:hover{ background:var(--card) }
+.emenu__key.is-capturing{ border-color:var(--lime); background:var(--card) }
+.emenu__caps{ display:flex; flex-wrap:wrap; align-items:center; justify-content:end; gap:3px; color:var(--faint); font-size:11px }
+.emenu__caps i{ font-style:normal } .emenu__caps b{ margin:0 5px; font-weight:400 } .emenu__caps em{ font-style:normal; color:var(--lime) }
+kbd{ display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:6px; background:var(--raise); color:var(--ink); font:500 11px/1 Inter, sans-serif; font-variant-numeric:tabular-nums }
+.kb{ display:grid; gap:5px; margin:6px 0 10px; padding:14px; border-radius:14px; background:var(--bg) }
+.kb__row{ display:flex; gap:5px }
+.kb__key, .kb__gap{ flex:1 1 0; min-width:0; height:34px }
+.kb__key{ display:grid; place-items:center; border-radius:7px; background:var(--card); color:var(--faint); font-size:11px; font-weight:500; overflow:hidden; white-space:nowrap; transition:background var(--fast), color var(--fast) }
+.kb__key--wide{ flex-grow:1.6 } .kb__key--space{ flex-grow:5 }
+.kb__key.is-on{ background:var(--lime); color:var(--lime-ink); cursor:help }
+.kb__key.is-on:hover{ background:var(--ink) }
+.kb__info{ min-height:18px; margin:0; font-size:12.5px; color:var(--muted) }
+.emenu__about{ display:grid; gap:6px; font-size:13px; color:var(--muted) }
+.emenu__brand{ margin:0 0 6px; font-family:'Space Grotesk', Inter, sans-serif; font-size:24px; font-weight:600; color:var(--ink) }
+.emenu__brand span{ font-family:Inter, sans-serif; font-size:13px; color:var(--lime) }
+/* animações reduzidas (configurações) */
+.is-calm *, .is-calm *::before, .is-calm *::after{ transition:none !important; animation:none !important }

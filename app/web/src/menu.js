@@ -1,0 +1,207 @@
+// menu.js — o menu do Esc (como o de pausa dos games) com as configurações do effects dae.
+// Esc abre e fecha, em qualquer janela (launcher e os três softwares), quando a página não usou o Esc para
+// outra coisa (fechar uma lista, sair do pincel…: essas chamam preventDefault). Dentro:
+//   · ações: continuar, as do software (ex.: projetos), voltar ao início, sair;
+//   · configurações: geral (idioma, tamanho, animações, início, abertura), atualizações, padrões do vídeo,
+//     imagem e motion, atalhos (editáveis: clique e aperte a tecla nova), mapa de teclas, sobre.
+// Tudo desenhado pelo app (nada de caixa do Windows). As mudanças valem na hora, em todas as janelas.
+import * as C from './config.js';
+import { setLang, LANGS, t } from './i18n.js';
+
+const fx = window.effectsApp;
+const APP_NAMES = { video: 'effects vídeo', imagem: 'effects imagem e motion' };
+let opts = { app: 'launcher', extra: [], onConfig: null }, root = null, section = 'geral', keysApp = 'video', capture = null;
+
+export function initMenu(o = {}) {
+  opts = { ...opts, ...o };
+  keysApp = opts.app === 'launcher' ? 'video' : opts.app === 'motion' ? 'imagem' : opts.app;
+  apply(C.get());
+  C.onChange((c) => { apply(c); if (root && !root.hidden) render(); });
+  addEventListener('keydown', onKey, true);   /* captura: o menu aberto vem antes dos atalhos da página */
+  return { open: openMenu, close: closeMenu, toggle: () => (root && !root.hidden ? closeMenu() : openMenu()) };
+}
+function apply(c) { C.applyLook(c); setLang(c.lang); opts.onConfig?.(c); }
+
+function onKey(e) {
+  if (capture) { e.preventDefault(); e.stopImmediatePropagation(); takeKey(e); return; }
+  const open = root && !root.hidden;
+  if (open) {
+    e.stopPropagation();   /* com o menu aberto, os atalhos da página não rodam (Tab, Enter e espaço seguem nos botões do menu) */
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
+    return;
+  }
+  if (e.key !== 'Escape' || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  /* depois de todos: se ninguém usou o Esc, abre o menu */
+  setTimeout(() => { if (!e.defaultPrevented && !document.querySelector('.emenu-block:not([hidden])')) openMenu(); }, 0);
+}
+
+function build() {
+  root = Object.assign(document.createElement('div'), { className: 'emenu', hidden: true });
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'menu');
+  root.innerHTML = '<div class="emenu__box"><nav class="emenu__side" aria-label="Menu"></nav><section class="emenu__main"></section></div>';
+  root.addEventListener('pointerdown', (e) => { if (e.target === root) closeMenu(); });
+  document.body.append(root);
+}
+export function openMenu(sec) {
+  if (!root) build();
+  if (sec) section = sec;
+  root.hidden = false; render();
+  root.querySelector(`[data-sec="${section}"]`)?.focus();
+}
+export function closeMenu() { if (root) root.hidden = true; capture = null; }
+
+const SECS = [['geral', 'Geral'], ['atualizacoes', 'Atualizações'], ['video', 'Padrões do vídeo'], ['imagem', 'Imagem e motion'], ['atalhos', 'Atalhos'], ['mapa', 'Mapa de teclas'], ['sobre', 'Sobre']];
+function render() {
+  const side = root.querySelector('.emenu__side');
+  const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
+  if (opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
+  if (fx) acts.push(['Sair do effects dae', () => fx.quit()]);
+  side.innerHTML = `<p class="emenu__title">Menu <small>Esc abre e fecha este menu</small></p><div class="emenu__acts">${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
+    + `<p class="emenu__label">Configurações</p>${SECS.map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
+  side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
+  side.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { section = b.dataset.sec; capture = null; render(); }));
+  const main = root.querySelector('.emenu__main');
+  main.replaceChildren(); ({ geral, atualizacoes, video, imagem, atalhos, mapa, sobre })[section](main);
+}
+
+/* ---------- peças dos painéis ---------- */
+const h = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; };
+function head(main, title, sub) { main.append(h(`<div class="emenu__head"><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`)); }
+/* linha com escolhas (segmentado) */
+function choice(main, label, path, options, note) {
+  const cur = path.split('.').reduce((o, k) => o?.[k], C.get());
+  const row = h(`<div class="emenu__row"><span>${label}${note ? `<small>${note}</small>` : ''}</span><div class="seg" role="group" aria-label="${label}">${options.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div></div>`);
+  row.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    const raw = b.dataset.v, v = raw === 'true' ? true : raw === 'false' ? false : /^-?\d+(\.\d+)?$/.test(raw) ? +raw : raw;
+    C.set(path, v);
+  });
+  main.append(row);
+}
+const onOff = [['true', 'Ligado'], ['false', 'Desligado']];
+function button(main, label, text, run) {
+  const row = h(`<div class="emenu__row"><span>${label}</span><div><button class="btn" type="button">${text}</button></div></div>`);
+  row.querySelector('button').addEventListener('click', run); main.append(row);
+}
+function foot(main, section) {
+  const b = h('<button class="link emenu__reset" type="button">Restaurar os padrões</button>');
+  b.addEventListener('click', () => C.reset(section)); main.append(b);
+}
+
+/* ---------- painéis ---------- */
+function geral(main) {
+  head(main, 'Geral', 'Vale para o launcher e os três softwares');
+  choice(main, 'Idioma', 'lang', LANGS);
+  choice(main, 'Tamanho da interface', 'zoom', [[90, '90%'], [100, '100%'], [110, '110%'], [125, '125%']]);
+  choice(main, 'Animações', 'motion', [['normal', 'Normais'], ['reduzido', 'Reduzidas']]);
+  choice(main, 'Ao abrir o app', 'start', [['launcher', 'Início'], ['imagem', 'Imagem'], ['video', 'Vídeo'], ['motion', 'motion']]);
+  choice(main, 'Tela de abertura', 'splash', [['true', 'Mostrar'], ['false', 'Pular']]);
+  const all = h('<button class="btn emenu__resetall" type="button">Restaurar todas as configurações</button>');
+  all.addEventListener('click', () => { C.reset(); flash(main, 'Configurações padrão restauradas'); });
+  foot(main, null); main.lastChild.replaceWith(all);
+}
+function atualizacoes(main) {
+  head(main, 'Atualizações');
+  choice(main, 'Procurar sozinho', 'updates.auto', onOff, 'Ao abrir e a cada 6 h');
+  const row = h('<div class="emenu__row"><span>Versão instalada</span><div class="emenu__ver"><b>…</b><button class="btn" type="button">Procurar agora</button></div></div>');
+  fx?.info().then((i) => { row.querySelector('b').textContent = i.version; });
+  row.querySelector('button').addEventListener('click', () => fx?.check());
+  main.append(row);
+  foot(main, 'updates');
+}
+function video(main) {
+  head(main, 'Padrões do vídeo', 'Para os projetos novos do effects vídeo');
+  choice(main, 'Formato do projeto novo', 'video.format', [['16:9', '16:9'], ['9:16', '9:16'], ['1:1', '1:1'], ['4:5', '4:5']]);
+  choice(main, 'Quadros por segundo', 'video.fps', [[24, '24'], [25, '25'], [30, '30'], [60, '60']]);
+  choice(main, 'Duração da foto nova', 'video.photo', [[3, '3 s'], [5, '5 s'], [8, '8 s'], [10, '10 s']]);
+  choice(main, 'Ímã ao abrir', 'video.snap', onOff);
+  choice(main, 'Qualidade da exportação', 'video.quality', [['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
+  choice(main, 'Arquivo exportado', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
+  foot(main, 'video');
+}
+function imagem(main) {
+  head(main, 'Imagem e motion');
+  choice(main, 'Lembrar os últimos ajustes', 'image.remember', onOff);
+  button(main, 'Apagar os ajustes guardados', 'Apagar', () => { try { localStorage.removeItem('effects-dae:ajustes'); localStorage.removeItem('effects-dae:recolhidos'); } catch (e) { /* tudo bem */ } flash(main, 'Feito'); });
+  button(main, 'Arranjo padrão das janelas', 'Restaurar', () => { try { localStorage.removeItem('effects-dae:janelas'); } catch (e) { /* tudo bem */ } flash(main, 'Feito'); });
+  foot(main, 'image');
+}
+function flash(main, text) { const p = h(`<p class="emenu__flash">${t(text)}</p>`); main.append(p); setTimeout(() => p.remove(), 2000); }
+
+/* atalhos: lista por grupo; clique numa ação e aperte a tecla nova */
+const cap = (combo) => combo.split('+').map((k) => `<kbd>${k === 'Space' ? 'Espaço' : k}</kbd>`).join('<i>+</i>');
+function appTabs(main) {
+  const tabs = h(`<div class="seg emenu__apps" role="group">${Object.entries(APP_NAMES).map(([k, n]) => `<button class="chip" type="button" data-app="${k}" aria-pressed="${k === keysApp}">${n}</button>`).join('')}</div>`);
+  tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-app]'); if (b) { keysApp = b.dataset.app; capture = null; render(); } });
+  main.append(tabs);
+}
+function atalhos(main) {
+  head(main, 'Atalhos', 'Clique numa ação e aperte a tecla nova');
+  appTabs(main);
+  const map = C.keymap(keysApp), groups = new Map();
+  for (const [id, name, , g] of C.ACTIONS[keysApp]) { if (!groups.has(g)) groups.set(g, []); groups.get(g).push([id, name]); }
+  const list = h('<div class="emenu__keys"></div>');
+  for (const [g, items] of groups) {
+    list.append(h(`<p class="emenu__label">${g}</p>`));
+    for (const [id, name] of items) {
+      const row = h(`<button class="emenu__key" type="button" data-id="${id}"><span>${name}</span><span class="emenu__caps">${capture?.id === id ? `<em>${t('Aperte a tecla…')}</em>` : map[id].map(cap).join('<b>ou</b>')}</span></button>`);
+      if (capture?.id === id) row.classList.add('is-capturing');
+      row.addEventListener('click', () => { capture = { id }; render(); });
+      list.append(row);
+    }
+  }
+  main.append(list);
+  const r = h('<button class="link emenu__reset" type="button">Restaurar os atalhos</button>');
+  r.addEventListener('click', () => { C.resetKeys(keysApp); render(); }); main.append(r);
+}
+function takeKey(e) {
+  if (e.key === 'Escape') { capture = null; render(); return; }
+  const combo = C.comboOf(e); if (!combo) return;
+  const others = C.whoUses(keysApp, combo, capture.id);
+  C.setKey(keysApp, capture.id, [combo]);
+  const id = capture.id; capture = null; render();
+  if (others.length) {
+    const names = others.map((o) => C.ACTIONS[keysApp].find((a) => a[0] === o)?.[1]).join(', ');
+    flash(root.querySelector('.emenu__main'), `${combo} · ${t('também usada por')} ${t(names)}`);
+  }
+  root.querySelector(`[data-id="${id}"]`)?.focus();
+}
+
+/* mapa de teclas: o teclado desenhado, com as teclas que têm atalho acesas */
+const ROWS = [
+  ['Esc', 'F1', '', '', '', '', '', '', '', '', '', '', ''],
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '+', 'Backspace'],
+  ['Tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ç', '\\', 'Enter'],
+  ['Shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '?', '↑', 'Delete'],
+  ['Ctrl', 'Alt', 'Space', '←', '↓', '→', 'Home', 'End'],
+];
+function mapa(main) {
+  head(main, 'Mapa de teclas', 'Teclas com atalho ficam acesas; passe o mouse para ver o que fazem');
+  appTabs(main);
+  const map = C.keymap(keysApp), byKey = new Map();
+  for (const [id, combos] of Object.entries(map)) for (const c of combos) {
+    const k = c.split('+').pop(), name = C.ACTIONS[keysApp].find((a) => a[0] === id)[1];
+    if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(`${c} · ${t(name)}`);
+  }
+  byKey.set('Esc', ['Esc · Menu']); byKey.set('F1', ['F1 · Atalhos']);
+  const kb = h('<div class="kb" data-noi18n></div>'), info = h('<p class="kb__info"></p>');
+  for (const row of ROWS) {
+    const r = h('<div class="kb__row"></div>');
+    for (const k of row) {
+      if (!k) { r.append(h('<span class="kb__gap"></span>')); continue; }
+      const on = byKey.get(k), b = h(`<span class="kb__key${on ? ' is-on' : ''}${k === 'Space' ? ' kb__key--space' : ''}${k.length > 2 && k !== 'Space' ? ' kb__key--wide' : ''}">${k === 'Space' ? 'Espaço' : k}</span>`);
+      if (on) { b.addEventListener('pointerenter', () => { info.textContent = on.join('   ·   '); }); }
+      r.append(b);
+    }
+    kb.append(r);
+  }
+  main.append(kb, info);
+  info.textContent = t('Teclas com atalho ficam acesas; passe o mouse para ver o que fazem');
+}
+function sobre(main) {
+  head(main, 'Sobre');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">effects dae <span>…</span></p><p>Bingzhan Studios · equipe Aurea Sub Studio</p><p>Softwares para melhorar as edições e criar features para dentro dos games da Bingzhan · dono: Renato Sousa</p></div>');
+  fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
+  main.append(box);
+}

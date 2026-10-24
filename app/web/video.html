@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- política de conteúdo: só arquivos do próprio app, mídias abertas pelo usuário (blob:) e estilos em linha -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:">
+<title>effects vídeo</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/fonts.css">
+<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="src/nle/nle.css">
+<link rel="stylesheet" href="src/menu.css">
+</head>
+<body class="nle">
+<a class="skip" href="#insp">Pular para o inspetor</a>
+<p class="sr" id="status" aria-live="polite"></p>
+
+<header class="top">
+  <a class="brand" href="launcher.html" id="brandHome" aria-label="Voltar ao início" data-title="Voltar ao início">
+    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+    <span class="brand__pill">effects</span>
+  </a>
+  <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos · Ctrl+O"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+  <p class="crumb"><span>effects vídeo</span><span aria-hidden="true">/</span><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden></p>
+  <span class="savestate" id="saveState" aria-live="polite"></span>
+  <div class="histbar" role="group" aria-label="Histórico">
+    <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" data-title="Desfazer · Ctrl+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 4 13"/></svg></button>
+    <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" data-title="Refazer · Ctrl+Shift+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4.5V2.5"/><path d="M19.2 7A8 8 0 1 0 20 13"/></svg></button>
+  </div>
+  <div class="top__actions">
+    <div class="dd" id="fmt">
+      <button class="dd__btn" type="button" id="fmtBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Formato do projeto"><span id="fmtLabel">16:9</span></button>
+      <div class="dd__list" id="fmtList" role="listbox" aria-label="Formato do projeto" hidden></div>
+    </div>
+    <button class="btn" type="button" id="importBtn" data-title="Importar vídeos, fotos e músicas · Ctrl+I">Importar mídia</button>
+    <button class="btn btn--lime" type="button" id="exportBtn" disabled data-title="Exportar a montagem · Ctrl+E">Exportar vídeo</button>
+  </div>
+  <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple hidden>
+</header>
+
+<!-- gerenciador de projetos (abre primeiro, como no DaVinci) -->
+<main class="pm" id="pm" aria-label="Projetos">
+  <div class="pm__head">
+    <div><h1>Projetos</h1><p>Tudo fica salvo dentro do app, sozinho, a cada mudança</p></div>
+    <div class="pm__tools">
+      <input class="pm__search" id="pmSearch" type="search" placeholder="Buscar projeto" aria-label="Buscar projeto">
+      <div class="seg" role="group" aria-label="Ordem"><button class="chip" type="button" data-sort="recentes" aria-pressed="true">Recentes</button><button class="chip" type="button" data-sort="nome" aria-pressed="false">Nome</button></div>
+      <input class="range pm__size" id="pmSize" type="range" min="180" max="360" value="230" aria-label="Tamanho dos cartões" data-title="Tamanho dos cartões">
+      <div class="seg" role="group" aria-label="Vista"><button class="chip" type="button" data-view="grade" aria-pressed="true">Grade</button><button class="chip" type="button" data-view="lista" aria-pressed="false">Lista</button></div>
+      <button class="btn" type="button" id="pmImport" data-title="Abrir um projeto exportado (.effvideo)">Importar</button>
+      <input type="file" id="pmImportFile" accept=".effvideo" hidden>
+    </div>
+  </div>
+  <div class="pm__grid" id="pmGrid">
+    <form class="pmnew" id="pmNew" autocomplete="off">
+      <b>Novo projeto</b>
+      <input class="text" id="pmName" type="text" maxlength="60" placeholder="Nome do projeto" aria-label="Nome do novo projeto">
+      <div class="seg pmnew__fmt" id="pmFmt" role="group" aria-label="Formato"></div>
+      <button class="btn btn--lime" type="submit">Criar e abrir</button>
+    </form>
+  </div>
+</main>
+
+<div class="nle__grid">
+  <!-- mídia, looks e transições -->
+  <aside class="nle__pool" aria-label="Biblioteca">
+    <div class="seg nle__tabs" role="tablist" aria-label="Biblioteca">
+      <button class="chip" type="button" role="tab" data-tab="midia" aria-pressed="true">Mídia</button>
+      <button class="chip" type="button" role="tab" data-tab="titulos" aria-pressed="false">Títulos</button>
+      <button class="chip" type="button" role="tab" data-tab="efeitos" aria-pressed="false">Efeitos</button>
+      <button class="chip" type="button" role="tab" data-tab="looks" aria-pressed="false">Looks</button>
+      <button class="chip" type="button" role="tab" data-tab="trans" aria-pressed="false">Transições</button>
+    </div>
+    <div class="nle__pane" data-pane="midia">
+      <div class="pool__bar">
+        <input class="pm__search" id="poolSearch" type="search" placeholder="Buscar mídia" aria-label="Buscar mídia">
+        <button class="iconbtn" type="button" id="poolView" aria-pressed="false" aria-label="Ver em lista" data-title="Grade / lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      </div>
+      <div class="seg pool__filter" role="group" aria-label="Filtro">
+        <button class="chip" type="button" data-filter="" aria-pressed="true">Tudo</button><button class="chip" type="button" data-filter="video" aria-pressed="false">Vídeo</button><button class="chip" type="button" data-filter="image" aria-pressed="false">Foto</button><button class="chip" type="button" data-filter="audio" aria-pressed="false">Áudio</button>
+      </div>
+      <div class="pool" id="pool"></div>
+      <button class="pool__add" type="button" id="poolAdd"><b>+ Importar</b><span>Vídeos, fotos e músicas · ou arraste para cá</span></button>
+      <div class="seg pool__kinds" role="group" aria-label="Importar por tipo">
+        <button class="chip" type="button" data-import="video/*">+ Vídeo</button>
+        <button class="chip" type="button" data-import="image/*">+ Foto</button>
+        <button class="chip" type="button" data-import="audio/*">+ Áudio</button>
+      </div>
+    </div>
+    <div class="nle__pane" data-pane="titulos" hidden>
+      <p class="pane__hint">Clique para pôr no cursor, numa faixa de vídeo por cima, ou arraste até a linha do tempo · Ctrl+T</p>
+      <div class="fxlist" id="titleList"></div>
+      <p class="pane__hint">Geradores</p>
+      <div class="fxlist" id="genList"></div>
+    </div>
+    <div class="nle__pane" data-pane="efeitos" hidden>
+      <p class="pane__hint">Os efeitos do effects, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe</p>
+      <div class="fxlist" id="fxList"></div>
+    </div>
+    <div class="nle__pane" data-pane="looks" hidden>
+      <p class="pane__hint">Clique para aplicar no clipe escolhido, ou arraste até um clipe da linha do tempo</p>
+      <div class="lookgrid" id="looks"></div>
+    </div>
+    <div class="nle__pane" data-pane="trans" hidden>
+      <p class="pane__hint">Vale para o clipe escolhido: a entrada (o começo dele) ou a saída</p>
+      <div class="translist" id="transList">
+        <button class="transbtn" type="button" data-trans="dissolver"><i class="tr tr--dis"></i><b>Dissolver</b><span>O clipe anterior se mistura com este</span></button>
+        <button class="transbtn" type="button" data-trans="preto"><i class="tr tr--black"></i><b>Mergulho no preto</b><span>Entra vindo do preto</span></button>
+        <button class="transbtn" type="button" data-trans="saida"><i class="tr tr--out"></i><b>Fade de saída</b><span>Termina indo para o preto</span></button>
+        <button class="transbtn" type="button" data-trans="nenhuma"><i class="tr"></i><b>Sem transição</b><span>Corte seco</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- visualizador -->
+  <section class="nle__viewer" aria-label="Visualizador">
+    <div class="nle__screen" id="screen">
+      <canvas id="comp" aria-label="Prévia da montagem"></canvas>
+      <div class="nle__empty" id="empty">
+        <p class="drop__star" aria-hidden="true">✦</p>
+        <p class="drop__title">Monte o seu vídeo</p>
+        <p class="drop__sub">Importe vídeos, fotos e músicas e arraste para a linha do tempo</p>
+        <div class="drop__actions"><button class="btn btn--lime" type="button" id="emptyImport">Importar mídia</button></div>
+      </div>
+    </div>
+    <div class="nle__transport">
+      <button class="iconbtn" type="button" id="toStart" aria-label="Ir para o início · Home" data-title="Início · Home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5.5v13L9 12z" class="f"/></svg></button>
+      <button class="iconbtn" type="button" id="stepBack" aria-label="Quadro anterior · seta esquerda" data-title="Quadro anterior · ←"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6v12L7 12z" class="f"/></svg></button>
+      <button class="chip chip--play" type="button" id="playBtn" aria-pressed="false" data-title="Tocar / pausar · espaço">Tocar</button>
+      <button class="iconbtn" type="button" id="stepFwd" aria-label="Próximo quadro · seta direita" data-title="Próximo quadro · →"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12L17 12z" class="f"/></svg></button>
+      <button class="iconbtn" type="button" id="toEnd" aria-label="Ir para o fim · End" data-title="Fim · End"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5.5v13L15 12z" class="f"/></svg></button>
+      <p class="clock nle__clock"><b id="tc">00:00:00:00</b><span id="dur">00:00:00:00</span></p>
+    </div>
+  </section>
+
+  <!-- inspetor do clipe -->
+  <aside class="nle__insp" id="insp" aria-label="Inspetor" tabindex="-1">
+    <div class="panel__head insp__head">
+      <div class="seg" role="tablist" aria-label="Painel">
+        <button class="chip" type="button" role="tab" data-side="insp" aria-pressed="true">Inspetor</button>
+        <button class="chip" type="button" role="tab" data-side="mixer" aria-pressed="false" data-title="Mixer de áudio · Ctrl+M">Mixer</button>
+      </div>
+      <p class="panel__title"><b id="inspName">Nenhum clipe</b></p>
+    </div>
+    <div class="mixer" id="mixer" hidden></div>
+    <div id="inspPane">
+    <p class="panel__idle" id="inspIdle">Escolha um clipe na linha do tempo para ajustar escala, cor, look, velocidade e transições</p>
+    <div id="inspBody" hidden>
+      <section class="sec">
+        <div class="sec__head"><h2>Clipe</h2><output class="val" id="clipLen">0 s</output></div>
+        <label class="row" data-media><span>Velocidade</span><output class="val" id="speedVal">100%</output><input class="range" type="range" id="speed" min="25" max="400" step="5" value="100" aria-label="Velocidade"></label>
+        <label class="row" data-audio><span>Volume<button class="kfbtn" type="button" data-kf="vol" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="volVal">100%</output><input class="range" type="range" id="vol" min="0" max="200" value="100" aria-label="Volume"></label>
+        <label class="row" data-free><span>Duração</span><output class="val" id="idurVal">5 s</output><input class="range" type="range" id="idur" min="0.5" max="60" step="0.5" value="5" aria-label="Duração da foto"></label>
+        <div class="seg seg--gap">
+          <button class="chip" type="button" id="splitBtn" data-title="Cortar no cursor · S">Cortar no cursor</button>
+          <button class="chip" type="button" id="dupBtn" data-title="Duplicar · Ctrl+D">Duplicar</button>
+          <button class="chip" type="button" id="delBtn" data-title="Excluir · Delete (Shift: fecha o buraco)">Excluir</button>
+          <button class="chip" type="button" id="detachBtn" data-videoonly data-title="O som do vídeo vira um clipe de áudio, numa faixa de áudio">Separar o áudio</button>
+        </div>
+      </section>
+      <section class="sec" data-titleonly>
+        <div class="sec__head"><h2>Texto</h2></div>
+        <textarea class="text" id="tText" rows="2" aria-label="Texto do título"></textarea>
+        <div class="fxrow"><span>Fonte</span><div class="seg" id="tFont" role="group" aria-label="Fonte"><button class="chip" type="button" data-v="Inter">Inter</button><button class="chip" type="button" data-v="Space Grotesk">Grotesk</button><button class="chip" type="button" data-v="Space Mono">Mono</button><button class="chip" type="button" data-v="Georgia">Serifa</button></div></div>
+        <div class="fxrow"><span>Peso</span><div class="seg" id="tWeight" role="group" aria-label="Peso"><button class="chip" type="button" data-v="400">Normal</button><button class="chip" type="button" data-v="600">Médio</button><button class="chip" type="button" data-v="800">Forte</button></div></div>
+        <div class="fxrow"><span>Alinhar</span><div class="seg" id="tAlign" role="group" aria-label="Alinhar"><button class="chip" type="button" data-v="esquerda">Esquerda</button><button class="chip" type="button" data-v="center">Centro</button><button class="chip" type="button" data-v="direita">Direita</button></div></div>
+        <label class="row"><span>Tamanho</span><output class="val" id="tSizeVal">9</output><input class="range" type="range" id="tSize" min="2" max="30" step="0.5" value="9" aria-label="Tamanho do texto"></label>
+        <div class="fxrow"><span>Cor</span><div class="swatches" id="tColor" data-k="color"></div></div>
+        <div class="fxrow"><span>Caixa</span><div class="swatches" id="tBox" data-k="boxColor" data-off="box"></div></div>
+        <label class="row"><span>Contorno</span><output class="val" id="tStrokeVal">0</output><input class="range" type="range" id="tStroke" min="0" max="30" value="0" aria-label="Contorno"></label>
+        <div class="fxrow"><span>Cor do contorno</span><div class="swatches" id="tStrokeC" data-k="strokeColor"></div></div>
+        <div class="fxrow"><span>Animação</span><div class="seg" id="tAnim" role="group" aria-label="Animação"><button class="chip" type="button" data-v="nenhuma">Nenhuma</button><button class="chip" type="button" data-v="fade">Surgir</button><button class="chip" type="button" data-v="subir">Subir</button><button class="chip" type="button" data-v="zoom">Zoom</button><button class="chip" type="button" data-v="digitar">Digitar</button></div></div>
+      </section>
+      <section class="sec" data-solidonly>
+        <div class="sec__head"><h2>Gerador</h2></div>
+        <div class="fxrow"><span>Cor</span><div class="swatches" id="gColor" data-k="color"></div></div>
+        <div class="fxrow"><span>Degradê</span><div><button class="chip" type="button" id="gGrad" aria-pressed="false">Desligado</button></div></div>
+        <div class="fxrow" data-grad><span>Segunda cor</span><div class="swatches" id="gColor2" data-k="color2"></div></div>
+        <label class="row" data-grad><span>Ângulo</span><output class="val" id="gAngleVal">90°</output><input class="range range--ruler" type="range" id="gAngle" min="0" max="360" step="5" value="90" aria-label="Ângulo do degradê"></label>
+      </section>
+      <section class="sec" data-visual>
+        <div class="sec__head"><h2>Transformar</h2><button class="link" type="button" data-reset="xform">Zerar</button></div>
+        <div class="seg seg--full" role="group" aria-label="Encaixe no quadro">
+          <button class="chip" type="button" data-fit="encaixar" data-title="Cabe inteiro no quadro">Encaixar</button>
+          <button class="chip" type="button" data-fit="preencher" data-title="Cobre o quadro todo (corta as sobras)">Preencher</button>
+          <button class="chip" type="button" data-fit="esticar" data-title="Estica até as bordas">Esticar</button>
+        </div>
+        <div class="seg seg--full" role="group" aria-label="Movimento" data-image>
+          <button class="chip" type="button" data-move="nenhum">Parada</button>
+          <button class="chip" type="button" data-move="aproximar" data-title="Zoom lento para dentro">Aproximar</button>
+          <button class="chip" type="button" data-move="afastar" data-title="Zoom lento para fora">Afastar</button>
+          <button class="chip" type="button" data-move="panoramica" data-title="Passeia de um lado ao outro">Panorâmica</button>
+        </div>
+        <label class="row"><span>Escala<button class="kfbtn" type="button" data-kf="scale" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="scaleVal">100%</output><input class="range" type="range" id="scale" min="10" max="300" value="100" aria-label="Escala"></label>
+        <label class="row"><span>Posição x<button class="kfbtn" type="button" data-kf="x" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="xVal">0</output><input class="range" type="range" id="px" min="-100" max="100" value="0" aria-label="Posição horizontal"></label>
+        <label class="row"><span>Posição y<button class="kfbtn" type="button" data-kf="y" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="yVal">0</output><input class="range" type="range" id="py" min="-100" max="100" value="0" aria-label="Posição vertical"></label>
+        <label class="row"><span>Rotação<button class="kfbtn" type="button" data-kf="rot" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="rotVal">0°</output><input class="range range--ruler" type="range" id="rot" min="-180" max="180" value="0" aria-label="Rotação"></label>
+        <label class="row"><span>Opacidade<button class="kfbtn" type="button" data-kf="opacity" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="opVal">100%</output><input class="range" type="range" id="op" min="0" max="100" value="100" aria-label="Opacidade"></label>
+      </section>
+      <section class="sec" data-visual>
+        <div class="sec__head"><h2>Cor</h2><button class="link" type="button" data-reset="color">Zerar</button></div>
+        <label class="row"><span>Brilho</span><output class="val" id="cbVal">0</output><input class="range" type="range" id="cb" min="-100" max="100" value="0" aria-label="Brilho"></label>
+        <label class="row"><span>Contraste</span><output class="val" id="ccVal">0</output><input class="range" type="range" id="cc" min="-100" max="100" value="0" aria-label="Contraste"></label>
+        <label class="row"><span>Saturação</span><output class="val" id="csVal">0</output><input class="range" type="range" id="cs" min="-100" max="100" value="0" aria-label="Saturação"></label>
+        <label class="row"><span>Matiz</span><output class="val" id="chVal">0°</output><input class="range range--ruler" type="range" id="ch" min="-180" max="180" value="0" aria-label="Matiz"></label>
+      </section>
+      <section class="sec" data-visual>
+        <div class="sec__head"><h2>Efeito</h2><output class="val" id="lookVal">Sem efeito</output></div>
+        <div class="seg fxpick" id="fxPick" role="group" aria-label="Efeito do clipe"></div>
+        <div class="fxctl" id="fxCtl"></div>
+        <div class="sec__head sec__head--sub"><h2>Looks</h2></div>
+        <div class="looksmall" id="inspLooks"></div>
+        <div class="sec__head sec__head--sub"><h2>Acabamento</h2><button class="link" type="button" data-reset="post">Zerar</button></div>
+        <label class="row"><span>Brilho</span><output class="val" id="pbVal">0</output><input class="range" type="range" id="pb" min="0" max="100" value="0" aria-label="Brilho que vaza das luzes"></label>
+        <label class="row"><span>Grão</span><output class="val" id="pgVal">0</output><input class="range" type="range" id="pg" min="0" max="100" value="0" aria-label="Grão"></label>
+        <label class="row"><span>Cromático</span><output class="val" id="pcVal">0</output><input class="range" type="range" id="pc" min="0" max="100" value="0" aria-label="Aberração cromática"></label>
+        <label class="row"><span>Vinheta</span><output class="val" id="pvVal">0</output><input class="range" type="range" id="pv" min="0" max="100" value="0" aria-label="Vinheta"></label>
+      </section>
+      <section class="sec">
+        <div class="sec__head"><h2>Transição</h2></div>
+        <div class="seg" role="group" aria-label="Entrada">
+          <button class="chip" type="button" data-tin="nenhuma">Corte</button>
+          <button class="chip" type="button" data-tin="dissolver">Dissolver</button>
+          <button class="chip" type="button" data-tin="preto">Do preto</button>
+        </div>
+        <label class="row"><span>Entrada</span><output class="val" id="tinVal">0,5 s</output><input class="range" type="range" id="tin" min="0.1" max="3" step="0.1" value="0.5" aria-label="Duração da entrada"></label>
+        <label class="row"><span>Saída</span><output class="val" id="toutVal">0 s</output><input class="range" type="range" id="tout" min="0" max="3" step="0.1" value="0" aria-label="Fade de saída"></label>
+      </section>
+    </div>
+    </div>
+  </aside>
+
+  <!-- linha do tempo -->
+  <section class="nle__tl" aria-label="Linha do tempo">
+    <div class="tl__bar">
+      <div class="seg" role="group" aria-label="Ferramenta">
+        <button class="chip" type="button" data-tool="sel" aria-pressed="true" data-title="Seleção: mover e aparar · V"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg>Seleção</button>
+        <button class="chip" type="button" data-tool="blade" aria-pressed="false" data-title="Lâmina: clique para cortar · B"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L18 4M15.7 15.7L6 4"/></svg>Lâmina</button>
+      </div>
+      <button class="chip chip--lead" type="button" id="snapBtn" aria-pressed="true" data-title="Ímã: gruda nas bordas e no cursor · N">Ímã</button>
+      <button class="chip chip--lead" type="button" id="linkBtn" aria-pressed="true" data-title="Seleção ligada: vídeo e o áudio separado dele andam juntos · Ctrl+Shift+L">Vínculo</button>
+      <button class="chip chip--lead" type="button" id="insertBtn" aria-pressed="false" data-title="Inserir: soltar um clipe empurra os seguintes, em vez de procurar um vão">Inserir</button>
+      <div class="seg" role="group" aria-label="Marcas">
+        <button class="chip" type="button" id="markBtn" data-title="Marcador no cursor · M">Marcador</button>
+        <button class="chip" type="button" id="inBtn" data-title="Entrada · I">I</button>
+        <button class="chip" type="button" id="outBtn" data-title="Saída · O">O</button>
+        <button class="chip" type="button" id="loopBtn" aria-pressed="false" data-title="Tocar em laço (o trecho de entrada e saída, ou tudo) · Ctrl+L">Laço</button>
+      </div>
+      <div class="seg" role="group" aria-label="Faixas">
+        <button class="chip" type="button" data-addtrack="video" data-title="Nova faixa de vídeo, por cima">+ Faixa de vídeo</button>
+        <button class="chip" type="button" data-addtrack="audio" data-title="Nova faixa de áudio">+ Faixa de áudio</button>
+      </div>
+
+      <div class="seg tl__heights" role="group" aria-label="Altura das faixas"><button class="chip" type="button" data-th="p" aria-pressed="false" data-title="Faixas baixas">P</button><button class="chip" type="button" data-th="m" aria-pressed="true" data-title="Faixas médias">M</button><button class="chip" type="button" data-th="g" aria-pressed="false" data-title="Faixas altas">G</button></div>
+      <label class="tl__zoom"><span>Zoom</span><input class="range" type="range" id="zoom" min="0" max="100" value="40" aria-label="Zoom da linha do tempo"></label>
+    </div>
+    <div class="tl__body">
+      <div class="tl__heads"><div class="tl__headsin" id="heads"></div></div>
+      <div class="tl__scroll" id="tlScroll">
+        <div class="tl__inner" id="tlInner">
+          <canvas class="tl__ruler" id="ruler" aria-hidden="true"></canvas>
+          <div class="tl__rows" id="rows"></div>
+          <div class="tl__playhead" id="playhead" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="notices" id="notices" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="nle__ghost" id="ghost" hidden></div>
+<div class="xdlg emenu-block" id="exportDlg" role="dialog" aria-modal="true" aria-labelledby="xTitle" hidden>
+  <form class="xdlg__box" id="exportForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="xTitle">Exportar</h2><button class="iconbtn" type="button" id="xClose" aria-label="Fechar">×</button></div>
+    <label class="xdlg__row"><span>Nome do arquivo</span><input class="text xdlg__name" id="xName" type="text" maxlength="80"></label>
+    <div class="xdlg__row"><span>Trecho</span><div class="seg" data-x="range"><button class="chip" type="button" data-v="tudo">Tudo</button><button class="chip" type="button" data-v="io">Entrada → saída</button></div></div>
+    <div class="xdlg__row"><span>Conteúdo</span><div class="seg" data-x="what"><button class="chip" type="button" data-v="av">Vídeo e áudio</button><button class="chip" type="button" data-v="a">Só áudio</button></div></div>
+    <div class="xdlg__row" data-xvideo><span>Resolução</span><div class="seg" data-x="res"><button class="chip" type="button" data-v="0">Do projeto</button><button class="chip" type="button" data-v="720">720p</button><button class="chip" type="button" data-v="1080">1080p</button><button class="chip" type="button" data-v="1440">1440p</button><button class="chip" type="button" data-v="2160">4K</button></div></div>
+    <div class="xdlg__row" data-xvideo><span>Qualidade</span><div class="seg" data-x="quality"><button class="chip" type="button" data-v="alta">Alta</button><button class="chip" type="button" data-v="media">Média</button><button class="chip" type="button" data-v="leve">Leve</button></div></div>
+    <div class="xdlg__row" data-xvideo><span>Formato</span><div class="seg" data-x="container"><button class="chip" type="button" data-v="mp4">MP4</button><button class="chip" type="button" data-v="webm">WebM</button></div></div>
+    <p class="xdlg__sum" id="xSum"></p>
+    <div class="xdlg__acts"><button class="btn" type="button" id="xCancel">Cancelar</button><button class="btn btn--lime" type="submit">Exportar</button></div>
+  </form>
+</div>
+<div class="nle__busy" id="busy" hidden><div class="nle__busybox"><b id="busyTitle">Gravando o vídeo…</b><div class="notice__bar"><i id="busyFill"></i></div><span id="busyText"></span><button class="btn" type="button" id="busyCancel">Cancelar</button></div></div>
+<script type="module" src="src/nle/app.js"></script>
+</body>
+</html>

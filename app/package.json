@@ -1,0 +1,78 @@
+{
+  "name": "effects-dae",
+  "productName": "effects dae",
+  "version": "1.0.0",
+  "description": "Editor de imagens, vídeos e motion feito de efeitos.",
+  "author": "Bingzhan Studios",
+  "contributors": [
+    "Aurea Sub Studio (equipe)",
+    "Renato Sousa (dono)"
+  ],
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "node scripts/iniciar.js",
+    "dist": "node scripts/notas.js && electron-builder --win",
+    "dist:portatil": "node scripts/notas.js && electron-builder --win portable",
+    "publicar": "node scripts/publicar.js"
+  },
+  "atualizacoes": {
+    "url": "https://github.com/myangdae/effects-dae-atualizacoes/releases/latest/download",
+    "leia": "onde o app procura os patches: as Releases do repositório público myangdae/effects-dae-atualizacoes (npm run publicar). Ver app/README.md"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.bingzhanstudios.effects",
+    "productName": "effects dae",
+    "copyright": "© 2026 Bingzhan Studios · Aurea Sub Studio",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "web",
+        "to": "web"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": true,
+      "legalTrademarks": "effects dae é um software da Bingzhan Studios (equipe Aurea Sub Studio)"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "shortcutName": "effects dae",
+      "artifactName": "effects-dae-${version}-instalador.${ext}"
+    },
+    "portable": {
+      "artifactName": "effects-dae-${version}-portatil.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/myangdae/effects-dae-atualizacoes/releases/latest/download"
+      }
+    ],
+    "releaseInfo": {
+      "releaseNotesFile": "build/notas.md"
+    }
+  }
+}

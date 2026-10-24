@@ -1,0 +1,92 @@
+// audio.js — o som do effects vídeo: mixer e forma de onda.
+// Caminho do som (WebAudio):
+//   clipe (elemento de vídeo/áudio) → ganho do clipe (volume, fades) → canal da faixa (fader, EQ de 3 bandas,
+//   compressor, pan, mudo/solo, medidor) → master (fader, medidor L/R) → caixa de som e gravação da exportação.
+// Fader em dB (−60 a +12; −60 = desligado). O vídeo das faixas V também tem som: cada faixa tem o seu canal.
+export const DB_MIN = -60, DB_MAX = 12;
+export const dbToGain = (db) => (db <= DB_MIN ? 0 : Math.pow(10, db / 20));
+const toDb = (v) => (v > 1e-5 ? 20 * Math.log10(v) : -Infinity);
+
+export class Mixer {
+  constructor(actx) {
+    this.actx = actx; this.strips = new Map();
+    this.master = actx.createGain();
+    this.split = actx.createChannelSplitter(2);
+    this.mL = actx.createAnalyser(); this.mR = actx.createAnalyser();
+    for (const a of [this.mL, this.mR]) a.fftSize = 1024;
+    this.master.connect(this.split); this.split.connect(this.mL, 0); this.split.connect(this.mR, 1);
+    this.dest = actx.createMediaStreamDestination();
+    this.master.connect(actx.destination); this.master.connect(this.dest);
+    this.buf = new Float32Array(1024);
+  }
+  /* canal da faixa (criado na primeira vez) */
+  strip(id) {
+    let s = this.strips.get(id);
+    if (!s) {
+      const a = this.actx, input = a.createGain(), fader = a.createGain(), pan = a.createStereoPanner(), meter = a.createAnalyser();
+      /* EQ: graves (200 Hz), médios (1 kHz), agudos (5 kHz); compressor deixa a voz por igual */
+      const lo = a.createBiquadFilter(), mid = a.createBiquadFilter(), hi = a.createBiquadFilter(), comp = a.createDynamicsCompressor();
+      lo.type = 'lowshelf'; lo.frequency.value = 200; mid.type = 'peaking'; mid.frequency.value = 1000; mid.Q.value = 0.9; hi.type = 'highshelf'; hi.frequency.value = 5000;
+      meter.fftSize = 1024;
+      input.connect(fader).connect(lo).connect(mid).connect(hi).connect(comp).connect(pan).connect(meter); pan.connect(this.master);
+      s = { input, fader, lo, mid, hi, comp, pan, meter, hold: -Infinity, holdAt: 0 };
+      this.strips.set(id, s);
+    }
+    return s;
+  }
+  /* aplica faders, pan, mudo e solo do projeto */
+  apply(p) {
+    const solo = p.tracks.some((t) => t.solo);
+    for (const t of p.tracks) {
+      const s = this.strip(t.id), on = !t.muted && (!solo || t.solo);
+      s.fader.gain.setTargetAtTime(on ? dbToGain(t.gain ?? 0) : 0, this.actx.currentTime, 0.015);
+      s.pan.pan.setTargetAtTime((t.pan ?? 0) / 100, this.actx.currentTime, 0.015);
+      const eq = t.eq || {}, now = this.actx.currentTime;
+      s.lo.gain.setTargetAtTime(eq.lo || 0, now, 0.02); s.mid.gain.setTargetAtTime(eq.mid || 0, now, 0.02); s.hi.gain.setTargetAtTime(eq.hi || 0, now, 0.02);
+      /* compressor desligado = razão 1 (passa reto) */
+      s.comp.threshold.value = t.comp ? -24 : 0; s.comp.ratio.value = t.comp ? 4 : 1; s.comp.knee.value = t.comp ? 12 : 0;
+    }
+    this.master.gain.setTargetAtTime(dbToGain(p.master?.gain ?? 0), this.actx.currentTime, 0.015);
+  }
+  /* pico em dB de um analisador (para os medidores) */
+  peak(an) {
+    an.getFloatTimeDomainData(this.buf);
+    let m = 0; for (let i = 0; i < this.buf.length; i++) { const v = Math.abs(this.buf[i]); if (v > m) m = v; }
+    return toDb(m);
+  }
+  levels() {
+    const out = {};
+    for (const [id, s] of this.strips) out[id] = this.peak(s.meter);
+    out.L = this.peak(this.mL); out.R = this.peak(this.mR);
+    return out;
+  }
+}
+
+/* forma de onda: 100 picos por segundo (0–255), lidos do áudio decodificado. Arquivo grande demais: sem onda */
+export const PEAKS_PER_SEC = 100;
+export async function peaksOf(blob, actx) {
+  if (blob.size > 300e6) return null;
+  try {
+    const buf = await actx.decodeAudioData(await blob.arrayBuffer());
+    const n = Math.max(1, Math.ceil(buf.duration * PEAKS_PER_SEC)), step = buf.sampleRate / PEAKS_PER_SEC, out = new Uint8Array(n);
+    const chans = Array.from({ length: buf.numberOfChannels }, (_, i) => buf.getChannelData(i));
+    for (let i = 0; i < n; i++) {
+      let m = 0; const a = Math.floor(i * step), b = Math.min(chans[0].length, Math.floor((i + 1) * step));
+      for (const ch of chans) for (let k = a; k < b; k += 4) { const v = Math.abs(ch[k]); if (v > m) m = v; }
+      out[i] = Math.min(255, Math.round(Math.sqrt(m) * 255));   /* raiz: o baixo fica visível */
+    }
+    return out;
+  } catch (e) { return null; }   /* vídeo sem som, ou formato que o decodificador não lê */
+}
+/* desenha a onda do trecho [from, to] da mídia num canvas de w × h */
+export function drawWave(cv, peaks, from, to, color) {
+  const x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  x.clearRect(0, 0, w, h); x.fillStyle = color;
+  const per = (to - from) * PEAKS_PER_SEC / w;
+  for (let px = 0; px < w; px++) {
+    const a = Math.floor(from * PEAKS_PER_SEC + px * per), b = Math.max(a + 1, Math.floor(from * PEAKS_PER_SEC + (px + 1) * per));
+    let m = 0; for (let i = a; i < b && i < peaks.length; i++) if (peaks[i] > m) m = peaks[i];
+    const bh = Math.max(1, m / 255 * h * 0.92);
+    x.fillRect(px, (h - bh) / 2, 1, bh);
+  }
+}

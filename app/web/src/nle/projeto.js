@@ -1,0 +1,249 @@
+// projeto.js — o modelo do editor de vídeo (effects vídeo): faixas, clipes e as operações de montagem.
+// Funções puras (sem DOM), no estilo dos editores não lineares (DaVinci, Premiere):
+//   · faixas de vídeo (V2 em cima de V1; dá para criar mais) e de áudio (A1, A2…); a de cima cobre a de baixo.
+//     Cada faixa tem o seu canal no mixer: fader (dB), pan, mudo, solo; as de vídeo também escondem a imagem;
+//   · clipe = um pedaço de uma mídia: começa em `start` na linha do tempo e toca de `in` a `out` da mídia,
+//     em `speed`; duração na linha do tempo = (out − in) / speed;
+//   · numa faixa, os clipes não se sobrepõem: ao soltar em cima de outro, o clipe vai para o primeiro vão livre;
+//   · ímã: soltar perto (8 px) de uma borda de clipe, do cursor ou do zero gruda nela.
+//   · clipes sem mídia: título (texto) e gerador (cor sólida ou degradê) — kind 'title' e 'solid';
+//   · quadros-chave: c.kf[prop] = [{ t (segundos dentro do clipe), v }], com curva suave entre eles;
+//   · marcadores (p.markers) e entrada/saída (p.range) na régua, como no DaVinci.
+// Tempo sempre em segundos; a grade de quadros vem de `fps`.
+
+export const FORMATS = {
+  '16:9': { w: 1920, h: 1080, name: '16:9 · 1920 × 1080' },
+  '9:16': { w: 1080, h: 1920, name: '9:16 · vertical (reels, tiktok)' },
+  '1:1': { w: 1080, h: 1080, name: '1:1 · quadrado' },
+  '4:5': { w: 1080, h: 1350, name: '4:5 · feed' },
+};
+export const IMAGE_SECONDS = 5;   /* foto entra com 5 s */
+
+const track = (id, kind) => ({ id, kind, name: '', muted: false, solo: false, hidden: false, locked: false, gain: 0, pan: 0, eq: { lo: 0, mid: 0, hi: 0 }, comp: false });
+export function newProject({ id = crypto.randomUUID(), name = 'projeto sem nome', format = '16:9' } = {}) {
+  const f = FORMATS[format] || FORMATS['16:9'];
+  return {
+    id, name, format, w: f.w, h: f.h, fps: 30, nextId: 1,
+    tracks: [track('V2', 'video'), track('V1', 'video'), track('A1', 'audio'), track('A2', 'audio')],
+    master: { gain: 0 }, pool: [], clips: [], markers: [], range: null,
+  };
+}
+/* projeto salvo numa versão anterior: completa o que falta */
+export function migrate(p) {
+  p.tracks = p.tracks.map((t) => ({ ...track(t.id, t.kind), ...t }));
+  p.master ??= { gain: 0 }; p.pool ??= []; p.markers ??= []; p.range ??= null;
+  for (const t of p.tracks) { t.eq = { lo: 0, mid: 0, hi: 0, ...t.eq }; }
+  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; }
+  return p;
+}
+/* faixa nova: vídeo vai para o topo (V3, V4…), áudio para o fim (A3…) */
+export function addTrack(p, kind) {
+  const pre = kind === 'video' ? 'V' : 'A';
+  const n = Math.max(0, ...p.tracks.filter((t) => t.kind === kind).map((t) => +t.id.slice(1))) + 1, t = track(`${pre}${n}`, kind);
+  if (kind === 'video') p.tracks.unshift(t); else p.tracks.push(t);
+  return t;
+}
+/* só sai faixa vazia, e sempre fica pelo menos uma de cada tipo */
+export const canRemoveTrack = (p, id) => { const t = trackOf(p, id); return !!t && !p.clips.some((c) => c.track === id) && p.tracks.filter((o) => o.kind === t.kind).length > 1; };
+export function removeTrack(p, id) { if (canRemoveTrack(p, id)) p.tracks = p.tracks.filter((t) => t.id !== id); }
+
+export const clipDur = (c) => (c.out - c.in) / c.speed;
+export const clipEnd = (c) => c.start + clipDur(c);
+export const projectDur = (p) => p.clips.reduce((m, c) => Math.max(m, clipEnd(c)), 0);
+export const trackOf = (p, id) => p.tracks.find((t) => t.id === id);
+export const onTrack = (p, track, ignore) => p.clips.filter((c) => c.track === track && c.id !== ignore).sort((a, b) => a.start - b.start);
+/* clipe que está tocando na faixa no tempo t */
+export const clipAt = (p, track, t) => onTrack(p, track).find((c) => t >= c.start && t < clipEnd(c));
+/* o clipe logo antes de c na mesma faixa, colado nele (para a transição) */
+export const prevTouching = (p, c) => onTrack(p, c.track, c.id).find((o) => Math.abs(clipEnd(o) - c.start) < 1e-3);
+export const snapFrame = (p, t) => Math.max(0, Math.round(t * p.fps) / p.fps);
+
+/* faixa que aceita a mídia: vídeo e foto em faixa de vídeo, áudio em faixa de áudio */
+export const fits = (p, track, media) => trackOf(p, track)?.kind === (media.kind === 'audio' ? 'audio' : 'video');
+
+/* primeiro início livre a partir de `start` para um clipe de duração `dur` na faixa */
+export function freeStart(p, track, start, dur, ignore) {
+  let s = Math.max(0, start);
+  for (let guard = 0; guard < 200; guard++) {
+    const hit = onTrack(p, track, ignore).find((c) => s < clipEnd(c) - 1e-4 && s + dur > c.start + 1e-4);
+    if (!hit) return s;
+    s = clipEnd(hit);
+  }
+  return s;
+}
+
+/* novo clipe de uma mídia (duração inteira; foto: 5 s) */
+export function addClip(p, media, track, start) {
+  const dur = media.kind === 'image' ? IMAGE_SECONDS : media.duration;
+  const c = {
+    id: `c${p.nextId++}`, media: media.id, kind: media.kind, name: media.name, track,
+    start: 0, in: 0, out: dur, speed: 1,
+    vol: 1, opacity: 1, scale: 1, x: 0, y: 0, rot: 0,
+    color: { b: 0, c: 0, s: 0, h: 0 },
+    fit: 'encaixar', move: 'nenhum', kf: {},   /* encaixe no quadro, movimento de foto (render.js), quadros-chave */
+    fx: null, post: { bloom: 0, grain: 0, chroma: 0, vig: 0 },
+    trans: { in: 'nenhuma', inDur: 0.5, fadeOut: 0 },
+  };
+  c.start = freeStart(p, track, snapFrame(p, start), clipDur(c));
+  p.clips.push(c);
+  return c;
+}
+
+/* título e gerador: clipes sem mídia, 5 s, numa faixa de vídeo */
+export const TITLE = { text: 'seu título aqui', font: 'Inter', weight: 700, size: 9, color: '#ffffff', align: 'center', box: false, boxColor: '#0b0b0c', stroke: 0, strokeColor: '#000000', anim: 'fade' };
+export const SOLID = { color: '#8b5cf6', color2: '#c6ff00', grad: false, angle: 90 };
+export function addGenerated(p, kind, track, start, opts = {}) {
+  const c = addClip(p, { id: null, kind: 'image', name: '', duration: IMAGE_SECONDS }, track, start);
+  c.kind = kind; c.media = null;
+  if (kind === 'title') { c.title = { ...TITLE, ...opts }; c.name = c.title.text; }
+  else { c.solid = { ...SOLID, ...opts }; c.name = c.solid.grad ? 'degradê' : 'cor sólida'; }
+  return c;
+}
+export const isVisual = (c) => c.kind !== 'audio';
+export const hasMedia = (c) => c.kind === 'video' || c.kind === 'image' || c.kind === 'audio';
+/* foto, título e gerador: duração livre */
+export const free = (c) => c.kind === 'image' || c.kind === 'title' || c.kind === 'solid';
+
+/* ---------- quadros-chave ---------- */
+export const KF_PROPS = ['scale', 'x', 'y', 'rot', 'opacity', 'vol'];
+const ease = (u) => u * u * (3 - 2 * u);   /* suave na chegada e na saída */
+/* valor da propriedade no tempo tc (segundos dentro do clipe) */
+export function valAt(c, prop, tc) {
+  const ks = c.kf?.[prop];
+  if (!ks || !ks.length) return c[prop];
+  if (tc <= ks[0].t) return ks[0].v;
+  for (let i = 1; i < ks.length; i++) if (tc <= ks[i].t) { const a = ks[i - 1], b = ks[i]; return a.v + (b.v - a.v) * ease((tc - a.t) / Math.max(1e-6, b.t - a.t)); }
+  return ks.at(-1).v;
+}
+/* cópia do clipe com os valores do tempo t (para desenhar) */
+export function at(c, t) {
+  if (!c.kf || !Object.keys(c.kf).length) return c;
+  const o = { ...c }, tc = t - c.start;
+  for (const k of KF_PROPS) if (c.kf[k]?.length) o[k] = valAt(c, k, tc);
+  return o;
+}
+const near = (a, b, fps) => Math.abs(a - b) < 0.5 / fps;
+export const keyAt = (p, c, prop, tc) => c.kf?.[prop]?.find((k) => near(k.t, tc, p.fps)) || null;
+/* põe (ou atualiza) um quadro-chave no tempo tc */
+export function setKey(p, c, prop, tc, v) {
+  c.kf ??= {}; const ks = (c.kf[prop] ??= []);
+  const k = ks.find((x) => near(x.t, tc, p.fps));
+  if (k) k.v = v; else { ks.push({ t: Math.round(tc * p.fps) / p.fps, v }); ks.sort((a, b) => a.t - b.t); }
+}
+export function delKey(p, c, prop, tc) {
+  const ks = c.kf?.[prop]; if (!ks) return;
+  c.kf[prop] = ks.filter((x) => !near(x.t, tc, p.fps));
+  if (!c.kf[prop].length) delete c.kf[prop];
+}
+/* todos os tempos com quadro-chave (na linha do tempo, absolutos) */
+export const keyTimes = (c) => [...new Set(Object.values(c.kf || {}).flat().map((k) => k.t))].map((t) => c.start + t);
+
+/* ---------- marcadores, entrada e saída ---------- */
+export const MARK_COLORS = ['#4fa3ff', '#c6ff00', '#ff6b5e', '#e8c547', '#8b5cf6', '#3fd17a'];
+export function toggleMarker(p, t) {
+  const m = p.markers.find((x) => near(x.t, t, p.fps));
+  if (m) p.markers = p.markers.filter((x) => x !== m);
+  else { p.markers.push({ t: snapFrame(p, t), color: MARK_COLORS[0], name: '' }); p.markers.sort((a, b) => a.t - b.t); }
+}
+export const nextMarker = (p, t, dir) => (dir > 0 ? p.markers.find((m) => m.t > t + 1e-4) : [...p.markers].reverse().find((m) => m.t < t - 1e-4)) || null;
+export function setIn(p, t) { const out = p.range?.out ?? projectDur(p); p.range = { in: snapFrame(p, Math.min(t, out - 1 / p.fps)), out: Math.max(out, t + 1 / p.fps) }; }
+export function setOut(p, t) { const i = p.range?.in ?? 0; p.range = { in: Math.min(i, t - 1 / p.fps), out: snapFrame(p, Math.max(t, i + 1 / p.fps)) }; }
+
+/* ---------- modo inserir (ripple): abrir espaço empurrando os clipes da faixa ---------- */
+export function pushFrom(p, track, t, d, ignore) {
+  for (const c of p.clips) if (c.track === track && c.id !== ignore && c.start >= t - 1e-4) c.start += d;
+}
+
+/* cortar (lâmina) no tempo t: o clipe vira dois, cada um com a sua parte da mídia */
+export function split(p, c, t) {
+  if (t <= c.start + 1 / p.fps || t >= clipEnd(c) - 1 / p.fps) return null;
+  const mt = c.in + (t - c.start) * c.speed;
+  const b = structuredClone(c);
+  b.id = `c${p.nextId++}`; b.start = t; b.in = mt; b.trans = { ...c.trans, in: 'nenhuma' };
+  const d = t - c.start;   /* os quadros-chave seguem no lugar certo da segunda parte */
+  b.kf = Object.fromEntries(Object.entries(c.kf || {}).map(([k, ks]) => [k, ks.map((x) => ({ t: x.t - d, v: x.v }))]));
+  delete b.detached; delete b.link;
+  c.out = mt; c.trans = { ...c.trans, fadeOut: 0 };
+  p.clips.push(b);
+  return b;
+}
+
+/* excluir; ripple: os clipes depois dele na mesma faixa andam para trás e fecham o buraco */
+export function remove(p, c, ripple = false) {
+  const d = clipDur(c), end = clipEnd(c);
+  p.clips = p.clips.filter((o) => o.id !== c.id);
+  if (ripple) for (const o of p.clips) if (o.track === c.track && o.start >= end - 1e-4) o.start = Math.max(0, o.start - d);
+}
+
+/* aparar: mexe na ponta esquerda (start e in juntos) ou na direita (out), dentro da mídia e sem invadir vizinhos */
+export function trimLeft(p, c, t, mediaDur) {
+  const minLen = 1 / p.fps, prev = onTrack(p, c.track, c.id).filter((o) => clipEnd(o) <= c.start + 1e-4).pop();
+  const lo = Math.max(prev ? clipEnd(prev) : 0, free(c) ? 0 : c.start - c.in / c.speed), hi = clipEnd(c) - minLen;
+  const s = Math.min(hi, Math.max(lo, t)), ds = s - c.start;
+  c.in += ds * c.speed; c.start = s;
+  for (const ks of Object.values(c.kf || {})) for (const k of ks) k.t -= ds;   /* quadros-chave ficam no mesmo ponto da imagem */
+}
+export function trimRight(p, c, t, mediaDur) {
+  const minLen = 1 / p.fps, next = onTrack(p, c.track, c.id).find((o) => o.start >= clipEnd(c) - 1e-4);
+  const maxOut = free(c) ? Infinity : mediaDur;
+  const hi = Math.min(next ? next.start : Infinity, c.start + (maxOut - c.in) / c.speed), lo = c.start + minLen;
+  c.out = c.in + (Math.min(hi, Math.max(lo, t)) - c.start) * c.speed;
+}
+
+/* duração de uma foto (a foto não tem fim: vale qualquer duração, sem invadir o vizinho) */
+export function setImageDur(p, c, d) {   /* vale para título e gerador também */
+  const next = onTrack(p, c.track, c.id).find((o) => o.start >= c.start + 1e-4);
+  const max = next ? next.start - c.start : Infinity;
+  c.out = c.in + Math.max(1 / p.fps, Math.min(max, d)) * c.speed;
+}
+/* separar o áudio: o som do vídeo vira um clipe de áudio na faixa de áudio livre, colado embaixo; o vídeo fica mudo */
+export function detachAudio(p, c) {
+  if (c.kind !== 'video' || c.detached) return null;
+  const dur = clipDur(c);
+  let tr = p.tracks.find((t) => t.kind === 'audio' && freeStart(p, t.id, c.start, dur) === c.start);
+  if (!tr) tr = addTrack(p, 'audio');
+  const a = structuredClone(c);
+  Object.assign(a, { id: `c${p.nextId++}`, kind: 'audio', track: tr.id, fx: null, link: c.id });
+  c.detached = a.id; c.vol = 0;
+  p.clips.push(a);
+  return a;
+}
+
+/* velocidade: a duração na linha do tempo muda junto (o início fica) */
+export function setSpeed(p, c, speed) {
+  c.speed = Math.max(0.25, Math.min(4, speed));
+  const next = onTrack(p, c.track, c.id).find((o) => o.start >= c.start + 1e-4);
+  if (next && clipEnd(c) > next.start) c.out = c.in + (next.start - c.start) * c.speed;   /* não invade o vizinho */
+}
+
+/* ímã: devolve t grudado na borda mais perto (até `tol` segundos), ou t */
+export function snap(p, t, tol, { playhead = null, ignore = null } = {}) {
+  const marks = [0];
+  if (playhead != null) marks.push(playhead);
+  for (const c of p.clips) if (c.id !== ignore) marks.push(c.start, clipEnd(c));
+  let best = t, bd = tol;
+  for (const m of marks) { const d = Math.abs(m - t); if (d < bd) { bd = d; best = m; } }
+  return best;
+}
+
+/* histórico de montagem: fotos do projeto (JSON), até 100 passos */
+export class History {
+  constructor() { this.list = []; this.i = -1; }
+  push(p) {
+    const snap = JSON.stringify(p);
+    if (snap === this.list[this.i]) return;
+    this.list = this.list.slice(0, this.i + 1); this.list.push(snap);
+    if (this.list.length > 100) this.list.shift();
+    this.i = this.list.length - 1;
+  }
+  undo() { if (this.i <= 0) return null; this.i--; return JSON.parse(this.list[this.i]); }
+  redo() { if (this.i >= this.list.length - 1) return null; this.i++; return JSON.parse(this.list[this.i]); }
+  get canUndo() { return this.i > 0; }
+  get canRedo() { return this.i < this.list.length - 1; }
+}
+
+/* timecode HH:MM:SS:QQ (quadros) */
+export function timecode(t, fps) {
+  const f = Math.max(0, Math.round(t * fps)), p = (n) => String(n).padStart(2, '0');
+  return `${p(Math.floor(f / (fps * 3600)))}:${p(Math.floor(f / (fps * 60)) % 60)}:${p(Math.floor(f / fps) % 60)}:${p(f % fps)}`;
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Trava do projeto: nenhum commit leva coautoria ou assinatura de IA na mensagem.
+# Ativa com: git config core.hooksPath .githooks
+if grep -Eiq 'co-authored-by:.*(claude|anthropic)|noreply@anthropic\.com|generated (with|by) .*claude' "$1"; then
+  echo "commit recusado: a mensagem tem coautoria/assinatura do Claude. Tire essa linha e tente de novo." >&2
+  exit 1
+fi

@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+dist/
+build/
+.next/
+.vercel/
+
+# ícone e recursos do app de computador (app/README.md)
+!app/build/

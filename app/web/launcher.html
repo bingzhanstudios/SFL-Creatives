@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title>effects dae</title>
+<link rel="stylesheet" href="src/fonts.css">
+<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="src/launcher.css">
+<link rel="stylesheet" href="src/menu.css">
+</head>
+<body class="hub">
+<header class="hub__top">
+  <div class="brand">
+    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+    <span class="brand__pill">effects</span>
+  </div>
+  <p class="crumb"><span>Início</span></p>
+  <button class="hub__upd" type="button" id="updBtn" aria-live="polite"><span class="hub__dot" id="updDot"></span><span id="updLabel">Procurando…</span><span class="hub__updact" id="updAct" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>Atualizar</span></button>
+</header>
+
+<main class="hub__main">
+  <h1 class="hub__title">O que vamos criar hoje?</h1>
+  <p class="hub__sub">Três softwares, o mesmo motor de efeitos e packs de presets prontos · grátis</p>
+
+  <div class="apps" role="list">
+    <article class="appcard" role="listitem">
+      <canvas class="appcard__art" data-art="imagem" aria-hidden="true"></canvas>
+      <div class="appcard__body">
+        <p class="appcard__kind">Foto e texto</p>
+        <h2>effects imagem</h2>
+        <p class="appcard__desc">Retícula, threshold, bitmap, neon, glifos e mais; exporta PNG e SVG na medida certa para impressão</p>
+        <p class="appcard__tags"><span>10 efeitos</span><span>SVG</span><span>CMYK</span></p>
+      </div>
+      <button class="btn btn--lime appcard__open" type="button" data-app="imagem">Abrir <kbd>1</kbd></button>
+    </article>
+    <article class="appcard" role="listitem">
+      <canvas class="appcard__art" data-art="video" aria-hidden="true"></canvas>
+      <div class="appcard__body">
+        <p class="appcard__kind">Vídeo</p>
+        <h2>effects vídeo</h2>
+        <p class="appcard__desc">Linha do tempo de verdade: corte, apare, monte faixas de vídeo, foto e áudio, com os efeitos e os looks do pack em cada clipe; grava MP4 com som</p>
+        <p class="appcard__tags"><span>Linha do tempo</span><span>7 efeitos · 23 looks</span></p>
+      </div>
+      <button class="btn btn--lime appcard__open" type="button" data-app="video">Abrir <kbd>2</kbd></button>
+    </article>
+    <article class="appcard" role="listitem">
+      <canvas class="appcard__art" data-art="motion" aria-hidden="true"></canvas>
+      <div class="appcard__body">
+        <p class="appcard__kind">Animação</p>
+        <h2>effects motion</h2>
+        <p class="appcard__desc">Marque o início e o fim e o efeito anima sozinho; linha do tempo, curvas e exportação em vídeo</p>
+        <p class="appcard__tags"><span>Quadros-chave</span><span>24 · 30 · 60 q/s</span></p>
+      </div>
+      <button class="btn btn--lime appcard__open" type="button" data-app="motion">Abrir <kbd>3</kbd></button>
+    </article>
+  </div>
+
+  <section class="hub__news">
+    <div class="hub__newshead"><h3>Novidades da <span id="newsVer"></span></h3><button class="link" type="button" id="updCheck">Procurar atualização</button></div>
+    <ul id="newsList"></ul>
+  </section>
+</main>
+
+<footer class="hub__foot">effects dae <span id="ver"></span> · <b>Bingzhan Studios</b> · equipe Aurea Sub Studio · softwares para melhorar as edições e criar features para dentro dos games da Bingzhan</footer>
+<script type="module" src="src/launcher.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+// main.js — o app de computador (Electron). Ao abrir: a tela de abertura (splash.html), depois o launcher
+// (launcher.html), de onde se abrem os três softwares: effects imagem, effects vídeo e effects motion. Cada um é
+// o editor numa janela própria (index.html?app=… para imagem e motion; video.html, a linha do tempo, para o vídeo); dá para ter os três abertos. Fechando
+// todos, o launcher volta; fechando o launcher, o app sai.
+// Os arquivos vêm de um protocolo próprio, app://effects/…, e não de file://: módulos ES (o editor é feito
+// deles) não carregam de file://, e assim o localStorage também fica num endereço fixo.
+//   · no desenvolvimento (npm start), lê de app/web;  · no .exe, o electron-builder copia app/web para resources/web.
+// Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
+// Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
+// Software da Bingzhan Studios, feito pela equipe Aurea Sub Studio: softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan.
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification } = require('electron');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const pkg = require('./package.json');
+
+const WEB = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, 'web');
+/* endereço das atualizações: variável de ambiente (para testes) ou package.json → atualizacoes.url; vazio = desligado */
+const FEED = (process.env.EFFECTS_UPDATE_URL || pkg.atualizacoes?.url || '').replace(/\/+$/, '');
+/* a versão portátil não se instala sozinha: avisa e manda para o download */
+const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
+const ICON = path.join(__dirname, 'build', 'icon.png');
+const APPS = { imagem: 'effects imagem', video: 'effects vídeo', motion: 'effects motion' };
+
+/* app:// se comporta como https (módulos, localStorage, fetch) */
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
+
+/* perfil separado (testes): outra pasta de dados, sem disputar a trava nem os projetos do app de verdade */
+if (process.env.EFFECTS_PERFIL) app.setPath('userData', process.env.EFFECTS_PERFIL);
+
+/* configurações que valem antes de abrir janela (as outras ficam nas páginas, web/src/config.js) */
+const CONFIG = () => path.join(app.getPath('userData'), 'config.json');
+let conf = { start: 'launcher', splash: true, updates: { auto: true } };
+try { conf = { ...conf, ...JSON.parse(require('node:fs').readFileSync(CONFIG(), 'utf8')) }; } catch (e) { /* primeira vez: padrão */ }
+ipcMain.on('config:save', (_e, c) => { conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); });
+ipcMain.on('app:quit', () => app.quit());
+
+/* um só effects dae aberto: abrir de novo traz o launcher para a frente */
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => { if (launcher) { launcher.show(); launcher.focus(); } });
+
+const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') };
+/* janela sem moldura nativa: o topo da página é a barra de título; minimizar, maximizar e fechar na cor do app */
+function frameless(opts) {
+  const w = new BrowserWindow({
+    backgroundColor: '#0b0b0c', show: false, icon: ICON,
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0b0c', symbolColor: '#8e8e93', height: 56 },
+    webPreferences: prefs, ...opts,
+  });
+  w.setMenuBarVisibility(false);   /* nada de barra de menu nativa (os atalhos do menu continuam valendo) */
+  /* links para fora do app: no navegador do sistema */
+  w.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); shell.openExternal(url); } });
+  return w;
+}
+
+/* ---------- tela de abertura: banner pequeno sem moldura, enquanto o launcher carrega ---------- */
+let splash = null;
+function createSplash() {
+  splash = new BrowserWindow({
+    width: 600, height: 340, frame: false, resizable: false, movable: false, transparent: true, hasShadow: false,
+    alwaysOnTop: true, skipTaskbar: true, show: false, icon: ICON, webPreferences: prefs,
+  });
+  splash.loadURL('app://effects/splash.html');
+  splash.once('ready-to-show', () => splash?.show());
+  splash.on('closed', () => { splash = null; });
+}
+
+/* ---------- launcher: escolher o software ---------- */
+let launcher = null;
+function createLauncher() {
+  launcher = frameless({ width: 1080, height: 700, minWidth: 900, minHeight: 600, title: 'effects dae' });
+  launcher.loadURL('app://effects/launcher.html');
+  const shown = Date.now();
+  launcher.once('ready-to-show', () => {
+    /* a abertura fica pelo menos 1,6 s, para não piscar; nas configurações dá para abrir direto num software */
+    setTimeout(() => {
+      if (APPS[conf.start]) openEditor(conf.start); else { launcher?.show(); splash?.close(); }
+    }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
+  });
+  launcher.on('closed', () => { launcher = null; app.quit(); });
+}
+
+/* ---------- os softwares: o editor travado num modo ---------- */
+const editors = new Set();
+function openEditor(kind) {
+  if (!APPS[kind]) return;
+  const open = [...editors].find((w) => w.kind === kind);
+  if (open) { open.show(); open.focus(); launcher?.hide(); return; }   /* já aberto: traz para a frente */
+  const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind] });
+  w.kind = kind;
+  w.loadURL(kind === 'video' ? 'app://effects/video.html' : `app://effects/index.html?app=${kind}`);   /* o vídeo é o editor de linha do tempo */
+  w.once('ready-to-show', () => { w.show(); launcher?.hide(); splash?.close(); });
+  w.on('closed', () => { editors.delete(w); if (!editors.size && launcher) { launcher.show(); launcher.focus(); } });
+  editors.add(w);
+}
+ipcMain.on('open:app', (_e, kind) => openEditor(kind));
+ipcMain.on('show:launcher', () => { if (launcher) { launcher.show(); launcher.focus(); } });
+
+/* chama uma função do editor (window.effects) na janela da frente */
+const page = (code) => (BrowserWindow.getFocusedWindow() || [...editors][0])?.webContents.executeJavaScript(`window.${code}`).catch(() => {});
+/* manda um aviso de atualização para todas as janelas; com o app em segundo plano, também vira notificação do Windows.
+   O último aviso fica guardado: a janela que abrir depois pergunta (update:state) */
+let lastUpd = null;
+function tell(type, data = {}, native = null) {
+  const msg = { type, ...data };
+  if (type !== 'checking') lastUpd = msg;
+  for (const w of BrowserWindow.getAllWindows()) if (w !== splash) w.webContents.send('update', msg);
+  if (native && Notification.isSupported() && !BrowserWindow.getFocusedWindow()) {
+    const n = new Notification({ title: native.title, body: native.body, icon: ICON });
+    n.on('click', () => { const w = [...editors][0] || launcher; w?.show(); w?.focus(); });
+    n.show();
+  }
+}
+
+/* ---------- patches ---------- */
+const newer = (a, b) => {   /* a > b, em versões x.y.z */
+  const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0); }
+  return false;
+};
+let updater = null, asked = false;   /* asked: a busca foi pedida pela pessoa (aí "está em dia" também aparece) */
+/* notas da versão nova (o latest.yml leva as de web/src/patches.js) */
+const notesOf = (i) => (typeof i.releaseNotes === 'string' ? i.releaseNotes : Array.isArray(i.releaseNotes) ? i.releaseNotes.map((n) => n.note).join('\n') : '');
+async function checkPortable() {   /* lê o latest.yml do servidor e, se houver versão nova, manda o link */
+  try {
+    const yml = await (await net.fetch(`${FEED}/latest.yml`)).text();
+    const version = (yml.match(/^version:\s*(.+)$/m) || [])[1]?.trim(), file = (yml.match(/^path:\s*(.+)$/m) || [])[1]?.trim();
+    if (version && newer(version, app.getVersion())) {
+      tell('manual', { version, url: `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova do effects dae' });
+    } else tell('current', { version: app.getVersion(), quiet: !asked });
+  } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
+  asked = false;
+}
+function setupUpdates() {
+  if (!FEED) return;
+  if (PORTABLE || !app.isPackaged) {   /* portátil (ou rodando do código): só avisa */
+    const auto = () => { if (conf.updates?.auto !== false) checkPortable(); };
+    setTimeout(auto, 4000); setInterval(auto, 6 * 3600e3);
+    return;
+  }
+  ({ autoUpdater: updater } = require('electron-updater'));
+  updater.setFeedURL({ provider: 'generic', url: FEED });
+  updater.autoDownload = true; updater.autoInstallOnAppQuit = true;   /* se a pessoa não reiniciar, instala ao fechar */
+  updater.on('checking-for-update', () => tell('checking'));
+  updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
+  updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
+  updater.on('download-progress', (p) => tell('progress', { percent: Math.round(p.percent) }));
+  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie o effects dae para atualizar' }));
+  updater.on('error', (e) => { tell('error', { message: 'não deu para buscar a atualização', quiet: !asked }); asked = false; console.warn('atualização:', e.message); });
+  /* procurar sozinho pode ser desligado nas configurações (o "procurar agora" continua) */
+  const auto = () => { if (conf.updates?.auto !== false) updater.checkForUpdates().catch(() => {}); };
+  setTimeout(auto, 4000); setInterval(auto, 6 * 3600e3);
+}
+function checkNow() {
+  asked = true;
+  if (!FEED) { tell('off'); asked = false; return; }
+  tell('checking');
+  if (updater) updater.checkForUpdates().catch(() => {}); else checkPortable();
+}
+ipcMain.handle('app:info', () => ({ version: app.getVersion(), updates: !!FEED, portable: PORTABLE }));
+ipcMain.handle('update:state', () => lastUpd);
+/* instala em silêncio (sem assistente) e abre o app de novo: para quem usa, é só reiniciar */
+ipcMain.on('update:install', () => updater?.quitAndInstall(true, true));
+ipcMain.on('update:check', checkNow);
+ipcMain.on('open:external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+
+app.whenReady().then(() => {
+  /* serve os arquivos do editor, sem deixar sair da pasta web */
+  protocol.handle('app', (req) => {
+    const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '') || 'index.html';
+    const file = path.normalize(path.join(WEB, rel));
+    if (!file.startsWith(WEB)) return new Response('fora da pasta', { status: 403 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+  /* menu invisível: só atalhos (a barra de menu nativa nunca aparece) */
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    { label: 'arquivo', submenu: [{ label: 'início', accelerator: 'CmdOrCtrl+Shift+H', click: () => { launcher?.show(); launcher?.focus(); } }, { role: 'quit', label: 'sair' }] },
+    /* desfazer/refazer: o histórico de ajustes do editor (o atalho fica com a página, para os campos de texto
+       seguirem com o desfazer deles) */
+    { label: 'editar', submenu: [
+      { label: 'desfazer', accelerator: 'CmdOrCtrl+Z', registerAccelerator: false, click: () => page('effects.undo()') },
+      { label: 'refazer', accelerator: 'CmdOrCtrl+Shift+Z', registerAccelerator: false, click: () => page('effects.redo()') },
+      { type: 'separator' }, { role: 'cut', label: 'recortar' }, { role: 'copy', label: 'copiar' }, { role: 'paste', label: 'colar' }] },
+    { label: 'janela', submenu: [
+      { label: 'painel à direita', click: () => page("effects.arrange('direita')") },
+      { label: 'painel à esquerda', click: () => page("effects.arrange('esquerda')") },
+      { label: 'janelas soltas', click: () => page("effects.arrange('solto')") }] },
+    { label: 'ver', submenu: [{ role: 'togglefullscreen', label: 'tela cheia' }, { role: 'resetZoom', label: 'tamanho normal' }, { role: 'zoomIn', label: 'aumentar' }, { role: 'zoomOut', label: 'diminuir' }, ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'reload', label: 'recarregar' }, { role: 'toggleDevTools', label: 'ferramentas' }])] },
+    { label: 'ajuda', submenu: [
+      { label: 'novidades', click: () => page('effects.patches()') },
+      { label: 'procurar atualização', click: checkNow },
+      { label: 'atalhos', accelerator: 'F1', click: () => page('effects.keys()') }] },
+  ]));
+  if (conf.splash !== false) createSplash();
+  createLauncher();
+  setupUpdates();
+  app.on('activate', () => { if (!launcher) createLauncher(); });
+});
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

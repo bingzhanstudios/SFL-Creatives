@@ -1,0 +1,112 @@
+// config.js — as configurações do effects dae, iguais para o launcher e os três softwares.
+// Ficam no localStorage do app (app://effects, o mesmo para todas as janelas): mudar numa janela vale nas
+// outras na hora (evento storage). O que o processo principal precisa antes de abrir janela (tela de abertura,
+// software do início, buscar atualização) vai também para ele, num config.json (preload → config:save).
+// Atalhos: cada ação tem uma ou mais combinações ('Ctrl+Z', 'Shift+Delete', 'Space'); o que a pessoa muda
+// fica em keys[software][ação] e passa por cima do padrão.
+const KEY = 'effects-dae:config';
+
+export const DEFAULTS = {
+  lang: 'pt',                 /* pt · en · es */
+  zoom: 100,                  /* tamanho da interface, % */
+  motion: 'normal',           /* normal · reduzido (menos animação) */
+  start: 'launcher',          /* o que abre com o app: launcher · imagem · video · motion */
+  splash: true,               /* tela de abertura */
+  updates: { auto: true },    /* procurar atualização sozinho */
+  video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4' },
+  image: { remember: true },  /* lembrar os últimos ajustes ao abrir */
+  keys: {},
+};
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+/* junta o salvo com o padrão (chave nova que surgir numa versão nova já vem com o valor padrão) */
+function merge(base, over) {
+  const out = clone(base);
+  for (const [k, v] of Object.entries(over || {})) out[k] = v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' ? merge(base[k], v) : v;
+  return out;
+}
+export function load() {
+  try { return merge(DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return clone(DEFAULTS); }
+}
+let cfg = load();
+const subs = new Set();
+export const get = () => cfg;
+export function set(path, value) {
+  const parts = path.split('.'); let o = cfg;
+  for (const k of parts.slice(0, -1)) o = o[k] ??= {};
+  o[parts.at(-1)] = value;
+  persist();
+}
+export function reset(section) {
+  if (!section) cfg = clone(DEFAULTS);
+  else cfg[section] = clone(DEFAULTS[section]);
+  persist();
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* sem armazenamento: vale só nesta janela */ }
+  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang });
+  for (const fn of subs) fn(cfg);
+}
+export const onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };
+/* outra janela mudou: lê de novo */
+addEventListener('storage', (e) => { if (e.key === KEY) { cfg = load(); for (const fn of subs) fn(cfg); } });
+
+/* tamanho da interface e animações valem em qualquer página */
+export function applyLook(c = cfg) {
+  window.effectsApp?.setZoom?.(c.zoom / 100);
+  document.documentElement.classList.toggle('is-calm', c.motion === 'reduzido');
+}
+
+/* ---------- atalhos ---------- */
+/* a combinação de um evento de teclado, no mesmo formato dos atalhos */
+const NAMES = { ' ': 'Space', Escape: 'Esc', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+export function comboOf(e) {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return '';
+  let k = NAMES[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  if (k === '=') k = '+';
+  const symbol = e.key.length === 1 && !/[a-z0-9 ]/i.test(e.key);   /* símbolo: o shift já faz parte da tecla */
+  return [(e.ctrlKey || e.metaKey) && 'Ctrl', e.altKey && 'Alt', e.shiftKey && !symbol && 'Shift', k].filter(Boolean).join('+');
+}
+/* ações de cada software: [id, nome, combinações padrão, grupo] */
+export const ACTIONS = {
+  video: [
+    ['play', 'Tocar / pausar', ['Space'], 'Reprodução'], ['pause', 'Parar', ['K'], 'Reprodução'], ['fwd', 'Tocar', ['L'], 'Reprodução'], ['back', 'Voltar 1 s', ['J'], 'Reprodução'],
+    ['prev', 'Quadro anterior', ['←'], 'Reprodução'], ['next', 'Próximo quadro', ['→'], 'Reprodução'], ['prevSec', 'Voltar 1 s (passo)', ['Shift+←'], 'Reprodução'], ['nextSec', 'Avançar 1 s', ['Shift+→'], 'Reprodução'],
+    ['start', 'Início', ['Home'], 'Reprodução'], ['end', 'Fim', ['End'], 'Reprodução'],
+    ['split', 'Cortar no cursor', ['S', 'Ctrl+B'], 'Edição'], ['del', 'Excluir', ['Delete', 'Backspace'], 'Edição'], ['ripple', 'Excluir e fechar o buraco', ['Shift+Delete', 'Shift+Backspace'], 'edição'],
+    ['dup', 'Duplicar', ['Ctrl+D'], 'Edição'], ['undo', 'Desfazer', ['Ctrl+Z'], 'Edição'], ['redo', 'Refazer', ['Ctrl+Shift+Z', 'Ctrl+Y'], 'Edição'], ['deselect', 'Tirar a seleção', ['Ctrl+Shift+A'], 'Edição'],
+    ['sel', 'Ferramenta seleção', ['V'], 'Ferramentas'], ['blade', 'Ferramenta lâmina', ['B'], 'Ferramentas'], ['snap', 'Ímã', ['N'], 'Ferramentas'], ['zin', 'Aproximar a linha do tempo', ['+'], 'Ferramentas'], ['zout', 'Afastar a linha do tempo', ['-'], 'Ferramentas'],
+    ['marker', 'Marcador no cursor', ['M'], 'Marcas'], ['prevMark', 'Marcador anterior', ['Shift+↑'], 'Marcas'], ['nextMark', 'Próximo marcador', ['Shift+↓'], 'Marcas'],
+    ['markIn', 'Marcar entrada', ['I'], 'Marcas'], ['markOut', 'Marcar saída', ['O'], 'Marcas'], ['clearRange', 'Limpar entrada e saída', ['Alt+X'], 'Marcas'], ['loop', 'Tocar em laço', ['Ctrl+L'], 'Reprodução'],
+    ['prevKey', 'Quadro-chave anterior', ['['], 'Edição'], ['nextKey', 'Próximo quadro-chave', [']'], 'edição'], ['title', 'Título no cursor', ['Ctrl+T'], 'Edição'], ['linked', 'Seleção ligada', ['Ctrl+Shift+L'], 'Edição'],
+    ['import', 'Importar mídia', ['Ctrl+I'], 'Projeto'], ['export', 'Exportar vídeo', ['Ctrl+E'], 'Projeto'], ['save', 'Salvar', ['Ctrl+S'], 'Projeto'], ['projects', 'Projetos', ['Ctrl+O'], 'Projeto'], ['mixer', 'Mixer de áudio', ['Ctrl+M'], 'Projeto'],
+  ],
+  imagem: [
+    ['undo', 'Desfazer', ['Ctrl+Z'], 'Edição'], ['redo', 'Refazer', ['Ctrl+Shift+Z', 'Ctrl+Y'], 'Edição'], ['open', 'Abrir arquivo', ['Ctrl+O'], 'Arquivo'], ['export', 'Exportar', ['Ctrl+E'], 'Arquivo'],
+    ['play', 'Tocar / pausar (motion)', ['Space'], 'Reprodução'], ['panel', 'Mostrar / esconder os ajustes', ['\\'], 'Tela'],
+    ['move', 'Ferramenta mover', ['V'], 'Ferramentas'], ['brush', 'Pincel de desmanchar', ['P'], 'Ferramentas'], ['pick', 'Conta-gotas', ['I'], 'Ferramentas'], ['text', 'Texto', ['T'], 'Ferramentas'],
+    ['help', 'Lista de atalhos', ['?'], 'Tela'],
+  ],
+};
+/* imagem e motion são o mesmo editor */
+const appKey = (app) => (app === 'motion' ? 'imagem' : app);
+export function keymap(app) {
+  const a = appKey(app), over = cfg.keys[a] || {};
+  return Object.fromEntries((ACTIONS[a] || []).map(([id, , def]) => [id, over[id] || def]));
+}
+/* a ação de um evento (ou null) */
+export function actionOf(app, e) {
+  const c = comboOf(e); if (!c) return null;
+  for (const [id, combos] of Object.entries(keymap(app))) if (combos.includes(c)) return id;
+  return null;
+}
+export function setKey(app, id, combos) {
+  const a = appKey(app);
+  cfg.keys[a] = { ...(cfg.keys[a] || {}), [id]: combos };
+  persist();
+}
+export function resetKeys(app) { delete cfg.keys[appKey(app)]; persist(); }
+/* quem mais usa esta combinação (para avisar conflito) */
+export function whoUses(app, combo, except) {
+  return Object.entries(keymap(app)).filter(([id, cs]) => id !== except && cs.includes(combo)).map(([id]) => id);
+}

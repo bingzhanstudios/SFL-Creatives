@@ -1,0 +1,205 @@
+// i18n.js — idiomas do effects dae (português, inglês, espanhol).
+// O app é escrito em português; o tradutor troca, pelo dicionário abaixo, os textos da página, as dicas
+// (data-title, data-tip), os rótulos de leitor de tela (aria-label) e os placeholders — também o que a página
+// escreve depois (um observador acompanha). Texto que não está no dicionário fica em português.
+// Dicionário: [português, inglês, espanhol].
+const D = [
+  // launcher, abertura
+  ['início', 'home', 'inicio'], ['procurando…', 'checking…', 'buscando…'], ['atualizar', 'update', 'actualizar'], ['atualizado', 'up to date', 'actualizado'],
+  ['o que vamos criar hoje?', 'what are we making today?', '¿qué vamos a crear hoy?'],
+  ['três softwares, o mesmo motor de efeitos e packs de presets prontos · grátis', 'three apps, one effects engine and ready-made preset packs · free', 'tres programas, el mismo motor de efectos y packs de presets listos · gratis'],
+  ['foto e texto', 'photo and text', 'foto y texto'],
+  ['retícula, threshold, bitmap, neon, glifos e mais; exporta PNG e SVG na medida certa para impressão', 'halftone, threshold, bitmap, neon, glyphs and more; exports PNG and SVG at the right size for print', 'trama, threshold, bitmap, neón, glifos y más; exporta PNG y SVG a la medida justa para impresión'],
+  ['10 efeitos', '10 effects', '10 efectos'], ['abrir', 'open', 'abrir'], ['vídeo', 'video', 'vídeo'],
+  ['linha do tempo de verdade: corte, apare, monte faixas de vídeo, foto e áudio, com os efeitos e os looks do pack em cada clipe; grava MP4 com som', 'a real timeline: cut, trim, build video, photo and audio tracks, with the effects and pack looks on each clip; records MP4 with sound', 'línea de tiempo de verdad: corta, recorta, monta pistas de vídeo, foto y audio, con los efectos y looks del pack en cada clip; graba MP4 con sonido'],
+  ['linha do tempo', 'timeline', 'línea de tiempo'], ['7 efeitos · 23 looks', '7 effects · 23 looks', '7 efectos · 23 looks'], ['animação', 'animation', 'animación'],
+  ['marque o início e o fim e o efeito anima sozinho; linha do tempo, curvas e exportação em vídeo', 'mark the start and the end and the effect animates itself; timeline, curves and video export', 'marca el inicio y el final y el efecto se anima solo; línea de tiempo, curvas y exportación en vídeo'],
+  ['quadros-chave', 'keyframes', 'fotogramas clave'], ['24 · 30 · 60 q/s', '24 · 30 · 60 fps', '24 · 30 · 60 fps'], ['novidades da', "what's new in", 'novedades de la'],
+  ['procurar atualização', 'check for updates', 'buscar actualización'],
+  ['· equipe Aurea Sub Studio · softwares para melhorar as edições e criar features para dentro dos games da Bingzhan', '· Aurea Sub Studio team · software to improve editing and build features for Bingzhan games', '· equipo Aurea Sub Studio · programas para mejorar las ediciones y crear funciones para los juegos de Bingzhan'],
+  ['imagem, vídeo', 'image, video', 'imagen, vídeo'], ['e motion', 'and motion', 'y motion'], ['efeitos, packs de presets e animação, do nosso jeito', 'effects, preset packs and animation, our way', 'efectos, packs de presets y animación, a nuestra manera'],
+  ['abrindo…', 'opening…', 'abriendo…'], ['· equipe Aurea Sub Studio', '· Aurea Sub Studio team', '· equipo Aurea Sub Studio'],
+  ['sem atualizações · clique para procurar de novo', 'no updates · click to check again', 'sin actualizaciones · haz clic para buscar de nuevo'],
+  ['reinicia e já abre na versão nova', 'restarts straight into the new version', 'reinicia y abre ya en la versión nueva'], ['baixar a versão nova', 'download the new version', 'descargar la versión nueva'],
+  ['atualizações desligadas', 'updates off', 'actualizaciones desactivadas'], ['sem conexão · tentar de novo', 'offline · try again', 'sin conexión · reintentar'],
+  // vídeo: topo, projetos, biblioteca
+  ['pular para o inspetor', 'skip to the inspector', 'saltar al inspector'], ['voltar ao início', 'back to home', 'volver al inicio'], ['projetos', 'projects', 'proyectos'], ['projetos · Ctrl+O', 'projects · Ctrl+O', 'proyectos · Ctrl+O'],
+  ['renomear o projeto', 'rename the project', 'renombrar el proyecto'], ['nome do projeto', 'project name', 'nombre del proyecto'], ['Histórico', 'History', 'Historial'],
+  ['desfazer', 'undo', 'deshacer'], ['desfazer · Ctrl+Z', 'undo · Ctrl+Z', 'deshacer · Ctrl+Z'], ['refazer', 'redo', 'rehacer'], ['refazer · Ctrl+Shift+Z', 'redo · Ctrl+Shift+Z', 'rehacer · Ctrl+Shift+Z'],
+  ['formato do projeto', 'project format', 'formato del proyecto'], ['importar vídeos, fotos e músicas · Ctrl+I', 'import videos, photos and music · Ctrl+I', 'importar vídeos, fotos y música · Ctrl+I'],
+  ['importar mídia', 'import media', 'importar medios'], ['exportar a montagem · Ctrl+E', 'export the edit · Ctrl+E', 'exportar el montaje · Ctrl+E'], ['exportar vídeo', 'export video', 'exportar vídeo'],
+  ['Projetos', 'Projects', 'Proyectos'], ['tudo fica salvo dentro do app, sozinho, a cada mudança', 'everything is saved inside the app, automatically, on every change', 'todo se guarda dentro de la app, solo, con cada cambio'],
+  ['novo projeto', 'new project', 'nuevo proyecto'], ['nome do novo projeto', 'new project name', 'nombre del nuevo proyecto'], ['Formato', 'Format', 'Formato'], ['criar e abrir', 'create and open', 'crear y abrir'],
+  ['nenhum projeto ainda: dê um nome e crie o primeiro', 'no projects yet: name one and create it', 'aún no hay proyectos: ponle nombre y crea el primero'],
+  ['duplicar', 'duplicate', 'duplicar'], ['excluir', 'delete', 'eliminar'], ['salvo', 'saved', 'guardado'], ['salvando…', 'saving…', 'guardando…'], ['agora', 'now', 'ahora'],
+  ['Biblioteca', 'Library', 'Biblioteca'], ['mídia', 'media', 'medios'], ['efeitos', 'effects', 'efectos'], ['transições', 'transitions', 'transiciones'], ['+ importar', '+ import', '+ importar'],
+  ['vídeos, fotos e músicas · ou arraste para cá', 'videos, photos and music · or drag here', 'vídeos, fotos y música · o arrastra aquí'], ['Importar por tipo', 'Import by type', 'Importar por tipo'],
+  ['+ vídeo', '+ video', '+ vídeo'], ['+ foto', '+ photo', '+ foto'], ['+ áudio', '+ audio', '+ audio'],
+  ['os efeitos do effects, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe', 'the effects from effects, with every setting, on each clip: click to add to the selected clip or drag onto a clip', 'los efectos de effects, con todos los ajustes, en cada clip: haz clic para ponerlo en el clip elegido o arrástralo a un clip'],
+  ['clique para aplicar no clipe escolhido, ou arraste até um clipe da linha do tempo', 'click to apply to the selected clip, or drag onto a timeline clip', 'haz clic para aplicarlo al clip elegido, o arrástralo a un clip de la línea de tiempo'],
+  ['vale para o clipe escolhido: a entrada (o começo dele) ou a saída', 'applies to the selected clip: the in (its start) or the out', 'vale para el clip elegido: la entrada (su comienzo) o la salida'],
+  ['dissolver', 'dissolve', 'disolver'], ['o clipe anterior se mistura com este', 'the previous clip blends into this one', 'el clip anterior se mezcla con este'], ['mergulho no preto', 'dip to black', 'fundido a negro'],
+  ['entra vindo do preto', 'comes in from black', 'entra desde el negro'], ['fade de saída', 'fade out', 'fundido de salida'], ['termina indo para o preto', 'ends going to black', 'termina yendo a negro'],
+  ['sem transição', 'no transition', 'sin transición'], ['corte seco', 'hard cut', 'corte seco'], ['arraste para a linha do tempo · duplo clique põe no fim', 'drag to the timeline · double-click adds to the end', 'arrastra a la línea de tiempo · doble clic lo pone al final'],
+  // visualizador e transporte
+  ['Visualizador', 'Viewer', 'Visor'], ['Prévia da montagem', 'Edit preview', 'Vista previa del montaje'], ['monte o seu vídeo', 'build your video', 'monta tu vídeo'],
+  ['importe vídeos, fotos e músicas e arraste para a linha do tempo', 'import videos, photos and music and drag them to the timeline', 'importa vídeos, fotos y música y arrástralos a la línea de tiempo'],
+  ['ir para o início · Home', 'go to start · Home', 'ir al inicio · Home'], ['início · Home', 'start · Home', 'inicio · Home'], ['quadro anterior · seta esquerda', 'previous frame · left arrow', 'fotograma anterior · flecha izquierda'],
+  ['quadro anterior · ←', 'previous frame · ←', 'fotograma anterior · ←'], ['tocar / pausar · espaço', 'play / pause · space', 'reproducir / pausar · espacio'], ['tocar', 'play', 'reproducir'], ['pausar', 'pause', 'pausar'],
+  ['próximo quadro · seta direita', 'next frame · right arrow', 'fotograma siguiente · flecha derecha'], ['próximo quadro · →', 'next frame · →', 'fotograma siguiente · →'], ['ir para o fim · End', 'go to end · End', 'ir al final · End'], ['fim · End', 'end · End', 'final · End'],
+  // inspetor
+  ['Inspetor', 'Inspector', 'Inspector'], ['Painel', 'Panel', 'Panel'], ['inspetor', 'inspector', 'inspector'], ['mixer de áudio · Ctrl+M', 'audio mixer · Ctrl+M', 'mezclador de audio · Ctrl+M'], ['mixer', 'mixer', 'mezclador'],
+  ['nenhum clipe', 'no clip', 'ningún clip'], ['escolha um clipe na linha do tempo para ajustar escala, cor, look, velocidade e transições', 'pick a clip on the timeline to adjust scale, color, look, speed and transitions', 'elige un clip en la línea de tiempo para ajustar escala, color, look, velocidad y transiciones'],
+  ['clipe', 'clip', 'clip'], ['velocidade', 'speed', 'velocidad'], ['volume', 'volume', 'volumen'], ['duração', 'duration', 'duración'], ['duração da foto', 'photo duration', 'duración de la foto'],
+  ['cortar no cursor · S', 'cut at playhead · S', 'cortar en el cursor · S'], ['cortar no cursor', 'cut at playhead', 'cortar en el cursor'], ['duplicar · Ctrl+D', 'duplicate · Ctrl+D', 'duplicar · Ctrl+D'],
+  ['excluir · Delete (Shift: fecha o buraco)', 'delete · Delete (Shift: closes the gap)', 'eliminar · Delete (Shift: cierra el hueco)'],
+  ['o som do vídeo vira um clipe de áudio, numa faixa de áudio', 'the video sound becomes an audio clip, on an audio track', 'el sonido del vídeo se vuelve un clip de audio, en una pista de audio'], ['separar o áudio', 'detach audio', 'separar el audio'],
+  ['transformar', 'transform', 'transformar'], ['zerar', 'reset', 'restablecer'], ['Encaixe no quadro', 'Fit in frame', 'Encaje en el cuadro'], ['cabe inteiro no quadro', 'fits entirely in the frame', 'cabe entero en el cuadro'], ['encaixar', 'fit', 'encajar'],
+  ['cobre o quadro todo (corta as sobras)', 'covers the whole frame (crops the rest)', 'cubre todo el cuadro (recorta lo que sobra)'], ['preencher', 'fill', 'rellenar'], ['estica até as bordas', 'stretches to the edges', 'estira hasta los bordes'], ['esticar', 'stretch', 'estirar'],
+  ['Movimento', 'Motion', 'Movimiento'], ['parada', 'still', 'quieta'], ['zoom lento para dentro', 'slow zoom in', 'zoom lento hacia dentro'], ['aproximar', 'zoom in', 'acercar'], ['zoom lento para fora', 'slow zoom out', 'zoom lento hacia fuera'], ['afastar', 'zoom out', 'alejar'],
+  ['passeia de um lado ao outro', 'pans from one side to the other', 'recorre de un lado al otro'], ['panorâmica', 'pan', 'panorámica'],
+  ['escala', 'scale', 'escala'], ['posição x', 'position x', 'posición x'], ['posição horizontal', 'horizontal position', 'posición horizontal'], ['posição y', 'position y', 'posición y'], ['posição vertical', 'vertical position', 'posición vertical'],
+  ['rotação', 'rotation', 'rotación'], ['opacidade', 'opacity', 'opacidad'], ['cor', 'color', 'color'], ['brilho', 'glow', 'brillo'], ['contraste', 'contrast', 'contraste'], ['saturação', 'saturation', 'saturación'], ['matiz', 'hue', 'tono'],
+  ['efeito', 'effect', 'efecto'], ['sem efeito', 'no effect', 'sin efecto'], ['Efeito do clipe', 'Clip effect', 'Efecto del clip'], ['nenhum', 'none', 'ninguno'], ['padrão', 'default', 'predeterminado'], ['acabamento', 'finish', 'acabado'],
+  ['brilho que vaza das luzes', 'glow bleeding from the lights', 'brillo que sale de las luces'], ['grão', 'grain', 'grano'], ['cromático', 'chromatic', 'cromático'], ['aberração cromática', 'chromatic aberration', 'aberración cromática'], ['vinheta', 'vignette', 'viñeta'],
+  ['transição', 'transition', 'transición'], ['Entrada', 'In', 'Entrada'], ['corte', 'cut', 'corte'], ['do preto', 'from black', 'desde negro'], ['entrada', 'in', 'entrada'], ['duração da entrada', 'in duration', 'duración de la entrada'], ['saída', 'out', 'salida'],
+  ['ligado', 'on', 'activado'], ['desligado', 'off', 'desactivado'],
+  // linha do tempo
+  ['Linha do tempo', 'Timeline', 'Línea de tiempo'], ['Ferramenta', 'Tool', 'Herramienta'], ['seleção: mover e aparar · V', 'selection: move and trim · V', 'selección: mover y recortar · V'], ['seleção', 'selection', 'selección'],
+  ['lâmina: clique para cortar · B', 'blade: click to cut · B', 'cuchilla: haz clic para cortar · B'], ['lâmina', 'blade', 'cuchilla'], ['ímã: gruda nas bordas e no cursor · N', 'snap: sticks to edges and the playhead · N', 'imán: se pega a los bordes y al cursor · N'], ['ímã', 'snap', 'imán'],
+  ['Faixas', 'Tracks', 'Pistas'], ['nova faixa de vídeo, por cima', 'new video track, on top', 'nueva pista de vídeo, encima'], ['+ faixa de vídeo', '+ video track', '+ pista de vídeo'], ['nova faixa de áudio', 'new audio track', 'nueva pista de audio'], ['+ faixa de áudio', '+ audio track', '+ pista de audio'],
+  ['s corta no cursor · Delete exclui', 's cuts at the playhead · Delete removes', 's corta en el cursor · Delete elimina'], ['zoom', 'zoom', 'zoom'], ['zoom da linha do tempo', 'timeline zoom', 'zoom de la línea de tiempo'],
+  ['esconder a imagem', 'hide the picture', 'ocultar la imagen'], ['mudo', 'mute', 'silencio'], ['solo: só esta faixa toca', 'solo: only this track plays', 'solo: solo suena esta pista'], ['remover a faixa (vazia)', 'remove the track (empty)', 'quitar la pista (vacía)'],
+  ['gravando o vídeo…', 'recording the video…', 'grabando el vídeo…'], ['cancelar', 'cancel', 'cancelar'],
+  ['som do vídeo', 'video sound', 'sonido del vídeo'], ['áudio', 'audio', 'audio'], ['pan: esquerda ↔ direita · duplo clique centraliza', 'pan: left ↔ right · double-click centers', 'pan: izquierda ↔ derecha · doble clic centra'],
+  // editor de imagem e motion
+  ['pular para os ajustes', 'skip to the settings', 'saltar a los ajustes'], ['effects dae, início', 'effects dae, home', 'effects dae, inicio'], ['projeto', 'project', 'proyecto'], ['sem arquivo', 'no file', 'sin archivo'], ['Modo de edição', 'Editing mode', 'Modo de edición'],
+  ['imagem · Ctrl+1', 'image · Ctrl+1', 'imagen · Ctrl+1'], ['imagem', 'image', 'imagen'], ['vídeo · Ctrl+2', 'video · Ctrl+2', 'vídeo · Ctrl+2'], ['motion · Ctrl+3', 'motion · Ctrl+3', 'motion · Ctrl+3'], ['Efeitos', 'Effects', 'Efectos'],
+  ['reiniciar para atualizar', 'restart to update', 'reiniciar para actualizar'], ['arranjo das janelas', 'window layout', 'disposición de ventanas'], ['painel à direita', 'panel on the right', 'panel a la derecha'], ['painel à esquerda', 'panel on the left', 'panel a la izquierda'], ['janelas soltas', 'floating windows', 'ventanas sueltas'],
+  ['mostrar ou esconder os ajustes', 'show or hide the settings', 'mostrar u ocultar los ajustes'], ['ajustes · \\', 'settings · \\', 'ajustes · \\'], ['abrir imagem', 'open image', 'abrir imagen'], ['exportar PNG', 'export PNG', 'exportar PNG'], ['Ferramentas', 'Tools', 'Herramientas'],
+  ['mover · V', 'move · V', 'mover · V'], ['pincel de desmanchar · P', 'smudge brush · P', 'pincel de deshacer · P'], ['desmanchar · P', 'smudge · P', 'deshacer · P'], ['conta-gotas: retirar uma cor · I', 'eyedropper: remove a color · I', 'cuentagotas: quitar un color · I'], ['conta-gotas · I', 'eyedropper · I', 'cuentagotas · I'],
+  ['usar um texto como origem · T', 'use text as the source · T', 'usar un texto como origen · T'], ['texto · T', 'text · T', 'texto · T'], ['réguas', 'rulers', 'reglas'], ['atualizações e novidades', "updates and what's new", 'actualizaciones y novedades'], ['atualizações', 'updates', 'actualizaciones'], ['atalhos · ?', 'shortcuts · ?', 'atajos · ?'],
+  ['trocar a unidade da régua', 'change the ruler unit', 'cambiar la unidad de la regla'], ['solte uma imagem aqui', 'drop an image here', 'suelta una imagen aquí'], ['ou clique para escolher · também dá para colar (Ctrl+V)', 'or click to choose · you can also paste (Ctrl+V)', 'o haz clic para elegir · también puedes pegar (Ctrl+V)'],
+  ['escolher arquivo', 'choose file', 'elegir archivo'], ['usar um exemplo', 'use a sample', 'usar un ejemplo'], ['segure para ver o antes', 'hold to see the before', 'mantén para ver el antes'], ['segure para ver o', 'hold to see the', 'mantén para ver el'], ['antes', 'before', 'antes'],
+  ['arraste para ir a um ponto', 'drag to go to a point', 'arrastra para ir a un punto'], ['marcar o início com os ajustes de agora', 'mark the start with the current settings', 'marcar el inicio con los ajustes actuales'], ['clique para marcar', 'click to mark', 'haz clic para marcar'],
+  ['marcar o fim com os ajustes de agora', 'mark the end with the current settings', 'marcar el final con los ajustes actuales'], ['fim', 'end', 'final'], ['limpar', 'clear', 'limpiar'], ['som desligado', 'sound off', 'sonido apagado'], ['ajustes ·', 'settings ·', 'ajustes ·'],
+  ['recolher tudo', 'collapse all', 'contraer todo'], ['abrir tudo', 'expand all', 'expandir todo'], ['abra uma imagem ou um vídeo (ou use o exemplo) para ver o efeito. Dá para ajustar antes: fica guardado', 'open an image or a video (or use the sample) to see the effect. You can adjust first: it is kept', 'abre una imagen o un vídeo (o usa el ejemplo) para ver el efecto. Puedes ajustar antes: se guarda'],
+  ['pack de looks', 'looks pack', 'pack de looks'], ['Looks do pack', 'Pack looks', 'Looks del pack'], ['um clique aplica o efeito já ajustado; os detalhes ficam nos blocos de baixo', 'one click applies the tuned effect; the details are in the blocks below', 'un clic aplica el efecto ya ajustado; los detalles están en los bloques de abajo'],
+  ['predefinição', 'preset', 'preajuste'], ['ponto de partida; depois ajuste à vontade', 'a starting point; then adjust freely', 'punto de partida; después ajusta a tu gusto'], ['inverter', 'invert', 'invertir'], ['original', 'original', 'original'], ['cor do fósforo', 'phosphor color', 'color del fósforo'],
+  ['gráfico', 'graphic', 'gráfico'], ['grade', 'grid', 'rejilla'], ['sombra', 'shadow', 'sombra'], ['fenda', 'slot', 'ranura'], ['só linhas', 'lines only', 'solo líneas'], ['tubo', 'tube', 'tubo'], ['linhas', 'lines', 'líneas'], ['curva', 'curve', 'curva'], ['halo', 'halo', 'halo'], ['reação', 'response', 'reacción'], ['ruído', 'noise', 'ruido'],
+  ['fita', 'tape', 'cinta'], ['locadora', 'rental store', 'videoclub'], ['gravada da TV', 'taped off TV', 'grabada de la TV'], ['quase limpa', 'almost clean', 'casi limpia'], ['distorção', 'distortion', 'distorsión'], ['vazar', 'bleed', 'sangrado'], ['desalinho', 'tracking', 'desalineado'],
+  ['símbolos', 'symbols', 'símbolos'], ['quadrados', 'squares', 'cuadrados'], ['cor do fundo', 'background color', 'color de fondo'], ['fundo', 'background', 'fondo'], ['quadrado', 'square', 'cuadrado'], ['símbolo', 'symbol', 'símbolo'], ['cor da imagem', 'image color', 'color de la imagen'],
+  ['célula', 'cell', 'celda'], ['cheios', 'filled', 'llenos'], ['soltos', 'loose', 'sueltos'], ['canto', 'corner', 'esquina'], ['troca', 'swap', 'cambio'], ['aparece no', 'shows in', 'aparece en'], ['escuro', 'dark', 'oscuro'], ['claro', 'light', 'claro'], ['escolha', 'choice', 'elección'],
+  ['sorteio', 'random', 'sorteo'], ['pelo tom', 'by tone', 'por tono'], ['paleta', 'palette', 'paleta'], ['quente no', 'hot in', 'caliente en'], ['difusão', 'diffusion', 'difusión'], ['faixas', 'bands', 'franjas'], ['suave', 'smooth', 'suave'], ['exposição', 'exposure', 'exposición'],
+  ['rastro', 'trail', 'rastro'], ['tamanho', 'size', 'tamaño'], ['ângulo', 'angle', 'ángulo'], ['some', 'fades', 'se desvanece'], ['abre', 'spreads', 'abre'], ['tela', 'screen', 'pantalla'], ['matriz de pontos', 'dot matrix', 'matriz de puntos'], ['TV antiga', 'old TV', 'TV antigua'], ['neon de linhas', 'line neon', 'neón de líneas'],
+  ['pixel', 'pixel', 'píxel'], ['pontos', 'dots', 'puntos'], ['pixels', 'pixels', 'píxeles'], ['onda', 'wave', 'onda'], ['falha', 'glitch', 'falla'], ['cores da paleta', 'palette colors', 'colores de la paleta'], ['luz na borda', 'edge light', 'luz en el borde'], ['acende no', 'lights up in', 'se enciende en'],
+  ['pontilhado', 'dithering', 'punteado'], ['grade fixa', 'fixed grid', 'rejilla fija'], ['ruído vivo', 'live noise', 'ruido vivo'], ['tamanho do pixel', 'pixel size', 'tamaño del píxel'], ['método', 'method', 'método'], ['ordenado', 'ordered', 'ordenado'],
+  ['retícula', 'halftone', 'trama'], ['jornal', 'newspaper', 'periódico'], ['pop art', 'pop art', 'pop art'], ['gotas', 'drops', 'gotas'], ['gravura', 'engraving', 'grabado'], ['forma', 'shape', 'forma'], ['círculo', 'circle', 'círculo'], ['losango', 'diamond', 'rombo'], ['linha', 'line', 'línea'],
+  ['separação CMYK', 'CMYK separation', 'separación CMYK'], ['irregular', 'irregular', 'irregular'], ['fundir', 'merge', 'fundir'], ['relevo', 'relief', 'relieve'], ['altura', 'height', 'altura'], ['traço', 'stroke', 'trazo'], ['sobe no', 'rises on', 'sube en'], ['linhas de trás', 'back lines', 'líneas de atrás'],
+  ['escondidas', 'hidden', 'ocultas'], ['aparecendo', 'showing', 'visibles'], ['ajustes da imagem', 'image settings', 'ajustes de la imagen'], ['tons', 'tones', 'tonos'], ['auto', 'auto', 'auto'], ['cores', 'colors', 'colores'], ['tinta', 'ink', 'tinta'], ['suavizar', 'smooth', 'suavizar'],
+  ['origem e fundo', 'source and background', 'origen y fondo'], ['origem', 'source', 'origen'], ['texto', 'text', 'texto'], ['degradê', 'gradient', 'degradado'], ['manter', 'keep', 'mantener'], ['transparente', 'transparent', 'transparente'], ['retirar uma cor da imagem', 'remove a color from the image', 'quitar un color de la imagen'],
+  ['conta-gotas', 'eyedropper', 'cuentagotas'], ['tolerância', 'tolerance', 'tolerancia'], ['reprodução', 'playback', 'reproducción'], ['PNG deste quadro', 'PNG of this frame', 'PNG de este fotograma'], ['trecho', 'section', 'tramo'], ['movimento', 'motion', 'movimiento'], ['linear', 'linear', 'lineal'],
+  ['vai e volta', 'back and forth', 'ida y vuelta'], ['só ida', 'one way', 'solo ida'], ['camadas', 'layers', 'capas'], ['giro', 'spin', 'giro'], ['foco', 'focus', 'foco'], ['usar com o halftone', 'use with the halftone', 'usar con la trama'], ['desmanchar', 'smudge', 'deshacer'], ['pincel', 'brush', 'pincel'],
+  ['puxar', 'pull', 'tirar'], ['girar', 'twirl', 'girar'], ['voltar', 'restore', 'volver'], ['força', 'strength', 'fuerza'], ['derreter', 'melt', 'derretir'], ['arquivo', 'file', 'archivo'], ['tamanho do arquivo', 'file size', 'tamaño del archivo'], ['largura', 'width', 'ancho'],
+  ['manter a proporção', 'keep proportions', 'mantener la proporción'], ['resolução', 'resolution', 'resolución'], ['fechar · Esc', 'close · Esc', 'cerrar · Esc'], ['procurar agora', 'check now', 'buscar ahora'], ['reiniciar e atualizar', 'restart and update', 'reiniciar y actualizar'],
+  ['novidades das versões', 'release notes', 'novedades de las versiones'], ['atalhos', 'shortcuts', 'atajos'], ['desfazer · refazer', 'undo · redo', 'deshacer · rehacer'], ['modo imagem · vídeo · motion', 'image · video · motion mode', 'modo imagen · vídeo · motion'], ['exportar', 'export', 'exportar'],
+  ['b (segurar)', 'b (hold)', 'b (mantener)'], ['ver o antes', 'see the before', 'ver el antes'], ['espaço', 'space', 'espacio'], ['tocar / pausar (vídeo e motion)', 'play / pause (video and motion)', 'reproducir / pausar (vídeo y motion)'], ['mostrar / esconder os ajustes', 'show / hide the settings', 'mostrar / ocultar los ajustes'],
+  ['mover · pincel · conta-gotas · texto', 'move · brush · eyedropper · text', 'mover · pincel · cuentagotas · texto'], ['clique no número', 'click the number', 'clic en el número'], ['digitar o valor exato de um ajuste', 'type the exact value of a setting', 'escribir el valor exacto de un ajuste'],
+  ['fecha menu, pincel e esta janela', 'closes menu, brush and this window', 'cierra menú, pincel y esta ventana'], ['esta lista', 'this list', 'esta lista'],
+  // menu (esc) e configurações
+  ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair do effects dae', 'quit effects dae', 'salir de effects dae'],
+  ['Esc abre e fecha este menu', 'Esc opens and closes this menu', 'Esc abre y cierra este menú'], ['geral', 'general', 'general'], ['idioma', 'language', 'idioma'], ['tamanho da interface', 'interface size', 'tamaño de la interfaz'], ['animações', 'animations', 'animaciones'],
+  ['normais', 'normal', 'normales'], ['reduzidas', 'reduced', 'reducidas'], ['ao abrir o app', 'when the app opens', 'al abrir la app'], ['tela de abertura', 'splash screen', 'pantalla de inicio'], ['mostrar', 'show', 'mostrar'], ['pular', 'skip', 'omitir'],
+  ['procurar sozinho', 'check automatically', 'buscar solo'], ['ao abrir e a cada 6 h', 'on open and every 6 h', 'al abrir y cada 6 h'], ['versão instalada', 'installed version', 'versión instalada'], ['padrões do vídeo', 'video defaults', 'valores del vídeo'],
+  ['formato do projeto novo', 'new project format', 'formato del proyecto nuevo'], ['quadros por segundo', 'frames per second', 'fotogramas por segundo'], ['duração da foto nova', 'new photo duration', 'duración de la foto nueva'], ['ímã ao abrir', 'snap on open', 'imán al abrir'],
+  ['qualidade da exportação', 'export quality', 'calidad de exportación'], ['alta', 'high', 'alta'], ['média', 'medium', 'media'], ['leve', 'light', 'ligera'], ['arquivo exportado', 'exported file', 'archivo exportado'], ['imagem e motion', 'image and motion', 'imagen y motion'],
+  ['lembrar os últimos ajustes', 'remember the last settings', 'recordar los últimos ajustes'], ['apagar os ajustes guardados', 'clear the saved settings', 'borrar los ajustes guardados'], ['arranjo padrão das janelas', 'default window layout', 'disposición predeterminada de ventanas'],
+  ['restaurar os padrões', 'restore defaults', 'restablecer valores'], ['restaurar todas as configurações', 'restore all settings', 'restablecer toda la configuración'], ['sobre', 'about', 'acerca de'], ['clique numa ação e aperte a tecla nova', 'click an action and press the new key', 'haz clic en una acción y pulsa la tecla nueva'],
+  ['aperte a tecla…', 'press a key…', 'pulsa una tecla…'], ['restaurar os atalhos', 'restore shortcuts', 'restablecer atajos'], ['teclas com atalho ficam acesas; passe o mouse para ver o que fazem', 'keys with a shortcut are lit; hover to see what they do', 'las teclas con atajo están encendidas; pasa el ratón para ver qué hacen'],
+  ['edição', 'editing', 'edición'], ['ferramentas', 'tools', 'herramientas'], ['tocar / pausar', 'play / pause', 'reproducir / pausar'], ['parar', 'stop', 'detener'], ['voltar 1 s', 'back 1 s', 'atrás 1 s'], ['quadro anterior', 'previous frame', 'fotograma anterior'], ['próximo quadro', 'next frame', 'fotograma siguiente'],
+  ['voltar 1 s (passo)', 'back 1 s (step)', 'atrás 1 s (paso)'], ['avançar 1 s', 'forward 1 s', 'adelante 1 s'], ['excluir e fechar o buraco', 'delete and close the gap', 'eliminar y cerrar el hueco'], ['tirar a seleção', 'deselect', 'quitar la selección'],
+  ['ferramenta seleção', 'selection tool', 'herramienta selección'], ['ferramenta lâmina', 'blade tool', 'herramienta cuchilla'], ['aproximar a linha do tempo', 'zoom the timeline in', 'acercar la línea de tiempo'], ['afastar a linha do tempo', 'zoom the timeline out', 'alejar la línea de tiempo'],
+  ['salvar', 'save', 'guardar'], ['mixer de áudio', 'audio mixer', 'mezclador de audio'], ['abrir arquivo', 'open file', 'abrir archivo'], ['tocar / pausar (motion)', 'play / pause (motion)', 'reproducir / pausar (motion)'], ['ferramenta mover', 'move tool', 'herramienta mover'],
+  ['pincel de desmanchar', 'smudge brush', 'pincel de deshacer'], ['lista de atalhos', 'shortcut list', 'lista de atajos'], ['também usada por', 'also used by', 'también la usa'],
+  ['fechar', 'close', 'cerrar'], ['títulos', 'titles', 'títulos'], ['título', 'title', 'título'], ['geradores', 'generators', 'generadores'], ['texto', 'text', 'texto'], ['fonte', 'font', 'fuente'], ['peso', 'weight', 'peso'],
+  ['alinhar', 'align', 'alinear'], ['esquerda', 'left', 'izquierda'], ['centro', 'center', 'centro'], ['direita', 'right', 'derecha'], ['caixa', 'box', 'caja'], ['contorno', 'outline', 'contorno'], ['cor do contorno', 'outline color', 'color del contorno'],
+  ['animação', 'animation', 'animación'], ['surgir', 'fade in', 'aparecer'], ['subir', 'rise', 'subir'], ['digitar', 'typewriter', 'escribir'], ['gerador', 'generator', 'generador'], ['segunda cor', 'second color', 'segundo color'], ['ângulo', 'angle', 'ángulo'],
+  ['vínculo', 'link', 'vínculo'], ['vinculado', 'linked', 'vinculado'], ['inserir', 'insert', 'insertar'], ['marcador', 'marker', 'marcador'], ['laço', 'loop', 'bucle'], ['exportar', 'export', 'exportar'], ['nome do arquivo', 'file name', 'nombre del archivo'], ['trecho', 'range', 'tramo'],
+  ['tudo', 'all', 'todo'], ['entrada → saída', 'in → out', 'entrada → salida'], ['conteúdo', 'content', 'contenido'], ['vídeo e áudio', 'video and audio', 'vídeo y audio'], ['só áudio', 'audio only', 'solo audio'], ['do projeto', 'project', 'del proyecto'],
+  ['qualidade', 'quality', 'calidad'], ['formato', 'format', 'formato'], ['buscar projeto', 'search projects', 'buscar proyecto'], ['buscar mídia', 'search media', 'buscar medios'], ['recentes', 'recent', 'recientes'], ['nome', 'name', 'nombre'],
+  ['grade', 'grid', 'cuadrícula'], ['lista', 'list', 'lista'], ['importar', 'import', 'importar'], ['foto', 'photo', 'foto'], ['marcas', 'marks', 'marcas'], ['marcador no cursor', 'marker at playhead', 'marcador en el cursor'],
+  ['marcador anterior', 'previous marker', 'marcador anterior'], ['próximo marcador', 'next marker', 'marcador siguiente'], ['marcar entrada', 'mark in', 'marcar entrada'], ['marcar saída', 'mark out', 'marcar salida'], ['limpar entrada e saída', 'clear in and out', 'limpiar entrada y salida'],
+  ['tocar em laço', 'loop playback', 'reproducir en bucle'], ['quadro-chave anterior', 'previous keyframe', 'fotograma clave anterior'], ['próximo quadro-chave', 'next keyframe', 'fotograma clave siguiente'], ['título no cursor', 'title at playhead', 'título en el cursor'], ['seleção ligada', 'linked selection', 'selección vinculada'],
+  ['quadro-chave', 'keyframe', 'fotograma clave'], ['texto do título', 'title text', 'texto del título'], ['legenda', 'caption', 'subtítulo'], ['letreiro', 'lower third', 'rótulo'], ['digitado', 'typed', 'escrito'], ['título grande', 'big title', 'título grande'],
+  ['cor sólida', 'solid color', 'color sólido'], ['degradê', 'gradient', 'degradado'], ['travar: nada nesta faixa mexe', 'lock: nothing on this track moves', 'bloquear: nada en esta pista se mueve'], ['duplo clique: renomear', 'double-click: rename', 'doble clic: renombrar'], ['configurações padrão restauradas', 'default settings restored', 'configuración restablecida'], ['vale para o launcher e os três softwares', 'applies to the launcher and the three apps', 'vale para el launcher y los tres programas'],
+];
+const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
+/* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */
+const up = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function look(s) {
+  const m = MAP.get(s); if (m) return m;
+  const lo = s.charAt(0).toLowerCase() + s.slice(1);
+  if (lo !== s) { const n = MAP.get(lo); if (n) return { en: up(n.en), es: up(n.es) }; }
+  return null;
+}
+export const LANGS = [['pt', 'português'], ['en', 'English'], ['es', 'español']];
+let lang = 'pt';
+export const t = (s) => (lang === 'pt' ? s : look(s)?.[lang] ?? s);
+
+/* ---------- tradutor da página ---------- */
+const ATTRS = ['aria-label', 'data-title', 'data-tip', 'placeholder', 'title'];
+const orig = new WeakMap(), wrote = new WeakMap();   /* texto original (pt) e o último que o tradutor escreveu */
+function tText(n) {
+  const cur = n.nodeValue;
+  if (wrote.get(n) === cur) return;
+  const src = cur; orig.set(n, src);
+  const key = src.trim(); if (!key) return;
+  const hit = look(key), out = lang === 'pt' ? src : (hit?.[lang] != null ? src.replace(key, hit[lang]) : src);
+  if (out !== cur) { wrote.set(n, out); n.nodeValue = out; } else wrote.set(n, cur);
+}
+function tAttrs(el) {
+  let o = orig.get(el); if (!o) { o = {}; orig.set(el, o); }
+  let w = wrote.get(el); if (!w) { w = {}; wrote.set(el, w); }
+  for (const a of ATTRS) {
+    const cur = el.getAttribute(a); if (cur == null) continue;
+    if (w[a] !== cur) o[a] = cur;
+    const src = o[a], out = lang === 'pt' ? src : look(src.trim())?.[lang] ?? src;
+    w[a] = out; if (out !== cur) el.setAttribute(a, out);
+  }
+}
+const skip = (el) => !el || el.closest?.('script, style, textarea, [data-noi18n]');
+function walk(root) {
+  if (root.nodeType === 3) { if (!skip(root.parentElement)) tText(root); return; }
+  if (root.nodeType !== 1 || skip(root)) return;
+  tAttrs(root);
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (n.nodeType === 3) { if (!skip(n.parentElement)) tText(n); } else if (!skip(n)) tAttrs(n);
+  }
+}
+/* o texto original de um nó de texto (para voltar ao português) */
+function restore(root) {
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = root; n; n = tw.nextNode()) {
+    if (n.nodeType === 3) { const o = orig.get(n); if (o != null && n.nodeValue === wrote.get(n)) { n.nodeValue = o; wrote.set(n, o); } }
+    else if (n.nodeType === 1) { const o = orig.get(n), w = wrote.get(n); if (o && w) for (const a of ATTRS) if (o[a] != null && n.getAttribute(a) === w[a]) { n.setAttribute(a, o[a]); w[a] = o[a]; } }
+  }
+}
+let obs = null;
+export function setLang(l) {
+  const prev = lang; lang = ['pt', 'en', 'es'].includes(l) ? l : 'pt';
+  document.documentElement.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[lang];
+  if (prev !== 'pt' && prev !== lang) restore(document.body);
+  if (lang !== 'pt') walk(document.body);
+  if (lang !== 'pt' && !obs) {
+    obs = new MutationObserver((list) => {
+      if (lang === 'pt') return;
+      for (const m of list) {
+        if (m.type === 'characterData') { if (!skip(m.target.parentElement)) tText(m.target); }
+        else if (m.type === 'attributes') { if (!skip(m.target)) tAttrs(m.target); }
+        else for (const n of m.addedNodes) walk(n);
+      }
+    });
+    obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+}
