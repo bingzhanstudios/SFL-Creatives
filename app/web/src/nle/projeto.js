@@ -33,7 +33,7 @@ export function migrate(p) {
   p.tracks = p.tracks.map((t) => ({ ...track(t.id, t.kind), ...t }));
   p.master ??= { gain: 0 }; p.pool ??= []; p.markers ??= []; p.range ??= null;
   for (const t of p.tracks) { t.eq = { lo: 0, mid: 0, hi: 0, ...t.eq }; }
-  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; }
+  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; if (c.title) c.title = { ...TITLE, ...c.title }; }
   return p;
 }
 /* faixa nova: vídeo vai para o topo (V3, V4…), áudio para o fim (A3…) */
@@ -90,7 +90,8 @@ export function addClip(p, media, track, start) {
 }
 
 /* título e gerador: clipes sem mídia, 5 s, numa faixa de vídeo */
-export const TITLE = { text: 'seu título aqui', font: 'Inter', weight: 700, size: 9, color: '#ffffff', align: 'center', box: false, boxColor: '#0b0b0c', stroke: 0, strokeColor: '#000000', anim: 'fade' };
+export const TITLE = { text: 'Seu título aqui', font: 'Inter', weight: 700, italic: false, upper: false, size: 9, spacing: 0, line: 1.18, color: '#ffffff', align: 'center',
+  box: false, boxColor: '#0b0b0c', boxPad: 45, boxRad: 18, stroke: 0, strokeColor: '#000000', shadow: false, shadowColor: '#000000', shadowBlur: 30, anim: 'fade' };
 export const SOLID = { color: '#8b5cf6', color2: '#c6ff00', grad: false, angle: 90 };
 export function addGenerated(p, kind, track, start, opts = {}) {
   const c = addClip(p, { id: null, kind: 'image', name: '', duration: IMAGE_SECONDS }, track, start);

@@ -5,6 +5,17 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.5', date: '2026-10-24',
+    notes: [
+      'Demos ao safelayer vídeo uma barra de menus no topo, como nos editores profissionais: Arquivo, Editar, Clipe, Linha do tempo, Marcar, Reprodução, Ver, Janela e Ajuda, cada item com o seu atalho',
+      'Agora você monta a tela do seu jeito: arraste as divisórias para mudar o tamanho da biblioteca, do inspetor e da linha do tempo, troque os lados ou esconda painéis em Janela. Dois cliques na divisória voltam ao tamanho padrão',
+      'Colocamos o texto direto na tela: com a ferramenta texto (T), clique no vídeo e escreva. Depois é só arrastar, aumentar pelos cantos e girar pela alça de cima. Também trouxemos mais opções de texto: fontes, itálico, maiúsculas, espaçamento, entrelinha, caixa com borda arredondada e sombra',
+      'Nos cantos de cima de cada clipe, puxe para dentro e o clipe ganha entrada ou saída com fade. As transições agora são arrastadas da biblioteca e soltas em cima do clipe',
+      'Trouxemos as interações básicas de edição: botão direito nos clipes, nas faixas e na linha do tempo, escolher vários clipes com Ctrl ou Shift e mover todos juntos, copiar, recortar e colar no cursor, escolher todos com Ctrl+A e desativar um clipe com D',
+      'Arrumamos os espaçamentos do editor de vídeo, que estavam apertados e cortavam os nomes do inspetor',
+    ],
+  },
+  {
     version: '1.0.4', date: '2026-10-24',
     notes: [
       'Atualizamos o motor do app para o Electron 44, com as correções de segurança mais recentes do Chromium. A versão que usávamos não recebia mais correções, e decidimos não esperar',

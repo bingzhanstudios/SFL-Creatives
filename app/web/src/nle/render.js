@@ -24,7 +24,7 @@ export class Compositor {
     const video = p.tracks.filter((tr) => tr.kind === 'video' && !tr.hidden).reverse();   /* a de baixo primeiro, as de cima por cima */
     for (const tr of video) {
       const c = clipAt(p, tr.id, t);
-      if (!c) continue;
+      if (!c || c.off) continue;   /* clipe desativado não aparece */
       const k = t - c.start, d = clipEnd(c) - c.start;
       const e = { ...at(c, t) };
       let a = e.opacity;
@@ -73,19 +73,25 @@ export class Compositor {
       x.fillRect(0, 0, p.w, p.h);
       return cv;
     }
-    const tt = c.title, size = tt.size / 100 * p.h, lines = tt.text.slice(0, chars).split('\n');
-    x.font = `${tt.weight} ${size}px "${tt.font}", Inter, sans-serif`; x.textBaseline = 'middle';
+    const tt = c.title, size = tt.size / 100 * p.h;
+    const text = tt.upper ? tt.text.toLocaleUpperCase('pt-BR') : tt.text, all = text.split('\n'), lines = text.slice(0, chars).split('\n');
+    x.font = `${tt.italic ? 'italic ' : ''}${tt.weight} ${size}px "${tt.font}", Inter, sans-serif`; x.textBaseline = 'middle';
+    x.letterSpacing = `${(tt.spacing || 0) / 100 * size}px`;
     x.textAlign = tt.align === 'esquerda' ? 'left' : tt.align === 'direita' ? 'right' : 'center';
-    const lh = size * 1.18, total = lh * lines.length, ax = tt.align === 'esquerda' ? p.w * 0.08 : tt.align === 'direita' ? p.w * 0.92 : p.w / 2;
-    if (tt.box && lines.join('')) {   /* caixa atrás do texto */
-      const wmax = Math.max(...lines.map((l) => x.measureText(l).width)), pad = size * 0.45;
-      const bx = tt.align === 'esquerda' ? ax - pad : tt.align === 'direita' ? ax - wmax - pad : ax - wmax / 2 - pad;
-      x.fillStyle = tt.boxColor; x.beginPath(); x.roundRect(bx, p.h / 2 - total / 2 - pad * 0.6, wmax + pad * 2, total + pad * 1.2, size * 0.18); x.fill();
+    const lh = size * (tt.line || 1.18), total = lh * all.length, ax = tt.align === 'esquerda' ? p.w * 0.08 : tt.align === 'direita' ? p.w * 0.92 : p.w / 2;
+    /* área do texto inteiro (a caixa de manipulação na tela usa), mesmo durante a animação de digitar */
+    const wmax = Math.max(1, ...all.map((l) => x.measureText(l).width)), pad = (tt.box ? (tt.boxPad ?? 45) / 100 : 0.08) * size;
+    const bx = tt.align === 'esquerda' ? ax - pad : tt.align === 'direita' ? ax - wmax - pad : ax - wmax / 2 - pad, by = p.h / 2 - total / 2 - pad * 0.6;
+    cv.box = { x: bx, y: by, w: wmax + pad * 2, h: total + pad * 1.2 };
+    if (tt.box && text.trim()) {   /* caixa atrás do texto */
+      x.fillStyle = tt.boxColor; x.beginPath(); x.roundRect(bx, by, wmax + pad * 2, total + pad * 1.2, (tt.boxRad ?? 18) / 100 * size); x.fill();
     }
     lines.forEach((l, i) => {
       const y = p.h / 2 - total / 2 + lh * (i + 0.5);
+      if (tt.shadow) { x.shadowColor = tt.shadowColor; x.shadowBlur = (tt.shadowBlur ?? 30) / 100 * size; x.shadowOffsetY = size * 0.06; }
       if (tt.stroke > 0) { x.lineJoin = 'round'; x.lineWidth = tt.stroke / 100 * size; x.strokeStyle = tt.strokeColor; x.strokeText(l, ax, y); }
       x.fillStyle = tt.color; x.fillText(l, ax, y);
+      x.shadowColor = 'transparent';
     });
     return cv;
   }

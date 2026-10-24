@@ -3,11 +3,27 @@
    editores de motion), o cursor do tempo em branco */
 body.nle{ display:flex; flex-direction:column; height:100vh; overflow:hidden }
 body.nle .top{ grid-column:auto; grid-row:auto }
-.nle__grid{ flex:1; min-height:0; display:grid; grid-template-columns:268px minmax(0, 1fr) 300px; grid-template-rows:minmax(0, 1fr) minmax(220px, 38%) }
+.nle__grid{ --lib-w:300px; --insp-w:330px; --tl-h:300px; flex:1; min-height:0; display:grid;
+  grid-template-columns:var(--lib-w) 5px minmax(360px, 1fr) 5px var(--insp-w); grid-template-rows:minmax(200px, 1fr) 5px var(--tl-h);
+  grid-template-areas:"lib s1 view s2 insp" "h h h h h" "tl tl tl tl tl" }
+.nle__pool{ grid-area:lib } .nle__viewer{ grid-area:view } .nle__insp{ grid-area:insp } .nle__tl{ grid-area:tl }
+.split--l{ grid-area:s1 } .split--r{ grid-area:s2 } .split--h{ grid-area:h }
+/* janela: lados trocados, linha do tempo em cima, painéis escondidos */
+body.nle.lados .nle__grid{ grid-template-columns:var(--insp-w) 5px minmax(360px, 1fr) 5px var(--lib-w); grid-template-areas:"insp s2 view s1 lib" "h h h h h" "tl tl tl tl tl" }
+body.nle.tl-cima .nle__grid{ grid-template-rows:var(--tl-h) 5px minmax(200px, 1fr); grid-template-areas:"tl tl tl tl tl" "h h h h h" "lib s1 view s2 insp" }
+body.nle.tl-cima.lados .nle__grid{ grid-template-areas:"tl tl tl tl tl" "h h h h h" "insp s2 view s1 lib" }
+body.nle.sem-lib .nle__grid{ --lib-w:0px } body.nle.sem-lib .nle__pool, body.nle.sem-lib .split--l{ display:none }
+body.nle.sem-insp .nle__grid{ --insp-w:0px } body.nle.sem-insp .nle__insp, body.nle.sem-insp .split--r{ display:none }
+.split{ position:relative; z-index:6; background:var(--line); transition:background var(--fast) }
+.split--l, .split--r{ cursor:col-resize } .split--h{ cursor:row-resize }
+.split::after{ content:""; position:absolute; inset:-4px }
+.split:hover, .split.is-drag{ background:var(--lime) }
+body.is-resizing{ cursor:col-resize; user-select:none } body.is-resizing.row{ cursor:row-resize }
+body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 
 /* biblioteca */
-.nle__pool{ display:flex; flex-direction:column; min-height:0; padding:10px; border-right:1px solid var(--line); background:var(--panel) }
-.nle__tabs{ flex-wrap:nowrap; margin-bottom:10px }
+.nle__pool{ display:flex; flex-direction:column; min-width:0; min-height:0; padding:12px; background:var(--panel) }
+.nle__tabs{ flex-wrap:wrap; gap:2px; margin-bottom:12px }
 .nle__tabs .chip{ flex:1; min-width:0; padding:0 4px; font-size:12px }
 .nle__pane{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:8px }
 .pane__hint{ margin:0 2px 4px; font-size:11.5px; line-height:1.45; color:var(--muted) }
@@ -71,8 +87,8 @@ body.nle .top{ grid-column:auto; grid-row:auto }
 .nle__clock{ margin-left:14px }
 
 /* inspetor */
-.nle__insp{ grid-row:1; grid-column:3; overflow:auto; padding:0 10px 24px; border-left:1px solid var(--line); background:var(--panel) }
-.nle__insp .panel__head{ margin:0 -10px 10px }
+.nle__insp{ min-width:0; overflow:auto; padding:0 12px 24px; background:var(--panel) }
+.nle__insp .panel__head{ margin:0 -12px 12px }
 .looksmall{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px }
 .looksmall button{ display:grid; gap:3px; padding:4px; border:1px solid transparent; border-radius:8px; background:var(--well); color:var(--muted); font-size:10.5px; text-align:left; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .looksmall button i{ height:12px; border-radius:4px }
@@ -80,7 +96,7 @@ body.nle .top{ grid-column:auto; grid-row:auto }
 .looksmall button[aria-pressed="true"]{ border-color:var(--lime); color:var(--ink) }
 
 /* linha do tempo */
-.nle__tl{ grid-column:1 / -1; display:flex; flex-direction:column; min-height:0; border-top:1px solid var(--line); background:var(--panel) }
+.nle__tl{ display:flex; flex-direction:column; min-height:0; background:var(--panel) }
 .tl__bar{ display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line) }
 .tl__info{ font-size:11.5px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .tl__zoom{ margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted) }
@@ -170,7 +186,7 @@ body.nle.pm-on .crumb__name{ cursor:default; background:transparent }
 .seg--full{ margin-bottom:8px } .seg--full .chip{ flex:1; padding:0 6px; font-size:11.5px }
 
 /* ---------- mixer ---------- */
-body.nle.mixer-on .nle__grid{ grid-template-columns:268px minmax(0, 1fr) minmax(300px, max-content) }
+
 .mixer{ display:flex; gap:6px; height:calc(100% - 58px); min-height:300px; padding:12px 2px 6px; overflow-x:auto }
 .strip{ flex:none; width:64px; display:grid; grid-template-rows:auto auto 1fr auto auto; justify-items:center; gap:7px; padding:8px 6px; border-radius:12px; background:var(--card) }
 .strip--master{ width:78px; margin-left:4px; background:var(--raise) }
@@ -296,3 +312,54 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .tl__trackhead > span{ min-width:0; overflow:hidden; white-space:nowrap }
 .tl__trackhead > span, .tl__trackhead > span small{ text-overflow:ellipsis }
 .nle__insp .row > span{ display:flex; align-items:center; white-space:nowrap }
+
+/* ---------- correções de espaçamento ---------- */
+.nle__tabs .chip{ flex:1 1 auto; min-width:max-content; padding:0 10px; font-size:12px }
+.insp__head{ flex-direction:column; align-items:stretch; gap:8px; padding:12px 14px }
+.insp__tabs .chip{ flex:1 }
+.insp__head .panel__title{ text-align:left }
+.tl__bar{ gap:8px 12px; padding:8px 14px }
+.tl__bar > .seg, .tl__bar > .chip--lead{ flex:none }
+.tl__zoom{ margin-left:auto }
+.nle__transport{ gap:8px; padding:8px 14px }
+.nle__vtools{ margin-right:auto }
+.nle__vtools .chip{ height:28px; gap:5px }
+.nle__clock{ margin-left:10px; margin-right:auto }
+.sec__tip{ margin:0 0 10px; font-size:11.5px; line-height:1.45; color:var(--faint) }
+.dd--full{ position:relative; width:100% }
+.dd--full .dd__btn{ width:100%; text-align:left }
+.dd__list--fonts{ left:0; right:auto; max-height:300px; overflow:auto }
+.dd__list--fonts .dd__opt{ font-size:14px }
+
+/* ---------- camada sobre o vídeo: caixa de transformar e texto na tela ---------- */
+.vstage{ position:absolute; inset:0; pointer-events:none }
+.vstage.is-text{ cursor:text; pointer-events:auto }
+.tbox{ position:absolute; outline:1.5px solid var(--lime); outline-offset:0; pointer-events:auto; cursor:move; transform-origin:center }
+.tbox__h{ position:absolute; width:11px; height:11px; margin:-6px 0 0 -6px; border-radius:3px; background:var(--ink); outline:1.5px solid var(--lime) }
+.tbox__h--nw{ left:0; top:0; cursor:nwse-resize } .tbox__h--ne{ left:100%; top:0; cursor:nesw-resize }
+.tbox__h--sw{ left:0; top:100%; cursor:nesw-resize } .tbox__h--se{ left:100%; top:100%; cursor:nwse-resize }
+.tbox__rot{ position:absolute; left:50%; top:-30px; width:13px; height:13px; margin-left:-7px; border-radius:50%; background:var(--lime); cursor:grab }
+.tbox__rot::after{ content:""; position:absolute; left:6px; top:13px; width:1.5px; height:17px; background:var(--lime) }
+.vstage__edit{ position:absolute; pointer-events:auto; resize:none; overflow:hidden; padding:0; border:1px dashed var(--lime); border-radius:2px; background:rgba(11,11,12,.55); color:#fff; outline:none; line-height:1.18; white-space:pre; transform-origin:center }
+
+/* ---------- barra de menus ---------- */
+.menubar{ display:flex; align-items:center; gap:0; margin:0 4px; -webkit-app-region:no-drag }
+.menubar__btn{ height:28px; padding:0 9px; border:0; border-radius:7px; background:transparent; color:var(--muted); font:500 12.5px Inter, sans-serif; cursor:pointer; transition:background var(--fast), color var(--fast) }
+.menubar__btn:hover, .menubar__btn[aria-expanded="true"]{ background:var(--raise); color:var(--ink) }
+.menubar__list{ position:fixed; z-index:88; min-width:250px; padding:5px; display:grid; gap:1px; background:var(--panel); border:1px solid var(--line-2); border-radius:12px; animation:pop var(--fast) var(--ease) }
+.menubar__item{ display:grid; grid-template-columns:18px 1fr auto; align-items:center; gap:8px; height:30px; padding:0 10px 0 6px; border:0; border-radius:7px; background:transparent; color:var(--ink); font:400 12.5px Inter, sans-serif; text-align:left; cursor:pointer }
+.menubar__item:hover:not([disabled]), .menubar__item:focus-visible{ background:var(--raise); outline:none }
+.menubar__item[disabled]{ color:var(--faint); cursor:default }
+.menubar__item kbd{ background:transparent; color:var(--faint); min-width:0; padding:0; font-size:11px }
+.menubar__check{ color:var(--lime); font-size:12px; text-align:center }
+.menubar__sep{ height:1px; margin:4px 6px; background:var(--line) }
+@media (max-width:1280px){ .crumb > span:first-child, .crumb > span[aria-hidden]{ display:none } }
+.nle__insp .row{ grid-template-columns:108px 56px minmax(0, 1fr) }
+.nle__insp .fxrow, .fxctl .fxrow{ grid-template-columns:108px 1fr }
+
+/* ---------- alças de fade e clipe desativado ---------- */
+.clip__fade{ position:absolute; z-index:3; top:0; width:10px; height:10px; border-radius:0 0 3px 3px; background:rgba(255,255,255,.85); opacity:0; cursor:ew-resize; transition:opacity var(--fast) }
+.clip:hover .clip__fade, .clip.is-sel .clip__fade{ opacity:1 }
+.clip__fade:hover{ background:var(--lime) }
+.clip.is-off{ filter:grayscale(1) brightness(.55) }
+.clip.is-off .clip__label::after{ content:" · desativado"; font-weight:500 }
