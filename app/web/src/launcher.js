@@ -1,4 +1,4 @@
-// launcher.js — o início: abre os softwares (effects imagem, vídeo e motion), mostra as novidades da versão
+// launcher.js — o início: abre os softwares (safelayer imagem, vídeo e motion), mostra as novidades da versão
 // instalada e o estado das atualizações (o botão do topo reinicia quando o patch está pronto).
 import { drawImagem, drawVideo, drawMotion } from './arte.js';
 import { PATCHES } from './patches.js';

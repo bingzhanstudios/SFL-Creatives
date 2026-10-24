@@ -68,7 +68,7 @@ const isVideo = () => state.media === 'video';
 /* modos: imagem = efeitos de foto e texto; vídeo = os que rodam em vídeo; motion = os de GPU (animam no tempo) */
 const MODES = ['imagem', 'video', 'motion'];
 /* o software aberto pelo launcher (index.html?app=…): o editor fica travado nesse modo, sem as abas */
-const APP_NAMES = { imagem: 'effects imagem', video: 'effects vídeo', motion: 'effects motion' };
+const APP_NAMES = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion' };
 const APP_LOCK = MODES.includes(new URLSearchParams(location.search).get('app')) ? new URLSearchParams(location.search).get('app') : null;
 const inMode = (id, mode = state.mode) => { const f = fxInfo(id); return !!f && !f.soon && (mode === 'video' ? f.takes.includes('video') : mode === 'motion' ? !!f.gpu : f.takes.includes('imagem')); };
 const PAL_NAMES = { rosa: 'Rosa', acido: 'Ácido', gelo: 'Gelo', fogo: 'Fogo' };
@@ -181,7 +181,7 @@ function load(file) {
   if (file.type.startsWith('video/')) { if (wrongApp('video')) return; setMode('video', true); loadVideo(file); }
   else if (file.type.startsWith('image/')) { if (wrongApp('imagem')) return; if (state.mode === 'video') setMode('imagem', true); loadImage(file); }
 }
-/* arquivo do outro software (vídeo no effects imagem, imagem no effects vídeo): avisa e oferece abrir lá */
+/* arquivo do outro software (vídeo no safelayer imagem, imagem no safelayer vídeo): avisa e oferece abrir lá */
 function wrongApp(kind) {
   if (!APP_LOCK || (kind === 'video') === (APP_LOCK === 'video')) return false;
   const target = kind === 'video' ? 'video' : 'imagem';
@@ -574,7 +574,7 @@ async function exportVideo() {
   }
   vid.recording = false;
   if (vid.playing) ui.video.play().catch(() => {}); else ui.video.pause();
-  if (blob) download(blob, `effects-dae-${state.fx}-${Date.now()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
+  if (blob) download(blob, `safelayer-${state.fx}-${Date.now()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
   ui.exp.classList.remove('is-busy');
   if (blob) done(ui.exp, expLabel); else ui.exp.textContent = 'Não deu para gravar';
   schedule();
@@ -747,7 +747,7 @@ async function exportPNG() {
   }
   if (x) postPass(c, s);   /* acabamento: threshold, bitmap, relevo (e halftone sem WebGL2) */
   const png = withPPI(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer(), s.ppi);
-  download(new Blob([png], { type: 'image/png' }), `effects-dae-${s.fx}${s.source === 'texto' ? '-texto' : ''}${expLabel().endsWith('sem fundo') ? '-sem-fundo' : ''}-${Date.now()}.png`);
+  download(new Blob([png], { type: 'image/png' }), `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}${expLabel().endsWith('sem fundo') ? '-sem-fundo' : ''}-${Date.now()}.png`);
   ui.exp.disabled = false; done(ui.exp, expLabel);
 }
 
@@ -759,7 +759,7 @@ function exportSVG() {
   const opts = { ink: s.ink, paper: s.paper, clear: s.clear, width: size(w), height: size(h) };
   const svg = s.fx === 'halftone' ? halftoneSVG(htDots(lum, pw, ph, s), pw, ph, w, h, opts)
     : ridgeSVG(relevoPaths(lum, pw, ph, s), w, h, { ...opts, stroke: s.rl.stroke, fill: s.rl.fill });
-  download(new Blob([svg], { type: 'image/svg+xml' }), `effects-dae-${s.fx}${s.source === 'texto' ? '-texto' : ''}-${Date.now()}.svg`);
+  download(new Blob([svg], { type: 'image/svg+xml' }), `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}-${Date.now()}.svg`);
   done(ui.svg, () => 'svg');
 }
 
@@ -895,7 +895,7 @@ function sync() {
   ui.pick.setAttribute('aria-pressed', String(state.picking));
   ui.dropTitle.textContent = video ? 'Solte um vídeo aqui' : mode === 'motion' ? 'Solte uma imagem para animar' : 'Solte uma imagem aqui';
   ui.dropSub.textContent = video ? 'Até 20 s · ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto · ou clique para escolher' : 'Ou clique para escolher · também dá para colar (Ctrl+V)';
-  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'effects dae'} · ${fxLabel(state.fx)}`;
+  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'safelayer editor'} · ${fxLabel(state.fx)}`;
   ui.panel.setAttribute('aria-label', `Ajustes do ${fxLabel(state.fx)}`);
   ui.view.setAttribute('aria-label', `${state.source === 'texto' ? 'Texto' : 'Imagem'} com o efeito ${fxLabel(state.fx)}`);
   /* fora do vídeo, ele para de tocar */
@@ -983,7 +983,7 @@ ui.frameBtn.addEventListener('click', () => {
   const at = (ui.video.currentTime - state.vid.start).toFixed(2).replace('.', '-');
   ui.tv.toBlob(async (b) => {
     if (!b) return;
-    download(new Blob([withPPI(await b.arrayBuffer(), ppi())], { type: 'image/png' }), `effects-dae-${state.fx}-quadro-${at}s-${Date.now()}.png`);
+    download(new Blob([withPPI(await b.arrayBuffer(), ppi())], { type: 'image/png' }), `safelayer-${state.fx}-quadro-${at}s-${Date.now()}.png`);
     done(ui.frameBtn, () => 'PNG deste quadro');
   }, 'image/png');
 });
@@ -1272,7 +1272,7 @@ async function exportAnim() {
   anim.onEnd = null; rec.stop(); await stopped;
   stream.getTracks().forEach((t) => t.stop());
   anim.rec = false; anim.playing = was;
-  download(new Blob(chunks, { type: mime }), `effects-dae-motion-${state.fx}-${Date.now()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
+  download(new Blob(chunks, { type: mime }), `safelayer-motion-${state.fx}-${Date.now()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
   ui.exp.disabled = false; done(ui.exp, expLabel);
   sync();
 }
@@ -1468,7 +1468,7 @@ const installUpd = () => (upd.state === 'manual' ? window.effectsApp?.open(upd.u
 function renderUpd() {
   const cur = state.appVersion || PATCHES[0].version;
   const [title, text] = {
-    idle: [`effects dae ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
+    idle: [`safelayer editor ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
     checking: ['Procurando atualização…', `Você está na versão ${cur}`],
     current: ['Tudo em dia', `Você está na versão mais nova (${cur})`],
     progress: [`Baixando o patch ${upd.version}`, `${upd.percent}% · pode seguir editando`],
@@ -1767,7 +1767,7 @@ if (APP_LOCK) {   /* software do launcher: o modo dele, sem abas; o logo volta a
   document.querySelector('.crumb span').textContent = APP_NAMES[APP_LOCK];
   $('sampleBtn').hidden = APP_LOCK === 'video';   /* o exemplo é uma imagem */
   document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
-  document.querySelector('.brand').setAttribute('aria-label', 'effects dae, voltar ao início');
+  document.querySelector('.brand').setAttribute('aria-label', 'safelayer editor, voltar ao início');
   document.querySelector('.brand').dataset.title = 'Voltar ao início';
 }
 buildMenu();

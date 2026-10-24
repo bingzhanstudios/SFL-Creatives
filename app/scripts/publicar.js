@@ -11,7 +11,7 @@ const REPO = 'myangdae/effects-dae-atualizacoes';
 const root = path.join(__dirname, '..');
 const { version } = require(path.join(root, 'package.json'));
 const dist = path.join(root, 'dist');
-const files = [`effects-dae-${version}-instalador.exe`, `effects-dae-${version}-instalador.exe.blockmap`, `effects-dae-${version}-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
+const files = [`safelayer-editor-${version}-instalador.exe`, `safelayer-editor-${version}-instalador.exe.blockmap`, `safelayer-editor-${version}-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
 
 (async () => {
   const missing = files.filter((f) => !fs.existsSync(f));
@@ -22,6 +22,6 @@ const files = [`effects-dae-${version}-instalador.exe`, `effects-dae-${version}-
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
   const notes = `${p.notes.map((n) => `- ${n}`).join('\n')}\n\n**Instalador:** se atualiza sozinho. **Portátil:** baixe e troque o arquivo.`;
-  execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `effects dae ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
+  execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `safelayer editor ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
   console.log(`\npublicado: https://github.com/${REPO}/releases/tag/v${version}`);
 })();

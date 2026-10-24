@@ -1,5 +1,5 @@
 // main.js — o app de computador (Electron). Ao abrir: a tela de abertura (splash.html), depois o launcher
-// (launcher.html), de onde se abrem os três softwares: effects imagem, effects vídeo e effects motion. Cada um é
+// (launcher.html), de onde se abrem os três softwares: safelayer imagem, safelayer vídeo e safelayer motion. Cada um é
 // o editor numa janela própria (index.html?app=… para imagem e motion; video.html, a linha do tempo, para o vídeo); dá para ter os três abertos. Fechando
 // todos, o launcher volta; fechando o launcher, o app sai.
 // Os arquivos vêm de um protocolo próprio, app://effects/…, e não de file://: módulos ES (o editor é feito
@@ -19,13 +19,15 @@ const FEED = (process.env.EFFECTS_UPDATE_URL || pkg.atualizacoes?.url || '').rep
 /* a versão portátil não se instala sozinha: avisa e manda para o download */
 const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
 const ICON = path.join(__dirname, 'build', 'icon.png');
-const APPS = { imagem: 'effects imagem', video: 'effects vídeo', motion: 'effects motion' };
+const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion' };
 
 /* app:// se comporta como https (módulos, localStorage, fetch) */
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
 /* perfil separado (testes): outra pasta de dados, sem disputar a trava nem os projetos do app de verdade */
 if (process.env.EFFECTS_PERFIL) app.setPath('userData', process.env.EFFECTS_PERFIL);
+/* o app se chamava "effects dae": os dados (projetos, configurações) continuam na pasta desse nome */
+else app.setPath('userData', path.join(app.getPath('appData'), 'effects dae'));
 
 /* configurações que valem antes de abrir janela (as outras ficam nas páginas, web/src/config.js) */
 const CONFIG = () => path.join(app.getPath('userData'), 'config.json');
@@ -34,7 +36,7 @@ try { conf = { ...conf, ...JSON.parse(require('node:fs').readFileSync(CONFIG(), 
 ipcMain.on('config:save', (_e, c) => { conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); });
 ipcMain.on('app:quit', () => app.quit());
 
-/* um só effects dae aberto: abrir de novo traz o launcher para a frente */
+/* um só safelayer editor aberto: abrir de novo traz o launcher para a frente */
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (launcher) { launcher.show(); launcher.focus(); } });
 
@@ -68,7 +70,7 @@ function createSplash() {
 /* ---------- launcher: escolher o software ---------- */
 let launcher = null;
 function createLauncher() {
-  launcher = frameless({ width: 1080, height: 700, minWidth: 900, minHeight: 600, title: 'effects dae' });
+  launcher = frameless({ width: 1080, height: 700, minWidth: 900, minHeight: 600, title: 'safelayer editor' });
   launcher.loadURL('app://effects/launcher.html');
   const shown = Date.now();
   launcher.once('ready-to-show', () => {
@@ -126,7 +128,7 @@ async function checkPortable() {   /* lê o latest.yml do servidor e, se houver 
     const yml = await (await net.fetch(`${FEED}/latest.yml`)).text();
     const version = (yml.match(/^version:\s*(.+)$/m) || [])[1]?.trim(), file = (yml.match(/^path:\s*(.+)$/m) || [])[1]?.trim();
     if (version && newer(version, app.getVersion())) {
-      tell('manual', { version, url: `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova do effects dae' });
+      tell('manual', { version, url: `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova do safelayer editor' });
     } else tell('current', { version: app.getVersion(), quiet: !asked });
   } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
   asked = false;
@@ -145,7 +147,7 @@ function setupUpdates() {
   updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
   updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
   updater.on('download-progress', (p) => tell('progress', { percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie o effects dae para atualizar' }));
+  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie o safelayer editor para atualizar' }));
   updater.on('error', (e) => { tell('error', { message: 'não deu para buscar a atualização', quiet: !asked }); asked = false; console.warn('atualização:', e.message); });
   /* procurar sozinho pode ser desligado nas configurações (o "procurar agora" continua) */
   const auto = () => { if (conf.updates?.auto !== false) updater.checkForUpdates().catch(() => {}); };

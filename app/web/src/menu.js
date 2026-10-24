@@ -1,4 +1,4 @@
-// menu.js — o menu do Esc (como o de pausa dos games) com as configurações do effects dae.
+// menu.js — o menu do Esc (como o de pausa dos games) com as configurações do safelayer editor.
 // Esc abre e fecha, em qualquer janela (launcher e os três softwares), quando a página não usou o Esc para
 // outra coisa (fechar uma lista, sair do pincel…: essas chamam preventDefault). Dentro:
 //   · ações: continuar, as do software (ex.: projetos), voltar ao início, sair;
@@ -9,7 +9,7 @@ import * as C from './config.js';
 import { setLang, LANGS, t } from './i18n.js';
 
 const fx = window.effectsApp;
-const APP_NAMES = { video: 'effects vídeo', imagem: 'effects imagem e motion' };
+const APP_NAMES = { video: 'safelayer vídeo', imagem: 'safelayer imagem e motion' };
 let opts = { app: 'launcher', extra: [], onConfig: null }, root = null, section = 'geral', keysApp = 'video', capture = null;
 
 export function initMenu(o = {}) {
@@ -55,7 +55,7 @@ function render() {
   const side = root.querySelector('.emenu__side');
   const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
   if (opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
-  if (fx) acts.push(['Sair do effects dae', () => fx.quit()]);
+  if (fx) acts.push(['Sair do safelayer editor', () => fx.quit()]);
   side.innerHTML = `<p class="emenu__title">Menu <small>Esc abre e fecha este menu</small></p><div class="emenu__acts">${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
     + `<p class="emenu__label">Configurações</p>${SECS.map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
@@ -110,7 +110,7 @@ function atualizacoes(main) {
   foot(main, 'updates');
 }
 function video(main) {
-  head(main, 'Padrões do vídeo', 'Para os projetos novos do effects vídeo');
+  head(main, 'Padrões do vídeo', 'Para os projetos novos do safelayer vídeo');
   choice(main, 'Formato do projeto novo', 'video.format', [['16:9', '16:9'], ['9:16', '9:16'], ['1:1', '1:1'], ['4:5', '4:5']]);
   choice(main, 'Quadros por segundo', 'video.fps', [[24, '24'], [25, '25'], [30, '30'], [60, '60']]);
   choice(main, 'Duração da foto nova', 'video.photo', [[3, '3 s'], [5, '5 s'], [8, '8 s'], [10, '10 s']]);
@@ -201,7 +201,7 @@ function mapa(main) {
 }
 function sobre(main) {
   head(main, 'Sobre');
-  const box = h('<div class="emenu__about"><p class="emenu__brand">effects dae <span>…</span></p><p>Bingzhan Studios · equipe Aurea Sub Studio</p><p>Softwares para melhorar as edições e criar features para dentro dos games da Bingzhan · dono: Renato Sousa</p></div>');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Bingzhan Studios · equipe Aurea Sub Studio</p><p>Softwares para melhorar as edições e criar features para dentro dos games da Bingzhan · dono: Renato Sousa</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
   main.append(box);
 }

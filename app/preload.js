@@ -6,7 +6,7 @@
 //   · open(url): abre um link no navegador;
 //   · openApp(kind): abre um dos softwares (imagem, video, motion);  · home(): mostra o launcher;
 //   · saveConfig(c): o que o app precisa saber antes de abrir janela;  · setZoom(f): tamanho da interface;
-//   · quit(): fecha o effects dae.
+//   · quit(): fecha o safelayer editor.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('effectsApp', {

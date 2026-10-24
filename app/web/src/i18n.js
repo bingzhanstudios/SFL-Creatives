@@ -1,4 +1,4 @@
-// i18n.js — idiomas do effects dae (português, inglês, espanhol).
+// i18n.js — idiomas do safelayer editor (português, inglês, espanhol).
 // O app é escrito em português; o tradutor troca, pelo dicionário abaixo, os textos da página, as dicas
 // (data-title, data-tip), os rótulos de leitor de tela (aria-label) e os placeholders — também o que a página
 // escreve depois (um observador acompanha). Texto que não está no dicionário fica em português.
@@ -35,7 +35,7 @@ const D = [
   ['Biblioteca', 'Library', 'Biblioteca'], ['mídia', 'media', 'medios'], ['efeitos', 'effects', 'efectos'], ['transições', 'transitions', 'transiciones'], ['+ importar', '+ import', '+ importar'],
   ['vídeos, fotos e músicas · ou arraste para cá', 'videos, photos and music · or drag here', 'vídeos, fotos y música · o arrastra aquí'], ['Importar por tipo', 'Import by type', 'Importar por tipo'],
   ['+ vídeo', '+ video', '+ vídeo'], ['+ foto', '+ photo', '+ foto'], ['+ áudio', '+ audio', '+ audio'],
-  ['os efeitos do effects, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe', 'the effects from effects, with every setting, on each clip: click to add to the selected clip or drag onto a clip', 'los efectos de effects, con todos los ajustes, en cada clip: haz clic para ponerlo en el clip elegido o arrástralo a un clip'],
+  ['os efeitos do safelayer, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe', 'the effects from safelayer, with every setting, on each clip: click to add to the selected clip or drag onto a clip', 'los efectos de safelayer, con todos los ajustes, en cada clip: haz clic para ponerlo en el clip elegido o arrástralo a un clip'],
   ['clique para aplicar no clipe escolhido, ou arraste até um clipe da linha do tempo', 'click to apply to the selected clip, or drag onto a timeline clip', 'haz clic para aplicarlo al clip elegido, o arrástralo a un clip de la línea de tiempo'],
   ['vale para o clipe escolhido: a entrada (o começo dele) ou a saída', 'applies to the selected clip: the in (its start) or the out', 'vale para el clip elegido: la entrada (su comienzo) o la salida'],
   ['dissolver', 'dissolve', 'disolver'], ['o clipe anterior se mistura com este', 'the previous clip blends into this one', 'el clip anterior se mezcla con este'], ['mergulho no preto', 'dip to black', 'fundido a negro'],
@@ -73,7 +73,7 @@ const D = [
   ['gravando o vídeo…', 'recording the video…', 'grabando el vídeo…'], ['cancelar', 'cancel', 'cancelar'],
   ['som do vídeo', 'video sound', 'sonido del vídeo'], ['áudio', 'audio', 'audio'], ['pan: esquerda ↔ direita · duplo clique centraliza', 'pan: left ↔ right · double-click centers', 'pan: izquierda ↔ derecha · doble clic centra'],
   // editor de imagem e motion
-  ['pular para os ajustes', 'skip to the settings', 'saltar a los ajustes'], ['effects dae, início', 'effects dae, home', 'effects dae, inicio'], ['projeto', 'project', 'proyecto'], ['sem arquivo', 'no file', 'sin archivo'], ['Modo de edição', 'Editing mode', 'Modo de edición'],
+  ['pular para os ajustes', 'skip to the settings', 'saltar a los ajustes'], ['safelayer editor, início', 'safelayer editor, home', 'safelayer editor, inicio'], ['projeto', 'project', 'proyecto'], ['sem arquivo', 'no file', 'sin archivo'], ['Modo de edição', 'Editing mode', 'Modo de edición'],
   ['imagem · Ctrl+1', 'image · Ctrl+1', 'imagen · Ctrl+1'], ['imagem', 'image', 'imagen'], ['vídeo · Ctrl+2', 'video · Ctrl+2', 'vídeo · Ctrl+2'], ['motion · Ctrl+3', 'motion · Ctrl+3', 'motion · Ctrl+3'], ['Efeitos', 'Effects', 'Efectos'],
   ['reiniciar para atualizar', 'restart to update', 'reiniciar para actualizar'], ['arranjo das janelas', 'window layout', 'disposición de ventanas'], ['painel à direita', 'panel on the right', 'panel a la derecha'], ['painel à esquerda', 'panel on the left', 'panel a la izquierda'], ['janelas soltas', 'floating windows', 'ventanas sueltas'],
   ['mostrar ou esconder os ajustes', 'show or hide the settings', 'mostrar u ocultar los ajustes'], ['ajustes · \\', 'settings · \\', 'ajustes · \\'], ['abrir imagem', 'open image', 'abrir imagen'], ['exportar PNG', 'export PNG', 'exportar PNG'], ['Ferramentas', 'Tools', 'Herramientas'],
@@ -107,7 +107,7 @@ const D = [
   ['mover · pincel · conta-gotas · texto', 'move · brush · eyedropper · text', 'mover · pincel · cuentagotas · texto'], ['clique no número', 'click the number', 'clic en el número'], ['digitar o valor exato de um ajuste', 'type the exact value of a setting', 'escribir el valor exacto de un ajuste'],
   ['fecha menu, pincel e esta janela', 'closes menu, brush and this window', 'cierra menú, pincel y esta ventana'], ['esta lista', 'this list', 'esta lista'],
   // menu (esc) e configurações
-  ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair do effects dae', 'quit effects dae', 'salir de effects dae'],
+  ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair do safelayer editor', 'quit safelayer editor', 'salir de safelayer editor'],
   ['Esc abre e fecha este menu', 'Esc opens and closes this menu', 'Esc abre y cierra este menú'], ['geral', 'general', 'general'], ['idioma', 'language', 'idioma'], ['tamanho da interface', 'interface size', 'tamaño de la interfaz'], ['animações', 'animations', 'animaciones'],
   ['normais', 'normal', 'normales'], ['reduzidas', 'reduced', 'reducidas'], ['ao abrir o app', 'when the app opens', 'al abrir la app'], ['tela de abertura', 'splash screen', 'pantalla de inicio'], ['mostrar', 'show', 'mostrar'], ['pular', 'skip', 'omitir'],
   ['procurar sozinho', 'check automatically', 'buscar solo'], ['ao abrir e a cada 6 h', 'on open and every 6 h', 'al abrir y cada 6 h'], ['versão instalada', 'installed version', 'versión instalada'], ['padrões do vídeo', 'video defaults', 'valores del vídeo'],

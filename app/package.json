@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
-  "productName": "effects dae",
-  "version": "1.0.0",
+  "productName": "safelayer editor",
+  "version": "1.0.1",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "author": "Bingzhan Studios",
   "contributors": [
@@ -29,7 +29,7 @@
   },
   "build": {
     "appId": "com.bingzhanstudios.effects",
-    "productName": "effects dae",
+    "productName": "safelayer editor",
     "copyright": "© 2026 Bingzhan Studios · Aurea Sub Studio",
     "directories": {
       "output": "dist",
@@ -53,17 +53,17 @@
       ],
       "icon": "build/icon.png",
       "signAndEditExecutable": true,
-      "legalTrademarks": "effects dae é um software da Bingzhan Studios (equipe Aurea Sub Studio)"
+      "legalTrademarks": "safelayer editor é uma marca da Safelayer Inc. · software da Bingzhan Studios (equipe Aurea Sub Studio)"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "runAfterFinish": true,
-      "shortcutName": "effects dae",
-      "artifactName": "effects-dae-${version}-instalador.${ext}"
+      "shortcutName": "safelayer editor",
+      "artifactName": "safelayer-editor-${version}-instalador.${ext}"
     },
     "portable": {
-      "artifactName": "effects-dae-${version}-portatil.${ext}"
+      "artifactName": "safelayer-editor-${version}-portatil.${ext}"
     },
     "publish": [
       {

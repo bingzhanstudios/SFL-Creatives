@@ -1,4 +1,4 @@
-/* effects vídeo (editor não linear): biblioteca | visualizador | inspetor, e a linha do tempo embaixo.
+/* safelayer vídeo (editor não linear): biblioteca | visualizador | inspetor, e a linha do tempo embaixo.
    Usa os tokens e os componentes de styles.css. Vídeo em violeta, foto em amarelo, áudio em verde (como os
    editores de motion), o cursor do tempo em branco */
 body.nle{ display:flex; flex-direction:column; height:100vh; overflow:hidden }

@@ -4,12 +4,18 @@
 // mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.1', date: '2026-10-24',
+    notes: [
+      'O app agora se chama safelayer editor: safelayer imagem, safelayer vídeo e safelayer motion. Seus projetos e configurações continuam aqui',
+    ],
+  },
+  {
     version: '1.0.0', date: '2026-10-24',
     notes: [
-      'Primeira versão do effects dae: launcher com três softwares (effects imagem, effects vídeo e effects motion) e tela de abertura',
-      'effects imagem: threshold, bitmap, retícula, neon, tubo, CRT, VHS, glifos, térmico e relevo, com tons, curva, cores, camadas e acabamento; exporta PNG e SVG na medida certa',
-      'effects motion: marque o início e o fim e o efeito anima sozinho; exporta vídeo',
-      'effects vídeo: linha do tempo com projetos salvos, faixas de vídeo e áudio, cortes, títulos, geradores, efeitos e looks em cada clipe, quadros-chave, marcadores e mixer com EQ',
+      'Primeira versão do safelayer editor: launcher com três softwares (safelayer imagem, safelayer vídeo e safelayer motion) e tela de abertura',
+      'safelayer imagem: threshold, bitmap, retícula, neon, tubo, CRT, VHS, glifos, térmico e relevo, com tons, curva, cores, camadas e acabamento; exporta PNG e SVG na medida certa',
+      'safelayer motion: marque o início e o fim e o efeito anima sozinho; exporta vídeo',
+      'safelayer vídeo: linha do tempo com projetos salvos, faixas de vídeo e áudio, cortes, títulos, geradores, efeitos e looks em cada clipe, quadros-chave, marcadores e mixer com EQ',
       'Exportação de vídeo em MP4 até 4K, com som; projetos exportáveis (.effvideo)',
       'Menu no Esc com configurações, idiomas (português, English, español), atalhos editáveis e mapa de teclas',
       'Atualizações dentro do app: é só reiniciar',

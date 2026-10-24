@@ -1,4 +1,4 @@
-# effects dae — app para computador
+# safelayer editor — app para computador
 
 Software da **Bingzhan Studios**, feito pela equipe **Aurea Sub Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan (dono: Renato Sousa). No `.exe`, a empresa aparece como fabricante (`author`), no copyright e no menu ajuda → sobre.
 
@@ -70,7 +70,7 @@ Para testar sem publicar: `EFFECTS_UPDATE_URL=http://localhost:5190` antes de ab
 | `package.json` | versão, dependências e a receita do `.exe` (electron-builder: instalador NSIS + portátil) |
 | `preload.js` | a ponte com as páginas (`window.effectsApp`): versão, avisos e estado da atualização, instalar, procurar, abrir link, abrir um software (`openApp`), voltar ao início (`home`) |
 | `web/splash.html`, `web/launcher.html` | abertura e início; artes desenhadas na hora (`web/src/arte.js`) |
-| `web/video.html`, `web/src/nle/` | o effects vídeo: editor de linha do tempo (modelo, compositor, efeitos e looks, projetos em `banco.js`, mixer e onda em `audio.js`, interface) |
+| `web/video.html`, `web/src/nle/` | o safelayer vídeo: editor de linha do tempo (modelo, compositor, efeitos e looks, projetos em `banco.js`, mixer e onda em `audio.js`, interface) |
 | `web/src/config.js`, `menu.js`, `i18n.js` | configurações, menu do Esc, atalhos e idiomas (valem nas quatro telas) |
 | `web/src/patches.js` | as notas de cada versão (o editor mostra depois do patch) |
 | `scripts/publicar.js` | o `npm run publicar`: cria a release da versão atual no repositório de atualizações |

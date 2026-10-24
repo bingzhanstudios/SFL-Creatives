@@ -1,4 +1,4 @@
-// app.js — o effects vídeo: editor não linear (como a página Edit do DaVinci), do nosso jeito.
+// app.js — o safelayer vídeo: editor não linear (como a página Edit do DaVinci), do nosso jeito.
 // Projetos (gerenciador na abertura; salvos sozinhos no banco do app, banco.js) →
 // biblioteca de mídia (vídeo, foto, áudio) → linha do tempo com faixas (V…, A…; dá para criar mais): arrastar, mover, aparar,
 // cortar com a lâmina, excluir (com ou sem fechar o buraco), ímã e zoom → visualizador que toca a montagem
@@ -981,7 +981,7 @@ async function exportProject(id) {
   const pr = await B.getProject(id); if (!pr) return;
   const data = JSON.parse(pr.data), ids = [...new Set([...data.pool, ...data.clips.map((c) => c.media).filter(Boolean)])];
   const recs = (await Promise.all(ids.map((m) => B.getMedia(m).catch(() => null)))).filter(Boolean);
-  const head = { app: 'effects vídeo', v: 1, project: { ...pr }, media: recs.map((r) => ({ id: r.id, name: r.name, kind: r.kind, duration: r.duration, w: r.w, h: r.h, thumb: r.thumb, peaks: r.peaks ? Array.from(r.peaks) : null, size: r.blob.size, type: r.blob.type })) };
+  const head = { app: 'safelayer vídeo', v: 1, project: { ...pr }, media: recs.map((r) => ({ id: r.id, name: r.name, kind: r.kind, duration: r.duration, w: r.w, h: r.h, thumb: r.thumb, peaks: r.peaks ? Array.from(r.peaks) : null, size: r.blob.size, type: r.blob.type })) };
   const blob = new Blob([JSON.stringify(head), '\n', ...recs.map((r) => r.blob)], { type: 'application/octet-stream' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${pr.name.replace(/[\\/:*?"<>|]+/g, '').trim() || 'projeto'}.effvideo` });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -994,7 +994,7 @@ $('pmImportFile').addEventListener('change', async () => {
     const firstMB = new Uint8Array(await f.slice(0, Math.min(f.size, 64e6)).arrayBuffer()), nl = firstMB.indexOf(10);
     if (nl < 0) throw new Error('formato');
     const head = JSON.parse(new TextDecoder().decode(firstMB.subarray(0, nl)));
-    if (head.app !== 'effects vídeo') throw new Error('formato');
+    if (head.app !== 'safelayer vídeo' && head.app !== 'effects vídeo') throw new Error('formato');   /* o nome antigo também abre */
     let off = nl + 1;
     for (const m of head.media) {
       const blob = f.slice(off, off + m.size, m.type); off += m.size;
@@ -1004,7 +1004,7 @@ $('pmImportFile').addEventListener('change', async () => {
     if (exists) { const data = JSON.parse(pr.data); pr.id = data.id = crypto.randomUUID(); pr.name = data.name = `${pr.name} (importado)`; pr.data = JSON.stringify(data); }
     pr.updated = Date.now(); await B.putProject(pr);
     notice({ title: 'Projeto importado ✦', text: pr.name, timeout: 4000 }); renderProjects();
-  } catch (e) { notice({ title: 'Não deu para importar', text: 'O arquivo não é um projeto do effects vídeo (.effvideo)', timeout: 6000 }); }
+  } catch (e) { notice({ title: 'Não deu para importar', text: 'O arquivo não é um projeto do safelayer vídeo (.effvideo)', timeout: 6000 }); }
 });
 function showProjects() {
   if (st.open) { play(false); saveNow(); closeProject(); }
