@@ -5,6 +5,15 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.8', date: '2026-10-24',
+    notes: [
+      'Revisamos o visual do safelayer vídeo depois de tantas novidades: as abas da biblioteca voltaram para uma linha só, as opções do gerador ganharam espaço, o topo mostra só o nome do projeto e os nomes dos clipes seguem a mesma regra de maiúsculas do resto do app',
+      'Em janelas menores nada mais fica de fora: o botão de exportar sempre aparece, as ferramentas do visor viram ícones quando o espaço aperta e a barra da linha do tempo não quebra mais em duas linhas',
+      'Corrigimos o Esc no nome do arquivo da exportação, que não fechava a janela, e as novidades do início, que partiam um item entre as colunas',
+      'Tiramos o limite de 20 segundos do vídeo no editor de efeitos. Ele vinha do nosso projeto inicial, e hoje o vídeo entra inteiro',
+    ],
+  },
+  {
     version: '1.0.7', date: '2026-10-24',
     notes: [
       'Redesenhamos a caixa de progresso do safelayer vídeo: a barra verde avança sobre um trilho listrado com o que falta, e embaixo mostramos o que está acontecendo com o percentual (Baixando, Ouvindo, Gravando), quantos MB já vieram e quanto tempo falta. Enquanto ainda não dá para medir, a barra fica só com as listras andando',

@@ -3,7 +3,7 @@
 // Imagem (threshold, bitmap): prévia em até 1400 px, exportação PNG na resolução original;
 // dividem níveis, curva, suavizar e cores. A origem é uma imagem ou um texto com degradê (text.js).
 // Efeitos de GPU (neon, tubo, vhs): servem a foto e a vídeo, com acabamento opcional por cima; desenhados em WebGL2 (gl.js) no canvas #tv.
-// Vídeo: até 20 s, desenhado por quadro, exportado gravando o canvas.
+// Vídeo: inteiro, sem limite de duração, desenhado por quadro, exportado gravando o canvas.
 // Os ajustes ficam guardados no navegador (localStorage) entre uma visita e outra.
 import { CurveEditor, DEFAULT_POINTS } from './curve.js';
 import { checkFile } from './arquivos.js';
@@ -31,7 +31,9 @@ import { ridgePaths, drawRidges, ridgeSVG } from './relevo.js';
 import { halftoneDots, halftoneCMYK, drawHalftone, halftoneSVG, SHAPES, HT_PRESETS } from './halftone.js';
 import { HALFTONE_GPU } from './halftone-gpu.js';
 
-const FILE_MAX = 12000, PREVIEW_MAX = 1400, VIDEO_MIN = 1280, VIDEO_MAX = 1920, VIDEO_LIMIT = 20, STORE = 'effects-dae:ajustes', OLD_STORE = 'effects-dae:threshold';
+/* VIDEO_LIMIT: o projeto inicial cortava o vídeo num trecho de 20 s; hoje ele vai inteiro (o seletor de trecho
+   do index.html fica escondido) */
+const FILE_MAX = 12000, PREVIEW_MAX = 1400, VIDEO_MIN = 1280, VIDEO_MAX = 1920, VIDEO_LIMIT = Infinity, STORE = 'effects-dae:ajustes', OLD_STORE = 'effects-dae:threshold';
 const HINTS = {
   difusao: 'floyd–steinberg: o erro de cada ponto passa aos vizinhos, grão orgânico',
   atkinson: 'Como no Mac antigo: espalha só parte do erro, mais contraste',
@@ -487,7 +489,7 @@ function drawGpu(s) {
   if (state.range.hist) editor.setHistogram(state.range.hist);
 }
 
-/* ---------- vídeo: até 20 s, tubo por quadro ---------- */
+/* ---------- vídeo: inteiro, efeito por quadro ---------- */
 async function loadVideo(file) {
   const v = ui.video, vid = state.vid;
   state.vidName = file.name || 'vídeo';
@@ -506,10 +508,10 @@ async function loadVideo(file) {
   setupAudio();
   [ui.tv.width, ui.tv.height] = gpuSize(state.fx, v.videoWidth, v.videoHeight, VIDEO_MAX);
   state.warp.field = newField(v.videoWidth / v.videoHeight);   /* vídeo novo começa sem desmanchar */
-  const dur = Number.isFinite(v.duration) ? v.duration : VIDEO_LIMIT;
-  vid.start = 0; ui.trim.max = Math.max(0, dur - VIDEO_LIMIT).toFixed(1); ui.trim.value = 0;
-  vid.long = dur > VIDEO_LIMIT + 0.05;
-  vid.sizeText = `${v.videoWidth} × ${v.videoHeight} px · ${Math.min(dur, VIDEO_LIMIT).toFixed(1).replace('.', ',')} s${vid.long ? ` de ${dur.toFixed(0)} s` : ''}`;
+  const dur = Number.isFinite(v.duration) ? v.duration : 0;
+  vid.start = 0; ui.trim.max = '0'; ui.trim.value = 0;
+  vid.long = false;
+  vid.sizeText = `${v.videoWidth} × ${v.videoHeight} px${dur ? ` · ${dur.toFixed(1).replace('.', ',')} s` : ''}`;
   vid.ready = true; vid.playing = true; state.reveal = true;
   announce('Vídeo aberto');
   v.play().catch(() => { vid.playing = false; syncPlayback(); });
@@ -532,7 +534,7 @@ function vidEnd() {
   return Math.min(dur, state.vid.start + VIDEO_LIMIT);
 }
 
-/* laço contínuo: desenha o quadro atual e mantém o vídeo dentro do trecho de 20 s */
+/* laço contínuo: desenha o quadro atual e volta ao começo quando o vídeo acaba */
 function tvLoop(now) {
   requestAnimationFrame(tvLoop);
   const v = ui.video, vid = state.vid;
@@ -628,7 +630,7 @@ function buildMenu() {
       <span class="fxcard__name">${fxLabel(f.id)}</span>
       <span class="fxcard__desc">${f.desc}</span>
     </button>`;
-  const groups = [['imagem', 'Imagem'], ['video', state.mode === 'video' ? 'Vídeo · até 20 s' : 'Foto e vídeo'], ['dados', 'Dados']];
+  const groups = [['imagem', 'Imagem'], ['video', state.mode === 'video' ? 'Vídeo' : 'Foto e vídeo'], ['dados', 'Dados']];
   const ready = EFFECTS.filter((f) => inMode(f.id)), soon = EFFECTS.filter((f) => f.soon && (state.mode === 'video' ? f.takes.includes('video') : state.mode === 'imagem'));
   ui.fxList.innerHTML = groups.map(([k, title]) => {
     const cards = ready.filter((f) => (f.group || 'imagem') === k).map(card).join('');
@@ -898,7 +900,7 @@ function sync() {
   if (labelFree()) setLabel(ui.exp, expLabel());
   ui.pick.setAttribute('aria-pressed', String(state.picking));
   ui.dropTitle.textContent = video ? 'Solte um vídeo aqui' : mode === 'motion' ? 'Solte uma imagem para animar' : 'Solte uma imagem aqui';
-  ui.dropSub.textContent = video ? 'Até 20 s · ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto · ou clique para escolher' : 'Ou clique para escolher · também dá para colar (Ctrl+V)';
+  ui.dropSub.textContent = video ? 'Ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto · ou clique para escolher' : 'Ou clique para escolher · também dá para colar (Ctrl+V)';
   document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'safelayer editor'} · ${fxLabel(state.fx)}`;
   ui.panel.setAttribute('aria-label', `Ajustes do ${fxLabel(state.fx)}`);
   ui.view.setAttribute('aria-label', `${state.source === 'texto' ? 'Texto' : 'Imagem'} com o efeito ${fxLabel(state.fx)}`);

@@ -11,7 +11,7 @@ const D = [
   ['foto e texto', 'photo and text', 'foto y texto'],
   ['retícula, threshold, bitmap, neon, glifos e mais; exporta PNG e SVG na medida certa para impressão', 'halftone, threshold, bitmap, neon, glyphs and more; exports PNG and SVG at the right size for print', 'trama, threshold, bitmap, neón, glifos y más; exporta PNG y SVG a la medida justa para impresión'],
   ['10 efeitos', '10 effects', '10 efectos'], ['abrir', 'open', 'abrir'], ['vídeo', 'video', 'vídeo'],
-  ['linha do tempo de verdade: corte, apare, monte faixas de vídeo, foto e áudio, com os efeitos e os looks do pack em cada clipe; grava MP4 com som', 'a real timeline: cut, trim, build video, photo and audio tracks, with the effects and pack looks on each clip; records MP4 with sound', 'línea de tiempo de verdad: corta, recorta, monta pistas de vídeo, foto y audio, con los efectos y looks del pack en cada clip; graba MP4 con sonido'],
+  ['linha do tempo de verdade: corte, apare, monte faixas de vídeo, foto e áudio, com efeitos, looks e transições em cada clipe; legenda automática e MP4 com som', 'a real timeline: cut, trim, build video, photo and audio tracks, with effects, looks and transitions on every clip; automatic captions and MP4 with sound', 'línea de tiempo de verdad: corta, recorta, monta pistas de vídeo, foto y audio, con efectos, looks y transiciones en cada clip; subtítulos automáticos y MP4 con sonido'],
   ['linha do tempo', 'timeline', 'línea de tiempo'], ['7 efeitos · 23 looks', '7 effects · 23 looks', '7 efectos · 23 looks'], ['animação', 'animation', 'animación'],
   ['marque o início e o fim e o efeito anima sozinho; linha do tempo, curvas e exportação em vídeo', 'mark the start and the end and the effect animates itself; timeline, curves and video export', 'marca el inicio y el final y el efecto se anima solo; línea de tiempo, curvas y exportación en vídeo'],
   ['quadros-chave', 'keyframes', 'fotogramas clave'], ['24 · 30 · 60 q/s', '24 · 30 · 60 fps', '24 · 30 · 60 fps'], ['novidades da', "what's new in", 'novedades de la'],
@@ -213,6 +213,7 @@ const D = [
   ['empurrar o clipe 1 quadro para a frente', 'nudge clip 1 frame forward', 'mover el clip 1 fotograma adelante'],
   ['empurrar o clipe 5 quadros para trás', 'nudge clip 5 frames back', 'mover el clip 5 fotogramas atrás'],
   ['empurrar o clipe 5 quadros para a frente', 'nudge clip 5 frames forward', 'mover el clip 5 fotogramas adelante'],
+  ['legendas', 'captions', 'subtítulos'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */
@@ -223,7 +224,7 @@ function look(s) {
   if (lo !== s) { const n = MAP.get(lo); if (n) return { en: up(n.en), es: up(n.es) }; }
   return null;
 }
-export const LANGS = [['pt', 'português'], ['en', 'English'], ['es', 'español']];
+export const LANGS = [['pt', 'Português'], ['en', 'English'], ['es', 'Español']];   /* cada idioma no próprio idioma */
 let lang = 'pt';
 export const t = (s) => (lang === 'pt' ? s : look(s)?.[lang] ?? s);
 

@@ -734,7 +734,7 @@ $('tText').addEventListener('keydown', (e) => e.stopPropagation());
 for (const [id, k] of [['tSize', 'size'], ['tStroke', 'stroke']]) $(id).addEventListener('input', () => {
   const c = selClip(); if (!c?.title) return; c.title[k] = +$(id).value; $(`${id}Val`).textContent = $(id).value; fill($(id)); st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
 });
-$('gGrad').addEventListener('click', () => { const c = selClip(); if (!c?.solid) return; c.solid.grad = !c.solid.grad; c.name = c.solid.grad ? 'degradê' : 'cor sólida'; commit(); });
+$('gGrad').addEventListener('click', () => { const c = selClip(); if (!c?.solid) return; c.solid.grad = !c.solid.grad; c.name = c.solid.grad ? 'Degradê' : 'Cor sólida'; commit(); });
 $('gAngle').addEventListener('input', () => { const c = selClip(); if (!c?.solid) return; c.solid.angle = +$('gAngle').value; $('gAngleVal').textContent = `${$('gAngle').value}°`; fill($('gAngle')); st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 300); });
 function renderGenControls(c) {
   if (c.title) {
@@ -946,7 +946,7 @@ $('exportDlg').addEventListener('click', (e) => {
   if (e.target === $('exportDlg')) $('exportDlg').hidden = true;
 });
 $('exportDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); $('exportDlg').hidden = true; } });
-$('xName').addEventListener('keydown', (e) => e.stopPropagation());
+$('xName').addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });   /* Esc sobe e fecha a janela */
 $('xClose').addEventListener('click', () => { $('exportDlg').hidden = true; });
 $('xCancel').addEventListener('click', () => { $('exportDlg').hidden = true; });
 $('exportForm').addEventListener('submit', (e) => { e.preventDefault(); xopts.name = $('xName').value.trim(); $('exportDlg').hidden = true; exportVideo(xopts); });

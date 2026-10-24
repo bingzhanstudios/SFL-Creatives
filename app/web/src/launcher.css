@@ -35,6 +35,8 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden }
 .hub__news h3{ margin:0; font-size:13px; font-weight:600 }
 .hub__news h3 span{ color:var(--lime) }
 .hub__news ul{ margin:8px 0 0; padding-left:16px; font-size:12.5px; line-height:1.6; color:var(--muted); columns:2; column-gap:28px }
+.hub__news li{ break-inside:avoid; margin-bottom:4px }   /* um item nunca fica partido entre as colunas */
+.hub__news ul{ max-height:100px; overflow-y:auto }   /* versão com muitas notas: rola dentro da caixa em vez de empurrar a tela */
 .hub__foot{ padding:6px 36px 10px; font-size:11px; color:var(--faint) }
 .hub__foot b{ font-weight:500; color:var(--muted) }
 @media (max-width:900px){ .apps{ grid-template-columns:1fr } .hub__news ul{ columns:1 } }

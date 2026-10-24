@@ -14,7 +14,7 @@ Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exp
 - **Dados:** relevo (linhas de relevo, com SVG)
 - **Sub-efeitos** embaixo de qualquer efeito: desmanchar (pincel que puxa os pixels, derreter), giro (spin blur) e acabamento (brilho, grão, cromático, linhas, vinheta)
 - Tons automáticos ao abrir a imagem, curva, cor da imagem como tinta, fundo transparente, retirar uma cor do fundo
-- Réguas com medida real e tamanho do arquivo com ppi gravado no PNG; vídeo até 20 s, com velocidade, quadro a quadro e gravação com som
+- Réguas com medida real e tamanho do arquivo com ppi gravado no PNG; vídeo inteiro, com velocidade, quadro a quadro e gravação com som
 - Imagem de exemplo embutida, ajustes guardados no navegador, painel em grupos que recolhem
 
 ## Como rodar
@@ -33,6 +33,8 @@ Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exp
 - `PRD.md` — estado atual, como cada efeito funciona, sistema visual e próximos passos
 
 ## Decisões
+- 2026-10-24 — revisão de design depois das funções novas: abas da biblioteca do vídeo numa linha (havia três regras de CSS brigando), linhas do gerador no inspetor com o mesmo desenho das outras, topo só com o nome do projeto (a marca e a barra de menus já dizem onde se está), nomes "Cor sólida" e "Degradê" com maiúscula (inclusive nos projetos salvos), Esc no nome do arquivo fecha a exportação, novidades do launcher sem item partido entre colunas e com rolagem, idiomas escritos no próprio idioma. Janelas menores: o botão Importar mídia sai abaixo de 1280 px (segue no menu, na biblioteca e no Ctrl+I), as ferramentas do visor ficam só com ícone quando ele estreita (container query), e a barra da linha do tempo rola de lado em vez de quebrar. Versão 1.0.8.
+- 2026-10-24 — saiu o limite de 20 s do vídeo no editor de efeitos (`VIDEO_LIMIT`): era do projeto inicial, para a gravação em tempo real ficar curta; hoje o vídeo vai inteiro. O safelayer vídeo (linha do tempo) nunca teve limite. Versão 1.0.8.
 - 2026-10-24 — caixa de progresso nova (segundo desenho do dono, corrigido): barra verde sobre um trilho com listras andando (um fundo só no trilho inteiro, em ladrilho de 24 px × √2, para o padrão não quebrar onde o verde termina, que era o defeito do desenho), e embaixo o verbo com o percentual grande à esquerda (Baixando, Ouvindo, Gravando; antes repetia o título) e os números à direita; sem percentual, só as listras. No download do modelo, o total é o tamanho conhecido (o desenho mostrava 26 MB porque o total crescia arquivo a arquivo) e o tempo restante. Vale para gravar o vídeo e para a legenda automática. Versão 1.0.7.
 - 2026-10-24 — legenda automática com Whisper rodando no computador (transformers.js 4.3.1 + ONNX Runtime WebAssembly, num Worker: `app/web/src/nle/ouvir.js`); o modelo (onnx-community/whisper-base q8, ~77 MB, ou whisper-small, ~249 MB) é baixado do Hugging Face só na primeira legenda e guardado no IndexedDB (`modelos.js`), porque o Cache API não funciona no protocolo `app://`. É a primeira exceção ao "sem dependências": a biblioteca fica em `devDependencies` e o `scripts/vendor.js` copia só os 3 arquivos que o editor usa para `app/web/vendor/` (fora do Git), para o onnxruntime-node e o sharp não irem para o instalador (+~28 MB no instalador). A nota de privacidade passou a contar as duas conexões. Versão 1.0.6.
 - 2026-10-24 — estudamos o FilmCraft (github.com/storytold/filmcraft, Rust, MIT ou Apache-2.0) e reescrevemos em JS, do nosso jeito, o que cabia no nosso editor: transições (do branco, cortina, empurrar, deslizar, zoom, íris), J/K/L, Q/W (aparar com ripple até o cursor), Ctrl+K, Alt+setas, leitura tolerante de SRT/WebVTT (com os mesmos casos de teste deles) e o CSV de marcadores (com a proteção contra fórmula). Créditos em "Código de terceiros". Codecs próprios, cor em espaço linear, intercâmbio (XML, EDL, AAF) e comandos para agentes ficaram de fora: não cabem no editor feito em Canvas/WebGL. Próximos: correção de cor (temperatura, matiz, exposição, realces, sombras) e medidor de loudness (EBU R128). Versão 1.0.6.
@@ -64,7 +66,7 @@ Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exp
 - 2026-10-23 — seletor de efeitos no topo; ajustes salvos em `effects-dae:ajustes`.
 - 2026-10-23 — texto como origem: é desenhado com o degradê de opacidade e entra no mesmo caminho da imagem, sem código de efeito novo.
 - 2026-10-23 — menu de efeitos com miniaturas feitas pelos próprios efeitos; os próximos aparecem como "em breve".
-- 2026-10-23 — vídeo até 20 s (ou um trecho de 20 s): mantém a gravação em tempo real curta e o arquivo leve.
+- 2026-10-23 — vídeo até 20 s (ou um trecho de 20 s): mantém a gravação em tempo real curta e o arquivo leve. (Revogada em 24/10/2026: o vídeo vai inteiro.)
 - 2026-10-23 — tubo em WebGL2, não em Canvas 2D: um shader por quadro aguenta 1080p a 30 fps; em JS puro não daria.
 - 2026-10-23 — exportar vídeo tenta MP4 e cai para WebM: há navegadores que dizem aceitar MP4 sem ter o codificador.
 - 2026-10-23 — fundo ganha seção própria e o botão diz "sem fundo"; texto liga o transparente sozinho.

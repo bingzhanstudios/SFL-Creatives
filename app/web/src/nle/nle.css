@@ -23,8 +23,10 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 
 /* biblioteca */
 .nle__pool{ display:flex; flex-direction:column; min-width:0; min-height:0; padding:12px; background:var(--panel) }
-.nle__tabs{ flex-wrap:wrap; gap:2px; margin-bottom:12px }
-.nle__tabs .chip{ flex:1; min-width:0; padding:0 4px; font-size:12px }
+/* as cinco abas numa linha só; se a biblioteca ficar estreita, a faixa rola de lado (sem barra) em vez de quebrar */
+.nle__tabs{ flex-wrap:nowrap; gap:2px; margin-bottom:12px; overflow-x:auto; scrollbar-width:none }
+.nle__tabs::-webkit-scrollbar{ display:none }
+.nle__tabs .chip{ flex:1 1 auto; min-width:max-content; padding:0 7px; font-size:11.5px }
 .nle__pane{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:8px }
 .pane__hint{ margin:0 2px 4px; font-size:11.5px; line-height:1.45; color:var(--muted) }
 .pool{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px }
@@ -192,7 +194,7 @@ body.nle:not(.pm-on) .pm{ display:none }
 .projbtn{ background:var(--panel) }
 body.nle.pm-on .projbtn{ color:var(--lime) }
 .crumb{ max-width:320px }
-.crumb__name{ max-width:180px; padding:3px 6px; margin:0 -6px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:text }
+.crumb__name{ max-width:240px; padding:3px 6px; margin:0 -6px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:text }
 .crumb__name:hover{ background:var(--panel) }
 body.nle.pm-on .crumb__name{ cursor:default; background:transparent }
 .crumb__edit{ width:180px; height:26px; padding:0 8px; border:1px solid var(--lime); border-radius:6px; background:var(--well); color:var(--ink); font:inherit; outline:none }
@@ -265,7 +267,6 @@ body.nle.pm-on .crumb__name{ cursor:default; background:transparent }
 .pmcard__acts .chip[data-act="exp"]:hover{ color:var(--lime) }
 
 /* ---------- biblioteca: busca, filtro, lista, títulos ---------- */
-.nle__tabs .chip{ font-size:11.5px; padding:0 2px }
 .pool__bar{ display:flex; gap:6px }
 .pool__bar .pm__search{ flex:1; width:auto; height:30px }
 .pool__bar .iconbtn{ width:30px; height:30px; background:var(--card) }
@@ -340,7 +341,6 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .nle__insp .row > span{ display:flex; align-items:center; white-space:nowrap }
 
 /* ---------- correções de espaçamento ---------- */
-.nle__tabs .chip{ flex:1 1 auto; min-width:max-content; padding:0 10px; font-size:12px }
 .insp__head{ flex-direction:column; align-items:stretch; gap:8px; padding:12px 14px }
 .insp__tabs .chip{ flex:1 }
 .insp__head .panel__title{ text-align:left }
@@ -348,7 +348,8 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .tl__bar > .seg, .tl__bar > .chip--lead{ flex:none }
 .tl__zoom{ margin-left:auto }
 .nle__transport{ gap:8px; padding:8px 14px }
-.nle__vtools{ margin-right:auto }
+.nle__vtools{ margin-right:auto; flex-wrap:nowrap }
+.nle__vtools .chip{ white-space:nowrap }
 .nle__vtools .chip{ height:28px; gap:5px }
 .nle__clock{ margin-left:10px; margin-right:auto }
 .sec__tip{ margin:0 0 10px; font-size:11.5px; line-height:1.45; color:var(--faint) }
@@ -379,9 +380,9 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .menubar__item kbd{ background:transparent; color:var(--faint); min-width:0; padding:0; font-size:11px }
 .menubar__check{ color:var(--lime); font-size:12px; text-align:center }
 .menubar__sep{ height:1px; margin:4px 6px; background:var(--line) }
-@media (max-width:1280px){ .crumb > span:first-child, .crumb > span[aria-hidden]{ display:none } }
 .nle__insp .row{ grid-template-columns:108px 56px minmax(0, 1fr) }
 .nle__insp .fxrow, .fxctl .fxrow{ grid-template-columns:108px 1fr }
+.nle__insp .sec > .fxrow{ display:grid; align-items:center; gap:8px; min-height:34px; padding:4px 0; font-size:12px; color:var(--muted) }
 
 /* ---------- alças de fade e clipe desativado ---------- */
 .clip__fade{ position:absolute; z-index:3; top:0; width:10px; height:10px; border-radius:0 0 3px 3px; background:rgba(255,255,255,.85); opacity:0; cursor:ew-resize; transition:opacity var(--fast) }
@@ -389,3 +390,16 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .clip__fade:hover{ background:var(--lime) }
 .clip.is-off{ filter:grayscale(1) brightness(.55) }
 .clip.is-off .clip__label::after{ content:" · desativado"; font-weight:500 }
+
+/* ---------- janelas menores: nada sai da tela, nada se empilha ---------- */
+/* barra da linha do tempo numa linha só; se faltar espaço, ela rola de lado (sem barra visível) */
+.tl__bar{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none }
+.tl__bar::-webkit-scrollbar{ display:none }
+.tl__bar > *{ flex-shrink:0 }
+/* visor estreito: as ferramentas Mover e Texto ficam só com o ícone (o nome segue na dica) */
+.nle__viewer{ container-type:inline-size }
+@container (max-width:620px){ .nle__vtools .chip span{ display:none } .nle__vtools .chip{ padding:0 8px } .nle__transport{ gap:4px; padding:8px 10px } .nle__clock{ flex-shrink:0 } .nle__clock b{ font-size:14px } .nle__transport .chip--play{ padding:0 12px } }
+@container (max-width:470px){ #stepBack, #stepFwd{ display:none } }
+/* topo: abaixo de 1280 px sai o botão Importar mídia (fica no menu Arquivo, na biblioteca e no Ctrl+I) */
+@media (max-width:1280px){ #importBtn{ display:none } .menubar__btn{ padding:0 7px } }
+@media (max-width:1120px){ .savestate{ display:none } .crumb__name{ max-width:130px } .menubar__btn{ padding:0 6px; font-size:12px } }

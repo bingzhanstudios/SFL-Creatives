@@ -33,7 +33,7 @@ export function migrate(p) {
   p.tracks = p.tracks.map((t) => ({ ...track(t.id, t.kind), ...t }));
   p.master ??= { gain: 0 }; p.pool ??= []; p.markers ??= []; p.range ??= null;
   for (const t of p.tracks) { t.eq = { lo: 0, mid: 0, hi: 0, ...t.eq }; }
-  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; if (c.title) c.title = { ...TITLE, ...c.title }; }
+  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; if (c.name === 'cor sólida' || c.name === 'degradê') c.name = c.name[0].toUpperCase() + c.name.slice(1); if (c.title) c.title = { ...TITLE, ...c.title }; }
   return p;
 }
 /* faixa nova: vídeo vai para o topo (V3, V4…), áudio para o fim (A3…) */
@@ -112,7 +112,7 @@ export function addGenerated(p, kind, track, start, opts = {}) {
   const c = addClip(p, { id: null, kind: 'image', name: '', duration: IMAGE_SECONDS }, track, start);
   c.kind = kind; c.media = null;
   if (kind === 'title') { c.title = { ...TITLE, ...opts }; c.name = c.title.text; }
-  else { c.solid = { ...SOLID, ...opts }; c.name = c.solid.grad ? 'degradê' : 'cor sólida'; }
+  else { c.solid = { ...SOLID, ...opts }; c.name = c.solid.grad ? 'Degradê' : 'Cor sólida'; }
   return c;
 }
 export const isVisual = (c) => c.kind !== 'audio';
