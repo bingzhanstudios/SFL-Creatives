@@ -64,7 +64,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .brand{ display:inline-flex; align-items:center; gap:8px; margin-right:6px; color:var(--ink); text-decoration:none }
 .brand__logo{ width:20px; height:auto; color:var(--lime); transition:transform var(--mid) var(--ease) }
 .brand:hover .brand__logo{ transform:translateY(-2px) }
-.brand__pill{ padding:3px 11px; border-radius:999px; background:var(--lime); color:var(--lime-ink); font:700 13px var(--brand); letter-spacing:-.01em }
+.brand__word{ display:block; height:15px; width:auto }   /* logotipo da Safelayer (assets/marca) */
 /* caminho do projeto: o arquivo aberto */
 .crumb{ display:flex; align-items:center; gap:6px; margin:0 6px 0 0; font-size:12.5px; color:var(--muted); white-space:nowrap; max-width:220px; overflow:hidden }
 .crumb b{ font-weight:500; color:var(--ink); overflow:hidden; text-overflow:ellipsis }
