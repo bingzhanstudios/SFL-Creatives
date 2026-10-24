@@ -103,6 +103,7 @@ function geral(main) {
 function atualizacoes(main) {
   head(main, 'Atualizações');
   choice(main, 'Procurar sozinho', 'updates.auto', onOff, 'Ao abrir e a cada 6 h');
+  main.append(h('<p class="emenu__note">A busca fala só com o GitHub, por HTTPS, e não envia nada sobre você. Mais em Sobre → Privacidade.</p>'));
   const row = h('<div class="emenu__row"><span>Versão instalada</span><div class="emenu__ver"><b>…</b><button class="btn" type="button">Procurar agora</button></div></div>');
   fx?.info().then((i) => { row.querySelector('b').textContent = i.version; });
   row.querySelector('button').addEventListener('click', () => fx?.check());
@@ -203,5 +204,10 @@ function sobre(main) {
   head(main, 'Sobre');
   const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Bingzhan Studios · equipe Aurea Sub Studio</p><p>Softwares para melhorar as edições e criar features para dentro dos games da Bingzhan · dono: Renato Sousa</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
-  main.append(box);
+  /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
+  const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>
+    <p>Não coletamos nenhum dado seu. Não temos conta, nuvem, anúncios nem telemetria: o que você cria (projetos, mídias, presets e configurações) fica só no seu computador.</p>
+    <p>A única conexão que o app faz com a internet é a busca de atualizações, no GitHub, por conexão segura (HTTPS). Ela não envia nada sobre você ou seus projetos, e pode ser desligada em Atualizações.</p>
+    <p>Se um dia tivermos login ou nuvem, vamos avisar antes e pedir a sua permissão.</p></div>`);
+  main.append(box, priv);
 }

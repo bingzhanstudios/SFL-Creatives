@@ -373,3 +373,17 @@ Segue o guia de organização da dae (nota "Como organizo meus projetos no GitHu
 - **README:** no modelo do guia. Registrar cada decisão nova em "Decisões", com data.
 - **Commits:** frase curta no presente, com a área primeiro quando ajuda (ex.: `Threshold: exportar SVG`).
 - **Autoria:** commits como `Renato Sousa <170044799+myangdae@users.noreply.github.com>`. O git desta máquina não tem identidade global; use `git -c user.name=… -c user.email=…`.
+
+## Segurança: o que já fazemos e o que vale para o que vem
+
+**Hoje:** páginas isoladas (contextIsolation, sandbox, sem Node), CSP nas quatro telas, protocolo app:// preso à pasta web, links externos só http(s), permissões do navegador negadas, arquivos conferidos antes de abrir (`arquivos.js`), `.effvideo` higienizado na importação, Electron 44 com fuses (sem modo Node, sem depurador, asar com integridade), atualizações por HTTPS com sha512, nenhuma telemetria (nota de privacidade em Menu → Sobre).
+
+**Pendente:** assinatura de código do instalador (certificado da Safelayer Inc. ou da Bingzhan) — sem ela o atualizador não confere quem publicou; até lá, verificação em duas etapas na conta do GitHub.
+
+**Requisitos para quando chegar:**
+- **Login:** pelo navegador do sistema, OAuth2 com PKCE; token guardado com `safeStorage` (proteção do Windows); nunca guardar senha.
+- **Nuvem:** TLS no envio, criptografia no armazenamento (AES-256), consentimento explícito antes de enviar qualquer coisa; atualizar a nota de privacidade antes.
+- **Telemetria / relatório de erro:** só com opção ligada pela pessoa, sem conteúdo de projeto nem dado pessoal (LGPD, GDPR).
+- **Lojinha de packs:** presets e looks continuam sendo dados (nunca código); cada pack assinado com a chave da loja (Ed25519) e conferido antes de instalar; licença emitida e assinada pelo servidor, conferida no app; o valor (packs pagos) fica no servidor, ofuscação só como complemento.
+- **Plugins de terceiros:** se existirem, rodam isolados (sem acesso a arquivos nem ao sistema), com permissões declaradas e pacote assinado.
+

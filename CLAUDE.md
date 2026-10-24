@@ -13,4 +13,5 @@
 - Commits: `git -c user.name="Renato Sousa" -c user.email="170044799+myangdae@users.noreply.github.com" commit …`, frase curta no presente.
 - **Trava: coautoria do Claude nunca aparece em nada** — nem em commit (nenhuma linha de coautoria ou assinatura de IA na mensagem), nem em PR, nem em arquivo do código. O autor é sempre só Renato Sousa. O repositório recusa sozinho: hooks em `.githooks/` (ativar num clone novo com `git config core.hooksPath .githooks`).
 - Decisões novas: registrar em README.md → "Decisões", com data.
+- **Notas de versão, releases e publicações na voz da equipe**, na primeira pessoa do plural: o que fizemos, por quê e o que ainda está em andamento ("Decidimos retirar a função X porque conflitava com Y da nova atualização; já estamos corrigindo"). Nunca impessoal ("foi melhor mudar…").
 - Patch do app: subir `version` em `app/package.json`, escrever o que mudou no topo de `app/web/src/patches.js`, `npm run dist` e `npm run publicar` (cria a release em github.com/myangdae/effects-dae-atualizacoes; o app instalado baixa sozinho). Passo a passo em `app/README.md` → Patches.

@@ -9,6 +9,7 @@ import * as P from './projeto.js';
 import { Compositor } from './render.js';
 import { EFFECTS, LOOKS, lookById, makeFx, fxLabel } from './efeitos.js';
 import * as B from './banco.js';
+import { checkFile } from '../arquivos.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -71,7 +72,10 @@ async function importFiles(files) {
   const list = [...files].filter(kindOf);
   if (!list.length) return;
   for (const f of list) {
-    const m = { id: crypto.randomUUID(), name: f.name, kind: kindOf(f), url: URL.createObjectURL(f), duration: 0, w: 0, h: 0, thumb: '' };
+    /* confere o conteúdo, o tamanho e a dimensão antes de abrir (arquivos.js) */
+    const chk = await checkFile(f);
+    if (!chk.ok) { notice({ title: `Não abrimos ${f.name}`, text: chk.reason, timeout: 7000 }); continue; }
+    const m = { id: crypto.randomUUID(), name: f.name, kind: chk.kind, url: URL.createObjectURL(f), duration: 0, w: 0, h: 0, thumb: '' };
     try {
       if (m.kind === 'image') {
         m.bmp = await createImageBitmap(f); m.w = m.bmp.width; m.h = m.bmp.height; m.duration = P.IMAGE_SECONDS; m.thumb = thumbOf(m.bmp, m.w, m.h);
@@ -990,6 +994,7 @@ async function exportProject(id) {
 $('pmImport').addEventListener('click', () => $('pmImportFile').click());
 $('pmImportFile').addEventListener('change', async () => {
   const f = $('pmImportFile').files[0]; $('pmImportFile').value = ''; if (!f) return;
+  if (f.size > 40e9) { notice({ title: 'Projeto grande demais', text: 'Aceitamos projetos de até 40 GB.', timeout: 6000 }); return; }
   try {
     const firstMB = new Uint8Array(await f.slice(0, Math.min(f.size, 64e6)).arrayBuffer()), nl = firstMB.indexOf(10);
     if (nl < 0) throw new Error('formato');
@@ -1003,6 +1008,8 @@ $('pmImportFile').addEventListener('change', async () => {
     let off = nl + 1;
     for (const m of head.media) {
       const blob = f.slice(off, off + m.size, m.type); off += m.size;
+      const chk = await checkFile(blob);
+      if (!chk.ok || chk.kind !== m.kind) throw new Error('mídia inválida');
       if (!(await B.getMedia(m.id).catch(() => null))) await B.putMedia({ ...m, blob, peaks: m.peaks ? Uint8Array.from(m.peaks) : null });
     }
     const pr = head.project, exists = await B.getProject(pr.id);

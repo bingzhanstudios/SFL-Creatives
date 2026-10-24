@@ -6,6 +6,7 @@
 // Vídeo: até 20 s, desenhado por quadro, exportado gravando o canvas.
 // Os ajustes ficam guardados no navegador (localStorage) entre uma visita e outra.
 import { CurveEditor, DEFAULT_POINTS } from './curve.js';
+import { checkFile } from './arquivos.js';
 import * as C from './config.js';
 import { initMenu, openMenu as openEscMenu } from './menu.js';
 import { luminance, histogram, levelsLUT, toneLUT, render } from './threshold.js';
@@ -175,11 +176,14 @@ const announce = (msg) => { $('status').textContent = ''; requestAnimationFrame(
 const labelFree = () => !state.vid.recording && !ui.exp.matches('.is-busy, .is-done');
 
 /* ---------- abrir arquivo: imagem ou vídeo, troca o efeito se precisar ---------- */
-function load(file) {
+async function load(file) {
   if (!file) return;
+  /* confere o conteúdo, o tamanho e a dimensão antes de abrir (arquivos.js) */
+  const chk = await checkFile(file, ['image', 'video']);
+  if (!chk.ok) { notice({ id: 'arquivo', title: `Não abrimos ${file.name || 'o arquivo'}`, text: chk.reason, timeout: 7000 }); return; }
   /* vídeo leva ao modo vídeo; imagem fica no modo imagem ou motion (do vídeo, volta para imagem) */
-  if (file.type.startsWith('video/')) { if (wrongApp('video')) return; setMode('video', true); loadVideo(file); }
-  else if (file.type.startsWith('image/')) { if (wrongApp('imagem')) return; if (state.mode === 'video') setMode('imagem', true); loadImage(file); }
+  if (chk.kind === 'video') { if (wrongApp('video')) return; setMode('video', true); loadVideo(file); }
+  else { if (wrongApp('imagem')) return; if (state.mode === 'video') setMode('imagem', true); loadImage(file); }
 }
 /* arquivo do outro software (vídeo no safelayer imagem, imagem no safelayer vídeo): avisa e oferece abrir lá */
 function wrongApp(kind) {
