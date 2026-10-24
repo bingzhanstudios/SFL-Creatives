@@ -5,7 +5,7 @@
 // Quadros-chave: o clipe é desenhado com os valores do tempo t (at). Títulos e geradores viram uma imagem do
 // tamanho do quadro (gen), guardada enquanto nada muda; a animação do título entra por cima.
 import { Gpu, PASS } from '../gl.js';
-import { clipAt, clipEnd, prevTouching, at } from './projeto.js';
+import { clipAt, clipEnd, prevTouching, at, TRANS_IN, TRANS_DIRS } from './projeto.js';
 import { EFFECTS, settings } from './efeitos.js';
 
 export class Compositor {
@@ -29,13 +29,30 @@ export class Compositor {
       const e = { ...at(c, t) };
       let a = e.opacity;
       if (c.kind === 'title') a *= this.anim(e, k, d);
+      let off = null, white = 0;
       if (c.trans.in !== 'nenhuma' && k < c.trans.inDur) {
-        const q = k / c.trans.inDur;
-        if (c.trans.in === 'dissolver') { const prev = prevTouching(p, c); if (prev) { const pe = at(prev, t); this.clip(pe, this.srcOf(prev, p, t, src), p, pe.opacity, now, t); } }
-        a *= q;
+        const q = k / c.trans.inDur, sq = q * q * (3 - 2 * q), kind = c.trans.in, def = TRANS_IN[kind] || {};
+        const [vx, vy] = TRANS_DIRS[c.trans.dir] || TRANS_DIRS.esquerda;
+        const prev = def.two ? prevTouching(p, c) : null;
+        if (prev) {   /* o clipe anterior continua por baixo (com a sobra da mídia) */
+          const pe = at(prev, t); let po = null, pa = pe.opacity;
+          if (kind === 'empurrar') po = { dx: -vx * sq, dy: -vy * sq };   /* sai empurrado para o outro lado */
+          if (kind === 'zoom') { po = { s: 1 + sq * 0.6 }; pa *= 1 - q; }
+          this.clip(pe, this.srcOf(prev, p, t, src), p, pa, now, t, po);
+        }
+        if (kind === 'dissolver' || kind === 'preto' || (def.two && !prev)) a *= q;
+        else if (kind === 'branco') white = 1 - q;
+        else if (kind === 'empurrar' || kind === 'deslizar') off = { dx: vx * (1 - sq), dy: vy * (1 - sq) };
+        else if (kind === 'zoom') { off = { s: 1.35 - 0.35 * sq }; a *= q; }
+        else if (kind === 'cortina') off = { mask: (g) => {   /* a imagem nova cresce a partir do lado de onde vem */
+          const w = p.w * (vx ? sq : 1), h = p.h * (vy ? sq : 1);
+          g.rect(vx > 0 ? p.w - w : 0, vy > 0 ? p.h - h : 0, w, h);
+        } };
+        else if (kind === 'iris') off = { mask: (g) => { g.arc(p.w / 2, p.h / 2, Math.hypot(p.w, p.h) / 2 * sq, 0, Math.PI * 2); } };
       }
       if (c.trans.fadeOut > 0 && d - k < c.trans.fadeOut) a *= Math.max(0, (d - k) / c.trans.fadeOut);
-      this.clip(e, this.srcOf(c, p, t, src), p, a, now, t);
+      this.clip(e, this.srcOf(c, p, t, src), p, a, now, t, off);
+      if (white > 0) { x.save(); x.globalAlpha = white; x.fillStyle = '#fff'; x.fillRect(0, 0, p.w, p.h); x.restore(); }   /* do branco: o quadro clareia até a imagem */
     }
   }
 
@@ -97,8 +114,9 @@ export class Compositor {
   }
 
   /* um clipe: look, cor, encaixe (encaixar: cabe inteiro; preencher: cobre o quadro; esticar), movimento de foto,
-     escala/posição/rotação e opacidade */
-  clip(c, s, p, alpha, now, t) {
+     escala/posição/rotação e opacidade. off (transições): dx/dy em quadros inteiros, s = escala a mais, mask =
+     recorte em coordenadas do quadro */
+  clip(c, s, p, alpha, now, t, off = null) {
     if (!s || alpha <= 0.001) return;
     const sw = s.videoWidth || s.width, sh = s.videoHeight || s.height;
     if (!sw || !sh) return;
@@ -107,13 +125,15 @@ export class Compositor {
     /* movimento (ken burns): u vai de 0 a 1 ao longo do clipe */
     const u = Math.max(0, Math.min(1, (t - c.start) / Math.max(1e-3, clipEnd(c) - c.start)));
     const kb = { aproximar: [1 + 0.18 * u, 0], afastar: [1.18 - 0.18 * u, 0], panoramica: [1.15, (u - 0.5) * 0.12] }[c.move] || [1, 0];
-    let fx = (mode === 'preencher' ? Math.max(p.w / sw, p.h / sh) : Math.min(p.w / sw, p.h / sh)) * c.scale * kb[0], fy = fx;
-    if (mode === 'esticar') { fx = p.w / sw * c.scale * kb[0]; fy = p.h / sh * c.scale * kb[0]; }
+    const os = off?.s ?? 1;
+    let fx = (mode === 'preencher' ? Math.max(p.w / sw, p.h / sh) : Math.min(p.w / sw, p.h / sh)) * c.scale * kb[0] * os, fy = fx;
+    if (mode === 'esticar') { fx = p.w / sw * c.scale * kb[0] * os; fy = p.h / sh * c.scale * kb[0] * os; }
     x.save();
+    if (off?.mask) { x.beginPath(); off.mask(x); x.clip(); }
     x.globalAlpha = Math.min(1, alpha);
     const { b, c: ct, s: sat, h } = c.color;
     if (b || ct || sat || h) x.filter = `brightness(${1 + b / 100}) contrast(${1 + ct / 100}) saturate(${1 + sat / 100}) hue-rotate(${h}deg)`;
-    x.translate(p.w / 2 + (c.x / 100 + kb[1]) * p.w, p.h / 2 + c.y / 100 * p.h);
+    x.translate(p.w / 2 + (c.x / 100 + kb[1] + (off?.dx || 0)) * p.w, p.h / 2 + (c.y / 100 + (off?.dy || 0)) * p.h);
     if (c.rot) x.rotate(c.rot * Math.PI / 180);
     x.drawImage(frame, -sw * fx / 2, -sh * fy / 2, sw * fx, sh * fy);
     x.restore();

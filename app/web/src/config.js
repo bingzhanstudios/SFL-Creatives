@@ -70,10 +70,10 @@ export function comboOf(e) {
 /* ações de cada software: [id, nome, combinações padrão, grupo] */
 export const ACTIONS = {
   video: [
-    ['play', 'Tocar / pausar', ['Space'], 'Reprodução'], ['pause', 'Parar', ['K'], 'Reprodução'], ['fwd', 'Tocar', ['L'], 'Reprodução'], ['back', 'Voltar 1 s', ['J'], 'Reprodução'],
+    ['play', 'Tocar / pausar', ['Space'], 'Reprodução'], ['pause', 'Parar', ['K'], 'Reprodução'], ['fwd', 'Tocar (L de novo acelera)', ['L'], 'Reprodução'], ['back', 'Tocar para trás (J de novo acelera)', ['J'], 'Reprodução'],
     ['prev', 'Quadro anterior', ['←'], 'Reprodução'], ['next', 'Próximo quadro', ['→'], 'Reprodução'], ['prevSec', 'Voltar 1 s (passo)', ['Shift+←'], 'Reprodução'], ['nextSec', 'Avançar 1 s', ['Shift+→'], 'Reprodução'],
     ['start', 'Início', ['Home'], 'Reprodução'], ['end', 'Fim', ['End'], 'Reprodução'],
-    ['split', 'Cortar no cursor', ['S', 'Ctrl+B'], 'Edição'], ['del', 'Excluir', ['Delete', 'Backspace'], 'Edição'], ['ripple', 'Excluir e fechar o buraco', ['Shift+Delete', 'Shift+Backspace'], 'Edição'],
+    ['split', 'Cortar no cursor', ['S', 'Ctrl+B'], 'Edição'], ['splitAll', 'Cortar todas as faixas no cursor', ['Ctrl+K'], 'Edição'], ['trimStart', 'Aparar o começo até o cursor (ripple)', ['Q'], 'Edição'], ['trimEnd', 'Aparar o fim até o cursor (ripple)', ['W'], 'Edição'], ['nudgeL', 'Empurrar o clipe 1 quadro para trás', ['Alt+←'], 'Edição'], ['nudgeR', 'Empurrar o clipe 1 quadro para a frente', ['Alt+→'], 'Edição'], ['nudgeL5', 'Empurrar o clipe 5 quadros para trás', ['Alt+Shift+←'], 'Edição'], ['nudgeR5', 'Empurrar o clipe 5 quadros para a frente', ['Alt+Shift+→'], 'Edição'], ['del', 'Excluir', ['Delete', 'Backspace'], 'Edição'], ['ripple', 'Excluir e fechar o buraco', ['Shift+Delete', 'Shift+Backspace'], 'Edição'],
     ['dup', 'Duplicar', ['Ctrl+D'], 'Edição'], ['undo', 'Desfazer', ['Ctrl+Z'], 'Edição'], ['redo', 'Refazer', ['Ctrl+Shift+Z', 'Ctrl+Y'], 'Edição'], ['deselect', 'Tirar a seleção', ['Ctrl+Shift+A'], 'Edição'],
     ['sel', 'Ferramenta seleção', ['V'], 'Ferramentas'], ['blade', 'Ferramenta lâmina', ['B'], 'Ferramentas'], ['snap', 'Ímã', ['N'], 'Ferramentas'], ['zin', 'Aproximar a linha do tempo', ['+'], 'Ferramentas'], ['zout', 'Afastar a linha do tempo', ['-'], 'Ferramentas'],
     ['marker', 'Marcador no cursor', ['M'], 'Marcas'], ['prevMark', 'Marcador anterior', ['Shift+↑'], 'Marcas'], ['nextMark', 'Próximo marcador', ['Shift+↓'], 'Marcas'],

@@ -54,6 +54,12 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 .tr--dis{ background:linear-gradient(90deg, var(--violet), #e8c547) !important }
 .tr--black{ background:linear-gradient(90deg, #000, var(--violet)) !important }
 .tr--out{ background:linear-gradient(90deg, var(--violet), #000) !important }
+.tr--white{ background:linear-gradient(90deg, #fff, var(--violet)) !important }
+.tr--wipe{ background:linear-gradient(90deg, var(--lime) 50%, var(--violet) 50%) !important }
+.tr--push{ background:linear-gradient(90deg, var(--violet) 0 46%, var(--well) 46% 54%, #e8c547 54%) !important }
+.tr--slide{ background:linear-gradient(90deg, #e8c547 0 40%, var(--violet) 40%) !important }
+.tr--zoom{ background:radial-gradient(circle, var(--violet) 0 30%, #e8c547 31% 55%, var(--violet) 56%) !important }
+.tr--iris{ background:radial-gradient(circle, var(--lime) 0 42%, var(--violet) 43%) !important }
 
 .fxlist{ display:grid; gap:6px }
 .fxcard{ display:grid; grid-template-columns:44px 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:center; padding:8px; border:1px solid transparent; border-radius:10px; background:var(--card); color:var(--ink); text-align:left; cursor:grab; user-select:none; touch-action:none; transition:background var(--fast), border-color var(--fast) }
@@ -307,6 +313,10 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .xdlg__name{ min-height:0; height:34px; padding:0 10px; resize:none; outline:none }
 .xdlg__name:focus{ border-color:var(--lime) }
 .xdlg__sum{ margin:10px 0 0; font-size:12px; color:var(--muted) }
+.xdlg__box--ask{ width:min(420px, 100%) }
+.xdlg__note{ margin:6px 0 0; font-size:12px; line-height:1.5; color:var(--muted) }
+.capcard{ margin-bottom:10px; cursor:pointer; border-color:var(--line-2) }
+.capcard i{ background:var(--lime); color:#0b0b0c; font-size:13px; letter-spacing:.04em }
 .xdlg__acts{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px }
 .chip[disabled]{ opacity:.35; cursor:not-allowed }
 .tl__trackhead > span{ min-width:0; overflow:hidden; white-space:nowrap }

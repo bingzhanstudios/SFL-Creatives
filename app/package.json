@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "author": "Bingzhan Studios",
   "contributors": [
@@ -11,9 +11,9 @@
   "private": true,
   "main": "main.js",
   "scripts": {
-    "start": "node scripts/iniciar.js",
-    "dist": "node scripts/notas.js && electron-builder --win",
-    "dist:portatil": "node scripts/notas.js && electron-builder --win portable",
+    "start": "node scripts/vendor.js && node scripts/iniciar.js",
+    "dist": "node scripts/notas.js && node scripts/vendor.js && electron-builder --win",
+    "dist:portatil": "node scripts/notas.js && node scripts/vendor.js && electron-builder --win portable",
     "publicar": "node scripts/publicar.js"
   },
   "atualizacoes": {
@@ -25,7 +25,8 @@
   },
   "devDependencies": {
     "electron": "44.9.3",
-    "electron-builder": "26.17.0"
+    "electron-builder": "26.17.0",
+    "@huggingface/transformers": "4.3.1"
   },
   "build": {
     "appId": "com.bingzhanstudios.effects",

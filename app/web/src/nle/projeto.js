@@ -33,7 +33,7 @@ export function migrate(p) {
   p.tracks = p.tracks.map((t) => ({ ...track(t.id, t.kind), ...t }));
   p.master ??= { gain: 0 }; p.pool ??= []; p.markers ??= []; p.range ??= null;
   for (const t of p.tracks) { t.eq = { lo: 0, mid: 0, hi: 0, ...t.eq }; }
-  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; if (c.title) c.title = { ...TITLE, ...c.title }; }
+  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; if (c.title) c.title = { ...TITLE, ...c.title }; }
   return p;
 }
 /* faixa nova: vídeo vai para o topo (V3, V4…), áudio para o fim (A3…) */
@@ -82,7 +82,7 @@ export function addClip(p, media, track, start) {
     color: { b: 0, c: 0, s: 0, h: 0 },
     fit: 'encaixar', move: 'nenhum', kf: {},   /* encaixe no quadro, movimento de foto (render.js), quadros-chave */
     fx: null, post: { bloom: 0, grain: 0, chroma: 0, vig: 0 },
-    trans: { in: 'nenhuma', inDur: 0.5, fadeOut: 0 },
+    trans: { in: 'nenhuma', inDur: 0.5, fadeOut: 0, dir: 'esquerda' },
   };
   c.start = freeStart(p, track, snapFrame(p, start), clipDur(c));
   p.clips.push(c);
@@ -92,6 +92,21 @@ export function addClip(p, media, track, start) {
 /* título e gerador: clipes sem mídia, 5 s, numa faixa de vídeo */
 export const TITLE = { text: 'Seu título aqui', font: 'Inter', weight: 700, italic: false, upper: false, size: 9, spacing: 0, line: 1.18, color: '#ffffff', align: 'center',
   box: false, boxColor: '#0b0b0c', boxPad: 45, boxRad: 18, stroke: 0, strokeColor: '#000000', shadow: false, shadowColor: '#000000', shadowBlur: 30, anim: 'fade' };
+/* transições de entrada (ideia e nomes vindos das pastas Dissolve, Wipe, Slide e Iris do FilmCraft, MIT/Apache):
+   two = precisa do clipe anterior encostado na mesma faixa (ele continua por baixo durante a transição);
+   dir = tem direção (de onde a imagem nova chega: trans.dir) */
+export const TRANS_IN = {
+  nenhuma: { label: 'Corte' },
+  dissolver: { label: 'Dissolver', two: true },
+  preto: { label: 'Do preto' },
+  branco: { label: 'Do branco' },
+  cortina: { label: 'Cortina', two: true, dir: true },
+  empurrar: { label: 'Empurrar', two: true, dir: true },
+  deslizar: { label: 'Deslizar', two: true, dir: true },
+  zoom: { label: 'Zoom', two: true },
+  iris: { label: 'Íris', two: true },
+};
+export const TRANS_DIRS = { esquerda: [-1, 0], direita: [1, 0], cima: [0, -1], baixo: [0, 1] };
 export const SOLID = { color: '#8b5cf6', color2: '#c6ff00', grad: false, angle: 90 };
 export function addGenerated(p, kind, track, start, opts = {}) {
   const c = addClip(p, { id: null, kind: 'image', name: '', duration: IMAGE_SECONDS }, track, start);
@@ -189,6 +204,31 @@ export function trimRight(p, c, t, mediaDur) {
   const maxOut = free(c) ? Infinity : mediaDur;
   const hi = Math.min(next ? next.start : Infinity, c.start + (maxOut - c.in) / c.speed), lo = c.start + minLen;
   c.out = c.in + (Math.min(hi, Math.max(lo, t)) - c.start) * c.speed;
+}
+
+/* aparar com ripple até o cursor (Q e W, como no FilmCraft e nos editores profissionais): o pedaço entre a ponta
+   e o cursor sai, e o resto da faixa anda junto para não deixar buraco */
+export function rippleTrimStart(p, c, t) {
+  if (t <= c.start + 1 / p.fps || t >= clipEnd(c) - 1 / p.fps) return 0;
+  const d = t - c.start, end0 = clipEnd(c);
+  c.in += d * c.speed;
+  for (const ks of Object.values(c.kf || {})) for (const k of ks) k.t -= d;
+  for (const o of p.clips) if (o.track === c.track && o.id !== c.id && o.start >= end0 - 1e-4) o.start = Math.max(0, o.start - d);
+  return d;
+}
+export function rippleTrimEnd(p, c, t) {
+  if (t <= c.start + 1 / p.fps || t >= clipEnd(c) - 1 / p.fps) return 0;
+  const end0 = clipEnd(c), d = end0 - t;
+  c.out = c.in + (t - c.start) * c.speed;
+  for (const o of p.clips) if (o.track === c.track && o.id !== c.id && o.start >= end0 - 1e-4) o.start = Math.max(0, o.start - d);
+  return d;
+}
+/* empurrar o clipe alguns quadros (Alt+setas): só se couber, sem invadir o vizinho */
+export function nudge(p, c, frames) {
+  const s = snapFrame(p, c.start + frames / p.fps);
+  if (s < 0 || freeStart(p, c.track, s, clipDur(c), c.id) !== s) return false;
+  c.start = s;
+  return true;
 }
 
 /* duração de uma foto (a foto não tem fim: vale qualquer duração, sem invadir o vizinho) */

@@ -38,6 +38,7 @@
     <button class="btn btn--lime" type="button" id="exportBtn" disabled data-title="Exportar a montagem · Ctrl+E">Exportar vídeo</button>
   </div>
   <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple hidden>
+  <input type="file" id="capFile" accept=".srt,.vtt" hidden>
 </header>
 
 <!-- gerenciador de projetos (abre primeiro, como no DaVinci) -->
@@ -90,6 +91,7 @@
       </div>
     </div>
     <div class="nle__pane" data-pane="titulos" hidden>
+      <button class="titlecard capcard" type="button" id="capOpen"><i aria-hidden="true">CC</i><b>Legenda automática</b><span>Ouve a fala e escreve as legendas, no seu computador</span></button>
       <p class="pane__hint">Clique para pôr no cursor, numa faixa de vídeo por cima, ou arraste até a linha do tempo · Ctrl+T</p>
       <div class="fxlist" id="titleList"></div>
       <p class="pane__hint">Geradores</p>
@@ -108,6 +110,12 @@
       <div class="translist" id="transList">
         <button class="transbtn" type="button" data-trans="dissolver"><i class="tr tr--dis"></i><b>Dissolver</b><span>O clipe anterior se mistura com este</span></button>
         <button class="transbtn" type="button" data-trans="preto"><i class="tr tr--black"></i><b>Mergulho no preto</b><span>Entra vindo do preto</span></button>
+        <button class="transbtn" type="button" data-trans="branco"><i class="tr tr--white"></i><b>Mergulho no branco</b><span>Um clarão que vira a imagem</span></button>
+        <button class="transbtn" type="button" data-trans="cortina"><i class="tr tr--wipe"></i><b>Cortina</b><span>A imagem nova cobre a anterior, de um lado</span></button>
+        <button class="transbtn" type="button" data-trans="empurrar"><i class="tr tr--push"></i><b>Empurrar</b><span>A nova entra e empurra a anterior para fora</span></button>
+        <button class="transbtn" type="button" data-trans="deslizar"><i class="tr tr--slide"></i><b>Deslizar</b><span>A nova desliza por cima da anterior</span></button>
+        <button class="transbtn" type="button" data-trans="zoom"><i class="tr tr--zoom"></i><b>Zoom</b><span>A anterior cresce e some, a nova assenta</span></button>
+        <button class="transbtn" type="button" data-trans="iris"><i class="tr tr--iris"></i><b>Íris</b><span>Um círculo que abre do centro</span></button>
         <button class="transbtn" type="button" data-trans="saida"><i class="tr tr--out"></i><b>Fade de saída</b><span>Termina indo para o preto</span></button>
         <button class="transbtn" type="button" data-trans="nenhuma"><i class="tr"></i><b>Sem transição</b><span>Corte seco</span></button>
       </div>
@@ -242,10 +250,12 @@
       </section>
       <section class="sec">
         <div class="sec__head"><h2>Transição</h2></div>
-        <div class="seg" role="group" aria-label="Entrada">
-          <button class="chip" type="button" data-tin="nenhuma">Corte</button>
-          <button class="chip" type="button" data-tin="dissolver">Dissolver</button>
-          <button class="chip" type="button" data-tin="preto">Do preto</button>
+        <div class="seg" role="group" aria-label="Entrada" id="tinSeg"></div>
+        <div class="seg" role="group" aria-label="De onde a imagem nova chega" id="tdirSeg" hidden>
+          <button class="chip" type="button" data-tdir="esquerda">Da esquerda</button>
+          <button class="chip" type="button" data-tdir="direita">Da direita</button>
+          <button class="chip" type="button" data-tdir="cima">De cima</button>
+          <button class="chip" type="button" data-tdir="baixo">De baixo</button>
         </div>
         <label class="row"><span>Entrada</span><output class="val" id="tinVal">0,5 s</output><input class="range" type="range" id="tin" min="0.1" max="3" step="0.1" value="0.5" aria-label="Duração da entrada"></label>
         <label class="row"><span>Saída</span><output class="val" id="toutVal">0 s</output><input class="range" type="range" id="tout" min="0" max="3" step="0.1" value="0" aria-label="Fade de saída"></label>
@@ -306,6 +316,25 @@
     <div class="xdlg__row" data-xvideo><span>Formato</span><div class="seg" data-x="container"><button class="chip" type="button" data-v="mp4">MP4</button><button class="chip" type="button" data-v="webm">WebM</button></div></div>
     <p class="xdlg__sum" id="xSum"></p>
     <div class="xdlg__acts"><button class="btn" type="button" id="xCancel">Cancelar</button><button class="btn btn--lime" type="submit">Exportar</button></div>
+  </form>
+</div>
+<div class="xdlg emenu-block" id="capDlg" role="dialog" aria-modal="true" aria-labelledby="capTitle" hidden>
+  <form class="xdlg__box" id="capForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="capTitle">Legenda automática</h2><button class="iconbtn" type="button" id="capClose" aria-label="Fechar">×</button></div>
+    <div class="xdlg__row"><span>Idioma da fala</span><div class="seg" data-c="lang"><button class="chip" type="button" data-v="portuguese">Português</button><button class="chip" type="button" data-v="english">Inglês</button><button class="chip" type="button" data-v="spanish">Espanhol</button><button class="chip" type="button" data-v="">Detectar</button></div></div>
+    <div class="xdlg__row"><span>Precisão</span><div class="seg" data-c="model"><button class="chip" type="button" data-v="base">Normal</button><button class="chip" type="button" data-v="small">Alta</button></div></div>
+    <div class="xdlg__row"><span>Trecho</span><div class="seg" data-c="range"><button class="chip" type="button" data-v="tudo">Tudo</button><button class="chip" type="button" data-v="io">Entrada → saída</button></div></div>
+    <div class="xdlg__row"><span>Estilo</span><div class="seg" data-c="style"><button class="chip" type="button" data-v="caixa">Com caixa</button><button class="chip" type="button" data-v="contorno">Contorno</button><button class="chip" type="button" data-v="limao">Destaque</button></div></div>
+    <p class="xdlg__sum" id="capSum"></p>
+    <p class="xdlg__note">O áudio é ouvido aqui no seu computador e nunca vai para a internet. Só o modelo de voz é baixado, uma vez, na primeira legenda.</p>
+    <div class="xdlg__acts"><button class="btn" type="button" id="capCancel">Cancelar</button><button class="btn btn--lime" type="submit">Criar legendas</button></div>
+  </form>
+</div>
+<div class="xdlg emenu-block" id="askDlg" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+  <form class="xdlg__box xdlg__box--ask" id="askForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="askTitle">Nome</h2><button class="iconbtn" type="button" id="askClose" aria-label="Fechar">×</button></div>
+    <input class="text xdlg__name" id="askInput" type="text" maxlength="120">
+    <div class="xdlg__acts"><button class="btn" type="button" id="askCancel">Cancelar</button><button class="btn btn--lime" type="submit">OK</button></div>
   </form>
 </div>
 <div class="nle__busy" id="busy" hidden><div class="nle__busybox"><b id="busyTitle">Gravando o vídeo…</b><div class="notice__bar"><i id="busyFill"></i></div><span id="busyText"></span><button class="btn" type="button" id="busyCancel">Cancelar</button></div></div>

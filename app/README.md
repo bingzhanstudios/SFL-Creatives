@@ -13,7 +13,7 @@ Precisa do Node (18 ou mais novo).
 ```
 cd app
 npm install          # uma vez: baixa o Electron e o empacotador (~200 MB, ficam em app/node_modules)
-npm start            # abre o app lendo app/web (recarregar: ctrl+r, ferramentas: ctrl+shift+i)
+npm start            # copia a biblioteca da legenda para app/web/vendor e abre o app lendo app/web (recarregar: ctrl+r, ferramentas: ctrl+shift+i)
 npm run dist         # gera os .exe em app/dist
 ```
 

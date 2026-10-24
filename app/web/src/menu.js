@@ -207,7 +207,7 @@ function sobre(main) {
   /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
   const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>
     <p>Não coletamos nenhum dado seu. Não temos conta, nuvem, anúncios nem telemetria: o que você cria (projetos, mídias, presets e configurações) fica só no seu computador.</p>
-    <p>A única conexão que o app faz com a internet é a busca de atualizações, no GitHub, por conexão segura (HTTPS). Ela não envia nada sobre você ou seus projetos, e pode ser desligada em Atualizações.</p>
+    <p>O app só se conecta à internet em dois casos: na busca de atualizações, no GitHub, e na primeira legenda automática, para baixar o modelo de voz do Hugging Face (uma vez só). As duas usam conexão segura (HTTPS) e nenhuma envia nada sobre você ou seus projetos: a fala é ouvida no seu computador. A busca de atualizações pode ser desligada em Atualizações.</p>
     <p>Se um dia tivermos login ou nuvem, vamos avisar antes e pedir a sua permissão.</p></div>`);
   main.append(box, priv);
 }

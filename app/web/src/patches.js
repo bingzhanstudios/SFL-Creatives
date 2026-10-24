@@ -5,6 +5,17 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.6', date: '2026-10-24',
+    notes: [
+      'Criamos a legenda automática no safelayer vídeo: em Títulos → Legenda automática, o app ouve a fala e escreve as legendas na linha do tempo, já com o tempo certo. Tudo roda no seu computador, e o áudio nunca vai para a internet. Na primeira vez, baixamos o modelo de voz (cerca de 80 MB) e, depois disso, funciona sem internet',
+      'Agora dá para importar e exportar legendas em SRT e WebVTT, os formatos do YouTube, das redes e dos outros editores',
+      'Trouxemos seis transições novas: mergulho no branco, cortina, empurrar, deslizar, zoom e íris. Cortina, empurrar e deslizar escolhem de que lado a imagem chega',
+      'Colocamos os atalhos de corte dos editores profissionais: J, K e L para tocar para trás, parar e tocar (de novo, acelera), Q e W para aparar o começo ou o fim até o cursor sem deixar buraco, Ctrl+K para cortar todas as faixas e Alt+setas para empurrar o clipe quadro a quadro',
+      'Os marcadores ganharam nome e cor pelo botão direito, e o relatório de marcadores sai em CSV para abrir na planilha',
+      'Estudamos o FilmCraft, um editor de código aberto, e trouxemos para o nosso jeito algumas ideias dele: as transições, os atalhos de corte, a leitura de legendas e o relatório de marcadores. Já estamos trabalhando nos próximos: correção de cor completa e medidor de volume no padrão de TV',
+    ],
+  },
+  {
     version: '1.0.5', date: '2026-10-24',
     notes: [
       'Demos ao safelayer vídeo uma barra de menus no topo, como nos editores profissionais: Arquivo, Editar, Clipe, Linha do tempo, Marcar, Reprodução, Ver, Janela e Ajuda, cada item com o seu atalho',
