@@ -4,6 +4,12 @@
 // mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.3', date: '2026-10-24',
+    notes: [
+      'Segurança: links abrem no navegador só se forem endereços da web; projetos importados (.effvideo) são conferidos antes de abrir; o app não pede câmera, microfone nem localização',
+    ],
+  },
+  {
     version: '1.0.2', date: '2026-10-24',
     notes: [
       'Correção: depois de atualizar (ou ao abrir o app duas vezes), a tela de abertura podia ficar girando sem abrir. Agora a segunda cópia fecha na hora e a abertura nunca passa de 12 segundos',

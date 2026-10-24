@@ -143,7 +143,7 @@ function renderPool() {
   $('pool').replaceChildren(...p.pool.map((id) => media.get(id)).filter((m) => m && (!st.filter || m.kind === st.filter) && (!q || m.name.toLowerCase().includes(q))).map((m) => {
     const el = Object.assign(document.createElement('div'), { className: 'media', tabIndex: 0 });
     el.dataset.media = m.id; el.dataset.title = 'Arraste para a linha do tempo · duplo clique põe no fim';
-    el.innerHTML = `${m.thumb ? `<img alt="" src="${m.thumb}">` : '<span class="media__wave" aria-hidden="true">♫</span>'}<span class="media__kind media__kind--${m.kind}">${{ video: 'Vídeo', image: 'Foto', audio: 'Áudio' }[m.kind]}</span><span class="media__name"></span><span class="media__meta"><span>${m.w ? `${m.w}×${m.h}` : ''}</span><span>${m.kind === 'image' ? 'Foto' : fmtDur(m.duration)}</span></span>`;
+    el.innerHTML = `${/^data:image\//.test(m.thumb || '') ? `<img alt="" src="${esc(m.thumb)}">` : '<span class="media__wave" aria-hidden="true">♫</span>'}<span class="media__kind media__kind--${m.kind}">${{ video: 'Vídeo', image: 'Foto', audio: 'Áudio' }[m.kind]}</span><span class="media__name"></span><span class="media__meta"><span>${m.w ? `${m.w}×${m.h}` : ''}</span><span>${m.kind === 'image' ? 'Foto' : fmtDur(m.duration)}</span></span>`;
     el.querySelector('.media__name').textContent = m.name;
     el.setAttribute('aria-label', `${m.name}: arraste para a linha do tempo, ou enter para pôr no fim`);
     el.addEventListener('dblclick', () => appendMedia(m));
@@ -955,7 +955,7 @@ async function renderProjects() {
   const cards = list.map((pr) => {
     const el = Object.assign(document.createElement('div'), { className: 'pmcard', tabIndex: 0 });
     el.setAttribute('role', 'button'); el.setAttribute('aria-label', `abrir ${pr.name}`);
-    el.innerHTML = `<span class="pmcard__thumb" ${pr.thumb ? `style="background-image:url(${pr.thumb})"` : ''}>${pr.thumb ? '' : '✦'}</span><span class="pmcard__name">${esc(pr.name)}</span><span class="pmcard__meta"><span>${pr.format} · ${P.timecode(pr.dur || 0, 30).slice(3, 8)}</span><span>${fmtWhen(pr.updated)}</span></span>`
+    el.innerHTML = `<span class="pmcard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '✦'}</span><span class="pmcard__name">${esc(pr.name)}</span><span class="pmcard__meta"><span>${esc(pr.format)} · ${P.timecode(+pr.dur || 0, 30).slice(3, 8)}</span><span>${fmtWhen(pr.updated)}</span></span>`
       + `<span class="pmcard__acts"><button class="chip" type="button" data-act="exp" data-title="Salvar o projeto num arquivo .effvideo (com as mídias), para levar a outro computador">Exportar</button><button class="chip" type="button" data-act="dup">Duplicar</button><button class="chip chip--danger" type="button" data-act="del">Excluir</button></span>`;
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
@@ -994,6 +994,11 @@ $('pmImportFile').addEventListener('change', async () => {
     const firstMB = new Uint8Array(await f.slice(0, Math.min(f.size, 64e6)).arrayBuffer()), nl = firstMB.indexOf(10);
     if (nl < 0) throw new Error('formato');
     const head = JSON.parse(new TextDecoder().decode(firstMB.subarray(0, nl)));
+    /* arquivo pode vir de qualquer lugar: miniaturas só como imagem base64, tipos e números conferidos */
+    const thumbOk = (t) => (typeof t === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t) ? t : '');
+    const num = (n) => (Number.isFinite(+n) ? +n : 0);
+    head.project.thumb = thumbOk(head.project.thumb); head.project.format = String(head.project.format || '16:9').slice(0, 8);
+    head.media = head.media.filter((m) => ['video', 'image', 'audio'].includes(m.kind)).map((m) => ({ ...m, id: String(m.id), name: String(m.name).slice(0, 200), thumb: thumbOk(m.thumb), duration: num(m.duration), w: num(m.w), h: num(m.h), size: num(m.size), type: String(m.type || '') }));
     if (head.app !== 'safelayer vídeo' && head.app !== 'effects vídeo') throw new Error('formato');   /* o nome antigo também abre */
     let off = nl + 1;
     for (const m of head.media) {
@@ -1024,6 +1029,7 @@ $('pmNew').addEventListener('submit', async (e) => {
 async function openProject(id) {
   const pr = await B.getProject(id); if (!pr) return;
   const np = P.migrate(JSON.parse(pr.data));
+  for (const c of np.clips) if (c.fx && !EFFECTS[c.fx.id]) c.fx = null;
   st.created = pr.created; st.allMedia = new Set(pr.media || []);
   /* mídias do projeto: arquivo guardado → endereço, imagem decodificada */
   const ids = new Set([...np.pool, ...np.clips.map((c) => c.media)].filter(Boolean)); let missing = 0;   /* título e gerador não têm arquivo */

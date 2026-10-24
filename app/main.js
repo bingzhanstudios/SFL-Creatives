@@ -8,7 +8,7 @@
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
 // Software da Bingzhan Studios, feito pela equipe Aurea Sub Studio: softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan.
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const pkg = require('./package.json');
@@ -60,10 +60,13 @@ function frameless(opts) {
   });
   w.setMenuBarVisibility(false);   /* nada de barra de menu nativa (os atalhos do menu continuam valendo) */
   /* links para fora do app: no navegador do sistema */
-  w.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); shell.openExternal(url); } });
+  w.webContents.setWindowOpenHandler(({ url }) => { openWeb(url); return { action: 'deny' }; });
+  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); openWeb(url); } });
   return w;
 }
+
+/* abre no navegador só endereços da web: outros protocolos (file:, ms-…:) podem iniciar programas no Windows */
+const openWeb = (url) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); };
 
 /* ---------- tela de abertura: banner pequeno sem moldura, enquanto o launcher carrega ---------- */
 let splash = null;
@@ -184,15 +187,19 @@ ipcMain.handle('update:state', () => lastUpd);
 /* instala em silêncio (sem assistente) e abre o app de novo: para quem usa, é só reiniciar */
 ipcMain.on('update:install', () => updater?.quitAndInstall(true, true));
 ipcMain.on('update:check', checkNow);
-ipcMain.on('open:external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+ipcMain.on('open:external', (_e, url) => openWeb(url));
 
 app.whenReady().then(() => {
   if (!firstInstance) return;   /* esta cópia está saindo: o app já está aberto */
+  /* o app não usa câmera, microfone, localização etc.: as páginas não podem pedir */
+  const ALLOWED = new Set(['clipboard-sanitized-write', 'fullscreen']);
+  session.defaultSession.setPermissionRequestHandler((_wc, perm, done) => done(ALLOWED.has(perm)));
+  session.defaultSession.setPermissionCheckHandler((_wc, perm) => ALLOWED.has(perm));
   /* serve os arquivos do editor, sem deixar sair da pasta web */
   protocol.handle('app', (req) => {
     const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '') || 'index.html';
     const file = path.normalize(path.join(WEB, rel));
-    if (!file.startsWith(WEB)) return new Response('fora da pasta', { status: 403 });
+    if (file !== WEB && !file.startsWith(WEB + path.sep)) return new Response('fora da pasta', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
   /* menu invisível: só atalhos (a barra de menu nativa nunca aparece) */
