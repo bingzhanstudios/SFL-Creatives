@@ -500,3 +500,39 @@ button, input, select, textarea{ font:inherit; color:inherit }
 @keyframes nudge{ 40%{ transform:scale(1.05) } }
 @keyframes breathe{ 50%{ opacity:.6 } }
 @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ transition:none !important; animation:none !important } }
+
+/* ---------- caixa de progresso (exportar, baixar, ouvir): progresso.js e o safelayer vídeo ---------- */
+.busy[hidden]{ display:none }
+.busy{ position:fixed; inset:0; z-index:80; display:grid; place-items:center; background:rgba(11,11,12,.72) }
+.busy__box{ display:grid; gap:12px; width:min(460px, 90vw); padding:24px 24px 22px; background:linear-gradient(135deg, var(--panel) 0%, var(--panel) 45%, var(--raise) 100%); border:1px solid var(--line-2); border-radius:14px }
+.busy__title{ font-size:15px; font-weight:700 }
+.busy__box .btn{ justify-self:start; margin-top:12px }
+/* barra: o trilho tem listras andando (o que falta), o verde por cima é o que já foi; embaixo, à esquerda o que
+   está acontecendo com o percentual grande, à direita os números. As listras são um fundo só no trilho inteiro,
+   então o padrão nunca quebra onde o verde termina */
+.pbar{ --k:0%; position:relative; height:44px; border-radius:10px; overflow:hidden;
+  background:repeating-linear-gradient(-45deg, var(--raise) 0 12px, var(--well) 12px 24px); background-size:33.941px 33.941px; animation:pbar-run 1.2s linear infinite }
+.pbar i{ position:absolute; inset:0 auto 0 0; width:var(--k); background:var(--lime); border-radius:10px 6px 6px 10px; transition:width var(--mid) var(--ease) }
+.pbar.is-wait i{ width:0 }
+@keyframes pbar-run{ to{ background-position:33.941px 0 } }   /* 24 px de listra × √2: o ladrilho fecha sem emenda */
+.pbar__info{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; min-height:26px; font-variant-numeric:tabular-nums }
+.pbar__lbl{ font-size:14px; color:var(--muted); white-space:nowrap }
+.pbar__lbl b{ margin-left:2px; font-size:21px; font-weight:700; color:var(--ink); letter-spacing:-.01em }
+.pbar__lbl:has(b:empty){ display:none }
+.pbar__info:has(b:empty):has(.busy__text:empty){ display:none }
+.busy__text{ font-size:13px; color:var(--muted); text-align:right }
+.pbar__lbl:has(b:empty) + .busy__text{ text-align:left }
+@media (prefers-reduced-motion: reduce){ .pbar{ animation:none } .pbar i{ transition:none } }
+
+/* ---------- aviso de exportado (exportado.js): ícone de concluído, arquivo, etiquetas e Mostrar na pasta ---------- */
+.notice--ok{ display:grid; grid-template-columns:36px minmax(0, 1fr); gap:12px; padding:14px 14px 14px 14px }
+.notice--ok::before{ display:none }
+.notice__ico{ display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--lime) }
+.notice__ico svg{ width:20px; height:20px; fill:none; stroke:#0b0b0c; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round }
+.notice--ok .notice__title{ margin:1px 28px 2px 0; font-size:13.5px; font-weight:700 }
+.notice__file{ margin:0; font-size:12.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.notice__file span{ color:var(--muted) }
+.notice__meta{ display:flex; flex-wrap:wrap; gap:4px; margin:8px 0 0 }
+.notice__meta:empty{ display:none }
+.notice__meta span{ padding:2px 7px; border-radius:6px; background:var(--well); color:var(--muted); font-size:11px; font-weight:500; font-variant-numeric:tabular-nums }
+.notice--ok .notice__actions{ margin-top:10px }

@@ -79,14 +79,15 @@ export async function peaksOf(blob, actx) {
   } catch (e) { return null; }   /* vídeo sem som, ou formato que o decodificador não lê */
 }
 /* desenha a onda do trecho [from, to] da mídia num canvas de w × h */
-export function drawWave(cv, peaks, from, to, color) {
+/* gain: o volume do clipe (1 = 100%); a onda cresce e encolhe com ele */
+export function drawWave(cv, peaks, from, to, color, gain = 1) {
   const x = cv.getContext('2d'), w = cv.width, h = cv.height;
   x.clearRect(0, 0, w, h); x.fillStyle = color;
   const per = (to - from) * PEAKS_PER_SEC / w;
   for (let px = 0; px < w; px++) {
     const a = Math.floor(from * PEAKS_PER_SEC + px * per), b = Math.max(a + 1, Math.floor(from * PEAKS_PER_SEC + (px + 1) * per));
     let m = 0; for (let i = a; i < b && i < peaks.length; i++) if (peaks[i] > m) m = peaks[i];
-    const bh = Math.max(1, m / 255 * h * 0.92);
+    const bh = Math.max(1, Math.min(h, m / 255 * h * 0.92 * gain));
     x.fillRect(px, (h - bh) / 2, 1, bh);
   }
 }

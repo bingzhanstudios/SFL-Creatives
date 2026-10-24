@@ -7,6 +7,7 @@
 //   · openApp(kind): abre um dos softwares (imagem, video, motion);  · home(): mostra o launcher;
 //   · saveConfig(c): o que o app precisa saber antes de abrir janela;  · setZoom(f): tamanho da interface;
 //   · quit(): fecha o safelayer editor.
+//   · onDownload(fn): uma exportação terminou de salvar (pasta Downloads);  · showFile(file): mostra na pasta.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('effectsApp', {
@@ -21,4 +22,6 @@ contextBridge.exposeInMainWorld('effectsApp', {
   saveConfig: (c) => ipcRenderer.send('config:save', c),
   setZoom: (f) => { if (f > 0.5 && f < 2) webFrame.setZoomFactor(f); },
   quit: () => ipcRenderer.send('app:quit'),
+  onDownload: (fn) => { ipcRenderer.on('download:done', (_e, d) => fn(d)); },
+  showFile: (file) => ipcRenderer.send('download:show', file),
 });

@@ -214,6 +214,26 @@ const D = [
   ['empurrar o clipe 5 quadros para trás', 'nudge clip 5 frames back', 'mover el clip 5 fotogramas atrás'],
   ['empurrar o clipe 5 quadros para a frente', 'nudge clip 5 frames forward', 'mover el clip 5 fotogramas adelante'],
   ['legendas', 'captions', 'subtítulos'],
+  // caixa de progresso, aviso de exportado e linha de volume (1.0.9)
+  ['mostrar na pasta', 'show in folder', 'mostrar en la carpeta'],
+  ['vídeo exportado', 'video exported', 'vídeo exportado'],
+  ['áudio exportado', 'audio exported', 'audio exportado'],
+  ['imagem exportada', 'image exported', 'imagen exportada'],
+  ['animação exportada', 'animation exported', 'animación exportada'],
+  ['SVG exportado', 'SVG exported', 'SVG exportado'],
+  ['quadro exportado', 'frame exported', 'fotograma exportado'],
+  ['projeto exportado', 'project exported', 'proyecto exportado'],
+  ['legendas exportadas', 'captions exported', 'subtítulos exportados'],
+  ['marcadores exportados', 'markers exported', 'marcadores exportados'],
+  ['abre em outro computador', 'opens on another computer', 'se abre en otra computadora'],
+  ['exportando o vídeo…', 'exporting the video…', 'exportando el vídeo…'],
+  ['exportando a imagem…', 'exporting the image…', 'exportando la imagen…'],
+  ['exportando a animação…', 'exporting the animation…', 'exportando la animación…'],
+  ['gravando', 'recording', 'grabando'],
+  ['baixando', 'downloading', 'descargando'],
+  ['ouvindo', 'listening', 'escuchando'],
+  ['exportação cancelada', 'export canceled', 'exportación cancelada'],
+  ['volume: arraste para cima ou para baixo · Ctrl+clique põe um quadro-chave', 'volume: drag up or down · Ctrl+click adds a keyframe', 'volumen: arrastra arriba o abajo · Ctrl+clic añade un fotograma clave'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

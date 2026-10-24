@@ -5,6 +5,16 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.9', date: '2026-10-24',
+    notes: [
+      'Colocamos a linha de volume nos clipes de áudio da linha do tempo: arraste para cima para aumentar e para baixo para abaixar, de 0 a 200%, vendo o valor em % e em dB. Ela gruda em 100%, acompanha os quadros-chave, e Ctrl+clique na linha cria um quadro-chave ali',
+      'Redesenhamos o clipe de áudio: o nome fica numa faixa em cima e a forma de onda ocupa o resto, crescendo e encolhendo junto com o volume',
+      'A caixa de progresso que criamos para a legenda agora aparece também ao exportar vídeo, foto, animação e quadro no safelayer imagem e no safelayer motion, com Cancelar',
+      'Decidimos salvar as exportações direto na pasta Downloads, sem a janela de salvar do Windows. O aviso de exportado foi refeito: mostra o nome do arquivo, a pasta, a duração, o tamanho, o formato e o peso, e tem o botão Mostrar na pasta',
+      'Arrumamos o início para as novidades caberem na tela sem empurrar nada para fora',
+    ],
+  },
+  {
     version: '1.0.8', date: '2026-10-24',
     notes: [
       'Revisamos o visual do safelayer vídeo depois de tantas novidades: as abas da biblioteca voltaram para uma linha só, as opções do gerador ganharam espaço, o topo mostra só o nome do projeto e os nomes dos clipes seguem a mesma regra de maiúsculas do resto do app',

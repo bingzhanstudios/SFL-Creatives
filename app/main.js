@@ -36,6 +36,28 @@ try { conf = { ...conf, ...JSON.parse(require('node:fs').readFileSync(CONFIG(), 
 ipcMain.on('config:save', (_e, c) => { conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); });
 ipcMain.on('app:quit', () => app.quit());
 
+/* exportações: vão direto para a pasta Downloads, sem a caixa "Salvar como" do Windows (nada de visual nativo);
+   nome repetido ganha (2), (3)… A página fica sabendo onde salvou (download:done) e pode pedir para mostrar o
+   arquivo na pasta, mas só um arquivo que o próprio app salvou */
+const saved = new Set();
+function uniquePath(dir, name) {
+  const fs = require('node:fs'), ext = path.extname(name), base = path.basename(name, ext).replace(/[\\/:*?"<>|]+/g, '').trim() || 'safelayer';
+  let file = path.join(dir, `${base}${ext}`);
+  for (let n = 2; fs.existsSync(file) && n < 1000; n++) file = path.join(dir, `${base} (${n})${ext}`);
+  return file;
+}
+function handleDownloads() {
+  session.defaultSession.on('will-download', (_e, item, wc) => {
+    const file = uniquePath(process.env.EFFECTS_DOWNLOADS || app.getPath('downloads'), item.getFilename());   /* a variável é só para os testes */
+    item.setSavePath(file);
+    item.once('done', (_ev, state) => {
+      if (state === 'completed') saved.add(file);
+      if (!wc.isDestroyed()) wc.send('download:done', { name: item.getFilename(), file, folder: path.basename(path.dirname(file)), base: path.basename(file), ok: state === 'completed', size: item.getTotalBytes() });
+    });
+  });
+}
+ipcMain.on('download:show', (_e, file) => { if (typeof file === 'string' && saved.has(file)) shell.showItemInFolder(file); });
+
 /* um só safelayer editor aberto: abrir de novo traz a janela que já está aberta para a frente.
    A cópia que perde a trava sai na hora (app.exit, não app.quit): com app.quit ela ainda seguia a inicialização,
    criava a abertura e o launcher no meio do fechamento e ficava presa na abertura — acontecia ao fim da
@@ -221,6 +243,7 @@ app.whenReady().then(() => {
       { label: 'procurar atualização', click: checkNow },
       { label: 'atalhos', accelerator: 'F1', click: () => page('effects.keys()') }] },
   ]));
+  handleDownloads();
   if (conf.splash !== false) createSplash();
   createLauncher();
   setupUpdates();

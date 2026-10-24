@@ -30,6 +30,8 @@ import { withPPI } from './png.js';
 import { ridgePaths, drawRidges, ridgeSVG } from './relevo.js';
 import { halftoneDots, halftoneCMYK, drawHalftone, halftoneSVG, SHAPES, HT_PRESETS } from './halftone.js';
 import { HALFTONE_GPU } from './halftone-gpu.js';
+import { openProgress } from './progresso.js';
+import { saveBlob, showExported, durText } from './exportado.js';
 
 /* VIDEO_LIMIT: o projeto inicial cortava o vídeo num trecho de 20 s; hoje ele vai inteiro (o seletor de trecho
    do index.html fica escondido) */
@@ -554,7 +556,11 @@ function tvLoop(now) {
   const len = Math.max(0.04, end - vid.start), cur = Math.max(0, Math.min(len, v.currentTime - vid.start));
   headAt(cur / len); $('tTime').textContent = clock(cur); $('tLen').textContent = clock(len);
   ui.frameVal.textContent = `${cur.toFixed(1).replace('.', ',')} / ${len.toFixed(1).replace('.', ',')} s`;
-  if (vid.recording) ui.exp.textContent = `Gravando ${Math.max(0, v.currentTime - vid.start).toFixed(0)} / ${(end - vid.start).toFixed(0)} s`;
+  if (vid.recording) {
+    const done = Math.max(0, v.currentTime - vid.start), all = Math.max(0.04, end - vid.start);
+    ui.exp.textContent = `Gravando ${done.toFixed(0)} / ${all.toFixed(0)} s`;
+    vid.prog?.set(done / all, `${clock(done)} de ${clock(all)} · tempo real${state.audio ? ', com som' : ''}`, 'Gravando');
+  }
 }
 requestAnimationFrame(tvLoop);
 
@@ -572,17 +578,23 @@ function syncPlayback() {
 const MIMES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
 async function exportVideo() {
   const vid = state.vid;
-  vid.recording = true; ui.exp.disabled = true; ui.exp.classList.add('is-busy');
+  vid.recording = true; vid.cancel = false; ui.exp.disabled = true; ui.exp.classList.add('is-busy');
+  vid.prog = openProgress({ title: 'Exportando o vídeo…', onCancel: () => { vid.cancel = true; vid.onEnd?.(); } });
   let blob = null, mime = '';
   for (mime of MIMES.filter((t) => MediaRecorder.isTypeSupported(t))) {
     blob = await recordOnce(mime).catch(() => null);
-    if (blob) break;
+    if (blob || vid.cancel) break;
   }
+  vid.prog.close(); vid.prog = null;
+  if (vid.cancel) { blob = null; announce('Exportação cancelada'); }
   vid.recording = false;
   if (vid.playing) ui.video.play().catch(() => {}); else ui.video.pause();
-  if (blob) download(blob, `safelayer-${state.fx}-${Date.now()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
+  if (blob) {
+    const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', name = `safelayer-${state.fx}-${Date.now()}.${ext}`, v = ui.video;
+    saveBlob(blob, name).then((saved) => showExported({ title: 'Vídeo exportado', saved, fallback: name, meta: [Number.isFinite(v.duration) ? durText(v.duration) : null, `${ui.tv.width} × ${ui.tv.height}`, ext.toUpperCase()] }));
+  }
   ui.exp.classList.remove('is-busy');
-  if (blob) done(ui.exp, expLabel); else ui.exp.textContent = 'Não deu para gravar';
+  if (blob) done(ui.exp, expLabel); else if (vid.cancel) setLabel(ui.exp, expLabel()); else ui.exp.textContent = 'Não deu para gravar';
   schedule();
 }
 async function recordOnce(mime) {
@@ -724,16 +736,18 @@ function expLabel() {
   return (s.clear && CLEARABLE.includes(s.fx)) || (!gpu && s.source === 'imagem' && s.keyTol > 0) ? 'Exportar PNG sem fundo' : 'Exportar PNG';
 }
 
-function download(blob, name) {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
 
 /* imagem: PNG no tamanho do arquivo (original, se ninguém mexeu), com o ppi gravado */
 async function exportPNG() {
   if (!state.bitmap) return;
   ui.exp.disabled = true; ui.exp.classList.add('is-busy'); ui.exp.textContent = 'Exportando…';
-  await new Promise((r) => setTimeout(r, 30));   /* deixa o botão atualizar antes do trabalho pesado */
+  const [fw, fh] = fileSize(), prog = openProgress({ title: 'Exportando a imagem…' });
+  prog.set(null, `${fw} × ${fh} px · PNG`);
+  await new Promise((r) => setTimeout(r, 30));   /* deixa a caixa aparecer antes do trabalho pesado */
+  try { await pngWork(); } finally { prog.close(); }
+  ui.exp.disabled = false; done(ui.exp, expLabel);
+}
+async function pngWork() {
   const s = settings(), [w, h] = fileSize(), c = new OffscreenCanvas(w, h), fx = fxInfo(s.fx);   /* tamanho escolhido em "tamanho do arquivo" */
   let htGpu = null;
   if (s.fx === 'halftone') try { htGpu = new Gpu(c); } catch (e) { /* sem WebGL2: vetor */ }
@@ -753,8 +767,8 @@ async function exportPNG() {
   }
   if (x) postPass(c, s);   /* acabamento: threshold, bitmap, relevo (e halftone sem WebGL2) */
   const png = withPPI(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer(), s.ppi);
-  download(new Blob([png], { type: 'image/png' }), `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}${expLabel().endsWith('sem fundo') ? '-sem-fundo' : ''}-${Date.now()}.png`);
-  ui.exp.disabled = false; done(ui.exp, expLabel);
+  const name = `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}${expLabel().endsWith('sem fundo') ? '-sem-fundo' : ''}-${Date.now()}.png`;
+  saveBlob(new Blob([png], { type: 'image/png' }), name).then((saved) => showExported({ title: 'Imagem exportada', saved, fallback: name, meta: [`${w} × ${h}`, `${s.ppi} ppi`, 'PNG'] }));
 }
 
 /* relevo e halftone: SVG com largura e altura na unidade escolhida (abre no tamanho real em Illustrator, Figma, plotter) */
@@ -765,7 +779,8 @@ function exportSVG() {
   const opts = { ink: s.ink, paper: s.paper, clear: s.clear, width: size(w), height: size(h) };
   const svg = s.fx === 'halftone' ? halftoneSVG(htDots(lum, pw, ph, s), pw, ph, w, h, opts)
     : ridgeSVG(relevoPaths(lum, pw, ph, s), w, h, { ...opts, stroke: s.rl.stroke, fill: s.rl.fill });
-  download(new Blob([svg], { type: 'image/svg+xml' }), `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}-${Date.now()}.svg`);
+  const name = `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}-${Date.now()}.svg`;
+  saveBlob(new Blob([svg], { type: 'image/svg+xml' }), name).then((saved) => showExported({ title: 'SVG exportado', saved, fallback: name, meta: ['Vetor', 'SVG'] }));
   done(ui.svg, () => 'svg');
 }
 
@@ -989,7 +1004,8 @@ ui.frameBtn.addEventListener('click', () => {
   const at = (ui.video.currentTime - state.vid.start).toFixed(2).replace('.', '-');
   ui.tv.toBlob(async (b) => {
     if (!b) return;
-    download(new Blob([withPPI(await b.arrayBuffer(), ppi())], { type: 'image/png' }), `safelayer-${state.fx}-quadro-${at}s-${Date.now()}.png`);
+    const name = `safelayer-${state.fx}-quadro-${at}s-${Date.now()}.png`;
+    saveBlob(new Blob([withPPI(await b.arrayBuffer(), ppi())], { type: 'image/png' }), name).then((saved) => showExported({ title: 'Quadro exportado', saved, fallback: name, meta: [`${at} s`, 'PNG'] }));
     done(ui.frameBtn, () => 'PNG deste quadro');
   }, 'image/png');
 });
@@ -1269,6 +1285,9 @@ async function exportAnim() {
   const was = anim.playing, mime = ANIM_MIMES.find((t) => MediaRecorder.isTypeSupported(t));
   if (!mime) { ui.exp.textContent = 'Sem gravador de vídeo'; return; }
   ui.exp.disabled = true; ui.exp.classList.add('is-busy'); ui.exp.textContent = 'Gravando…';
+  let cancel = false;
+  const prog = openProgress({ title: 'Exportando a animação…', onCancel: () => { cancel = true; anim.onEnd?.(); } });
+  const total = +moDur.value, tick = setInterval(() => prog.set(Math.min(1, anim.t / total), `${clock(Math.min(anim.t, total))} de ${clock(total)} · ${anim.fps} q/s`, 'Gravando'), 200);
   const stream = ui.tv.captureStream(anim.fps), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 }), chunks = [];
   rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const stopped = new Promise((r) => { rec.onstop = r; }), ended = new Promise((r) => { anim.onEnd = r; });
@@ -1277,8 +1296,10 @@ async function exportAnim() {
   await ended;
   anim.onEnd = null; rec.stop(); await stopped;
   stream.getTracks().forEach((t) => t.stop());
-  anim.rec = false; anim.playing = was;
-  download(new Blob(chunks, { type: mime }), `safelayer-motion-${state.fx}-${Date.now()}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`);
+  anim.rec = false; anim.playing = was; clearInterval(tick); prog.close();
+  if (cancel) { ui.exp.disabled = false; ui.exp.classList.remove('is-busy'); setLabel(ui.exp, expLabel()); announce('Exportação cancelada'); sync(); return; }
+  const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', name = `safelayer-motion-${state.fx}-${Date.now()}.${ext}`;
+  saveBlob(new Blob(chunks, { type: mime }), name).then((saved) => showExported({ title: 'Animação exportada', saved, fallback: name, meta: [durText(total), `${ui.tv.width} × ${ui.tv.height}`, `${anim.fps} q/s`, ext.toUpperCase()] }));
   ui.exp.disabled = false; done(ui.exp, expLabel);
   sync();
 }

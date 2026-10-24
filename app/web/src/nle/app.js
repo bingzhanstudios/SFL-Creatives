@@ -16,6 +16,7 @@ import { initMenu, openMenu } from '../menu.js';
 import { initMenubar, popupMenu } from '../menubar.js';
 import { MODELS, MODEL_MB, windowsOf, toCaptions, parseCaptions, writeSrt, writeVtt } from './legendas.js';
 import { hasModel } from './modelos.js';
+import { saveBlob, showExported, durText } from '../exportado.js';
 
 const $ = (id) => document.getElementById(id);
 const app = window.effectsApp;
@@ -513,14 +514,70 @@ function clipEl(c) {
   if (c.id === st.sel) for (const kt of P.keyTimes(c)) {   /* quadros-chave do clipe escolhido */
     const d = Object.assign(document.createElement('span'), { className: 'clip__key' }); d.style.left = `${(kt - c.start) * st.pps}px`; el.append(d);
   }
-  if (c.kind === 'audio' && m?.peaks) {   /* forma de onda do trecho do clipe */
+  if (c.kind === 'audio' && m?.peaks) {   /* forma de onda do trecho do clipe, do tamanho do volume */
     const w = Math.min(6000, Math.max(6, Math.round(P.clipDur(c) * st.pps))), cv = Object.assign(document.createElement('canvas'), { className: 'clip__wave', width: w, height: 40 });
-    cv.style.width = `${w}px`; drawWave(cv, m.peaks, c.in, c.out, 'rgba(210,255,225,.75)');
+    cv.style.width = `${w}px`; drawWave(cv, m.peaks, c.in, c.out, 'rgba(210,255,225,.75)', c.kf?.vol?.length ? 1 : c.vol);
     el.prepend(cv); el.classList.add('has-wave');
   }
+  if (c.kind === 'audio') el.append(volLine(c, el));
   el.addEventListener('pointerdown', (e) => clipDown(e, c, el));
   return el;
 }
+/* ---------- linha de volume no clipe de áudio (como nos editores profissionais e no FilmCraft) ----------
+   0% embaixo, 100% no meio, 200% em cima. Arrastar sobe ou desce o volume (com quadros-chave, a curva inteira
+   anda junto); gruda em 100%; Ctrl+clique na linha põe um quadro-chave ali. Um passo do histórico por arrasto. */
+const VOL_MAX = 2;
+const volY = (g) => (1 - Math.max(0, Math.min(VOL_MAX, g)) / VOL_MAX) * 100;
+const volText = (g) => `${Math.round(g * 100)}% · ${g <= 0.001 ? '−∞' : `${(20 * Math.log10(g)).toFixed(1).replace('.', ',').replace('-', '−')}`} dB`;
+function volPoints(c, w) {
+  const d = P.clipDur(c);
+  if (!c.kf?.vol?.length) { const y = volY(c.vol); return `0,${y} ${w},${y}`; }
+  const pts = [];
+  for (let px = 0; px <= w; px += 4) pts.push(`${px},${volY(P.valAt(c, 'vol', (px / w) * d))}`);
+  pts.push(`${w},${volY(P.valAt(c, 'vol', d))}`);
+  return pts.join(' ');
+}
+function volLine(c, el) {
+  const w = Math.max(6, P.clipDur(c) * st.pps), NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'clip__vol'); svg.setAttribute('viewBox', `0 0 ${w} 100`); svg.setAttribute('preserveAspectRatio', 'none'); svg.style.width = `${w}px`;
+  const draw = () => {
+    const pts = volPoints(c, w);
+    svg.innerHTML = `<polyline class="vl" points="${pts}"/><polyline class="hit" points="${pts}"/>`
+      + (c.kf?.vol || []).map((k) => `<circle cx="${(k.t / P.clipDur(c)) * w}" cy="${volY(k.v)}" r="2.6"/>`).join('');
+    svg.querySelector('.hit').addEventListener('pointerdown', down);
+  };
+  const down = (e) => {
+    if (e.button !== 0 || P.trackOf(p, c.track)?.locked) return;
+    e.stopPropagation(); e.preventDefault(); play(false);
+    const r = svg.getBoundingClientRect(), tc = Math.max(0, Math.min(P.clipDur(c), ((e.clientX - r.left) / r.width) * P.clipDur(c)));
+    if (!isSel(c)) { st.sel = c.id; st.multi.clear(); markSel(); renderInspector(); }
+    if (e.ctrlKey || e.metaKey) { P.setKey(p, c, 'vol', P.snapFrame(p, tc), P.valAt(c, 'vol', tc)); commit(); return; }   /* quadro-chave na linha */
+    const g0 = P.valAt(c, 'vol', tc), keys0 = (c.kf?.vol || []).map((k) => k.v), tip = Object.assign(document.createElement('div'), { className: 'voltip' });
+    document.body.append(tip);
+    const at = (ev) => { tip.style.left = `${ev.clientX + 14}px`; tip.style.top = `${ev.clientY - 30}px`; };
+    let moved = false;
+    const move = (ev) => {
+      moved = true;
+      let g = (1 - (ev.clientY - r.top) / r.height) * VOL_MAX;
+      g = Math.max(0, Math.min(VOL_MAX, g)); if (!ev.shiftKey && Math.abs(g - 1) < 0.04) g = 1;   /* gruda em 100% (Shift solta) */
+      if (c.kf?.vol?.length) { const k = g0 > 0.001 ? g / g0 : 0; c.kf.vol.forEach((key, i) => { key.v = Math.max(0, Math.min(VOL_MAX, (keys0[i] || g0) * k || g)); }); }
+      else c.vol = g;
+      draw();
+      const cv = el.querySelector('.clip__wave'), m = media.get(c.media);
+      if (cv && m?.peaks && !c.kf?.vol?.length) drawWave(cv, m.peaks, c.in, c.out, 'rgba(210,255,225,.75)', c.vol);
+      tip.textContent = volText(c.kf?.vol?.length ? P.valAt(c, 'vol', tc) : c.vol); at(ev);
+      st.dirty = true; syncMedia(st.t);
+    };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); tip.remove(); if (moved) commit(); };
+    tip.textContent = volText(g0); at(e);
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  };
+  draw();
+  svg.dataset.title = 'Volume: arraste para cima ou para baixo · Ctrl+clique põe um quadro-chave';
+  return svg;
+}
+
 /* régua: marcas que se espaçam conforme o zoom, com timecode */
 function drawRuler(width) {
   const cv = $('ruler'), dpr = devicePixelRatio || 1, h = 26;
@@ -914,9 +971,11 @@ function exportVideo(o = xopts, skip = 0) {
     }
     if (r.cancel) return;
     const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(r.chunks, { type: mime })), download: `${(o.name || p.name).replace(/[\\/:*?"<>|]+/g, '').trim() || 'video'}.${ext}` });
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
-    notice({ title: audioOnly ? 'Áudio exportado ✦' : 'Vídeo exportado ✦', text: `${P.timecode((range ? range.out - range.in : P.projectDur(p)), p.fps)}${audioOnly ? '' : ` · ${W} × ${H}`} · ${ext}`, timeout: 5000 });
+    const name = `${(o.name || p.name).replace(/[\\/:*?"<>|]+/g, '').trim() || 'video'}.${ext}`, len = range ? range.out - range.in : P.projectDur(p);
+    saveBlob(new Blob(r.chunks, { type: mime }), name).then((saved) => showExported({
+      title: audioOnly ? 'Áudio exportado' : 'Vídeo exportado', saved, fallback: name,
+      meta: [durText(len), audioOnly ? null : `${W} × ${H}`, ext.toUpperCase()],
+    }));
   };
   $('busyTitle').textContent = audioOnly ? 'Gravando o áudio…' : 'Gravando o vídeo…';
   $('busy').hidden = false; $('exportBtn').disabled = true;
@@ -1107,13 +1166,12 @@ function exportCaptions(kind) {
   if (!tr) { notice({ title: 'Nenhuma legenda para exportar', text: 'Crie com a legenda automática, importe um arquivo ou ponha títulos numa faixa', timeout: 5000 }); return; }
   const caps = P.onTrack(p, tr).filter((c) => c.kind === 'title' && !c.off && c.title.text.trim()).map((c) => ({ s: c.start, e: P.clipEnd(c), text: c.title.text.trim() }));
   const body = kind === 'vtt' ? writeVtt(caps) : writeSrt(caps);
-  download(new Blob([body], { type: 'text/plain;charset=utf-8' }), `${fileName(p.name)} - legendas.${kind}`);
+  download(new Blob([body], { type: 'text/plain;charset=utf-8' }), `${fileName(p.name)} - legendas.${kind}`, 'Legendas exportadas', [`${caps.length} legendas`, kind === 'vtt' ? 'WebVTT' : 'SRT']);
   announce(`${caps.length} legendas exportadas em ${kind.toUpperCase()}`);
 }
 const fileName = (s) => s.replace(/[\\/:*?"<>|]+/g, '').trim() || 'projeto';
-function download(blob, name) {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+function download(blob, name, title, meta = []) {
+  saveBlob(blob, name).then((saved) => showExported({ title, saved, fallback: name, meta }));
 }
 
 /* ---------- marcadores: nome, cor e relatório em CSV ---------- */
@@ -1133,7 +1191,7 @@ function exportMarkers() {
   const cell = (v, text) => { let s = String(v); if (text && /^\s*[=+\-@]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
   const rows = [['Projeto', 'Nº', 'Nome', 'Cor', 'Timecode', 'Segundos'].map((h) => cell(h)).join(',')];
   [...p.markers].sort((a, b) => a.t - b.t).forEach((m, i) => rows.push([cell(p.name, true), cell(i + 1), cell(m.name || '', true), cell(MARK_NAMES[m.color] || m.color, true), cell(P.timecode(m.t, p.fps)), cell(m.t.toFixed(3))].join(',')));
-  download(new Blob(['\uFEFF' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), `${fileName(p.name)} - marcadores.csv`);
+  download(new Blob(['\uFEFF' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), `${fileName(p.name)} - marcadores.csv`, 'Marcadores exportados', [`${p.markers.length} marcadores`, 'CSV']);
   announce(`${p.markers.length} marcadores exportados`);
 }
 /* pergunta de uma linha, desenhada pelo app (nada de prompt do Windows); devolve null se cancelar */
@@ -1276,9 +1334,8 @@ async function exportProject(id) {
   const recs = (await Promise.all(ids.map((m) => B.getMedia(m).catch(() => null)))).filter(Boolean);
   const head = { app: 'safelayer vídeo', v: 1, project: { ...pr }, media: recs.map((r) => ({ id: r.id, name: r.name, kind: r.kind, duration: r.duration, w: r.w, h: r.h, thumb: r.thumb, peaks: r.peaks ? Array.from(r.peaks) : null, size: r.blob.size, type: r.blob.type })) };
   const blob = new Blob([JSON.stringify(head), '\n', ...recs.map((r) => r.blob)], { type: 'application/octet-stream' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${pr.name.replace(/[\\/:*?"<>|]+/g, '').trim() || 'projeto'}.effvideo` });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  notice({ title: 'Projeto exportado ✦', text: `${pr.name} · ${recs.length} mídia(s) · ${(blob.size / 1e6).toFixed(1).replace('.', ',')} MB`, timeout: 5000 });
+  const name = `${pr.name.replace(/[\\/:*?"<>|]+/g, '').trim() || 'projeto'}.effvideo`;
+  saveBlob(blob, name).then((saved) => showExported({ title: 'Projeto exportado', saved, fallback: name, meta: [`${recs.length} mídia(s)`, 'Abre em outro computador'] }));
 }
 $('pmImport').addEventListener('click', () => $('pmImportFile').click());
 $('pmImportFile').addEventListener('change', async () => {

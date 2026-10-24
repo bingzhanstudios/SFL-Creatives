@@ -13,14 +13,14 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden }
 .hub__upd.is-ok .hub__dot, .hub__upd.is-ready .hub__dot{ background:var(--lime) }
 .hub__upd.is-busy .hub__dot{ background:var(--lime); animation:breathe 1s ease-in-out infinite }
 
-.hub__main{ flex:1; overflow:auto; padding:24px 36px 14px }
+.hub__main{ flex:1; overflow:auto; padding:20px 36px 14px }
 .hub__title{ margin:0; font:700 27px/1.1 var(--brand); letter-spacing:-.02em }
 .hub__sub{ margin:8px 0 0; font-size:13px; color:var(--muted) }
 
 .apps{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin-top:18px }
 .appcard{ display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura, e a animação podia ficar parada no meio */
 .appcard:hover{ border-color:var(--line-2); transform:translateY(-2px) }
-.appcard__art{ display:block; width:100%; aspect-ratio:5 / 2; height:auto; border-bottom:1px solid var(--line) }
+.appcard__art{ display:block; width:100%; aspect-ratio:3 / 1; height:auto; border-bottom:1px solid var(--line) }
 .appcard__body{ flex:1; padding:12px 16px 2px }
 .appcard__kind{ margin:0; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--muted) }
 .appcard h2{ margin:4px 0 0; font:700 19px var(--brand); letter-spacing:-.01em }
@@ -34,12 +34,12 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden }
 .hub__newshead{ display:flex; align-items:center; justify-content:space-between }
 .hub__news h3{ margin:0; font-size:13px; font-weight:600 }
 .hub__news h3 span{ color:var(--lime) }
-.hub__news ul{ margin:8px 0 0; padding-left:16px; font-size:12.5px; line-height:1.6; color:var(--muted); columns:2; column-gap:28px }
-.hub__news li{ break-inside:avoid; margin-bottom:4px }   /* um item nunca fica partido entre as colunas */
-.hub__news ul{ max-height:100px; overflow-y:auto }   /* versão com muitas notas: rola dentro da caixa em vez de empurrar a tela */
+.hub__news ul{ display:grid; grid-template-columns:1fr 1fr; align-content:start; column-gap:28px; margin:8px 0 0; padding-left:16px; font-size:12.5px; line-height:1.6; color:var(--muted) }
+.hub__news li{ margin-bottom:4px }   /* grade de duas colunas: um item nunca fica partido */
+.hub__news ul{ max-height:100px; overflow-y:auto; overflow-x:hidden }   /* versão com muitas notas: rola dentro da caixa em vez de empurrar a tela */
 .hub__foot{ padding:6px 36px 10px; font-size:11px; color:var(--faint) }
 .hub__foot b{ font-weight:500; color:var(--muted) }
-@media (max-width:900px){ .apps{ grid-template-columns:1fr } .hub__news ul{ columns:1 } }
+@media (max-width:900px){ .apps{ grid-template-columns:1fr } .hub__news ul{ grid-template-columns:1fr } }
 /* dica do botão de atualização (desenhada pelo app) */
 .hub__upd{ position:relative }
 .hub__upd[data-tip]:not([data-tip=""]):hover::after{ content:attr(data-tip); position:absolute; z-index:5; top:calc(100% + 8px); right:0; padding:5px 9px; border-radius:7px; background:var(--ink); color:var(--bg); font-size:11.5px; font-weight:500; white-space:nowrap; pointer-events:none }

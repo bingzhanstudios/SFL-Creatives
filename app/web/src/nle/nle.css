@@ -145,26 +145,6 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 /* arrastando da biblioteca */
 .nle__ghost{ position:fixed; z-index:70; padding:6px 10px; border-radius:8px; background:var(--violet); color:#fff; font-size:12px; font-weight:600; pointer-events:none; transform:translate(10px, 10px) }
 /* gravando */
-.nle__busy{ position:fixed; inset:0; z-index:80; display:grid; place-items:center; background:rgba(11,11,12,.72) }
-.nle__busybox{ display:grid; gap:12px; width:min(460px, 90vw); padding:24px 24px 22px; background:linear-gradient(135deg, var(--panel) 0%, var(--panel) 45%, var(--raise) 100%); border:1px solid var(--line-2); border-radius:14px }
-.nle__busybox b{ font-size:15px; font-weight:700 }
-.nle__busybox .btn{ justify-self:start; margin-top:12px }
-/* barra: o trilho tem listras andando (o que falta), o verde por cima é o que já foi; embaixo, à esquerda o que
-   está acontecendo com o percentual grande, à direita os números. As listras são um fundo só no trilho inteiro,
-   então o padrão nunca quebra onde o verde termina */
-.pbar{ --k:0%; position:relative; height:44px; border-radius:10px; overflow:hidden;
-  background:repeating-linear-gradient(-45deg, var(--raise) 0 12px, var(--well) 12px 24px); background-size:33.941px 33.941px; animation:pbar-run 1.2s linear infinite }
-.pbar i{ position:absolute; inset:0 auto 0 0; width:var(--k); background:var(--lime); border-radius:10px 6px 6px 10px; transition:width var(--mid) var(--ease) }
-.pbar.is-wait i{ width:0 }
-@keyframes pbar-run{ to{ background-position:33.941px 0 } }   /* 24 px de listra × √2: o ladrilho fecha sem emenda */
-.pbar__info{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; min-height:26px; font-variant-numeric:tabular-nums }
-.pbar__lbl{ font-size:14px; color:var(--muted); white-space:nowrap }
-.pbar__lbl b{ margin-left:2px; font-size:21px; font-weight:700; color:var(--ink); letter-spacing:-.01em }
-.pbar__lbl:has(b:empty){ display:none }
-.pbar__info:has(b:empty):has(.nle__busytext:empty){ display:none }
-.nle__busytext{ font-size:13px; color:var(--muted); text-align:right }
-.pbar__lbl:has(b:empty) + .nle__busytext{ text-align:left }
-@media (prefers-reduced-motion: reduce){ .pbar{ animation:none } .pbar i{ transition:none } }
 
 /* ---------- projetos (gerenciador) ---------- */
 body.nle.pm-on .nle__grid, body.nle.pm-on .histbar, body.nle.pm-on .top__actions, body.nle.pm-on .crumb [aria-hidden], body.nle.pm-on .savestate{ display:none }
@@ -248,7 +228,18 @@ body.nle.pm-on .crumb__name{ cursor:default; background:transparent }
 .tl__row.is-hidden .clip{ opacity:.35 }
 .tl__row.is-muted .clip--audio{ opacity:.45 }
 .tl__scroll{ overflow:auto }
-.clip__wave{ position:absolute; z-index:0; left:0; top:4px; height:calc(100% - 20px); pointer-events:none }
+/* clipe de áudio: o nome numa faixa em cima, a onda no resto (nada por cima dela) */
+.clip--audio .clip__label{ top:3px; bottom:auto; line-height:14px }
+.clip__wave{ position:absolute; z-index:0; left:0; top:18px; height:calc(100% - 21px); pointer-events:none }
+/* linha de volume: 0% embaixo, 100% no meio, 200% em cima; arrastar muda, Ctrl+clique põe quadro-chave */
+.clip__vol{ position:absolute; z-index:3; left:0; top:18px; height:calc(100% - 21px); overflow:visible; pointer-events:none }
+.clip__vol polyline{ fill:none; vector-effect:non-scaling-stroke }
+.clip__vol .vl{ stroke:#fff; stroke-width:1.5; opacity:.85 }
+.clip__vol .hit{ stroke:transparent; stroke-width:12; pointer-events:stroke; cursor:ns-resize }
+.clip__vol:hover .vl, .clip.is-sel .clip__vol .vl{ stroke:var(--lime); opacity:1 }
+.clip__vol circle{ fill:var(--lime); stroke:#0b0b0c; stroke-width:1; vector-effect:non-scaling-stroke }
+.tl__row.is-locked .clip__vol .hit{ pointer-events:none }
+.voltip{ position:fixed; z-index:90; padding:4px 8px; border-radius:7px; background:var(--raise); color:var(--ink); font-size:11.5px; font-weight:600; font-variant-numeric:tabular-nums; pointer-events:none; white-space:nowrap }
 .clip--audio.has-wave{ background-image:none !important }
 
 /* ---------- gerenciador: ferramentas, lista ---------- */

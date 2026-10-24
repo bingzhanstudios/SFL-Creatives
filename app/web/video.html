@@ -337,7 +337,7 @@
     <div class="xdlg__acts"><button class="btn" type="button" id="askCancel">Cancelar</button><button class="btn btn--lime" type="submit">OK</button></div>
   </form>
 </div>
-<div class="nle__busy" id="busy" hidden><div class="nle__busybox" role="status" aria-live="polite"><b id="busyTitle">Gravando o vídeo…</b><div class="pbar" id="busyBar" role="progressbar" aria-labelledby="busyTitle" aria-valuemin="0" aria-valuemax="100"><i id="busyFill"></i></div><div class="pbar__info"><span class="pbar__lbl"><span id="busyVerb"></span> <b id="busyPct"></b></span><span class="nle__busytext" id="busyText"></span></div><button class="btn" type="button" id="busyCancel">Cancelar</button></div></div>
+<div class="busy" id="busy" hidden><div class="busy__box" role="status" aria-live="polite"><b class="busy__title" id="busyTitle">Gravando o vídeo…</b><div class="pbar" id="busyBar" role="progressbar" aria-labelledby="busyTitle" aria-valuemin="0" aria-valuemax="100"><i id="busyFill"></i></div><div class="pbar__info"><span class="pbar__lbl"><span class="pbar__verb" id="busyVerb"></span> <b class="pbar__pct" id="busyPct"></b></span><span class="busy__text" id="busyText"></span></div><button class="btn" type="button" id="busyCancel">Cancelar</button></div></div>
 <script type="module" src="src/nle/app.js"></script>
 </body>
 </html>
