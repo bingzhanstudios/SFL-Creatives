@@ -18,6 +18,7 @@ import { initMenubar, popupMenu } from '../menubar.js';
 import { MODELS, MODEL_MB, windowsOf, toCaptions, parseCaptions, writeSrt, writeVtt } from './legendas.js';
 import { hasModel } from './modelos.js';
 import { initLayout } from './janela.js';
+import { initWindowControls } from '../controles.js';
 import { saveBlob, showExported, durText } from '../exportado.js';
 
 const $ = (id) => document.getElementById(id);
@@ -2351,6 +2352,7 @@ app?.onUpdate((d) => { if (d.type === 'ready' && !d.quiet) notice({ title: `Patc
 window.effects = { undo: () => travel(-1), redo: () => travel(1), keys: () => openMenu('atalhos'), patches: () => app?.home(), arrange: () => {} };
 /* menu do Esc com as configurações; o ímã segue o padrão escolhido */
 initMenu({ app: 'video', extra: [{ label: 'Projetos', run: showProjects }] });
+initWindowControls(document.querySelector('.top'));   /* minimizar, maximizar e fechar desenhados pelo app */
 setSnap(C.get().video.snap);
 addEventListener('resize', () => renderTimeline());
 

@@ -11,22 +11,20 @@
 <link rel="stylesheet" href="src/menu.css">
 </head>
 <body class="hub">
-<header class="hub__top">
-  <div class="brand">
-    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
-    <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
-  </div>
-  <p class="crumb"><span>Início</span></p>
-  <button class="hub__upd" type="button" id="updBtn" aria-live="polite"><span class="hub__dot" id="updDot"></span><span id="updLabel">Procurando…</span><span class="hub__updact" id="updAct" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>Atualizar</span></button>
-</header>
+<header class="hub__top" aria-label="Barra da janela"></header>
 
 <main class="hub__main">
-  <h1 class="hub__title">O que vamos criar hoje?</h1>
-  <p class="hub__sub">Três softwares, o mesmo motor de efeitos e packs de presets prontos · grátis</p>
+  <div class="hub__head">
+    <div class="brand hub__brand">
+      <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+      <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
+    </div>
+    <h1 class="hub__title">O que vamos criar hoje?</h1>
+    <p class="hub__sub">Três softwares, o mesmo motor de efeitos e packs de presets prontos · grátis</p>
+  </div>
 
   <div class="apps" role="list">
-    <article class="appcard" role="listitem">
-      <canvas class="appcard__art" data-art="imagem" aria-hidden="true"></canvas>
+    <article class="appcard" role="listitem" style="--art:url(/assets/launcher/imagem.webp)">
       <div class="appcard__body">
         <p class="appcard__kind">Foto e texto</p>
         <h2>safelayer imagem</h2>
@@ -35,18 +33,16 @@
       </div>
       <button class="btn btn--lime appcard__open" type="button" data-app="imagem">Abrir <kbd>1</kbd></button>
     </article>
-    <article class="appcard" role="listitem">
-      <canvas class="appcard__art" data-art="video" aria-hidden="true"></canvas>
+    <article class="appcard" role="listitem" style="--art:url(/assets/launcher/video.webp)">
       <div class="appcard__body">
         <p class="appcard__kind">Vídeo</p>
         <h2>safelayer vídeo</h2>
-        <p class="appcard__desc">Linha do tempo de verdade: corte, apare, monte faixas de vídeo, foto e áudio, com efeitos, looks e transições em cada clipe; legenda automática e MP4 com som</p>
-        <p class="appcard__tags"><span>Linha do tempo</span><span>7 efeitos · 23 looks</span></p>
+        <p class="appcard__desc">Linha do tempo de verdade, com efeitos, looks e transições em cada clipe, edição pelo texto, legenda automática e MP4 com som</p>
+        <p class="appcard__tags"><span>Linha do tempo</span><span>21 transições</span></p>
       </div>
       <button class="btn btn--lime appcard__open" type="button" data-app="video">Abrir <kbd>2</kbd></button>
     </article>
-    <article class="appcard" role="listitem">
-      <canvas class="appcard__art" data-art="motion" aria-hidden="true"></canvas>
+    <article class="appcard" role="listitem" style="--art:url(/assets/launcher/motion.webp)">
       <div class="appcard__body">
         <p class="appcard__kind">Animação</p>
         <h2>safelayer motion</h2>
@@ -57,9 +53,19 @@
     </article>
   </div>
 
-  <section class="hub__news">
-    <div class="hub__newshead"><h3>Novidades da <span id="newsVer"></span></h3><button class="link" type="button" id="updCheck">Procurar atualização</button></div>
-    <ul id="newsList"></ul>
+  <!-- atualização: estado, porcentagem e as notas do que mudou -->
+  <section class="hubupd" id="upd" aria-live="polite">
+    <div class="hubupd__side">
+      <p class="hubupd__kicker">Atualização</p>
+      <b class="hubupd__title" id="updTitle">safelayer editor</b>
+      <span class="hubupd__sub" id="updSub">Procurando atualização…</span>
+      <div class="pbar hubupd__bar" id="updBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+      <div class="hubupd__acts"><button class="btn" type="button" id="updMain">Procurar atualização</button></div>
+    </div>
+    <div class="hubupd__notes">
+      <h3 id="notesTitle">O que mudou</h3>
+      <ul id="newsList"></ul>
+    </div>
   </section>
 </main>
 

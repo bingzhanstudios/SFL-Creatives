@@ -31,6 +31,7 @@ import { ridgePaths, drawRidges, ridgeSVG } from './relevo.js';
 import { halftoneDots, halftoneCMYK, drawHalftone, halftoneSVG, SHAPES, HT_PRESETS } from './halftone.js';
 import { HALFTONE_GPU } from './halftone-gpu.js';
 import { openProgress } from './progresso.js';
+import { initWindowControls } from './controles.js';
 import { saveBlob, showExported, durText } from './exportado.js';
 
 /* VIDEO_LIMIT: o projeto inicial cortava o vídeo num trecho de 20 s; hoje ele vai inteiro (o seletor de trecho
@@ -1701,6 +1702,7 @@ document.addEventListener('click', (e) => {
 
 /* o menu do app (Electron) chama estas */
 initMenu({ app: APP_LOCK || 'imagem' });
+initWindowControls(document.querySelector('.top'));   /* minimizar, maximizar e fechar desenhados pelo app */
 window.effects = { undo: () => travel(-1), redo: () => travel(1), keys: () => openEscMenu('atalhos'), mode: setMode, arrange, patches: () => showPatches(true), update: onUpdate };
 
 /* ---------- medida: tamanho do arquivo e réguas ---------- */

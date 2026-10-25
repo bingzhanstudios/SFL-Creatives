@@ -56,7 +56,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 /* ---------- topo: barra de ferramentas ---------- */
 .top{ grid-column:1 / -1; grid-row:1; display:flex; align-items:center; gap:10px; height:56px; padding:0 12px; border-bottom:1px solid var(--line); background:var(--bg);
   -webkit-app-region:drag; user-select:none;   /* arrastar o topo move a janela */
-  padding-right:calc(100vw - (env(titlebar-area-x, 0px) + env(titlebar-area-width, 100vw)) + 12px) }   /* espaço dos botões da janela */
+  padding-right:0 }   /* os botões da janela (controles.js) ficam no fim da barra */
 .top button, .top a, .top input, .fxmenu, .modes, .histbar, .dd, .top__actions{ -webkit-app-region:no-drag }
 .top > *{ flex-shrink:0 }
 .top .btn, .modes__tab, .dd__btn{ white-space:nowrap }
@@ -536,3 +536,13 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .notice__meta:empty{ display:none }
 .notice__meta span{ padding:2px 7px; border-radius:6px; background:var(--well); color:var(--muted); font-size:11px; font-weight:500; font-variant-numeric:tabular-nums }
 .notice--ok .notice__actions{ margin-top:10px }
+
+/* ---------- botões da janela (controles.js): minimizar, maximizar, fechar — desenho nosso, sem o nativo ---------- */
+.winctl{ display:flex; align-items:stretch; align-self:stretch; margin-left:auto; padding-left:8px; -webkit-app-region:no-drag }
+.top__actions + .winctl{ margin-left:8px }
+.winctl__b{ display:grid; place-items:center; width:46px; border:0; background:transparent; color:var(--muted); cursor:pointer; transition:background var(--fast), color var(--fast) }
+.winctl__b svg{ width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round }
+.winctl__b:hover{ background:var(--raise); color:var(--ink) }
+.winctl__b:active{ background:var(--line-2) }
+.winctl__b--close:hover{ background:#e5484d; color:#fff }
+.winctl__b:focus-visible{ outline:2px solid var(--lime); outline-offset:-2px }

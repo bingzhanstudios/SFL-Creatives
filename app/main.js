@@ -35,6 +35,10 @@ let conf = { start: 'launcher', splash: true, updates: { auto: true } };
 try { conf = { ...conf, ...JSON.parse(require('node:fs').readFileSync(CONFIG(), 'utf8')) }; } catch (e) { /* primeira vez: padrão */ }
 ipcMain.on('config:save', (_e, c) => { conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); });
 ipcMain.on('app:quit', () => app.quit());
+/* botões da janela desenhados pelo app (minimizar, maximizar ou restaurar, fechar): valem para a janela que pediu */
+ipcMain.on('win:min', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
+ipcMain.on('win:max', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) (w.isMaximized() ? w.unmaximize() : w.maximize()); });
+ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 
 /* exportações: vão direto para a pasta Downloads, sem a caixa "Salvar como" do Windows (nada de visual nativo);
    nome repetido ganha (2), (3)… A página fica sabendo onde salvou (download:done) e pode pedir para mostrar o
@@ -74,14 +78,17 @@ app.on('second-instance', () => {
 });
 
 const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') };
-/* janela sem moldura nativa: o topo da página é a barra de título; minimizar, maximizar e fechar na cor do app */
+/* janela sem moldura nativa: o topo da página é a barra de título, e minimizar, maximizar e fechar são botões
+   desenhados pelo app (controles.js), que pedem aqui pelo win:* */
 function frameless(opts) {
   const w = new BrowserWindow({
     backgroundColor: '#0b0b0c', show: false, icon: ICON,
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0b0c', symbolColor: '#8e8e93', height: 56 },
+    titleBarStyle: 'hidden',
     webPreferences: prefs, ...opts,
   });
   w.setMenuBarVisibility(false);   /* nada de barra de menu nativa (os atalhos do menu continuam valendo) */
+  const state = () => { if (!w.isDestroyed()) w.webContents.send('win:state', { max: w.isMaximized() }); };
+  w.on('maximize', state); w.on('unmaximize', state); w.webContents.on('did-finish-load', state);
   /* links para fora do app: no navegador do sistema */
   w.webContents.setWindowOpenHandler(({ url }) => { openWeb(url); return { action: 'deny' }; });
   w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); openWeb(url); } });
@@ -135,7 +142,7 @@ function openEditor(kind) {
   const open = [...editors].find((w) => w.kind === kind);
   if (open) { open.show(); open.focus(); launcher?.hide(); return; }   /* já aberto: traz para a frente */
   /* o vídeo tem duas faixas no topo (barra do app com os menus + barra do projeto): a do app é mais baixa */
-  const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind], ...(kind === 'video' ? { titleBarOverlay: { color: '#0b0b0c', symbolColor: '#8e8e93', height: 40 } } : {}) });
+  const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind] });
   w.kind = kind;
   w.loadURL(kind === 'video' ? 'app://effects/video.html' : `app://effects/index.html?app=${kind}`);   /* o vídeo é o editor de linha do tempo */
   w.once('ready-to-show', () => { w.show(); launcher?.hide(); splash?.close(); });

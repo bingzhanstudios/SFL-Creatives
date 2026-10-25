@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.13', date: '2026-10-25',
+    notes: [
+      'Redesenhamos o início: cada software ganhou um cartão com imagem de fundo, feita com os nossos próprios efeitos (retícula, TV de tubo e neon), e o texto por cima',
+      'Criamos uma área só para a atualização no início: você vê a porcentagem do download, o que vem na versão nova antes de instalar e o botão para reiniciar quando ela fica pronta',
+      'Trocamos os botões de minimizar, maximizar e fechar do Windows por botões desenhados por nós, iguais nos três softwares. A barra de cima do início ficou limpa, só para mover a janela',
+    ],
+  },
+  {
     version: '1.0.12', date: '2026-10-25',
     notes: [
       'Criamos a edição pelo texto: na aba Texto, ao lado do Inspetor e do Mixer, a fala dos clipes vira texto. Selecione palavras e aperte Delete, e o vídeo é cortado ali, com vídeo, áudio e títulos juntos. Também dá para tirar as pausas longas de uma vez, transformar o texto em legenda e marcar entrada e saída num trecho. Tudo roda no seu computador',

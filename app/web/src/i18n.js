@@ -380,6 +380,25 @@ const D = [
   ['arraste o ponto para dar cor · dois cliques zeram', 'drag the dot to add color · double-click resets', 'arrastra el punto para dar color · doble clic restablece'],
   ['voz', 'voice', 'voz'],
   ['limpar voz: tira ronco, chiado e o fundo nas pausas, e deixa a voz mais clara', 'clean voice: removes rumble, hiss and background in pauses, and makes the voice clearer', 'limpiar voz: quita zumbido, siseo y el fondo en las pausas, y aclara la voz'],
+  // início novo: atualização e botões da janela (1.0.13)
+  ['atualização', 'update', 'actualización'],
+  ['procurando atualização…', 'checking for updates…', 'buscando actualización…'],
+  ['procurar de novo', 'check again', 'buscar de nuevo'],
+  ['você está na versão mais nova', 'you are on the latest version', 'estás en la versión más nueva'],
+  ['baixa sozinha, em segundo plano: você pode seguir usando', 'downloads by itself in the background: you can keep working', 'se descarga sola, en segundo plano: puedes seguir usando'],
+  ['reinicie para atualizar: o app fecha e já abre na versão nova', 'restart to update: the app closes and opens on the new version', 'reinicia para actualizar: la app se cierra y abre en la versión nueva'],
+  ['versão portátil: baixe a nova e troque o arquivo', 'portable version: download the new one and replace the file', 'versión portátil: descarga la nueva y cambia el archivo'],
+  ['a busca de atualizações está desligada', 'update checks are off', 'la búsqueda de actualizaciones está desactivada'],
+  ['sem conexão com o servidor de atualizações', 'no connection to the update server', 'sin conexión con el servidor de actualizaciones'],
+  ['tentar de novo', 'try again', 'intentar de nuevo'],
+  ['o que mudou', 'what changed', 'qué cambió'],
+  ['o que mudou na', 'what changed in', 'qué cambió en la'],
+  ['o que vem na', 'coming in', 'qué trae la'],
+  ['minimizar', 'minimize', 'minimizar'],
+  ['maximizar', 'maximize', 'maximizar'],
+  ['restaurar', 'restore', 'restaurar'],
+  ['linha do tempo de verdade, com efeitos, looks e transições em cada clipe, edição pelo texto, legenda automática e MP4 com som', 'a real timeline, with effects, looks and transitions on every clip, text-based editing, automatic captions and MP4 with sound', 'línea de tiempo de verdad, con efectos, looks y transiciones en cada clip, edición por texto, subtítulos automáticos y MP4 con sonido'],
+  ['21 transições', '21 transitions', '21 transiciones'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

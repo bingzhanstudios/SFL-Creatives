@@ -1,52 +1,59 @@
-// launcher.js — o início: abre os softwares (safelayer imagem, vídeo e motion), mostra as novidades da versão
-// instalada e o estado das atualizações (o botão do topo reinicia quando o patch está pronto).
-import { drawImagem, drawVideo, drawMotion } from './arte.js';
+// launcher.js — o início: abre os softwares (safelayer imagem, vídeo e motion) e mostra a atualização, com a
+// porcentagem do download e as notas do que mudou (da versão nova, quando há; senão, da instalada).
 import { PATCHES } from './patches.js';
 import { initMenu } from './menu.js';
+import { initWindowControls } from './controles.js';
 
 const $ = (id) => document.getElementById(id);
 const app = window.effectsApp;
-const ART = { imagem: drawImagem, video: drawVideo, motion: drawMotion };
-const paint = () => document.querySelectorAll('[data-art]').forEach((c) => ART[c.dataset.art](c));
-paint();
-addEventListener('resize', paint);
+initWindowControls(document.querySelector('.hub__top'));
 
 /* abrir: botão, ou as teclas 1, 2, 3 */
 const open = (kind) => (app ? app.openApp(kind) : location.assign(`index.html?app=${kind}`));
 document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => open(b.dataset.app)));
 addEventListener('keydown', (e) => { const k = { 1: 'imagem', 2: 'video', 3: 'motion' }[e.key]; if (k && !e.ctrlKey && !e.altKey) open(k); });
 
-/* novidades da versão instalada */
-function news(version) {
-  const p = PATCHES.find((x) => x.version === version) || PATCHES[0];
-  $('newsVer').textContent = p.version; $('ver').textContent = version;
-  $('newsList').replaceChildren(...p.notes.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+/* notas: as da versão instalada (patches.js) ou as da versão nova (vêm do servidor, uma por linha com "- ") */
+let installed = PATCHES[0].version;
+function notes(title, list) {
+  $('notesTitle').innerHTML = title;
+  $('newsList').replaceChildren(...list.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
 }
+const installedNotes = () => { const p = PATCHES.find((x) => x.version === installed) || PATCHES[0]; notes(`O que mudou na <span>${p.version}</span>`, p.notes); };
+const serverNotes = (v, text) => { const list = String(text || '').split(/\r?\n/).map((l) => l.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean); if (list.length) notes(`O que vem na <span>${v}</span>`, list); };
 
-/* estado das atualizações, num botão do topo */
-let ready = false;
-function onUpdate(d) {
-  /* com patch: botão "atualizar"; sem: "atualizado" (clicar procura de novo) */
-  const b = $('updBtn'), set = (label, cls, act = false, tip = '') => {
-    $('updLabel').textContent = label; $('updAct').hidden = !act; b.className = `hub__upd ${cls || ''}`;
-    b.title = ''; b.setAttribute('aria-label', act ? `${label}: atualizar` : label); b.dataset.tip = tip;
-  };
-  if (d.type === 'checking') set('Procurando…', 'is-busy');
-  else if (d.type === 'available' || d.type === 'progress') set(d.percent != null ? `Baixando ${d.version || 'o patch'} · ${d.percent}%` : `Baixando ${d.version}`, 'is-busy');
-  else if (d.type === 'ready') { ready = true; set(`Versão ${d.version}`, 'is-ready', true, 'Reinicia e já abre na versão nova'); }
-  else if (d.type === 'manual') set(`Versão ${d.version}`, 'is-ready', true, 'Baixar a versão nova');
-  else if (d.type === 'current') set('Atualizado', 'is-ok', false, 'Sem atualizações · clique para procurar de novo');
-  else if (d.type === 'off') set('Atualizações desligadas', '');
-  else if (d.type === 'error') set('Sem conexão · tentar de novo', '');
-  if (d.type === 'manual') b.dataset.url = d.url;
+/* estado da atualização */
+let act = () => app?.check();
+function bar(k) {
+  const b = $('updBar'); b.hidden = k == null;
+  if (k == null) return;
+  b.classList.toggle('is-wait', k < 0);
+  b.style.setProperty('--k', `${Math.max(0, k)}%`);
 }
-$('updBtn').addEventListener('click', () => { if (ready) app?.install(); else if ($('updBtn').dataset.url) app?.open($('updBtn').dataset.url); else app?.check(); });
-$('updCheck').addEventListener('click', () => app?.check());
+function state(title, sub, label, run, k = null, cls = '') {
+  $('updTitle').textContent = title; $('updSub').textContent = sub;
+  $('updMain').textContent = label; $('updMain').hidden = !run; act = run;   /* sem ação (procurando, baixando): o botão some, a barra mostra */
+  $('updMain').className = `btn${cls === 'is-ready' ? ' btn--lime' : ''}`;
+  $('upd').className = `hubupd ${cls}`; bar(k);
+}
+let newV = null;
+function onUpdate(d) {
+  if (d.type === 'checking') state(`Versão ${installed}`, 'Procurando atualização…', 'Procurando…', null, -1);
+  else if (d.type === 'available') { newV = d.version; serverNotes(d.version, d.notes); state(`Baixando a versão ${d.version}`, 'Baixa sozinha, em segundo plano: você pode seguir usando', 'Baixando…', null, 0); }
+  else if (d.type === 'progress') state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}% · baixa sozinha, você pode seguir usando`, `${d.percent}%`, null, d.percent);
+  else if (d.type === 'ready') { serverNotes(d.version, d.notes); state(`Versão ${d.version} pronta`, 'Reinicie para atualizar: o app fecha e já abre na versão nova', 'Reiniciar e atualizar', () => app?.install(), 100, 'is-ready'); }
+  else if (d.type === 'manual') state(`Versão ${d.version} disponível`, 'Versão portátil: baixe a nova e troque o arquivo', 'Baixar a versão nova', () => app?.open(d.url), null, 'is-ready');
+  else if (d.type === 'current') { installedNotes(); state(`Versão ${installed}`, 'Você está na versão mais nova', 'Procurar de novo', () => app?.check()); }
+  else if (d.type === 'off') state(`Versão ${installed}`, 'A busca de atualizações está desligada', 'Procurar agora', () => app?.check());
+  else if (d.type === 'error') state(`Versão ${installed}`, 'Sem conexão com o servidor de atualizações', 'Tentar de novo', () => app?.check());
+}
+$('updMain').addEventListener('click', () => act?.());
+installedNotes();
 if (app) {
   app.onUpdate(onUpdate);
-  app.info().then((i) => { news(i.version); if (!i.updates) onUpdate({ type: 'off' }); });
+  app.info().then((i) => { installed = i.version; $('ver').textContent = i.version; installedNotes(); if (!i.updates) onUpdate({ type: 'off' }); });
   app.updateState().then((d) => d && onUpdate(d));
-} else { news(PATCHES[0].version); onUpdate({ type: 'off' }); }
+} else { $('ver').textContent = installed; onUpdate({ type: 'off' }); }
 
 /* menu do Esc com as configurações (idioma, tamanho, início, atalhos…) */
 initMenu({ app: 'launcher' });

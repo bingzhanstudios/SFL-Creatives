@@ -8,6 +8,7 @@
 //   · saveConfig(c): o que o app precisa saber antes de abrir janela;  · setZoom(f): tamanho da interface;
 //   · quit(): fecha o safelayer editor.
 //   · onDownload(fn): uma exportação terminou de salvar (pasta Downloads);  · showFile(file): mostra na pasta.
+//   · win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app) e onWin(fn) com { max }.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('effectsApp', {
@@ -24,4 +25,6 @@ contextBridge.exposeInMainWorld('effectsApp', {
   quit: () => ipcRenderer.send('app:quit'),
   onDownload: (fn) => { ipcRenderer.on('download:done', (_e, d) => fn(d)); },
   showFile: (file) => ipcRenderer.send('download:show', file),
+  win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close') },
+  onWin: (fn) => { ipcRenderer.on('win:state', (_e, d) => fn(d)); },
 });
