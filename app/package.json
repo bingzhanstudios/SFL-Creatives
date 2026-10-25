@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "author": "Bingzhan Studios",
   "contributors": [
@@ -40,7 +40,7 @@
       "grantFileProtocolExtraPrivileges": false
     },
     "productName": "safelayer editor",
-    "copyright": "© 2026 Bingzhan Studios · Aurea Sub Studio",
+    "copyright": "© 2026 Safelayer Inc. · Bingzhan Studios · Aurea Sub Studio",
     "directories": {
       "output": "dist",
       "buildResources": "build"

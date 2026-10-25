@@ -399,6 +399,9 @@ const D = [
   ['restaurar', 'restore', 'restaurar'],
   ['linha do tempo de verdade, com efeitos, looks e transições em cada clipe, edição pelo texto, legenda automática e MP4 com som', 'a real timeline, with effects, looks and transitions on every clip, text-based editing, automatic captions and MP4 with sound', 'línea de tiempo de verdad, con efectos, looks y transiciones en cada clip, edición por texto, subtítulos automáticos y MP4 con sonido'],
   ['21 transições', '21 transitions', '21 transiciones'],
+  ['ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.', 'Professional-grade creative tools, free: no subscription, no watermark and no data collection.', 'Herramientas creativas de nivel profesional, gratuitas: sin suscripción, sin marca de agua y sin recopilar tus datos.'],
+  ['créditos', 'credits', 'créditos'],
+  ['o safelayer editor é nosso, com arquitetura própria. Ele também usa ferramentas abertas de terceiros, que agradecemos:', 'safelayer editor is ours, with its own architecture. It also uses open third-party tools, which we thank:', 'safelayer editor es nuestro, con arquitectura propia. También usa herramientas abiertas de terceros, que agradecemos:'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

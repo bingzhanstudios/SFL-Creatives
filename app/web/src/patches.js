@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.16', date: '2026-10-25',
+    notes: [
+      "Atualizamos os textos do app para contar quem somos: o safelayer editor é uma ferramenta da Safelayer Inc., feita pela Bingzhan Studios (equipe Aurea Sub Studio), gratuita, sem assinatura, sem marca d'água e sem coletar seus dados",
+      'Criamos a seção Créditos em Menu → Sobre, com as ferramentas abertas de terceiros que o app usa e a licença de cada uma, porque queremos ser transparentes sobre o que é nosso e o que vem de outros projetos',
+    ],
+  },
+  {
     version: '1.0.15', date: '2026-10-25',
     notes: [
       'Redesenhamos o fade nos clipes: agora é uma curva suave e lisa, como nos editores profissionais, que mostra o som ou a imagem subindo devagar, acelerando e assentando',

@@ -48,3 +48,6 @@ kbd{ display:inline-grid; place-items:center; min-width:22px; height:22px; paddi
 .emenu__privacy h3{ margin:0 0 2px; font-size:14px; font-weight:600; color:var(--ink) }
 .emenu__privacy p{ margin:0 }
 .emenu__note{ margin:10px 0 0; font-size:12px; color:var(--faint) }
+.emenu__credits ul{ margin:6px 0 0; padding-left:18px; font-size:12.5px; line-height:1.55; color:var(--muted) }
+.emenu__credits li{ margin-bottom:4px }
+.emenu__credits b{ color:var(--ink); font-weight:600 }

@@ -210,12 +210,22 @@ function mapa(main) {
 }
 function sobre(main) {
   head(main, 'Sobre');
-  const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Bingzhan Studios · equipe Aurea Sub Studio</p><p>Softwares para melhorar as edições e criar features para dentro dos games da Bingzhan · dono: Renato Sousa</p></div>');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Uma ferramenta da <b>Safelayer Inc.</b> · feito pela Bingzhan Studios, equipe Aurea Sub Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
   /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
   const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>
     <p>Não coletamos nenhum dado seu. Não temos conta, nuvem, anúncios nem telemetria: o que você cria (projetos, mídias, presets e configurações) fica só no seu computador.</p>
     <p>O app só se conecta à internet em dois casos: na busca de atualizações, no GitHub, e na primeira legenda automática, para baixar o modelo de voz do Hugging Face (uma vez só). As duas usam conexão segura (HTTPS) e nenhuma envia nada sobre você ou seus projetos: a fala é ouvida no seu computador. A busca de atualizações pode ser desligada em Atualizações.</p>
     <p>Se um dia tivermos login ou nuvem, vamos avisar antes e pedir a sua permissão.</p></div>`);
-  main.append(box, priv);
+  /* créditos: o que é de terceiros no app, com a licença (os textos completos vão junto, ao lado dos arquivos) */
+  const cred = h(`<div class="emenu__privacy emenu__credits"><h3>Créditos</h3>
+    <p>O safelayer editor é nosso, com arquitetura própria. Ele também usa ferramentas abertas de terceiros, que agradecemos:</p>
+    <ul>
+      <li><b>Electron</b> (MIT): a base do app no Windows.</li>
+      <li><b>transformers.js</b> (Apache-2.0, Hugging Face) e <b>ONNX Runtime</b> (MIT, Microsoft): rodam a legenda automática e a edição pelo texto no seu computador.</li>
+      <li><b>Whisper</b> (MIT, OpenAI), na versão em ONNX da comunidade onnx-community: o modelo de voz.</li>
+      <li><b>FilmCraft</b> (MIT ou Apache-2.0): estudamos esse editor aberto e reescrevemos do nosso jeito algumas ideias, como transições, atalhos de corte e a leitura de legendas.</li>
+      <li>Fontes <b>Inter</b>, <b>Space Grotesk</b> e <b>Space Mono</b> (SIL Open Font License).</li>
+    </ul></div>`);
+  main.append(box, priv, cred);
 }

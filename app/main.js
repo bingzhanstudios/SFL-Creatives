@@ -7,7 +7,7 @@
 //   · no desenvolvimento (npm start), lê de app/web;  · no .exe, o electron-builder copia app/web para resources/web.
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
-// Software da Bingzhan Studios, feito pela equipe Aurea Sub Studio: softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan.
+// safelayer editor, da Safelayer Inc.: software da Bingzhan Studios, feito pela equipe Aurea Sub Studio. Gratuito, sem assinatura e sem coletar dados.
 const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
