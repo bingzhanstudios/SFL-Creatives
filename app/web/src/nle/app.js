@@ -16,6 +16,7 @@ import { initMenu, openMenu } from '../menu.js';
 import { initMenubar, popupMenu } from '../menubar.js';
 import { MODELS, MODEL_MB, windowsOf, toCaptions, parseCaptions, writeSrt, writeVtt } from './legendas.js';
 import { hasModel } from './modelos.js';
+import { initLayout } from './janela.js';
 import { saveBlob, showExported, durText } from '../exportado.js';
 
 const $ = (id) => document.getElementById(id);
@@ -359,8 +360,38 @@ function elOf(c) {
 }
 const srcOf = (c) => {
   if (c.kind === 'image') return media.get(c.media)?.bmp || null;
-  const el = elOf(c); return el && el.readyState >= 2 ? el : null;
+  const el = elOf(c); if (!el || el.readyState < 2) return null;
+  return c.kind === 'video' && c.smooth && c.speed < 1 ? smoothSrc(el, c) : el;
 };
+/* ---------- câmera lenta suave (mistura de quadros, como o Frame Blending dos editores profissionais) ----------
+   Em velocidade baixa, o mesmo quadro do vídeo fica parado vários quadros da montagem e o movimento anda aos
+   trancos. Guardamos os dois últimos quadros que o vídeo mostrou (requestVideoFrameCallback, em até 1280 px) e,
+   tocando, desenhamos o anterior com o atual por cima, numa mistura que vai de 0 a 1 até chegar o próximo: o
+   movimento passa de um quadro ao outro sem pulo (com um quadro de atraso, imperceptível). Parado, mostra o quadro
+   exato. Vale também na exportação, que toca a montagem. */
+function smoothSrc(el, c) {
+  let sm = el.smooth;
+  if (!sm) {
+    sm = el.smooth = { a: null, b: null, tb: 0, fd: 1 / 30, at: 0, out: null };
+    const onFrame = (_now, meta) => {
+      const k = Math.min(1, 1280 / Math.max(el.videoWidth || 1, el.videoHeight || 1)), w = Math.max(1, Math.round(el.videoWidth * k)), h = Math.max(1, Math.round(el.videoHeight * k));
+      const cv = sm.a && sm.a.width === w && sm.a.height === h ? sm.a : new OffscreenCanvas(w, h);   /* reaproveita o mais velho */
+      cv.getContext('2d').drawImage(el, 0, 0, w, h);
+      if (sm.b) { const d = meta.mediaTime - sm.tb; if (d > 0.004 && d < 0.2) sm.fd = sm.fd * 0.8 + d * 0.2; }   /* duração de um quadro do arquivo */
+      sm.a = sm.b; sm.b = cv; sm.tb = meta.mediaTime; sm.at = performance.now();
+      el.requestVideoFrameCallback(onFrame);
+    };
+    el.requestVideoFrameCallback(onFrame);
+  }
+  if (!st.playing || !sm.a || !sm.b || sm.a.width !== sm.b.width) return el;
+  /* o relógio da montagem anda a cada quadro (o currentTime do vídeo atualiza aos saltos) */
+  const k = Math.max(0, Math.min(1, (mediaTime(c, st.t) - sm.tb) / sm.fd));
+  const out = sm.out && sm.out.width === sm.b.width && sm.out.height === sm.b.height ? sm.out : (sm.out = new OffscreenCanvas(sm.b.width, sm.b.height));
+  const x = out.getContext('2d');
+  x.globalAlpha = 1; x.drawImage(sm.a, 0, 0);
+  x.globalAlpha = k; x.drawImage(sm.b, 0, 0); x.globalAlpha = 1;
+  return out;
+}
 const mediaTime = (c, t) => Math.max(0, Math.min((media.get(c.media)?.duration || 0) - 0.04, c.in + (t - c.start) * c.speed));
 /* o clipe está "vivo" no tempo t (tocando, ou servindo de fundo para o dissolver do próximo) */
 function live(c, t) {
@@ -855,6 +886,7 @@ function renderInspector() {
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
   renderGenControls(c); renderTextExtras(c); kfRefresh();
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
+  if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave · ligado' : 'Suave'; }
   document.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === (c.fit || 'encaixar'))));
   document.querySelectorAll('[data-move]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.move === (c.move || 'nenhum'))));
   if (P.free(c)) { $('idur').value = Math.min(60, P.clipDur(c)); fill($('idur')); $('idurVal').textContent = fmtDur(P.clipDur(c)); }
@@ -1440,37 +1472,15 @@ function endRename(save) {
 $('projNameEdit').addEventListener('keydown', (e) => { if (e.key === 'Enter') endRename(true); if (e.key === 'Escape') endRename(false); e.stopPropagation(); });
 $('projNameEdit').addEventListener('blur', () => endRename(true));
 
-/* ---------- janela: divisórias arrastáveis, lados, painéis (o layout fica guardado) ---------- */
-const LAYOUT_KEY = 'safelayer:janela-video';
-const LAYOUT0 = { lib: 300, insp: 330, tl: 300, lados: false, tlCima: false, semLib: false, semInsp: false };
-let lay = { ...LAYOUT0 };
-try { lay = { ...LAYOUT0, ...JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}') }; } catch (e) { /* padrão */ }
-const clampLay = (k, v) => (k === 'tl' ? Math.max(150, Math.min(innerHeight - 56 - 240, v)) : Math.max(220, Math.min(k === 'lib' ? 560 : 640, v)));
-function applyLayout(save = true) {
-  const g = document.querySelector('.nle__grid');
-  const insp = st.side === 'mixer' ? Math.max(lay.insp, 460) : lay.insp;   /* o mixer pede mais largura */
-  g.style.setProperty('--lib-w', `${lay.lib}px`); g.style.setProperty('--insp-w', `${insp}px`); g.style.setProperty('--tl-h', `${clampLay('tl', lay.tl)}px`);
-  const b = document.body.classList;
-  b.toggle('lados', lay.lados); b.toggle('tl-cima', lay.tlCima); b.toggle('sem-lib', lay.semLib); b.toggle('sem-insp', lay.semInsp);
-  if (save) try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(lay)); } catch (e) { /* tudo bem */ }
-  requestAnimationFrame(() => { renderTimeline(); placeStage(); });
-}
-document.querySelectorAll('[data-split]').forEach((sp) => {
-  sp.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    const k = sp.dataset.split, x0 = e.clientX, y0 = e.clientY, v0 = lay[k];
-    /* para que lado a divisória cresce depende de onde o painel está */
-    const sign = k === 'lib' ? (lay.lados ? -1 : 1) : k === 'insp' ? (lay.lados ? 1 : -1) : (lay.tlCima ? 1 : -1);
-    sp.setPointerCapture(e.pointerId); sp.classList.add('is-drag'); document.body.classList.add('is-resizing'); if (k === 'tl') document.body.classList.add('row');
-    const mv = (ev) => { lay[k] = clampLay(k, v0 + sign * (k === 'tl' ? ev.clientY - y0 : ev.clientX - x0)); applyLayout(false); };
-    const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.classList.remove('is-drag'); document.body.classList.remove('is-resizing', 'row'); applyLayout(); };
-    sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up);
-  });
-  sp.addEventListener('dblclick', () => { lay[sp.dataset.split] = LAYOUT0[sp.dataset.split]; applyLayout(); });
+/* ---------- janela: painéis que se movem, desgrudam e encaixam (janela.js) ---------- */
+const layout = initLayout({
+  grid: document.querySelector('.nle__grid'),
+  panels: { lib: document.querySelector('.nle__pool'), insp: $('insp'), tl: document.querySelector('.nle__tl') },
+  minInsp: () => (st.side === 'mixer' ? 460 : 0),   /* o mixer pede mais largura */
+  onChange: () => requestAnimationFrame(() => { renderTimeline(); placeStage(); }),
+  announce,
 });
-function toggleLay(k) { lay[k] = !lay[k]; applyLayout(); }
-function resetLayout() { lay = { ...LAYOUT0 }; applyLayout(); announce('Layout restaurado'); }
-addEventListener('resize', () => applyLayout(false));
+function applyLayout(save = true) { layout?.apply(save); }
 
 /* ---------- na tela: caixa de transformar (mover, tamanho, girar) e texto escrito no lugar ---------- */
 const VT = { tool: 'mover', editing: null, before: '' };
@@ -1498,7 +1508,7 @@ function placeStage() {
   if (!st.open || VT.editing || VT.tool === 'texto' || !onScreenNow(c) || P.trackOf(p, c.track)?.locked) { tb.hidden = true; return; }   /* com a ferramenta Texto, o clique vai para o quadro */
   const b = clipBox(c); if (!b) { tb.hidden = true; return; }
   const r = compRect();
-  tb.hidden = false;
+  tb.hidden = false; tb.classList.toggle('is-title', c.kind === 'title');
   tb.style.left = `${r.x + (b.cx - b.w / 2) * r.k}px`; tb.style.top = `${r.y + (b.cy - b.h / 2) * r.k}px`;
   tb.style.width = `${b.w * r.k}px`; tb.style.height = `${b.h * r.k}px`; tb.style.transform = `rotate(${b.rot}deg)`;
 }
@@ -1528,6 +1538,11 @@ $('tbox').addEventListener('pointerdown', (e) => {
       if (!ev.shiftKey) { if (Math.abs(nx) < 1.2) nx = 0; if (Math.abs(ny) < 1.2) ny = 0; }   /* gruda no centro (shift solta) */
       kset(c, 'x', nx); kset(c, 'y', ny);
     } else if (mode === 'scale') kset(c, 'scale', Math.max(0.05, Math.min(5, s0 * Math.hypot(ev.clientX - cxs, ev.clientY - cys) / d0)));
+    else if (mode === 'wrap') {   /* largura do texto: distância da alça ao centro, no eixo do texto (girado) */
+      const ang = rot0 * Math.PI / 180, lx = Math.abs((ev.clientX - cxs) * Math.cos(ang) + (ev.clientY - cys) * Math.sin(ang));
+      c.title.wrap = Math.round(Math.max(15, Math.min(100, (2 * lx / r.k / s0) / p.w * 100)));
+      $('tWrap').value = c.title.wrap; $('tWrapVal').textContent = `${c.title.wrap}%`; fill($('tWrap'));
+    }
     else {
       let a = rot0 + (Math.atan2(ev.clientY - cys, ev.clientX - cxs) - a0) * 180 / Math.PI;
       if (ev.shiftKey) a = Math.round(a / 15) * 15;   /* shift: de 15 em 15 graus */
@@ -1607,11 +1622,17 @@ $('tFontBtn').addEventListener('click', () => fontOpen($('tFont').hidden));
 $('tFont').addEventListener('click', () => fontOpen(false));
 addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd')) fontOpen(false); });
 for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; c.title[k] = !c.title[k]; commit(); });
-const TXT_RANGES = [['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
+const TXT_RANGES = [['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {
   const c = selClip(); if (!c?.title) return;
   c.title[k] = +$(id).value; $(`${id}Val`).textContent = show(+$(id).value); fill($(id)); st.dirty = true;
   clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
+});
+$('smoothBtn').addEventListener('click', () => {
+  const c = selClip(); if (c?.kind !== 'video') return;
+  c.smooth = !c.smooth;
+  if (c.smooth && c.speed >= 1) notice({ title: 'Suave liga na câmera lenta', text: 'Baixe a velocidade do clipe (abaixo de 100%) para ver a diferença', timeout: 5000 });
+  commit();
 });
 function renderTextExtras(c) {
   if (!c?.title) return;
@@ -1710,13 +1731,17 @@ initMenubar($('menubar'), [
     { label: 'Ferramenta texto (na tela)', key: keyOf('textTool'), checked: () => VT.tool === 'texto', run: () => setVTool('texto') },
   ] },
   { label: 'Janela', items: [
-    { label: 'Biblioteca', checked: () => !lay.semLib, run: () => toggleLay('semLib') },
-    { label: 'Inspetor e mixer', checked: () => !lay.semInsp, run: () => toggleLay('semInsp') },
+    { label: 'Biblioteca', checked: () => layout.slot('lib') !== 'oculto', run: () => layout.toggle('lib') },
+    { label: 'Inspetor e mixer', checked: () => layout.slot('insp') !== 'oculto', run: () => layout.toggle('insp') },
     { sep: true },
-    { label: 'Trocar os lados', checked: () => lay.lados, run: () => toggleLay('lados') },
-    { label: 'Linha do tempo em cima', checked: () => lay.tlCima, run: () => toggleLay('tlCima') },
+    { label: 'Trocar os lados', run: () => layout.swap() },
+    { label: 'Linha do tempo em cima', checked: () => layout.slot('tl') === 'cima', run: () => layout.set('tl', layout.slot('tl') === 'cima' ? 'baixo' : 'cima') },
     { sep: true },
-    { label: 'Restaurar o layout', run: resetLayout },
+    { label: 'Biblioteca em janela solta', checked: () => layout.slot('lib') === 'janela', run: () => layout.float('lib') },
+    { label: 'Inspetor em janela solta', checked: () => layout.slot('insp') === 'janela', run: () => layout.float('insp') },
+    { label: 'Linha do tempo em janela solta', checked: () => layout.slot('tl') === 'janela', run: () => layout.float('tl') },
+    { sep: true },
+    { label: 'Restaurar o layout', run: () => layout.reset() },
   ] },
   { label: 'Ajuda', items: [
     { label: 'Atalhos', key: 'F1', run: () => openMenu('atalhos') },

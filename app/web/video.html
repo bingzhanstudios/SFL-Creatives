@@ -66,14 +66,15 @@
 
 <div class="nle__grid">
   <!-- mídia, looks e transições -->
+  <div class="dock dock--l" data-dock="esquerda">
   <aside class="nle__pool" aria-label="Biblioteca">
-    <div class="seg nle__tabs" role="tablist" aria-label="Biblioteca">
+    <div class="pool__top" data-grip><div class="seg nle__tabs" role="tablist" aria-label="Biblioteca">
       <button class="chip" type="button" role="tab" data-tab="midia" aria-pressed="true">Mídia</button>
       <button class="chip" type="button" role="tab" data-tab="titulos" aria-pressed="false">Títulos</button>
       <button class="chip" type="button" role="tab" data-tab="efeitos" aria-pressed="false">Efeitos</button>
       <button class="chip" type="button" role="tab" data-tab="looks" aria-pressed="false">Looks</button>
       <button class="chip" type="button" role="tab" data-tab="trans" aria-pressed="false">Transições</button>
-    </div>
+    </div></div>
     <div class="nle__pane" data-pane="midia">
       <div class="pool__bar">
         <input class="pm__search" id="poolSearch" type="search" placeholder="Buscar mídia" aria-label="Buscar mídia">
@@ -121,8 +122,9 @@
       </div>
     </div>
   </aside>
+  </div>
 
-  <div class="split split--l" data-split="lib" role="separator" aria-orientation="vertical" aria-label="Largura da biblioteca" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
+  <div class="split split--l" data-split="l" role="separator" aria-orientation="vertical" aria-label="Largura do painel da esquerda" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
   <!-- visualizador -->
   <section class="nle__viewer" aria-label="Visualizador">
     <div class="nle__screen" id="screen">
@@ -131,6 +133,7 @@
         <div class="tbox" id="tbox" hidden>
           <span class="tbox__h tbox__h--nw" data-h="scale"></span><span class="tbox__h tbox__h--ne" data-h="scale"></span>
           <span class="tbox__h tbox__h--sw" data-h="scale"></span><span class="tbox__h tbox__h--se" data-h="scale"></span>
+          <span class="tbox__h tbox__h--w tbox__h--l" data-h="wrap" data-title="Largura do texto: o texto quebra em linhas"></span><span class="tbox__h tbox__h--w tbox__h--r" data-h="wrap" data-title="Largura do texto: o texto quebra em linhas"></span>
           <span class="tbox__rot" data-h="rot"></span>
         </div>
         <textarea class="vstage__edit" id="stageEdit" spellcheck="false" hidden></textarea>
@@ -156,14 +159,15 @@
     </div>
   </section>
 
-  <div class="split split--r" data-split="insp" role="separator" aria-orientation="vertical" aria-label="Largura do inspetor" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
+  <div class="split split--r" data-split="r" role="separator" aria-orientation="vertical" aria-label="Largura do painel da direita" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
   <!-- inspetor do clipe -->
+  <div class="dock dock--r" data-dock="direita">
   <aside class="nle__insp" id="insp" aria-label="Inspetor" tabindex="-1">
     <div class="panel__head insp__head">
-      <div class="seg insp__tabs" role="tablist" aria-label="Painel">
+      <div class="dockrow" data-grip><div class="seg insp__tabs" role="tablist" aria-label="Painel">
         <button class="chip" type="button" role="tab" data-side="insp" aria-pressed="true">Inspetor</button>
         <button class="chip" type="button" role="tab" data-side="mixer" aria-pressed="false" data-title="Mixer de áudio · Ctrl+M">Mixer</button>
-      </div>
+      </div></div>
       <p class="panel__title"><b id="inspName">Nenhum clipe</b></p>
     </div>
     <div class="mixer" id="mixer" hidden></div>
@@ -172,7 +176,8 @@
     <div id="inspBody" hidden>
       <section class="sec">
         <div class="sec__head"><h2>Clipe</h2><output class="val" id="clipLen">0 s</output></div>
-        <label class="row" data-media><span>Velocidade</span><output class="val" id="speedVal">100%</output><input class="range" type="range" id="speed" min="25" max="400" step="5" value="100" aria-label="Velocidade"></label>
+        <label class="row" data-media><span>Velocidade</span><output class="val" id="speedVal">100%</output><input class="range" type="range" id="speed" min="10" max="400" step="5" value="100" aria-label="Velocidade"></label>
+        <div class="fxrow" data-videoonly data-slow><span>Câmera lenta</span><div><button class="chip" type="button" id="smoothBtn" aria-pressed="false" data-title="Mistura cada quadro com o próximo: o vídeo lento anda liso, sem tranco">Suave</button></div></div>
         <label class="row" data-audio><span>Volume<button class="kfbtn" type="button" data-kf="vol" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="volVal">100%</output><input class="range" type="range" id="vol" min="0" max="200" value="100" aria-label="Volume"></label>
         <label class="row" data-free><span>Duração</span><output class="val" id="idurVal">5 s</output><input class="range" type="range" id="idur" min="0.5" max="60" step="0.5" value="5" aria-label="Duração da foto"></label>
         <div class="seg seg--gap">
@@ -191,6 +196,7 @@
         <div class="fxrow"><span>Peso</span><div class="seg" id="tWeight" role="group" aria-label="Peso"><button class="chip" type="button" data-v="400">Normal</button><button class="chip" type="button" data-v="600">Médio</button><button class="chip" type="button" data-v="800">Forte</button></div></div>
         <div class="fxrow"><span>Alinhar</span><div class="seg" id="tAlign" role="group" aria-label="Alinhar"><button class="chip" type="button" data-v="esquerda">Esquerda</button><button class="chip" type="button" data-v="center">Centro</button><button class="chip" type="button" data-v="direita">Direita</button></div></div>
         <label class="row"><span>Tamanho</span><output class="val" id="tSizeVal">9</output><input class="range" type="range" id="tSize" min="2" max="30" step="0.5" value="9" aria-label="Tamanho do texto"></label>
+        <label class="row"><span>Largura</span><output class="val" id="tWrapVal">86%</output><input class="range" type="range" id="tWrap" min="15" max="100" step="1" value="86" aria-label="Largura do texto"></label>
         <label class="row"><span>Espaçamento</span><output class="val" id="tSpacingVal">0</output><input class="range" type="range" id="tSpacing" min="-10" max="60" step="1" value="0" aria-label="Espaçamento entre letras"></label>
         <label class="row"><span>Entrelinha</span><output class="val" id="tLineVal">1,2</output><input class="range" type="range" id="tLine" min="0.8" max="2.4" step="0.05" value="1.18" aria-label="Entrelinha"></label>
         <div class="fxrow"><span>Cor</span><div class="swatches" id="tColor" data-k="color"></div></div>
@@ -263,11 +269,12 @@
     </div>
     </div>
   </aside>
+  </div>
 
   <div class="split split--h" data-split="tl" role="separator" aria-orientation="horizontal" aria-label="Altura da linha do tempo" data-title="Arraste para mudar a altura · duplo clique volta ao padrão"></div>
   <!-- linha do tempo -->
   <section class="nle__tl" aria-label="Linha do tempo">
-    <div class="tl__bar">
+    <div class="tl__bar" data-grip>
       <div class="seg" role="group" aria-label="Ferramenta">
         <button class="chip" type="button" data-tool="sel" aria-pressed="true" data-title="Seleção: mover e aparar · V"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg>Seleção</button>
         <button class="chip" type="button" data-tool="blade" aria-pressed="false" data-title="Lâmina: clique para cortar · B"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L18 4M15.7 15.7L6 4"/></svg>Lâmina</button>

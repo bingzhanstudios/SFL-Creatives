@@ -234,6 +234,24 @@ const D = [
   ['ouvindo', 'listening', 'escuchando'],
   ['exportação cancelada', 'export canceled', 'exportación cancelada'],
   ['volume: arraste para cima ou para baixo · Ctrl+clique põe um quadro-chave', 'volume: drag up or down · Ctrl+click adds a keyframe', 'volumen: arrastra arriba o abajo · Ctrl+clic añade un fotograma clave'],
+  // painéis que se movem, texto com largura e câmera lenta suave (1.0.10)
+  ['arraste para mover ou soltar em janela · clique para as opções', 'drag to move or float · click for options', 'arrastra para mover o soltar en ventana · clic para las opciones'],
+  ['esconder', 'hide', 'ocultar'],
+  ['encaixar à esquerda', 'dock left', 'acoplar a la izquierda'],
+  ['encaixar à direita', 'dock right', 'acoplar a la derecha'],
+  ['encaixar em cima', 'dock top', 'acoplar arriba'],
+  ['encaixar embaixo', 'dock bottom', 'acoplar abajo'],
+  ['soltar em janela', 'float window', 'soltar en ventana'],
+  ['biblioteca em janela solta', 'library in floating window', 'biblioteca en ventana suelta'],
+  ['inspetor em janela solta', 'inspector in floating window', 'inspector en ventana suelta'],
+  ['linha do tempo em janela solta', 'timeline in floating window', 'línea de tiempo en ventana suelta'],
+  ['arraste para dividir a altura', 'drag to split the height', 'arrastra para dividir la altura'],
+  ['largura do texto: o texto quebra em linhas', 'text width: the text wraps into lines', 'ancho del texto: el texto se divide en líneas'],
+  ['câmera lenta', 'slow motion', 'cámara lenta'],
+  ['suave · ligado', 'smooth · on', 'suave · activado'],
+  ['mistura cada quadro com o próximo: o vídeo lento anda liso, sem tranco', 'blends each frame with the next: slow video moves smoothly, without stutter', 'mezcla cada fotograma con el siguiente: el vídeo lento se mueve suave, sin saltos'],
+  ['suave liga na câmera lenta', 'smooth works in slow motion', 'suave funciona en cámara lenta'],
+  ['baixe a velocidade do clipe (abaixo de 100%) para ver a diferença', 'lower the clip speed (below 100%) to see the difference', 'baja la velocidad del clip (menos de 100%) para ver la diferencia'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

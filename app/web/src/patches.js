@@ -5,6 +5,15 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.10', date: '2026-10-24',
+    notes: [
+      'Agora você monta a tela do safelayer vídeo do seu jeito: pegue a biblioteca, o inspetor ou a linha do tempo pelos pontinhos e arraste. O painel desgruda e vira uma janela solta, e ao chegar perto de uma borda aparece onde ele encaixa. Dá para deixar dois painéis no mesmo lado, um em cima do outro, e o layout fica guardado',
+      'Texto longo não some mais: ele quebra em linhas sozinho dentro de uma largura que você escolhe, puxando as alças das laterais da caixa na tela ou pelo controle Largura no inspetor',
+      'Criamos a câmera lenta suave: no clipe de vídeo, ligue Câmera lenta → Suave e baixe a velocidade (agora até 10%). Misturamos cada quadro com o próximo, então o movimento anda liso, sem os trancos de quadro repetido',
+      'Corrigimos a divisória da linha do tempo, que tinha parado de mudar a altura',
+    ],
+  },
+  {
     version: '1.0.9', date: '2026-10-24',
     notes: [
       'Colocamos a linha de volume nos clipes de áudio da linha do tempo: arraste para cima para aumentar e para baixo para abaixar, de 0 a 200%, vendo o valor em % e em dB. Ela gruda em 100%, acompanha os quadros-chave, e Ctrl+clique na linha cria um quadro-chave ali',

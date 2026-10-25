@@ -91,11 +91,24 @@ export class Compositor {
       return cv;
     }
     const tt = c.title, size = tt.size / 100 * p.h;
-    const text = tt.upper ? tt.text.toLocaleUpperCase('pt-BR') : tt.text, all = text.split('\n'), lines = text.slice(0, chars).split('\n');
+    const text = tt.upper ? tt.text.toLocaleUpperCase('pt-BR') : tt.text;
     x.font = `${tt.italic ? 'italic ' : ''}${tt.weight} ${size}px "${tt.font}", Inter, sans-serif`; x.textBaseline = 'middle';
     x.letterSpacing = `${(tt.spacing || 0) / 100 * size}px`;
     x.textAlign = tt.align === 'esquerda' ? 'left' : tt.align === 'direita' ? 'right' : 'center';
-    const lh = size * (tt.line || 1.18), total = lh * all.length, ax = tt.align === 'esquerda' ? p.w * 0.08 : tt.align === 'direita' ? p.w * 0.92 : p.w / 2;
+    /* frase longa: quebra por palavras na largura escolhida (wrap, % do quadro); palavra maior que a largura fica inteira */
+    const maxW = Math.max(size * 2, (tt.wrap ?? 86) / 100 * p.w), all = [];
+    for (const para of text.split('\n')) {
+      let cur = '';
+      for (const word of para.split(' ')) {
+        const t = cur ? `${cur} ${word}` : word;
+        if (cur && x.measureText(t).width > maxW) { all.push(cur); cur = word; } else cur = t;
+      }
+      all.push(cur);
+    }
+    /* digitando: as letras aparecem em ordem pelas linhas já quebradas (o texto não pula de linha no meio) */
+    const lines = []; let left = chars;
+    for (const l of all) { if (left <= 0) break; lines.push(l.slice(0, left)); left -= l.length + 1; }
+    const lh = size * (tt.line || 1.18), total = lh * all.length, ax = tt.align === 'esquerda' ? p.w / 2 - maxW / 2 : tt.align === 'direita' ? p.w / 2 + maxW / 2 : p.w / 2;
     /* área do texto inteiro (a caixa de manipulação na tela usa), mesmo durante a animação de digitar */
     const wmax = Math.max(1, ...all.map((l) => x.measureText(l).width)), pad = (tt.box ? (tt.boxPad ?? 45) / 100 : 0.08) * size;
     const bx = tt.align === 'esquerda' ? ax - pad : tt.align === 'direita' ? ax - wmax - pad : ax - wmax / 2 - pad, by = p.h / 2 - total / 2 - pad * 0.6;

@@ -90,7 +90,8 @@ export function addClip(p, media, track, start) {
 }
 
 /* título e gerador: clipes sem mídia, 5 s, numa faixa de vídeo */
-export const TITLE = { text: 'Seu título aqui', font: 'Inter', weight: 700, italic: false, upper: false, size: 9, spacing: 0, line: 1.18, color: '#ffffff', align: 'center',
+/* wrap: largura máxima do texto em % do quadro; a frase longa quebra em linhas dentro dela */
+export const TITLE = { text: 'Seu título aqui', font: 'Inter', weight: 700, italic: false, upper: false, size: 9, spacing: 0, line: 1.18, wrap: 86, color: '#ffffff', align: 'center',
   box: false, boxColor: '#0b0b0c', boxPad: 45, boxRad: 18, stroke: 0, strokeColor: '#000000', shadow: false, shadowColor: '#000000', shadowBlur: 30, anim: 'fade' };
 /* transições de entrada (ideia e nomes vindos das pastas Dissolve, Wipe, Slide e Iris do FilmCraft, MIT/Apache):
    two = precisa do clipe anterior encostado na mesma faixa (ele continua por baixo durante a transição);
@@ -252,7 +253,7 @@ export function detachAudio(p, c) {
 
 /* velocidade: a duração na linha do tempo muda junto (o início fica) */
 export function setSpeed(p, c, speed) {
-  c.speed = Math.max(0.25, Math.min(4, speed));
+  c.speed = Math.max(0.1, Math.min(4, speed));   /* até 10%: câmera lenta (com a suavização, fica sem tranco) */
   const next = onTrack(p, c.track, c.id).find((o) => o.start >= c.start + 1e-4);
   if (next && clipEnd(c) > next.start) c.out = c.in + (next.start - c.start) * c.speed;   /* não invade o vizinho */
 }

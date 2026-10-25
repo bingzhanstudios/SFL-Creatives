@@ -3,17 +3,21 @@
    editores de motion), o cursor do tempo em branco */
 body.nle{ display:flex; flex-direction:column; height:100vh; overflow:hidden }
 body.nle .top{ grid-column:auto; grid-row:auto }
-.nle__grid{ --lib-w:300px; --insp-w:330px; --tl-h:300px; flex:1; min-height:0; display:grid;
-  grid-template-columns:var(--lib-w) 5px minmax(360px, 1fr) 5px var(--insp-w); grid-template-rows:minmax(200px, 1fr) 5px var(--tl-h);
-  grid-template-areas:"lib s1 view s2 insp" "h h h h h" "tl tl tl tl tl" }
-.nle__pool{ grid-area:lib } .nle__viewer{ grid-area:view } .nle__insp{ grid-area:insp } .nle__tl{ grid-area:tl }
+/* grade: doca da esquerda · visualizador · doca da direita; a linha do tempo embaixo, em cima ou solta (janela.js) */
+.nle__grid{ --l-w:300px; --r-w:330px; --tl-h:300px; --s1:5px; --s2:5px; flex:1; min-height:0; display:grid;
+  grid-template-columns:var(--l-w) var(--s1) minmax(360px, 1fr) var(--s2) var(--r-w); grid-template-rows:minmax(200px, 1fr) 5px var(--tl-h);
+  grid-template-areas:"l s1 view s2 r" "h h h h h" "tl tl tl tl tl" }
+.nle__grid[data-tl="cima"]{ grid-template-rows:var(--tl-h) 5px minmax(200px, 1fr); grid-template-areas:"tl tl tl tl tl" "h h h h h" "l s1 view s2 r" }
+.nle__grid[data-tl="janela"]{ grid-template-rows:minmax(200px, 1fr) 0 0 }
+.nle__grid[data-tl="janela"] .split--h{ display:none }
+.nle__grid.no-l{ --s1:0px } .nle__grid.no-l .split--l{ display:none }
+.nle__grid.no-r{ --s2:0px } .nle__grid.no-r .split--r{ display:none }
+.dock{ display:flex; flex-direction:column; min-width:0; min-height:0 }
+.dock--l{ grid-area:l } .dock--r{ grid-area:r } .nle__viewer{ grid-area:view } .nle__grid > .nle__tl{ grid-area:tl }
 .split--l{ grid-area:s1 } .split--r{ grid-area:s2 } .split--h{ grid-area:h }
-/* janela: lados trocados, linha do tempo em cima, painéis escondidos */
-body.nle.lados .nle__grid{ grid-template-columns:var(--insp-w) 5px minmax(360px, 1fr) 5px var(--lib-w); grid-template-areas:"insp s2 view s1 lib" "h h h h h" "tl tl tl tl tl" }
-body.nle.tl-cima .nle__grid{ grid-template-rows:var(--tl-h) 5px minmax(200px, 1fr); grid-template-areas:"tl tl tl tl tl" "h h h h h" "lib s1 view s2 insp" }
-body.nle.tl-cima.lados .nle__grid{ grid-template-areas:"tl tl tl tl tl" "h h h h h" "insp s2 view s1 lib" }
-body.nle.sem-lib .nle__grid{ --lib-w:0px } body.nle.sem-lib .nle__pool, body.nle.sem-lib .split--l{ display:none }
-body.nle.sem-insp .nle__grid{ --insp-w:0px } body.nle.sem-insp .nle__insp, body.nle.sem-insp .split--r{ display:none }
+.dock > .nle__pool, .dock > .nle__insp{ flex:1 1 0; min-height:0 }
+.is-gone{ display:none !important }
+.split--v{ flex:none; height:5px; cursor:row-resize }
 .split{ position:relative; z-index:6; background:var(--line); transition:background var(--fast) }
 .split--l, .split--r{ cursor:col-resize } .split--h{ cursor:row-resize }
 .split::after{ content:""; position:absolute; inset:-4px }
@@ -356,6 +360,9 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 .tbox__h{ position:absolute; width:11px; height:11px; margin:-6px 0 0 -6px; border-radius:3px; background:var(--ink); outline:1.5px solid var(--lime) }
 .tbox__h--nw{ left:0; top:0; cursor:nwse-resize } .tbox__h--ne{ left:100%; top:0; cursor:nesw-resize }
 .tbox__h--sw{ left:0; top:100%; cursor:nesw-resize } .tbox__h--se{ left:100%; top:100%; cursor:nwse-resize }
+.tbox__h--w{ top:50%; width:7px; height:18px; margin:-9px 0 0 -4px; border-radius:3px; cursor:ew-resize }
+.tbox__h--l{ left:0 } .tbox__h--r{ left:100% }
+.tbox:not(.is-title) .tbox__h--w{ display:none }
 .tbox__rot{ position:absolute; left:50%; top:-30px; width:13px; height:13px; margin-left:-7px; border-radius:50%; background:var(--lime); cursor:grab }
 .tbox__rot::after{ content:""; position:absolute; left:6px; top:13px; width:1.5px; height:17px; background:var(--lime) }
 .vstage__edit{ position:absolute; pointer-events:auto; resize:none; overflow:hidden; padding:0; border:1px dashed var(--lime); border-radius:2px; background:rgba(11,11,12,.55); color:#fff; outline:none; line-height:1.18; white-space:pre; transform-origin:center }
@@ -394,3 +401,29 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 /* topo: abaixo de 1280 px sai o botão Importar mídia (fica no menu Arquivo, na biblioteca e no Ctrl+I) */
 @media (max-width:1280px){ #importBtn{ display:none } .menubar__btn{ padding:0 7px } }
 @media (max-width:1120px){ .savestate{ display:none } .crumb__name{ max-width:130px } .menubar__btn{ padding:0 6px; font-size:12px } }
+
+/* ---------- painéis que se movem (janela.js): pegador, janelas soltas e áreas de encaixe ---------- */
+.pool__top{ display:flex; align-items:center; gap:4px; margin-bottom:12px }
+.pool__top .nle__tabs{ flex:1; min-width:0; margin-bottom:0 }
+.dockrow{ display:flex; align-items:center; gap:4px }
+.dockrow .insp__tabs{ flex:1; min-width:0 }
+.dockgrip{ flex:none; display:grid; place-items:center; width:18px; height:28px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--faint); cursor:grab; touch-action:none }
+.dockgrip svg{ width:8px; height:14px; fill:currentColor }
+.dockgrip:hover{ color:var(--ink); background:var(--raise) }
+.fwin{ position:fixed; z-index:30; display:flex; flex-direction:column; min-width:260px; background:var(--panel); border:1px solid var(--line-2); border-radius:12px; overflow:hidden }
+.fwin[hidden]{ display:none }
+.fwin__head{ flex:none; display:flex; align-items:center; gap:6px; height:34px; padding:0 6px 0 12px; background:var(--card); border-bottom:1px solid var(--line); cursor:grab; user-select:none; touch-action:none }
+.fwin__title{ flex:1; font-size:12px; font-weight:600; color:var(--ink) }
+.fwin__dock{ height:24px; padding:0 10px; font-size:11.5px }
+.fwin__hide{ width:24px; height:24px; font-size:13px; color:var(--muted) }
+.fwin__body{ flex:1; min-height:0; display:flex; flex-direction:column }
+.fwin__body > *{ flex:1 1 0; min-height:0 }
+.fwin .dockgrip{ display:none }   /* na janela, quem arrasta é a barra de cima */
+.fwin__size{ position:absolute; right:0; bottom:0; width:16px; height:16px; cursor:nwse-resize; background:linear-gradient(135deg, transparent 0 55%, var(--line-2) 55% 62%, transparent 62% 72%, var(--line-2) 72% 79%, transparent 79%) }
+body.nle.pm-on .fwin{ display:none }
+.dockzones{ position:fixed; inset:0; z-index:29; pointer-events:none }
+.dockzones[hidden]{ display:none }
+.dockzone{ position:absolute; display:grid; place-items:center; border:2px dashed rgba(198,255,0,.5); border-radius:12px; background:rgba(198,255,0,.05); transition:background var(--fast), border-color var(--fast) }
+.dockzone span{ padding:5px 10px; border-radius:8px; background:var(--raise); color:var(--ink); font-size:12px; font-weight:600; white-space:nowrap }
+.dockzone.is-on{ border-style:solid; border-color:var(--lime); background:rgba(198,255,0,.16) }
+body.is-docking, body.is-docking *{ cursor:grabbing !important }
