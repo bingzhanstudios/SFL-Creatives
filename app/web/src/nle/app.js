@@ -596,7 +596,27 @@ function renderTimeline() {
     el.classList.toggle('has-note', !!m.note);
     if (m.name) el.append(Object.assign(document.createElement('span'), { className: 'tl__mname', textContent: m.name }));
     el.addEventListener('pointerenter', () => showMarkCard(m, el)); el.addEventListener('pointerleave', hideMarkCard);
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); play(false); seek(m.t); });
+    /* clicar vai até o marcador; arrastar muda ele de lugar (com ímã nas pontas dos clipes e no cursor; Shift solta) */
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation(); play(false); hideMarkCard();
+      const x0 = e.clientX, t0 = m.t; let moved = false;
+      el.setPointerCapture(e.pointerId);
+      const mv = (ev) => {
+        if (!moved && Math.abs(ev.clientX - x0) < 3) return;
+        moved = true; el.classList.add('is-drag');
+        const tol = st.snap && !ev.shiftKey ? 8 / st.pps : 0;
+        m.t = P.snapFrame(p, Math.max(0, P.snap(p, timeAtX(ev.clientX), tol, { playhead: st.t })));
+        el.style.left = `${m.t * st.pps}px`;
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up);
+        if (!moved) { seek(m.t); return; }
+        p.markers.sort((a, b) => a.t - b.t);
+        if (Math.abs(m.t - t0) > 1e-6) { commit(); announce(`Marcador em ${P.timecode(m.t, p.fps)}`); } else renderTimeline();
+      };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+    });
     el.addEventListener('dblclick', (e) => { e.stopPropagation(); openMarker(m); });
     el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); markerMenu(m, e.clientX, e.clientY); });
     $('tlInner').append(el);
@@ -701,6 +721,8 @@ function drawRuler(width) {
   }
 }
 /* clicar/arrastar na régua ou no vazio das faixas: leva o cursor */
+/* clique simples no vazio: o cursor vai até ali (com ímã) */
+function scrubAt(x) { let t = timeAtX(x); if (st.snap) t = P.snap(p, t, 6 / st.pps); seek(P.snapFrame(p, t)); }
 function scrub(e) {
   if (e.button !== 0) return;
   play(false); hideTip();
@@ -710,7 +732,33 @@ function scrub(e) {
   addEventListener('pointermove', go); addEventListener('pointerup', up);
 }
 $('ruler').addEventListener('pointerdown', scrub);
-$('rows').addEventListener('pointerdown', (e) => { if (!e.target.closest('.clip')) { st.sel = null; st.multi.clear(); renderAll(); scrub(e); } });
+/* no vazio das faixas: clique tira a seleção e leva o cursor até ali; arrastar desenha um retângulo e escolhe os
+   clipes que ele toca (Ctrl ou Shift: soma à seleção que já existe), como nos editores profissionais */
+$('rows').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.clip') || e.button !== 0) return;
+  const add = e.ctrlKey || e.metaKey || e.shiftKey, x0 = e.clientX, y0 = e.clientY, inner = $('tlInner');
+  const keep = add ? new Set([...(st.sel ? [st.sel] : []), ...st.multi]) : new Set();
+  let box = null;
+  const mv = (ev) => {
+    if (!box && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
+    if (!box) { box = Object.assign(document.createElement('div'), { className: 'tl__marquee' }); inner.append(box); play(false); }
+    const r = inner.getBoundingClientRect(), L = Math.min(x0, ev.clientX), T = Math.min(y0, ev.clientY), W = Math.abs(ev.clientX - x0), H = Math.abs(ev.clientY - y0);
+    Object.assign(box.style, { left: `${L - r.left}px`, top: `${T - r.top}px`, width: `${W}px`, height: `${H}px` });
+    const hit = new Set(keep);
+    for (const ce of document.querySelectorAll('.clip')) {
+      const b = ce.getBoundingClientRect();
+      if (b.right > L && b.left < L + W && b.bottom > T && b.top < T + H && !P.trackOf(p, ce.closest('[data-track]')?.dataset.track)?.locked) hit.add(ce.dataset.clip);
+    }
+    const ids = [...hit]; st.sel = ids[0] || null; st.multi = new Set(ids.slice(1)); markSel();
+  };
+  const up = () => {
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+    if (box) { box.remove(); renderInspector(); const n = (st.sel ? 1 : 0) + st.multi.size; announce(n ? `${n} clipe(s) escolhido(s)` : 'Nada escolhido'); return; }
+    if (!add) { st.sel = null; st.multi.clear(); renderAll(); }
+    scrubAt(x0);
+  };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
 
 /* clipe: lâmina corta; seleção move (inclusive para outra faixa do mesmo tipo) ou apara pelas pontas */
 function clipDown(e, c, el) {

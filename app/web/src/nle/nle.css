@@ -147,8 +147,11 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 .clip__h{ position:absolute; z-index:2; top:0; bottom:0; width:8px; cursor:ew-resize }
 .clip__h--l{ left:0 } .clip__h--r{ right:0 }
 .clip__h:hover, .clip.is-sel .clip__h{ background:rgba(198,255,0,.35) }
-.clip__tin{ position:absolute; z-index:1; top:0; bottom:0; left:0; background:linear-gradient(90deg, rgba(11,11,12,.75), transparent); pointer-events:none }
-.clip__tout{ position:absolute; z-index:1; top:0; bottom:0; right:0; background:linear-gradient(270deg, rgba(11,11,12,.75), transparent); pointer-events:none }
+.clip__tin, .clip__tout{ position:absolute; z-index:2; top:0; bottom:0; pointer-events:none }
+/* fade visível (como nos editores profissionais): a rampa é uma linha clara que sobe do silêncio/preto até o
+   volume/imagem cheia, e a parte que ainda está abaixando fica tingida de limão — no áudio, é o volume subindo devagar */
+.clip__tin{ left:0; background:linear-gradient(to bottom right, rgba(198,255,0,.26) calc(50% - 1px), var(--lime) calc(50% - 1px) calc(50% + 1px), rgba(198,255,0,.06) calc(50% + 1px)) }
+.clip__tout{ right:0; background:linear-gradient(to bottom left, rgba(198,255,0,.26) calc(50% - 1px), var(--lime) calc(50% - 1px) calc(50% + 1px), rgba(198,255,0,.06) calc(50% + 1px)) }
 .clip.is-blade{ cursor:crosshair }
 .tl__playhead{ position:absolute; z-index:4; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--ink); pointer-events:none }
 .tl__playhead::before{ content:""; position:absolute; top:0; left:-6px; width:14px; height:12px; border-radius:3px 3px 7px 7px; background:var(--ink) }
@@ -551,3 +554,9 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 .strip{ width:76px } .strip--master{ width:92px }
 .strip__voz{ flex:none; width:100%; height:22px; padding:0; font-size:10.5px; font-weight:700; background:var(--well) }
 .strip__voz[aria-pressed="true"]{ background:var(--lime); color:#0b0b0c }
+
+/* seleção por área: o retângulo que o arrasto desenha no vazio das faixas */
+.tl__marquee{ position:absolute; z-index:8; border:1px solid var(--lime); border-radius:4px; background:rgba(198,255,0,.08); pointer-events:none }
+/* marcador sendo arrastado */
+.tl__marker.is-drag{ cursor:grabbing; transform:scale(1.15); transform-origin:top center }
+.tl__marker{ cursor:grab }

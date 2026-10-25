@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.14', date: '2026-10-25',
+    notes: [
+      'Agora os marcadores podem mudar de lugar: é só arrastar a bandeirinha pela linha do tempo. Clicar sem arrastar continua levando o cursor até ele',
+      'Criamos a seleção por área: arraste no espaço vazio das faixas e um retângulo escolhe todos os clipes que ele toca. Com Ctrl ou Shift, soma à seleção que você já tinha',
+      'Os fades ficaram visíveis: no lugar da sombra escura, uma rampa verde-limão mostra o volume (no áudio) ou a imagem (no vídeo) subindo e descendo',
+    ],
+  },
+  {
     version: '1.0.13', date: '2026-10-25',
     notes: [
       'Redesenhamos o início: cada software ganhou um cartão com imagem de fundo, feita com os nossos próprios efeitos (retícula, TV de tubo e neon), e o texto por cima',
