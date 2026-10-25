@@ -19,12 +19,27 @@ const POST = `#version 300 es
 precision highp float;
 uniform sampler2D uSrc; uniform vec2 uRes;
 uniform float uBloom, uGrain, uChroma, uLines, uVig, uTime;
+/* correção de cor (safelayer vídeo): temperatura, matiz, exposição, realces, sombras, vibração e rodas de cor */
+uniform float uGrade, uTemp, uTint, uExpo, uHigh, uShad, uVib; uniform vec3 uLift, uGamma, uGain;
 in vec2 vUv; out vec4 o;
 float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
   vec2 q = vUv - 0.5, k = uRes.y / 720.0 / uRes;
   vec4 c = texture(uSrc, vUv);
+  if (uGrade > 0.5 && c.a > 0.0) {
+    vec3 col = c.rgb / c.a;   /* sem a multiplicação pelo alfa, para a conta de cor */
+    col *= exp2(uExpo);
+    col *= vec3(1.0 + uTemp * 0.22, 1.0 - uTint * 0.16, 1.0 - uTemp * 0.22);   /* quente: mais vermelho, menos azul; matiz: verde ↔ magenta */
+    float l = luma(col);
+    col += uShad * 0.32 * (1.0 - smoothstep(0.0, 0.55, l));
+    col += uHigh * 0.32 * smoothstep(0.45, 1.0, l);
+    col = col * uGain + uLift * (1.0 - col);   /* rodas: realces multiplicam, sombras somam no escuro */
+    col = pow(max(col, 0.0), 1.0 / max(uGamma, vec3(0.05)));   /* meios-tons */
+    float mx = max(col.r, max(col.g, col.b)), mn = min(col.r, min(col.g, col.b));
+    col = mix(vec3(luma(col)), col, 1.0 + uVib * (1.0 - clamp(mx - mn, 0.0, 1.0)));   /* vibração: satura mais o que tem pouca cor */
+    c.rgb = clamp(col, 0.0, 1.0) * c.a;
+  }
   if (uChroma > 0.0) {   /* cromático: vermelho e azul se afastam para as bordas */
     vec2 off = q * 2.0 * uChroma * 6.0 * k;
     c.r = texture(uSrc, vUv + off).r; c.b = texture(uSrc, vUv - off).b;
@@ -38,7 +53,16 @@ void main(){
   c.rgb += (hash(floor(gl_FragCoord.xy / max(1.0, uRes.y / 720.0)) + fract(uTime * 7.0) * 97.0) - 0.5) * uGrain * 0.4 * c.a;
   o = vec4(min(max(c.rgb, 0.0), vec3(c.a)), c.a);
 }`;
-export const postOn = (p) => !!p && !!(p.bloom || p.grain || p.chroma || p.lines || p.vig);
+/* a correção de cor está mexendo em alguma coisa? */
+export const gradeOn = (g) => !!g && !!(g.temp || g.tint || g.expo || g.high || g.shad || g.vib || ['lift', 'gamma', 'gain'].some((k) => g.wheels?.[k] && (g.wheels[k][0] || g.wheels[k][1])));
+export const postOn = (p) => !!p && !!(p.bloom || p.grain || p.chroma || p.lines || p.vig || gradeOn(p.grade));
+/* roda de cor: o ponto (x, y) no círculo vira um deslocamento de cor (o ângulo é o matiz, a distância é a força) */
+function wheelColor(w) {
+  if (!w) return [0, 0, 0];
+  const [x, y] = w, r = Math.min(1, Math.hypot(x, y)), h = Math.atan2(-y, x);
+  const rgb = [0, 2.0944, 4.18879].map((o) => Math.cos(h - o));   /* vermelho a 0°, verde a 120°, azul a 240° */
+  return rgb.map((v) => v * r);
+}
 /* passada que só copia a fonte: com ela, o acabamento (POST) vale também para os efeitos de CPU (threshold, bitmap, relevo) */
 export const PASS = {
   frag: `#version 300 es
@@ -178,7 +202,10 @@ export class Gpu {
     const q = this.program(POST);
     gl.useProgram(q.prog);
     gl.uniform1i(q.loc('uSrc'), 0);
-    this.uniforms(q, { uRes: [cv.width, cv.height], uBloom: post.bloom / 100, uGrain: post.grain / 100, uChroma: post.chroma / 100, uLines: post.lines / 100, uVig: post.vig / 100, uTime: t });
+    const g = post.grade, on = gradeOn(g), wl = wheelColor(g?.wheels?.lift), wm = wheelColor(g?.wheels?.gamma), wg = wheelColor(g?.wheels?.gain);
+    this.uniforms(q, { uRes: [cv.width, cv.height], uBloom: (post.bloom || 0) / 100, uGrain: (post.grain || 0) / 100, uChroma: (post.chroma || 0) / 100, uLines: (post.lines || 0) / 100, uVig: (post.vig || 0) / 100, uTime: t,
+      uGrade: on ? 1 : 0, uTemp: (g?.temp || 0) / 100, uTint: (g?.tint || 0) / 100, uExpo: g?.expo || 0, uHigh: (g?.high || 0) / 100, uShad: (g?.shad || 0) / 100, uVib: (g?.vib || 0) / 100,
+      uLift: wl.map((v) => v * 0.16), uGamma: wm.map((v) => 1 + v * 0.35), uGain: wg.map((v) => 1 + v * 0.4) });
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }

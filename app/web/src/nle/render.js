@@ -4,8 +4,23 @@
 // transições). Dissolver: o clipe anterior continua (com a sobra da mídia) enquanto o novo aparece por cima.
 // Quadros-chave: o clipe é desenhado com os valores do tempo t (at). Títulos e geradores viram uma imagem do
 // tamanho do quadro (gen), guardada enquanto nada muda; a animação do título entra por cima.
-import { Gpu, PASS } from '../gl.js';
+import { Gpu, PASS, gradeOn } from '../gl.js';
 import { clipAt, clipEnd, prevTouching, at, TRANS_IN, TRANS_DIRS } from './projeto.js';
+
+/* contorno das formas da íris, centrado em (cx, cy), do tamanho r */
+function shapePath(g, shape, cx, cy, r) {
+  const poly = (pts) => { pts.forEach(([a, b], i) => (i ? g.lineTo(cx + a * r, cy + b * r) : g.moveTo(cx + a * r, cy + b * r))); g.closePath(); };
+  if (shape === 'quadrado') g.rect(cx - r, cy - r, r * 2, r * 2);
+  else if (shape === 'losango') poly([[0, -1.4], [1.4, 0], [0, 1.4], [-1.4, 0]]);
+  else if (shape === 'triangulo') poly([[0, -1.6], [1.5, 1.05], [-1.5, 1.05]]);
+  else if (shape === 'cruz') { const a = 0.42; poly([[-a, -1.3], [a, -1.3], [a, -a], [1.3, -a], [1.3, a], [a, a], [a, 1.3], [-a, 1.3], [-a, a], [-1.3, a], [-1.3, -a], [-a, -a]]); }
+  else if (shape === 'hexagono') poly([...Array(6)].map((_, i) => [Math.cos(i * Math.PI / 3) * 1.15, Math.sin(i * Math.PI / 3) * 1.15]));
+  else if (shape === 'estrela') poly([...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.62 : 1.5; return [Math.cos(a) * k, Math.sin(a) * k]; }));
+  else if (shape === 'coracao') { g.moveTo(cx, cy + 1.25 * r); g.bezierCurveTo(cx - 1.9 * r, cy + 0.1 * r, cx - 1.1 * r, cy - 1.45 * r, cx, cy - 0.55 * r); g.bezierCurveTo(cx + 1.1 * r, cy - 1.45 * r, cx + 1.9 * r, cy + 0.1 * r, cx, cy + 1.25 * r); g.closePath(); }
+  else g.arc(cx, cy, r, 0, Math.PI * 2);
+}
+/* número pseudoaleatório estável (tremor e glitch repetem igual a cada vez que tocam) */
+const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 import { EFFECTS, settings } from './efeitos.js';
 
 export class Compositor {
@@ -29,30 +44,76 @@ export class Compositor {
       const e = { ...at(c, t) };
       let a = e.opacity;
       if (c.kind === 'title') a *= this.anim(e, k, d);
-      let off = null, white = 0;
+      let off = null, white = 0, post = null;
       if (c.trans.in !== 'nenhuma' && k < c.trans.inDur) {
         const q = k / c.trans.inDur, sq = q * q * (3 - 2 * q), kind = c.trans.in, def = TRANS_IN[kind] || {};
+        const mid = 1 - Math.abs(2 * q - 1);   /* 0 nas pontas, 1 no meio da transição */
         const [vx, vy] = TRANS_DIRS[c.trans.dir] || TRANS_DIRS.esquerda;
         const prev = def.two ? prevTouching(p, c) : null;
         if (prev) {   /* o clipe anterior continua por baixo (com a sobra da mídia) */
           const pe = at(prev, t); let po = null, pa = pe.opacity;
           if (kind === 'empurrar') po = { dx: -vx * sq, dy: -vy * sq };   /* sai empurrado para o outro lado */
-          if (kind === 'zoom') { po = { s: 1 + sq * 0.6 }; pa *= 1 - q; }
+          else if (kind === 'zoom') { po = { s: 1 + sq * 0.6 }; pa *= 1 - q; }
+          else if (kind === 'zoomrapido') { po = { s: 1 + sq * 1.4, blur: mid * 18 }; pa *= 1 - sq; }
+          else if (kind === 'desfoque') po = { blur: sq * 24 };
+          else if (kind === 'giro') { po = { rot: sq * 180, s: 1 - sq * 0.7 }; pa *= 1 - sq; }
+          else if (kind === 'tremor') { const amp = mid * 0.05; po = { dx: (hash(k * 61) - 0.5) * amp, dy: (hash(k * 97) - 0.5) * amp }; }
+          else if (kind === 'clarao' && q >= 0.5) pa = 0;
           this.clip(pe, this.srcOf(prev, p, t, src), p, pa, now, t, po);
         }
-        if (kind === 'dissolver' || kind === 'preto' || (def.two && !prev)) a *= q;
+        if (kind === 'dissolver' || kind === 'preto' || kind === 'mosaico' || (def.two && !prev)) a *= q;
         else if (kind === 'branco') white = 1 - q;
+        else if (kind === 'clarao') { white = mid; if (q < 0.5) a = 0; }   /* troca no meio, escondida pelo flash */
+        else if (kind === 'desfoque') { off = { blur: (1 - sq) * 24 }; a *= sq; }
         else if (kind === 'empurrar' || kind === 'deslizar') off = { dx: vx * (1 - sq), dy: vy * (1 - sq) };
         else if (kind === 'zoom') { off = { s: 1.35 - 0.35 * sq }; a *= q; }
+        else if (kind === 'zoomrapido') { off = { s: 0.4 + 0.6 * sq, blur: mid * 18 }; a *= sq; }
+        else if (kind === 'giro') { off = { rot: (sq - 1) * 180, s: 0.3 + 0.7 * sq }; a *= Math.min(1, sq * 2); }
+        else if (kind === 'tremor') { const amp = mid * 0.05; off = { dx: (hash(k * 71) - 0.5) * amp, dy: (hash(k * 83) - 0.5) * amp }; a *= sq; }
         else if (kind === 'cortina') off = { mask: (g) => {   /* a imagem nova cresce a partir do lado de onde vem */
           const w = p.w * (vx ? sq : 1), h = p.h * (vy ? sq : 1);
           g.rect(vx > 0 ? p.w - w : 0, vy > 0 ? p.h - h : 0, w, h);
         } };
-        else if (kind === 'iris') off = { mask: (g) => { g.arc(p.w / 2, p.h / 2, Math.hypot(p.w, p.h) / 2 * sq, 0, Math.PI * 2); } };
+        else if (kind === 'diagonal') off = { mask: (g) => { const s = sq * (p.w + p.h) * 1.02; g.moveTo(0, 0); g.lineTo(s, 0); g.lineTo(0, s); g.closePath(); } };
+        else if (kind === 'porta') off = { mask: (g) => { const w = p.w * sq; g.rect((p.w - w) / 2, 0, w, p.h); } };
+        else if (kind === 'faixas') off = { mask: (g) => { const n = 8, h = p.h / n, w = p.w * sq; for (let i = 0; i < n; i++) g.rect(i % 2 ? p.w - w : 0, i * h, w, h + 0.5); } };
+        else if (kind === 'persiana') off = { mask: (g) => { const n = 10, h = p.h / n; for (let i = 0; i < n; i++) g.rect(0, i * h, p.w, h * sq + 0.5); } };
+        else if (kind === 'relogio') off = { mask: (g) => { const cx = p.w / 2, cy = p.h / 2, r = Math.hypot(p.w, p.h); g.moveTo(cx, cy); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + sq * Math.PI * 2); g.closePath(); } };
+        else if (kind === 'iris') off = { mask: (g) => shapePath(g, c.trans.shape || 'circulo', p.w / 2, p.h / 2, Math.hypot(p.w, p.h) / 2 * sq) };
+        if (kind === 'mosaico') post = { pixel: 1 + Math.round(mid * 46) };
+        if (kind === 'glitch') { post = { glitch: mid, seed: Math.floor(k * 24) }; if (q < 0.5) a = 0; }   /* troca no meio, escondida pela falha */
       }
       if (c.trans.fadeOut > 0 && d - k < c.trans.fadeOut) a *= Math.max(0, (d - k) / c.trans.fadeOut);
       this.clip(e, this.srcOf(c, p, t, src), p, a, now, t, off);
-      if (white > 0) { x.save(); x.globalAlpha = white; x.fillStyle = '#fff'; x.fillRect(0, 0, p.w, p.h); x.restore(); }   /* do branco: o quadro clareia até a imagem */
+      if (white > 0) { x.save(); x.globalAlpha = white; x.fillStyle = '#fff'; x.fillRect(0, 0, p.w, p.h); x.restore(); }   /* do branco / clarão */
+      if (post) this.post(p, post);
+    }
+  }
+
+  /* efeitos de transição que mexem no quadro já montado: mosaico (quadradinhos) e glitch (faixas deslocadas,
+     cor separada) */
+  post(p, o) {
+    const { x, cv } = this;
+    this.tmp ??= new OffscreenCanvas(1, 1);
+    const tmp = this.tmp;
+    if (o.pixel > 1) {
+      const w = Math.max(1, Math.round(p.w / o.pixel)), h = Math.max(1, Math.round(p.h / o.pixel));
+      tmp.width = w; tmp.height = h;
+      const tx = tmp.getContext('2d'); tx.imageSmoothingEnabled = true; tx.drawImage(cv, 0, 0, w, h);
+      x.save(); x.imageSmoothingEnabled = false; x.drawImage(tmp, 0, 0, p.w, p.h); x.restore();
+    }
+    if (o.glitch > 0.02) {
+      tmp.width = p.w; tmp.height = p.h; tmp.getContext('2d').drawImage(cv, 0, 0);
+      const n = 14, amp = o.glitch * p.w * 0.12;
+      x.save();
+      for (let i = 0; i < n; i++) {
+        const y = Math.floor(hash(o.seed * 31 + i) * p.h), h = Math.ceil((0.02 + hash(o.seed * 17 + i * 3) * 0.08) * p.h), dx = (hash(o.seed * 7 + i * 13) - 0.5) * 2 * amp;
+        x.drawImage(tmp, 0, y, p.w, h, dx, y, p.w, h);
+      }
+      /* cor separada: um vermelho deslocado por cima, em "lighter" */
+      x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 * o.glitch;
+      x.filter = 'saturate(4) hue-rotate(-30deg)'; x.drawImage(tmp, amp * 0.25, 0);
+      x.restore();
     }
   }
 
@@ -138,16 +199,17 @@ export class Compositor {
     /* movimento (ken burns): u vai de 0 a 1 ao longo do clipe */
     const u = Math.max(0, Math.min(1, (t - c.start) / Math.max(1e-3, clipEnd(c) - c.start)));
     const kb = { aproximar: [1 + 0.18 * u, 0], afastar: [1.18 - 0.18 * u, 0], panoramica: [1.15, (u - 0.5) * 0.12] }[c.move] || [1, 0];
-    const os = off?.s ?? 1;
+    const os = off?.s ?? 1;   /* transições: escala, giro e desfoque a mais */
     let fx = (mode === 'preencher' ? Math.max(p.w / sw, p.h / sh) : Math.min(p.w / sw, p.h / sh)) * c.scale * kb[0] * os, fy = fx;
     if (mode === 'esticar') { fx = p.w / sw * c.scale * kb[0] * os; fy = p.h / sh * c.scale * kb[0] * os; }
     x.save();
     if (off?.mask) { x.beginPath(); off.mask(x); x.clip(); }
     x.globalAlpha = Math.min(1, alpha);
     const { b, c: ct, s: sat, h } = c.kind === 'title' ? { b: 0, c: 0, s: 0, h: 0 } : c.color;
-    if (b || ct || sat || h) x.filter = `brightness(${1 + b / 100}) contrast(${1 + ct / 100}) saturate(${1 + sat / 100}) hue-rotate(${h}deg)`;
+    const f = (b || ct || sat || h ? `brightness(${1 + b / 100}) contrast(${1 + ct / 100}) saturate(${1 + sat / 100}) hue-rotate(${h}deg)` : '') + (off?.blur > 0.3 ? ` blur(${off.blur * p.h / 1080}px)` : '');
+    if (f) x.filter = f.trim();
     x.translate(p.w / 2 + (c.x / 100 + kb[1] + (off?.dx || 0)) * p.w, p.h / 2 + (c.y / 100 + (off?.dy || 0)) * p.h);
-    if (c.rot) x.rotate(c.rot * Math.PI / 180);
+    if (c.rot || off?.rot) x.rotate((c.rot + (off?.rot || 0)) * Math.PI / 180);
     x.drawImage(frame, -sw * fx / 2, -sh * fy / 2, sw * fx, sh * fy);
     x.restore();
   }
@@ -155,7 +217,7 @@ export class Compositor {
   /* efeito do clipe: o shader desenha o quadro num canvas à parte (o tubo e o crt pedem pelo menos 1280 px) */
   look(c, s, sw, sh, now) {
     if (c.kind === 'title') return s;   /* texto não passa pelos efeitos de vídeo */
-    const ef = c.fx && EFFECTS[c.fx.id], post = c.post, hasPost = post && (post.bloom || post.grain || post.chroma || post.vig);
+    const ef = c.fx && EFFECTS[c.fx.id], post = c.post, hasGrade = gradeOn(c.grade), hasPost = (post && (post.bloom || post.grain || post.chroma || post.vig)) || hasGrade;
     if ((!ef && !hasPost) || !this.gpu) return s;
     const long = Math.max(sw, sh), k = ef?.big ? Math.min(1920, Math.max(1280, long)) / long : Math.min(1, 1920 / long);
     const w = Math.round(sw * k), h = Math.round(sh * k);
@@ -163,7 +225,7 @@ export class Compositor {
     let set = {};
     if (ef) { set = settings(c.fx); set.imgW = sw; }   /* a retícula mede a célula em px da fonte */
     this.gpu.render(ef ? ef.fx : PASS, s, set, {   /* sem efeito, só acabamento: PASS copia a fonte */
-      srcW: sw, srcH: sh, t: now, post: hasPost ? { ...post, lines: 0 } : null });
+      srcW: sw, srcH: sh, t: now, post: hasPost ? { ...post, lines: 0, grade: hasGrade ? c.grade : null } : null });
     return this.fxCv;
   }
 }

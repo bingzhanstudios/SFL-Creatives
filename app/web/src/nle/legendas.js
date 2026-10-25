@@ -2,7 +2,7 @@
 // transformar o que ele ouviu em legendas curtas, com tempo.
 
 /* os modelos (Whisper em ONNX, versão quantizada q8): baixados uma vez, na primeira legenda */
-export const MODELS = { base: 'onnx-community/whisper-base', small: 'onnx-community/whisper-small' };
+export const MODELS = { base: 'onnx-community/whisper-base_timestamped', small: 'onnx-community/whisper-small_timestamped' };   /* as versões "timestamped" dão o tempo de cada palavra (edição pelo texto) e também o das frases */
 export const MODEL_MB = { base: 77, small: 249 };
 
 /* trechos de no máximo 30 s (o tamanho que o Whisper ouve de uma vez), cortados no ponto mais quieto entre 22 e

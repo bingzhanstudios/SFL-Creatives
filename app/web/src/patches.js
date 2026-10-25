@@ -5,6 +5,23 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.12', date: '2026-10-25',
+    notes: [
+      'Criamos a edição pelo texto: na aba Texto, ao lado do Inspetor e do Mixer, a fala dos clipes vira texto. Selecione palavras e aperte Delete, e o vídeo é cortado ali, com vídeo, áudio e títulos juntos. Também dá para tirar as pausas longas de uma vez, transformar o texto em legenda e marcar entrada e saída num trecho. Tudo roda no seu computador',
+      'Trocamos o modelo de voz por uma versão que sabe o tempo de cada palavra. Por isso, a primeira legenda ou transcrição depois desta atualização baixa o modelo de novo (cerca de 80 MB, uma vez só)',
+      'O aparo ficou mais esperto: arrastando a ponta entre dois clipes encostados, o corte anda e os dois mudam juntos, sem abrir buraco (com Alt, volta o aparo normal). Com Alt e arrastando o meio de um clipe, você troca o trecho do vídeo que aparece, sem mudar o lugar nem a duração',
+      'A cor ganhou a parte de correção: temperatura, verde e magenta, exposição, realces, sombras e vibração, três rodas de cor (sombras, meios-tons e realces) e a forma de onda para conferir o brilho. Tudo roda na placa de vídeo',
+      'Colocamos o Limpar voz no mixer: o botão Voz em cada faixa tira o ronco e o chiado, abaixa o fundo nas pausas e deixa a voz mais clara. Ele aprende sozinho o barulho do ambiente, sem precisar regular nada',
+      'Os marcadores agora guardam anotações: dê dois cliques num marcador (ou aperte Shift+M) e escreva o nome, o que vai ali e o que falta fazer. O nome aparece na linha do tempo, a anotação aparece ao passar o mouse, e as duas vão no relatório em CSV',
+      'Trouxemos 12 transições novas, organizadas em pastas como no DaVinci: desfoque, clarão, mosaico, diagonal, porta, faixas, persiana, relógio, zoom rápido, giro, tremor e glitch. A íris ganhou oito formas, como estrela, coração e losango. Cada transição mostra uma miniatura de verdade, desenhada pelo próprio editor',
+      'Estudamos os menus do DaVinci e trouxemos o que faz sentido para o nosso editor: Salvar como, Recortar e fechar o buraco, Colar os ajustes de um clipe em outro, Fade até o cursor, Estender a ponta até o cursor, Marcar o clipe, Limpar só a entrada ou só a saída, Tocar de novo, Parar e voltar e Cor automática',
+      'Criamos a busca de comandos (Ctrl+Shift+P, ou Ajuda → Buscar comando): escreva o que quer fazer e escolha na lista',
+      'Ao passar o mouse num marcador, aparece um cartão com o timecode, o nome e a anotação inteira, linha por linha',
+      'Colocamos a régua de dB ao lado de cada fader do mixer, com o 0 em destaque, para você ver quanto aumentou ou abaixou',
+      'Quando o arquivo de um clipe sai do app, o clipe agora fica vermelho com o aviso de mídia não encontrada. Dois cliques nele (ou o botão direito → Encontrar o arquivo) e o arquivo volta para todos os clipes que o usam',
+    ],
+  },
+  {
     version: '1.0.11', date: '2026-10-24',
     notes: [
       'Separamos o topo do safelayer vídeo em duas faixas: em cima, a barra do aplicativo, só com os menus, como um programa instalado; logo abaixo, a barra do projeto, com o nome, desfazer e refazer, o formato, Importar e Exportar',

@@ -25,15 +25,16 @@ export function newProject({ id = crypto.randomUUID(), name = 'projeto sem nome'
   return {
     id, name, format, w: f.w, h: f.h, fps: 30, nextId: 1,
     tracks: [track('V2', 'video'), track('V1', 'video'), track('A1', 'audio'), track('A2', 'audio')],
-    master: { gain: 0 }, pool: [], clips: [], markers: [], range: null,
+    master: { gain: 0 }, pool: [], clips: [], markers: [], range: null, transcripts: {},
   };
 }
 /* projeto salvo numa versão anterior: completa o que falta */
 export function migrate(p) {
+  p.transcripts ??= {};   /* edição pelo texto: palavras de cada mídia, no tempo do arquivo { w, s, e } */
   p.tracks = p.tracks.map((t) => ({ ...track(t.id, t.kind), ...t }));
   p.master ??= { gain: 0 }; p.pool ??= []; p.markers ??= []; p.range ??= null;
   for (const t of p.tracks) { t.eq = { lo: 0, mid: 0, hi: 0, ...t.eq }; }
-  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; if (c.name === 'cor sólida' || c.name === 'degradê') c.name = c.name[0].toUpperCase() + c.name.slice(1); if (c.title) { c.title = { ...TITLE, ...c.title }; c.fx = null; c.post = { bloom: 0, grain: 0, chroma: 0, vig: 0 }; c.color = { b: 0, c: 0, s: 0, h: 0 }; } }   /* título não leva efeito de vídeo (projetos antigos podiam ter) */
+  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; c.grade ??= newGrade(); if (c.name === 'cor sólida' || c.name === 'degradê') c.name = c.name[0].toUpperCase() + c.name.slice(1); if (c.title) { c.title = { ...TITLE, ...c.title }; c.fx = null; c.post = { bloom: 0, grain: 0, chroma: 0, vig: 0 }; c.color = { b: 0, c: 0, s: 0, h: 0 }; c.grade = newGrade(); } }   /* título não leva efeito de vídeo (projetos antigos podiam ter) */
   return p;
 }
 /* faixa nova: vídeo vai para o topo (V3, V4…), áudio para o fim (A3…) */
@@ -81,7 +82,7 @@ export function addClip(p, media, track, start) {
     vol: 1, opacity: 1, scale: 1, x: 0, y: 0, rot: 0,
     color: { b: 0, c: 0, s: 0, h: 0 },
     fit: 'encaixar', move: 'nenhum', kf: {},   /* encaixe no quadro, movimento de foto (render.js), quadros-chave */
-    fx: null, post: { bloom: 0, grain: 0, chroma: 0, vig: 0 },
+    fx: null, post: { bloom: 0, grain: 0, chroma: 0, vig: 0 }, grade: newGrade(),
     trans: { in: 'nenhuma', inDur: 0.5, fadeOut: 0, dir: 'esquerda' },
   };
   c.start = freeStart(p, track, snapFrame(p, start), clipDur(c));
@@ -91,23 +92,40 @@ export function addClip(p, media, track, start) {
 
 /* título e gerador: clipes sem mídia, 5 s, numa faixa de vídeo */
 /* wrap: largura máxima do texto em % do quadro; a frase longa quebra em linhas dentro dela */
+/* correção de cor do clipe (gl.js): sliders de -100 a 100, exposição em EV, rodas como pontos (x, y) no círculo */
+export const newGrade = () => ({ temp: 0, tint: 0, expo: 0, high: 0, shad: 0, vib: 0, wheels: { lift: [0, 0], gamma: [0, 0], gain: [0, 0] } });
 export const TITLE = { text: 'Seu título aqui', font: 'Inter', weight: 700, italic: false, upper: false, size: 9, spacing: 0, line: 1.18, wrap: 86, color: '#ffffff', align: 'center',
   box: false, boxColor: '#0b0b0c', boxPad: 45, boxRad: 18, stroke: 0, strokeColor: '#000000', shadow: false, shadowColor: '#000000', shadowBlur: 30, anim: 'fade' };
-/* transições de entrada (ideia e nomes vindos das pastas Dissolve, Wipe, Slide e Iris do FilmCraft, MIT/Apache):
+/* transições de entrada (ideias das pastas de transição do DaVinci e do FilmCraft, MIT/Apache):
    two = precisa do clipe anterior encostado na mesma faixa (ele continua por baixo durante a transição);
-   dir = tem direção (de onde a imagem nova chega: trans.dir) */
+   dir = tem direção (de onde a imagem nova chega: trans.dir); shape = tem forma (trans.shape);
+   group = pasta na biblioteca (como as pastas de transição do DaVinci e do FilmCraft); desc = a linha de explicação */
 export const TRANS_IN = {
-  nenhuma: { label: 'Corte' },
-  dissolver: { label: 'Dissolver', two: true },
-  preto: { label: 'Do preto' },
-  branco: { label: 'Do branco' },
-  cortina: { label: 'Cortina', two: true, dir: true },
-  empurrar: { label: 'Empurrar', two: true, dir: true },
-  deslizar: { label: 'Deslizar', two: true, dir: true },
-  zoom: { label: 'Zoom', two: true },
-  iris: { label: 'Íris', two: true },
+  nenhuma: { label: 'Corte', group: 'Básico', desc: 'Corte seco, sem transição' },
+  dissolver: { label: 'Dissolver', two: true, group: 'Dissolver', desc: 'O clipe anterior se mistura com este' },
+  preto: { label: 'Do preto', group: 'Dissolver', desc: 'Entra vindo do preto' },
+  branco: { label: 'Do branco', group: 'Dissolver', desc: 'Um clarão que vira a imagem' },
+  desfoque: { label: 'Desfoque', two: true, group: 'Dissolver', desc: 'Mistura desfocando e voltando ao foco' },
+  clarao: { label: 'Clarão', two: true, group: 'Dissolver', desc: 'Um flash branco no meio da troca' },
+  mosaico: { label: 'Mosaico', two: true, group: 'Dissolver', desc: 'Vira quadradinhos e se reorganiza' },
+  cortina: { label: 'Cortina', two: true, dir: true, group: 'Cortina', desc: 'A nova cobre a anterior, de um lado' },
+  diagonal: { label: 'Diagonal', two: true, group: 'Cortina', desc: 'Uma cortina na diagonal' },
+  porta: { label: 'Porta', two: true, group: 'Cortina', desc: 'Abre do meio para os lados' },
+  faixas: { label: 'Faixas', two: true, group: 'Cortina', desc: 'Faixas que entram dos dois lados' },
+  persiana: { label: 'Persiana', two: true, group: 'Cortina', desc: 'Lâminas que se abrem juntas' },
+  relogio: { label: 'Relógio', two: true, group: 'Cortina', desc: 'Um ponteiro que dá a volta' },
+  empurrar: { label: 'Empurrar', two: true, dir: true, group: 'Movimento', desc: 'A nova entra e empurra a anterior' },
+  deslizar: { label: 'Deslizar', two: true, dir: true, group: 'Movimento', desc: 'A nova desliza por cima' },
+  zoom: { label: 'Zoom', two: true, group: 'Movimento', desc: 'A anterior cresce e some' },
+  zoomrapido: { label: 'Zoom rápido', two: true, group: 'Movimento', desc: 'Um zoom forte, com desfoque' },
+  giro: { label: 'Giro', two: true, group: 'Movimento', desc: 'A anterior gira e sai, a nova gira e entra' },
+  tremor: { label: 'Tremor', two: true, group: 'Movimento', desc: 'Câmera tremendo na troca' },
+  iris: { label: 'Íris', two: true, shape: true, group: 'Forma', desc: 'Uma forma que abre do centro' },
+  glitch: { label: 'Glitch', two: true, group: 'Estilo', desc: 'Falha digital: faixas deslocadas e cor separada' },
 };
 export const TRANS_DIRS = { esquerda: [-1, 0], direita: [1, 0], cima: [0, -1], baixo: [0, 1] };
+/* formas da íris (como as Iris e Shape do DaVinci) */
+export const TRANS_SHAPES = { circulo: 'Círculo', quadrado: 'Quadrado', losango: 'Losango', estrela: 'Estrela', coracao: 'Coração', hexagono: 'Hexágono', cruz: 'Cruz', triangulo: 'Triângulo' };
 export const SOLID = { color: '#8b5cf6', color2: '#c6ff00', grad: false, angle: 90 };
 export function addGenerated(p, kind, track, start, opts = {}) {
   const c = addClip(p, { id: null, kind: 'image', name: '', duration: IMAGE_SECONDS }, track, start);
@@ -226,6 +244,43 @@ export function rippleTrimEnd(p, c, t) {
   for (const o of p.clips) if (o.track === c.track && o.id !== c.id && o.start >= end0 - 1e-4) o.start = Math.max(0, o.start - d);
   return d;
 }
+/* tirar um trecho do tempo [a, b] de todas as faixas destravadas (edição pelo texto): corta nas duas pontas, tira o
+   meio e puxa o resto para trás, então vídeo, áudio e títulos continuam juntos; marcadores depois do trecho andam junto */
+export function rippleRange(p, a, b) {
+  a = snapFrame(p, a); b = snapFrame(p, b); const d = b - a;
+  if (d <= 0) return 0;
+  for (const tr of p.tracks) {
+    if (tr.locked) continue;
+    for (const c of onTrack(p, tr.id)) if (c.start < a - 1e-6 && clipEnd(c) > a + 1e-6) split(p, c, a);
+    for (const c of onTrack(p, tr.id)) if (c.start < b - 1e-6 && clipEnd(c) > b + 1e-6) split(p, c, b);
+    p.clips = p.clips.filter((c) => !(c.track === tr.id && c.start >= a - 1e-6 && clipEnd(c) <= b + 1e-6));
+    for (const c of p.clips) if (c.track === tr.id && c.start >= b - 1e-6) c.start = Math.max(0, c.start - d);
+  }
+  p.markers = p.markers.filter((m) => m.t < a || m.t >= b).map((m) => (m.t >= b ? { ...m, t: m.t - d } : m));
+  if (p.range) p.range = null;
+  return d;
+}
+
+/* rolar (roll): o corte entre dois clipes encostados (a termina onde b começa) anda para t; a muda o fim, b muda o
+   começo, e a soma das durações não muda — nada abre buraco nem empurra a faixa. Respeita a mídia dos dois */
+export function roll(p, a, b, t, durA, durB) {
+  const minLen = 1 / p.fps;
+  const lo = Math.max(a.start + minLen, free(b) ? -Infinity : b.start - b.in / b.speed);
+  const hi = Math.min(clipEnd(b) - minLen, free(a) ? Infinity : a.start + ((durA ?? Infinity) - a.in) / a.speed);
+  const c = Math.max(lo, Math.min(hi, t)), d = c - b.start;
+  a.out = a.in + (c - a.start) * a.speed;
+  b.in += d * b.speed; b.start = c;
+  for (const ks of Object.values(b.kf || {})) for (const k of ks) k.t -= d;
+  return c;
+}
+/* deslizar (slip): o clipe fica no mesmo lugar e com a mesma duração, mas mostra outro trecho da mídia */
+export function slip(c, dt, mediaDur) {
+  if (free(c)) return false;
+  const len = c.out - c.in, nin = Math.max(0, Math.min((mediaDur ?? Infinity) - len, c.in + dt * c.speed));
+  c.out = nin + len; c.in = nin;
+  return true;
+}
+
 /* empurrar o clipe alguns quadros (Alt+setas): só se couber, sem invadir o vizinho */
 export function nudge(p, c, frames) {
   const s = snapFrame(p, c.start + frames / p.fps);

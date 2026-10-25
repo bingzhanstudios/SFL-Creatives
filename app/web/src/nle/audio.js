@@ -2,6 +2,7 @@
 // Caminho do som (WebAudio):
 //   clipe (elemento de vídeo/áudio) → ganho do clipe (volume, fades) → canal da faixa (fader, EQ de 3 bandas,
 //   compressor, pan, mudo/solo, medidor) → master (fader, medidor L/R) → caixa de som e gravação da exportação.
+// Limpar voz (por faixa): passa-alta 85 Hz, passa-baixa 13 kHz, presença +3 dB em 3,2 kHz e portão de ruído (portao.js).
 // Fader em dB (−60 a +12; −60 = desligado). O vídeo das faixas V também tem som: cada faixa tem o seu canal.
 export const DB_MIN = -60, DB_MAX = 12;
 export const dbToGain = (db) => (db <= DB_MIN ? 0 : Math.pow(10, db / 20));
@@ -18,6 +19,16 @@ export class Mixer {
     this.dest = actx.createMediaStreamDestination();
     this.master.connect(actx.destination); this.master.connect(this.dest);
     this.buf = new Float32Array(1024);
+    /* o portão de ruído roda num AudioWorklet; enquanto não carrega, o Limpar voz usa só os filtros */
+    this.voiceReady = actx.audioWorklet?.addModule(new URL('./portao.js', import.meta.url)).then(() => { this.hasGate = true; for (const s of this.strips.values()) this.addGate(s); }).catch(() => {});
+  }
+  addGate(s) {
+    if (s.gate || !this.hasGate) return;
+    try {
+      s.gate = new AudioWorkletNode(this.actx, 'portao', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      s.pres.disconnect(); s.pres.connect(s.gate).connect(s.lo);
+      if (s.voz) s.gate.parameters.get('on').value = 1;
+    } catch (e) { s.gate = null; }
   }
   /* canal da faixa (criado na primeira vez) */
   strip(id) {
@@ -28,9 +39,13 @@ export class Mixer {
       const lo = a.createBiquadFilter(), mid = a.createBiquadFilter(), hi = a.createBiquadFilter(), comp = a.createDynamicsCompressor();
       lo.type = 'lowshelf'; lo.frequency.value = 200; mid.type = 'peaking'; mid.frequency.value = 1000; mid.Q.value = 0.9; hi.type = 'highshelf'; hi.frequency.value = 5000;
       meter.fftSize = 1024;
-      input.connect(fader).connect(lo).connect(mid).connect(hi).connect(comp).connect(pan).connect(meter); pan.connect(this.master);
-      s = { input, fader, lo, mid, hi, comp, pan, meter, hold: -Infinity, holdAt: 0 };
+      /* Limpar voz: filtros neutros quando desligado (passa-alta em 10 Hz, passa-baixa em 22 kHz, presença 0 dB) */
+      const hp = a.createBiquadFilter(), lp = a.createBiquadFilter(), pres = a.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = 0.7; lp.type = 'lowpass'; lp.frequency.value = 22000; lp.Q.value = 0.7; pres.type = 'peaking'; pres.frequency.value = 3200; pres.Q.value = 1; pres.gain.value = 0;
+      input.connect(fader).connect(hp).connect(lp).connect(pres).connect(lo).connect(mid).connect(hi).connect(comp).connect(pan).connect(meter); pan.connect(this.master);
+      s = { input, fader, hp, lp, pres, gate: null, voz: false, lo, mid, hi, comp, pan, meter, hold: -Infinity, holdAt: 0 };
       this.strips.set(id, s);
+      this.addGate(s);
     }
     return s;
   }
@@ -45,6 +60,9 @@ export class Mixer {
       s.lo.gain.setTargetAtTime(eq.lo || 0, now, 0.02); s.mid.gain.setTargetAtTime(eq.mid || 0, now, 0.02); s.hi.gain.setTargetAtTime(eq.hi || 0, now, 0.02);
       /* compressor desligado = razão 1 (passa reto) */
       s.comp.threshold.value = t.comp ? -24 : 0; s.comp.ratio.value = t.comp ? 4 : 1; s.comp.knee.value = t.comp ? 12 : 0;
+      s.voz = !!t.voz;
+      s.hp.frequency.setTargetAtTime(t.voz ? 85 : 10, now, 0.02); s.lp.frequency.setTargetAtTime(t.voz ? 13000 : 22000, now, 0.02); s.pres.gain.setTargetAtTime(t.voz ? 3 : 0, now, 0.02);
+      if (s.gate) s.gate.parameters.get('on').value = t.voz ? 1 : 0;
     }
     this.master.gain.setTargetAtTime(dbToGain(p.master?.gain ?? 0), this.actx.currentTime, 0.015);
   }

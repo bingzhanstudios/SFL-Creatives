@@ -111,19 +111,8 @@
       <div class="lookgrid" id="looks"></div>
     </div>
     <div class="nle__pane" data-pane="trans" hidden>
-      <p class="pane__hint">Vale para o clipe escolhido: a entrada (o começo dele) ou a saída</p>
-      <div class="translist" id="transList">
-        <button class="transbtn" type="button" data-trans="dissolver"><i class="tr tr--dis"></i><b>Dissolver</b><span>O clipe anterior se mistura com este</span></button>
-        <button class="transbtn" type="button" data-trans="preto"><i class="tr tr--black"></i><b>Mergulho no preto</b><span>Entra vindo do preto</span></button>
-        <button class="transbtn" type="button" data-trans="branco"><i class="tr tr--white"></i><b>Mergulho no branco</b><span>Um clarão que vira a imagem</span></button>
-        <button class="transbtn" type="button" data-trans="cortina"><i class="tr tr--wipe"></i><b>Cortina</b><span>A imagem nova cobre a anterior, de um lado</span></button>
-        <button class="transbtn" type="button" data-trans="empurrar"><i class="tr tr--push"></i><b>Empurrar</b><span>A nova entra e empurra a anterior para fora</span></button>
-        <button class="transbtn" type="button" data-trans="deslizar"><i class="tr tr--slide"></i><b>Deslizar</b><span>A nova desliza por cima da anterior</span></button>
-        <button class="transbtn" type="button" data-trans="zoom"><i class="tr tr--zoom"></i><b>Zoom</b><span>A anterior cresce e some, a nova assenta</span></button>
-        <button class="transbtn" type="button" data-trans="iris"><i class="tr tr--iris"></i><b>Íris</b><span>Um círculo que abre do centro</span></button>
-        <button class="transbtn" type="button" data-trans="saida"><i class="tr tr--out"></i><b>Fade de saída</b><span>Termina indo para o preto</span></button>
-        <button class="transbtn" type="button" data-trans="nenhuma"><i class="tr"></i><b>Sem transição</b><span>Corte seco</span></button>
-      </div>
+      <p class="pane__hint">Arraste até um clipe, ou clique para pôr no clipe escolhido: vale para a entrada dele</p>
+      <div class="translist" id="transList"></div>
     </div>
   </aside>
   </div>
@@ -171,10 +160,26 @@
       <div class="dockrow" data-grip><div class="seg insp__tabs" role="tablist" aria-label="Painel">
         <button class="chip" type="button" role="tab" data-side="insp" aria-pressed="true">Inspetor</button>
         <button class="chip" type="button" role="tab" data-side="mixer" aria-pressed="false" data-title="Mixer de áudio · Ctrl+M">Mixer</button>
+        <button class="chip" type="button" role="tab" data-side="texto" aria-pressed="false" data-title="Edição pelo texto: apague palavras e o vídeo é cortado ali">Texto</button>
       </div></div>
       <p class="panel__title"><b id="inspName">Nenhum clipe</b></p>
     </div>
     <div class="mixer" id="mixer" hidden></div>
+    <div class="tpane" id="textPane" hidden>
+      <div class="tpane__bar"><button class="btn btn--lime" type="button" id="txGo">Transcrever</button><span class="tpane__hint" id="txHint">Transcreve a fala dos clipes da linha do tempo, no seu computador</span></div>
+      <div class="tpane__acts" id="txActs" hidden>
+        <button class="btn" type="button" id="txCut" data-title="Tira o trecho de todas as faixas e fecha o buraco · Delete">Cortar o trecho</button>
+        <button class="btn" type="button" id="txCaps">Virar legenda</button>
+        <button class="btn" type="button" id="txRange">Entrada e saída</button>
+        <span class="tpane__sel" id="txSel"></span>
+      </div>
+      <div class="tpane__tools" id="txTools" hidden>
+        <button class="chip" type="button" id="txPauses" data-title="Tira as pausas de mais de 0,8 s entre as falas, deixando um respiro">Tirar as pausas longas</button>
+        <button class="chip" type="button" id="txAllCaps">Legendar tudo</button>
+        <button class="chip" type="button" id="txRedo">Transcrever de novo</button>
+      </div>
+      <div class="tpane__text" id="txWords" tabindex="0" aria-label="Texto da fala"></div>
+    </div>
     <div id="inspPane">
     <p class="panel__idle" id="inspIdle">Escolha um clipe na linha do tempo para ajustar escala, cor, look, velocidade e transições</p>
     <div id="inspBody" hidden>
@@ -245,6 +250,15 @@
         <label class="row"><span>Contraste</span><output class="val" id="ccVal">0</output><input class="range" type="range" id="cc" min="-100" max="100" value="0" aria-label="Contraste"></label>
         <label class="row"><span>Saturação</span><output class="val" id="csVal">0</output><input class="range" type="range" id="cs" min="-100" max="100" value="0" aria-label="Saturação"></label>
         <label class="row"><span>Matiz</span><output class="val" id="chVal">0°</output><input class="range range--ruler" type="range" id="ch" min="-180" max="180" value="0" aria-label="Matiz"></label>
+        <div class="sec__head sec__head--sub"><h2>Correção</h2><button class="link" type="button" data-reset="grade">Zerar</button></div>
+        <label class="row"><span>Temperatura</span><output class="val" id="gtVal">0</output><input class="range range--temp" type="range" id="gt" min="-100" max="100" value="0" aria-label="Temperatura"></label>
+        <label class="row"><span>Verde / magenta</span><output class="val" id="gnVal">0</output><input class="range range--tint" type="range" id="gn" min="-100" max="100" value="0" aria-label="Verde ou magenta"></label>
+        <label class="row"><span>Exposição</span><output class="val" id="geVal">0</output><input class="range" type="range" id="ge" min="-2" max="2" step="0.05" value="0" aria-label="Exposição"></label>
+        <label class="row"><span>Realces</span><output class="val" id="ghVal">0</output><input class="range" type="range" id="gh" min="-100" max="100" value="0" aria-label="Realces"></label>
+        <label class="row"><span>Sombras</span><output class="val" id="gsVal">0</output><input class="range" type="range" id="gs" min="-100" max="100" value="0" aria-label="Sombras"></label>
+        <label class="row"><span>Vibração</span><output class="val" id="gvVal">0</output><input class="range" type="range" id="gv" min="-100" max="100" value="0" aria-label="Vibração"></label>
+        <div class="wheels" id="wheels" data-title="Arraste o ponto para dar cor · dois cliques zeram"></div>
+        <div class="scope"><div class="scope__head"><span>Forma de onda</span><button class="chip" type="button" id="scopeBtn" aria-pressed="false">Mostrar</button></div><canvas class="scope__cv" id="scope" width="300" height="110" hidden></canvas></div>
       </section>
       <section class="sec" data-visual data-notitle>
         <div class="sec__head"><h2>Efeito</h2><output class="val" id="lookVal">Sem efeito</output></div>
@@ -260,7 +274,8 @@
       </section>
       <section class="sec">
         <div class="sec__head"><h2>Transição</h2></div>
-        <div class="seg" role="group" aria-label="Entrada" id="tinSeg"></div>
+        <button class="ddbtn" type="button" id="tinBtn" aria-haspopup="menu"><canvas class="ddbtn__thumb" width="64" height="36" aria-hidden="true"></canvas><span id="tinLabel">Corte</span></button>
+        <div class="seg" role="group" aria-label="Forma" id="tshapeSeg" hidden></div>
         <div class="seg" role="group" aria-label="De onde a imagem nova chega" id="tdirSeg" hidden>
           <button class="chip" type="button" data-tdir="esquerda">Da esquerda</button>
           <button class="chip" type="button" data-tdir="direita">Da direita</button>
@@ -339,6 +354,15 @@
     <p class="xdlg__sum" id="capSum"></p>
     <p class="xdlg__note">O áudio é ouvido aqui no seu computador e nunca vai para a internet. Só o modelo de voz é baixado, uma vez, na primeira legenda.</p>
     <div class="xdlg__acts"><button class="btn" type="button" id="capCancel">Cancelar</button><button class="btn btn--lime" type="submit">Criar legendas</button></div>
+  </form>
+</div>
+<div class="xdlg emenu-block" id="markDlg" role="dialog" aria-modal="true" aria-labelledby="markTitle" hidden>
+  <form class="xdlg__box xdlg__box--mark" id="markForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="markTitle">Marcador</h2><span class="xdlg__tc" id="markTc">00:00:00:00</span><button class="iconbtn" type="button" id="markClose" aria-label="Fechar">×</button></div>
+    <label class="xdlg__field"><span>Nome</span><input class="text xdlg__name" id="markName" type="text" maxlength="80" placeholder="Ex.: entra a música"></label>
+    <label class="xdlg__field"><span>Anotação</span><textarea class="text xdlg__note" id="markNote" rows="4" maxlength="2000" placeholder="O que vai aqui, o que falta, o que trocar…"></textarea></label>
+    <div class="xdlg__field"><span>Cor</span><div class="swatches" id="markColors"></div></div>
+    <div class="xdlg__acts"><button class="btn chip--danger" type="button" id="markDel">Excluir</button><span class="xdlg__gap"></span><button class="btn" type="button" id="markCancel">Cancelar</button><button class="btn btn--lime" type="submit">Salvar</button></div>
   </form>
 </div>
 <div class="xdlg emenu-block" id="askDlg" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
