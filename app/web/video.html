@@ -22,6 +22,8 @@
     <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
   </a>
   <nav class="menubar" id="menubar" aria-label="Menu principal"></nav>
+</header>
+<div class="projbar" role="toolbar" aria-label="Projeto">
   <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos · Ctrl+O"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
   <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden></p>
   <span class="savestate" id="saveState" aria-live="polite"></span>
@@ -37,9 +39,11 @@
     <button class="btn" type="button" id="importBtn" data-title="Importar vídeos, fotos e músicas · Ctrl+I">Importar mídia</button>
     <button class="btn btn--lime" type="button" id="exportBtn" disabled data-title="Exportar a montagem · Ctrl+E">Exportar vídeo</button>
   </div>
+</div>
+<div hidden>
   <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple hidden>
   <input type="file" id="capFile" accept=".srt,.vtt" hidden>
-</header>
+</div>
 
 <!-- gerenciador de projetos (abre primeiro, como no DaVinci) -->
 <main class="pm" id="pm" aria-label="Projetos">
@@ -235,14 +239,14 @@
         <label class="row"><span>Rotação<button class="kfbtn" type="button" data-kf="rot" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="rotVal">0°</output><input class="range range--ruler" type="range" id="rot" min="-180" max="180" value="0" aria-label="Rotação"></label>
         <label class="row"><span>Opacidade<button class="kfbtn" type="button" data-kf="opacity" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="opVal">100%</output><input class="range" type="range" id="op" min="0" max="100" value="100" aria-label="Opacidade"></label>
       </section>
-      <section class="sec" data-visual>
+      <section class="sec" data-visual data-notitle>
         <div class="sec__head"><h2>Cor</h2><button class="link" type="button" data-reset="color">Zerar</button></div>
         <label class="row"><span>Brilho</span><output class="val" id="cbVal">0</output><input class="range" type="range" id="cb" min="-100" max="100" value="0" aria-label="Brilho"></label>
         <label class="row"><span>Contraste</span><output class="val" id="ccVal">0</output><input class="range" type="range" id="cc" min="-100" max="100" value="0" aria-label="Contraste"></label>
         <label class="row"><span>Saturação</span><output class="val" id="csVal">0</output><input class="range" type="range" id="cs" min="-100" max="100" value="0" aria-label="Saturação"></label>
         <label class="row"><span>Matiz</span><output class="val" id="chVal">0°</output><input class="range range--ruler" type="range" id="ch" min="-180" max="180" value="0" aria-label="Matiz"></label>
       </section>
-      <section class="sec" data-visual>
+      <section class="sec" data-visual data-notitle>
         <div class="sec__head"><h2>Efeito</h2><output class="val" id="lookVal">Sem efeito</output></div>
         <div class="seg fxpick" id="fxPick" role="group" aria-label="Efeito do clipe"></div>
         <div class="fxctl" id="fxCtl"></div>

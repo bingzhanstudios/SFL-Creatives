@@ -5,6 +5,15 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.11', date: '2026-10-24',
+    notes: [
+      'Separamos o topo do safelayer vídeo em duas faixas: em cima, a barra do aplicativo, só com os menus, como um programa instalado; logo abaixo, a barra do projeto, com o nome, desfazer e refazer, o formato, Importar e Exportar',
+      'Criamos o menu Configurações na barra: idioma, para onde vão as exportações (Downloads, Vídeos, Imagens ou Área de trabalho), abrir a pasta depois de exportar e o formato do vídeo. No menu do Esc, a nova seção Exportações reúne tudo isso',
+      'Decidimos que efeitos de vídeo, looks, acabamento e correção de cor valem só para vídeo, foto e gerador. Eles estavam sendo aplicados nos títulos e conflitavam com as opções de texto, que agora ficam sozinhas no título',
+      'Arrumamos o mixer: os canais ficaram alinhados, o Master na mesma altura dos outros, os botões de baixo não são mais cortados e o nome de cada faixa cabe numa linha',
+    ],
+  },
+  {
     version: '1.0.10', date: '2026-10-24',
     notes: [
       'Agora você monta a tela do safelayer vídeo do seu jeito: pegue a biblioteca, o inspetor ou a linha do tempo pelos pontinhos e arraste. O painel desgruda e vira uma janela solta, e ao chegar perto de uma borda aparece onde ele encaixa. Dá para deixar dois painéis no mesmo lado, um em cima do outro, e o layout fica guardado',

@@ -13,6 +13,7 @@ import { checkFile } from '../arquivos.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
+import { setLang, LANGS } from '../i18n.js';
 import { initMenubar, popupMenu } from '../menubar.js';
 import { MODELS, MODEL_MB, windowsOf, toCaptions, parseCaptions, writeSrt, writeVtt } from './legendas.js';
 import { hasModel } from './modelos.js';
@@ -271,6 +272,8 @@ $('inspLooks').addEventListener('click', (e) => { const b = e.target.closest('[d
 function applyFx(fx) {
   const c = selClip();
   if (!c || c.kind === 'audio') { notice({ title: 'Escolha um clipe de vídeo ou foto', text: 'Clique num clipe da linha do tempo e depois no efeito', timeout: 4000 }); return; }
+  /* efeito de vídeo é para imagem (vídeo, foto, gerador); o texto tem as opções dele: cor, contorno, sombra, caixa e animação */
+  if (!P.takesFx(c)) { notice({ title: 'Efeitos de vídeo não valem para texto', text: 'No título, use as opções de texto do inspetor: cor, contorno, sombra, caixa e animação', timeout: 5000 }); return; }
   c.fx = fx; commit(); announce(fx ? `efeito ${fxLabel(fx)}` : 'sem efeito');
 }
 
@@ -883,6 +886,7 @@ function renderInspector() {
   document.querySelectorAll('[data-free]').forEach((s) => { s.hidden = !P.free(c); });
   document.querySelectorAll('[data-media]').forEach((s) => { s.hidden = !P.hasMedia(c); });
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
+  document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
   renderGenControls(c); renderTextExtras(c); kfRefresh();
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
@@ -1273,12 +1277,13 @@ function fader(get, set, done, label) {
 function stripEl(id, name, sub, obj, isMaster) {
   const s = Object.assign(document.createElement('div'), { className: `strip${isMaster ? ' strip--master' : ''}` });
   s.dataset.strip = id;
-  s.innerHTML = `<div class="strip__name">${name}<small>${sub}</small></div>`
-    + (isMaster ? '<span></span>' : `<input class="range strip__pan" type="range" min="-100" max="100" step="1" value="${obj.pan || 0}" aria-label="pan da faixa ${name}" data-title="Pan: esquerda ↔ direita · duplo clique centraliza">`)
-    + (isMaster || !st.eqOpen ? '<span></span>' : `<div class="strip__eq">${[['lo', 'G', 'Graves'], ['mid', 'M', 'Médios'], ['hi', 'A', 'Agudos']].map(([k, l, n]) => `<label data-title="${n} (±12 dB) · duplo clique zera"><span>${l}</span><input class="range" type="range" min="-12" max="12" step="0.5" value="${obj.eq?.[k] || 0}" data-eqk="${k}" aria-label="${n} da faixa ${name}"></label>`).join('')}</div>`)
+  s.innerHTML = `<div class="strip__name"><b></b><small>${sub}</small></div>`
+    + (isMaster ? '<span class="strip__ph strip__ph--pan"></span>' : `<input class="range strip__pan" type="range" min="-100" max="100" step="1" value="${obj.pan || 0}" aria-label="pan da faixa ${name}" data-title="Pan: esquerda ↔ direita · duplo clique centraliza">`)
+    + (!st.eqOpen ? '' : isMaster ? '<span class="strip__ph strip__ph--eq"></span>' : `<div class="strip__eq">${[['lo', 'G', 'Graves'], ['mid', 'M', 'Médios'], ['hi', 'A', 'Agudos']].map(([k, l, n]) => `<label data-title="${n} (±12 dB) · duplo clique zera"><span>${l}</span><input class="range" type="range" min="-12" max="12" step="0.5" value="${obj.eq?.[k] || 0}" data-eqk="${k}" aria-label="${n} da faixa ${name}"></label>`).join('')}</div>`)
     + `<div class="strip__body">${isMaster ? '<span class="meter" data-meter="L"><i></i><b></b></span><span class="meter" data-meter="R"><i></i><b></b></span>' : `<span class="meter" data-meter="${id}"><i></i><b></b></span>`}</div>`
     + `<output class="val strip__db">${fmtDb(obj.gain || 0)}</output>`
-    + (isMaster ? '<span></span>' : `<div class="strip__btns"><button class="chip" type="button" data-m aria-pressed="${!!obj.muted}" aria-label="mudo ${name}">M</button><button class="chip" type="button" data-s aria-pressed="${!!obj.solo}" aria-label="solo ${name}">S</button></div><div class="strip__btns"><button class="chip" type="button" data-eq aria-pressed="${!!st.eqOpen}" aria-label="Equalizador" data-title="EQ: graves, médios e agudos">EQ</button><button class="chip" type="button" data-dy aria-pressed="${!!obj.comp}" aria-label="compressor ${name}" data-title="Compressor: deixa o volume por igual (voz)">DY</button></div>`);
+    + (isMaster ? '<span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span>' : `<div class="strip__btns"><button class="chip" type="button" data-m aria-pressed="${!!obj.muted}" aria-label="mudo ${name}">M</button><button class="chip" type="button" data-s aria-pressed="${!!obj.solo}" aria-label="solo ${name}">S</button></div><div class="strip__btns"><button class="chip" type="button" data-eq aria-pressed="${!!st.eqOpen}" aria-label="Equalizador" data-title="EQ: graves, médios e agudos">EQ</button><button class="chip" type="button" data-dy aria-pressed="${!!obj.comp}" aria-label="compressor ${name}" data-title="Compressor: deixa o volume por igual (voz)">DY</button></div>`);
+  s.querySelector('.strip__name b').textContent = name; s.querySelector('.strip__name').dataset.title = name;
   const f = fader(() => obj.gain || 0, (v) => { obj.gain = v; mix.apply(p); }, () => commit(), `volume ${name}`);
   f.addEventListener('fader', () => { s.querySelector('.strip__db').textContent = fmtDb(obj.gain || 0); });
   s.querySelector('.strip__body').append(f);
@@ -1306,7 +1311,7 @@ function stripEl(id, name, sub, obj, isMaster) {
 function renderMixer() {
   const box = $('mixer');
   box.replaceChildren(...p.tracks.slice().reverse().filter((t) => t.kind === 'video').concat(p.tracks.filter((t) => t.kind === 'audio'))
-    .map((t) => stripEl(t.id, t.id, t.kind === 'video' ? 'Som do vídeo' : 'Áudio', t, false)), stripEl('master', 'Master', 'Saída', p.master, true));
+    .map((t) => stripEl(t.id, t.name || t.id, t.kind === 'video' ? 'Vídeo' : 'Áudio', t, false)), stripEl('master', 'Master', 'Saída', p.master, true));
 }
 /* medidores: pico com queda suave e marca do maior pico (some depois de 1,5 s) */
 const meters = new Map();
@@ -1742,6 +1747,23 @@ initMenubar($('menubar'), [
     { label: 'Linha do tempo em janela solta', checked: () => layout.slot('tl') === 'janela', run: () => layout.float('tl') },
     { sep: true },
     { label: 'Restaurar o layout', run: () => layout.reset() },
+  ] },
+  /* configurações do software, direto na barra (o menu do Esc tem todas, com mais detalhe) */
+  { label: 'Configurações', items: [
+    { label: 'Idioma', enabled: () => false },
+    ...LANGS.map(([k, n]) => ({ label: n, checked: () => C.get().lang === k, run: () => { C.set('lang', k); setLang(k); } })),
+    { sep: true },
+    { label: 'Salvar exportações em', enabled: () => false },
+    ...[['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']].map(([k, n]) => ({ label: n, checked: () => C.get().exportDir === k, run: () => C.set('exportDir', k) })),
+    { label: 'Abrir a pasta depois de exportar', checked: () => !!C.get().openAfter, run: () => C.set('openAfter', !C.get().openAfter) },
+    { sep: true },
+    { label: 'Exportar em MP4', checked: () => C.get().video.container === 'mp4', run: () => C.set('video.container', 'mp4') },
+    { label: 'Exportar em WebM', checked: () => C.get().video.container === 'webm', run: () => C.set('video.container', 'webm') },
+    { sep: true },
+    { label: 'Exportações…', run: () => openMenu('exportar') },
+    { label: 'Padrões do vídeo…', run: () => openMenu('video') },
+    { label: 'Atalhos…', run: () => openMenu('atalhos') },
+    { label: 'Todas as configurações…', key: 'Esc', run: () => openMenu('geral') },
   ] },
   { label: 'Ajuda', items: [
     { label: 'Atalhos', key: 'F1', run: () => openMenu('atalhos') },

@@ -144,7 +144,7 @@ export class Compositor {
     x.save();
     if (off?.mask) { x.beginPath(); off.mask(x); x.clip(); }
     x.globalAlpha = Math.min(1, alpha);
-    const { b, c: ct, s: sat, h } = c.color;
+    const { b, c: ct, s: sat, h } = c.kind === 'title' ? { b: 0, c: 0, s: 0, h: 0 } : c.color;
     if (b || ct || sat || h) x.filter = `brightness(${1 + b / 100}) contrast(${1 + ct / 100}) saturate(${1 + sat / 100}) hue-rotate(${h}deg)`;
     x.translate(p.w / 2 + (c.x / 100 + kb[1] + (off?.dx || 0)) * p.w, p.h / 2 + (c.y / 100 + (off?.dy || 0)) * p.h);
     if (c.rot) x.rotate(c.rot * Math.PI / 180);
@@ -154,6 +154,7 @@ export class Compositor {
 
   /* efeito do clipe: o shader desenha o quadro num canvas à parte (o tubo e o crt pedem pelo menos 1280 px) */
   look(c, s, sw, sh, now) {
+    if (c.kind === 'title') return s;   /* texto não passa pelos efeitos de vídeo */
     const ef = c.fx && EFFECTS[c.fx.id], post = c.post, hasPost = post && (post.bloom || post.grain || post.chroma || post.vig);
     if ((!ef && !hasPost) || !this.gpu) return s;
     const long = Math.max(sw, sh), k = ef?.big ? Math.min(1920, Math.max(1280, long)) / long : Math.min(1, 1920 / long);

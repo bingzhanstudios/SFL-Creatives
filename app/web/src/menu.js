@@ -50,7 +50,7 @@ export function openMenu(sec) {
 }
 export function closeMenu() { if (root) root.hidden = true; capture = null; }
 
-const SECS = [['geral', 'Geral'], ['atualizacoes', 'Atualizações'], ['video', 'Padrões do vídeo'], ['imagem', 'Imagem e motion'], ['atalhos', 'Atalhos'], ['mapa', 'Mapa de teclas'], ['sobre', 'Sobre']];
+const SECS = [['geral', 'Geral'], ['atualizacoes', 'Atualizações'], ['exportar', 'Exportações'], ['video', 'Padrões do vídeo'], ['imagem', 'Imagem e motion'], ['atalhos', 'Atalhos'], ['mapa', 'Mapa de teclas'], ['sobre', 'Sobre']];
 function render() {
   const side = root.querySelector('.emenu__side');
   const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
@@ -61,7 +61,7 @@ function render() {
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
   side.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { section = b.dataset.sec; capture = null; render(); }));
   const main = root.querySelector('.emenu__main');
-  main.replaceChildren(); ({ geral, atualizacoes, video, imagem, atalhos, mapa, sobre })[section](main);
+  main.replaceChildren(); ({ geral, atualizacoes, exportar, video, imagem, atalhos, mapa, sobre })[section](main);
 }
 
 /* ---------- peças dos painéis ---------- */
@@ -109,6 +109,14 @@ function atualizacoes(main) {
   row.querySelector('button').addEventListener('click', () => fx?.check());
   main.append(row);
   foot(main, 'updates');
+}
+function exportar(main) {
+  head(main, 'Exportações', 'Vale para os três softwares');
+  choice(main, 'Salvar em', 'exportDir', [['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']]);
+  choice(main, 'Depois de exportar', 'openAfter', [[false, 'Só avisar'], [true, 'Abrir a pasta']]);
+  choice(main, 'Qualidade do vídeo', 'video.quality', [['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
+  choice(main, 'Arquivo de vídeo', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
+  main.append(h('<p class="emenu__note">Os arquivos vão direto para a pasta escolhida, sem perguntar. Nome repetido ganha (2), (3)…</p>'));
 }
 function video(main) {
   head(main, 'Padrões do vídeo', 'Para os projetos novos do safelayer vídeo');

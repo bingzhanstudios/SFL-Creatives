@@ -13,6 +13,8 @@ export const DEFAULTS = {
   start: 'launcher',          /* o que abre com o app: launcher · imagem · video · motion */
   splash: true,               /* tela de abertura */
   updates: { auto: true },    /* procurar atualização sozinho */
+  exportDir: 'downloads',     /* para onde vão as exportações: downloads · videos · imagens · mesa */
+  openAfter: false,           /* abrir a pasta depois de exportar */
   video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4' },
   image: { remember: true },  /* lembrar os últimos ajustes ao abrir */
   keys: {},
@@ -44,7 +46,7 @@ export function reset(section) {
 }
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* sem armazenamento: vale só nesta janela */ }
-  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang });
+  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang, exportDir: cfg.exportDir, openAfter: cfg.openAfter });
   for (const fn of subs) fn(cfg);
 }
 export const onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };

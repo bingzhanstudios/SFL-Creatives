@@ -48,10 +48,11 @@ function uniquePath(dir, name) {
 }
 function handleDownloads() {
   session.defaultSession.on('will-download', (_e, item, wc) => {
-    const file = uniquePath(process.env.EFFECTS_DOWNLOADS || app.getPath('downloads'), item.getFilename());   /* a variável é só para os testes */
+    const where = { downloads: 'downloads', videos: 'videos', imagens: 'pictures', mesa: 'desktop' }[conf.exportDir] || 'downloads';   /* Configurações → pasta das exportações */
+    const file = uniquePath(process.env.EFFECTS_DOWNLOADS || app.getPath(where), item.getFilename());   /* a variável é só para os testes */
     item.setSavePath(file);
     item.once('done', (_ev, state) => {
-      if (state === 'completed') saved.add(file);
+      if (state === 'completed') { saved.add(file); if (conf.openAfter) shell.showItemInFolder(file); }
       if (!wc.isDestroyed()) wc.send('download:done', { name: item.getFilename(), file, folder: path.basename(path.dirname(file)), base: path.basename(file), ok: state === 'completed', size: item.getTotalBytes() });
     });
   });
@@ -133,7 +134,8 @@ function openEditor(kind) {
   if (!APPS[kind]) return;
   const open = [...editors].find((w) => w.kind === kind);
   if (open) { open.show(); open.focus(); launcher?.hide(); return; }   /* já aberto: traz para a frente */
-  const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind] });
+  /* o vídeo tem duas faixas no topo (barra do app com os menus + barra do projeto): a do app é mais baixa */
+  const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind], ...(kind === 'video' ? { titleBarOverlay: { color: '#0b0b0c', symbolColor: '#8e8e93', height: 40 } } : {}) });
   w.kind = kind;
   w.loadURL(kind === 'video' ? 'app://effects/video.html' : `app://effects/index.html?app=${kind}`);   /* o vídeo é o editor de linha do tempo */
   w.once('ready-to-show', () => { w.show(); launcher?.hide(); splash?.close(); });

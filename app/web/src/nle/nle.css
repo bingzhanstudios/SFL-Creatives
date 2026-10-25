@@ -151,7 +151,7 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 /* gravando */
 
 /* ---------- projetos (gerenciador) ---------- */
-body.nle.pm-on .nle__grid, body.nle.pm-on .histbar, body.nle.pm-on .top__actions, body.nle.pm-on .crumb [aria-hidden], body.nle.pm-on .savestate{ display:none }
+body.nle.pm-on .nle__grid, body.nle.pm-on .projbar{ display:none }
 body.nle:not(.pm-on) .pm{ display:none }
 .pm{ flex:1; min-height:0; overflow:auto; padding:28px 32px 40px; background:var(--bg) }
 .pm__head{ display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:20px }
@@ -399,8 +399,8 @@ body.nle.th-p{ --vh:40px; --ah:34px } body.nle.th-g{ --vh:84px; --ah:64px }
 @container (max-width:620px){ .nle__vtools .chip span{ display:none } .nle__vtools .chip{ padding:0 8px } .nle__transport{ gap:4px; padding:8px 10px } .nle__clock{ flex-shrink:0 } .nle__clock b{ font-size:14px } .nle__transport .chip--play{ padding:0 12px } }
 @container (max-width:470px){ #stepBack, #stepFwd{ display:none } }
 /* topo: abaixo de 1280 px sai o botão Importar mídia (fica no menu Arquivo, na biblioteca e no Ctrl+I) */
-@media (max-width:1280px){ #importBtn{ display:none } .menubar__btn{ padding:0 7px } }
-@media (max-width:1120px){ .savestate{ display:none } .crumb__name{ max-width:130px } .menubar__btn{ padding:0 6px; font-size:12px } }
+@media (max-width:1100px){ #importBtn{ display:none } }
+@media (max-width:1060px){ .menubar__btn{ padding:0 7px } }
 
 /* ---------- painéis que se movem (janela.js): pegador, janelas soltas e áreas de encaixe ---------- */
 .pool__top{ display:flex; align-items:center; gap:4px; margin-bottom:12px }
@@ -427,3 +427,37 @@ body.nle.pm-on .fwin{ display:none }
 .dockzone span{ padding:5px 10px; border-radius:8px; background:var(--raise); color:var(--ink); font-size:12px; font-weight:600; white-space:nowrap }
 .dockzone.is-on{ border-style:solid; border-color:var(--lime); background:rgba(198,255,0,.16) }
 body.is-docking, body.is-docking *{ cursor:grabbing !important }
+
+/* ---------- topo em duas faixas ----------
+   barra do app (40 px): só a marca, os menus e os botões da janela, como um programa instalado;
+   barra do projeto (46 px), logo abaixo: projetos, nome, salvo, desfazer/refazer, formato, importar e exportar */
+body.nle .top{ height:40px; padding-left:10px; gap:6px; background:var(--bg) }
+body.nle .top .brand__logo{ width:17px; height:20px }
+body.nle .top .brand__word{ width:66px; height:auto }
+body.nle .menubar{ margin-left:8px }
+.projbar{ flex:none; display:flex; align-items:center; gap:10px; height:46px; padding:0 12px; border-bottom:1px solid var(--line); background:var(--panel) }
+.projbar > *{ flex-shrink:0 }
+.projbar .crumb{ flex-shrink:1; min-width:0; margin:0 }
+.projbar .crumb__name{ font-size:13.5px; font-weight:600 }
+.projbar .histbar{ background:var(--well) }
+.projbar .top__actions{ margin-left:auto; display:flex; align-items:center; gap:6px }
+.projbar .btn, .projbar .dd__btn{ height:32px; white-space:nowrap }
+.projbar .projbtn{ background:var(--well) }
+
+/* ---------- mixer: canais com blocos de altura fixa (nome, pan, EQ, fader, dB, botões), todos alinhados;
+   o mixer ocupa o painel inteiro e rola de lado se tiver muitas faixas ---------- */
+body.mixer-on .nle__insp{ display:flex; flex-direction:column; padding-bottom:12px }
+body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não tem a ver com o mixer */
+.mixer{ flex:1 1 auto; height:auto; min-height:300px; gap:6px; padding:12px 0 4px; align-items:stretch; overflow:auto hidden }
+.strip{ display:flex; flex-direction:column; align-items:center; gap:8px; width:68px; padding:10px 6px; border-radius:12px }
+.strip--master{ width:80px; margin-left:4px }
+.strip__name{ display:grid; justify-items:center; gap:2px; width:100%; height:32px; text-align:center }
+.strip__name b{ max-width:100%; font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.strip__name small{ max-width:100%; font-size:10px; font-weight:500; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.strip__pan{ flex:none; width:54px; height:16px }
+.strip__eq{ flex:none; height:48px }
+.strip__body{ flex:1 1 auto; min-height:110px; height:auto }
+.strip__db{ flex:none; height:22px; padding:0 }
+.strip__btns{ flex:none; height:22px }
+.strip__ph{ flex:none; display:block; width:100% }
+.strip__ph--pan{ height:16px } .strip__ph--eq{ height:48px } .strip__ph--btns{ height:22px }

@@ -33,7 +33,7 @@ export function migrate(p) {
   p.tracks = p.tracks.map((t) => ({ ...track(t.id, t.kind), ...t }));
   p.master ??= { gain: 0 }; p.pool ??= []; p.markers ??= []; p.range ??= null;
   for (const t of p.tracks) { t.eq = { lo: 0, mid: 0, hi: 0, ...t.eq }; }
-  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; if (c.name === 'cor sólida' || c.name === 'degradê') c.name = c.name[0].toUpperCase() + c.name.slice(1); if (c.title) c.title = { ...TITLE, ...c.title }; }
+  for (const c of p.clips) { c.fit ??= 'encaixar'; c.move ??= 'nenhum'; c.fx ??= null; c.kf ??= {}; c.trans.dir ??= 'esquerda'; if (c.name === 'cor sólida' || c.name === 'degradê') c.name = c.name[0].toUpperCase() + c.name.slice(1); if (c.title) { c.title = { ...TITLE, ...c.title }; c.fx = null; c.post = { bloom: 0, grain: 0, chroma: 0, vig: 0 }; c.color = { b: 0, c: 0, s: 0, h: 0 }; } }   /* título não leva efeito de vídeo (projetos antigos podiam ter) */
   return p;
 }
 /* faixa nova: vídeo vai para o topo (V3, V4…), áudio para o fim (A3…) */
@@ -117,6 +117,8 @@ export function addGenerated(p, kind, track, start, opts = {}) {
   return c;
 }
 export const isVisual = (c) => c.kind !== 'audio';
+/* efeito, look, acabamento e cor de vídeo: só em imagem (vídeo, foto, gerador), nunca em título nem áudio */
+export const takesFx = (c) => c.kind === 'video' || c.kind === 'image' || c.kind === 'solid';
 export const hasMedia = (c) => c.kind === 'video' || c.kind === 'image' || c.kind === 'audio';
 /* foto, título e gerador: duração livre */
 export const free = (c) => c.kind === 'image' || c.kind === 'title' || c.kind === 'solid';
