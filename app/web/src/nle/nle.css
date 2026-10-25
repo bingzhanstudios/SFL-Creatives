@@ -148,10 +148,12 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 .clip__h--l{ left:0 } .clip__h--r{ right:0 }
 .clip__h:hover, .clip.is-sel .clip__h{ background:rgba(198,255,0,.35) }
 .clip__tin, .clip__tout{ position:absolute; z-index:2; top:0; bottom:0; pointer-events:none }
-/* fade visível (como nos editores profissionais): a rampa é uma linha clara que sobe do silêncio/preto até o
-   volume/imagem cheia, e a parte que ainda está abaixando fica tingida de limão — no áudio, é o volume subindo devagar */
-.clip__tin{ left:0; background:linear-gradient(to bottom right, rgba(198,255,0,.26) calc(50% - 1px), var(--lime) calc(50% - 1px) calc(50% + 1px), rgba(198,255,0,.06) calc(50% + 1px)) }
-.clip__tout{ right:0; background:linear-gradient(to bottom left, rgba(198,255,0,.26) calc(50% - 1px), var(--lime) calc(50% - 1px) calc(50% + 1px), rgba(198,255,0,.06) calc(50% + 1px)) }
+/* fade: curva em vetor (FADE_SVG em app.js), traço limão fino e liso, área do fade com um tom suave */
+.clip__tin{ left:0 } .clip__tout{ right:0 }
+.clip__tin[hidden], .clip__tout[hidden]{ display:none }
+.clip__tin svg, .clip__tout svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.fd__area{ fill:rgba(198,255,0,.13) }
+.fd__line{ fill:none; stroke:var(--lime); stroke-width:1.6; stroke-linecap:round; vector-effect:non-scaling-stroke }
 .clip.is-blade{ cursor:crosshair }
 .tl__playhead{ position:absolute; z-index:4; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--ink); pointer-events:none }
 .tl__playhead::before{ content:""; position:absolute; top:0; left:-6px; width:14px; height:12px; border-radius:3px 3px 7px 7px; background:var(--ink) }
@@ -451,7 +453,7 @@ body.texto-on .insp__head .panel__title{ display:none }
 .nle__insp .sec > .fxrow{ display:grid; align-items:center; gap:8px; min-height:34px; padding:4px 0; font-size:12px; color:var(--muted) }
 
 /* ---------- alças de fade e clipe desativado ---------- */
-.clip__fade{ position:absolute; z-index:3; top:0; width:10px; height:10px; border-radius:0 0 3px 3px; background:rgba(255,255,255,.85); opacity:0; cursor:ew-resize; transition:opacity var(--fast) }
+.clip__fade{ position:absolute; z-index:3; top:2px; width:10px; height:10px; border-radius:50%; background:#fff; outline:2px solid rgba(11,11,12,.55); opacity:0; cursor:ew-resize; transition:opacity var(--fast) }
 .clip:hover .clip__fade, .clip.is-sel .clip__fade{ opacity:1 }
 .clip__fade:hover{ background:var(--lime) }
 .clip.is-off{ filter:grayscale(1) brightness(.55) }
@@ -560,3 +562,4 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 /* marcador sendo arrastado */
 .tl__marker.is-drag{ cursor:grabbing; transform:scale(1.15); transform-origin:top center }
 .tl__marker{ cursor:grab }
+.clip__fade:hover{ background:var(--lime); outline-color:#0b0b0c }

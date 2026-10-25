@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.15', date: '2026-10-25',
+    notes: [
+      'Redesenhamos o fade nos clipes: agora é uma curva suave e lisa, como nos editores profissionais, que mostra o som ou a imagem subindo devagar, acelerando e assentando',
+      'Corrigimos os puxadores do fade, que podiam passar um por cima do outro. Agora a entrada e a saída nunca se cruzam: juntas, cabem no clipe, e sempre sobra um espaço entre elas',
+    ],
+  },
+  {
     version: '1.0.14', date: '2026-10-25',
     notes: [
       'Agora os marcadores podem mudar de lugar: é só arrastar a bandeirinha pela linha do tempo. Clicar sem arrastar continua levando o cursor até ele',

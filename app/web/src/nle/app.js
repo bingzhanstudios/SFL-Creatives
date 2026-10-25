@@ -623,13 +623,21 @@ function renderTimeline() {
   }
   $('playhead').style.left = `${st.t * st.pps}px`;
 }
+/* fade desenhado em vetor: uma curva suave (sobe devagar, acelera no meio e assenta) do silêncio/preto ao cheio, e a
+   parte que ainda está abaixando levemente tingida — o traço fica fino em qualquer tamanho (non-scaling-stroke) */
+const FADE_SVG = {
+  in: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fd__area" d="M0 0 L0 100 C38 100 62 0 100 0 Z"/><path class="fd__line" d="M0 100 C38 100 62 0 100 0"/></svg>',
+  out: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fd__area" d="M0 0 C38 0 62 100 100 100 L100 0 Z"/><path class="fd__line" d="M0 0 C38 0 62 100 100 100"/></svg>',
+};
+/* entrada e saída nunca se cruzam: juntas, cabem no clipe e ainda sobra um vão entre os dois puxadores */
+const fadeRoom = (c, other) => Math.max(0, P.clipDur(c) - other - 28 / st.pps);   /* 28 px: os dois puxadores (10 px cada) e um vão de 8 px */
 function clipEl(c) {
   const m = media.get(c.media), lost = P.hasMedia(c) && !m, el = Object.assign(document.createElement('div'), { className: `clip clip--${c.kind}${isSel(c) ? ' is-sel' : ''}${c.off ? ' is-off' : ''}${lost ? ' is-missing' : ''}${st.tool === 'blade' ? ' is-blade' : ''}` });
   if (lost) { el.dataset.title = 'Mídia não encontrada: o arquivo saiu do app · dois cliques para encontrar'; }
   el.dataset.clip = c.id;
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
-  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px"></span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px"></span>` : ''}${c.fx ? `<span class="clip__fx">${fxLabel(c.fx)}</span>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l"></span><span class="clip__h clip__h--r"></span>`
+  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${c.fx ? `<span class="clip__fx">${fxLabel(c.fx)}</span>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l"></span><span class="clip__h clip__h--r"></span>`
     /* alças de fade: puxar o canto de cima faz a entrada e a saída */
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Puxe para a direita: entrada com fade"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Puxe para a esquerda: saída com fade"></span>`;
@@ -796,13 +804,14 @@ function clipDown(e, c, el) {
     moved = true; el.classList.add('is-drag');
     const tol = st.snap && !ev.shiftKey ? 8 / st.pps : 0;
     if (mode === 'fadein' || mode === 'fadeout') {
-      /* entrada: do começo até o ponto; saída: do ponto até o fim (no máximo metade do clipe) */
-      const d = P.clipDur(c), t = Math.max(0, Math.min(d / 2, mode === 'fadein' ? timeAtX(ev.clientX) - c.start : P.clipEnd(c) - timeAtX(ev.clientX)));
+      /* entrada: do começo até o ponto; saída: do ponto até o fim — as duas nunca passam uma da outra */
+      const other = mode === 'fadein' ? (c.trans.fadeOut || 0) : (c.trans.in !== 'nenhuma' ? c.trans.inDur : 0);
+      const t = Math.max(0, Math.min(fadeRoom(c, other), mode === 'fadein' ? timeAtX(ev.clientX) - c.start : P.clipEnd(c) - timeAtX(ev.clientX)));
       const v = Math.round(t * p.fps) / p.fps;
       if (mode === 'fadein') { if (v < 1 / p.fps) c.trans.in = 'nenhuma'; else { if (c.trans.in === 'nenhuma') c.trans.in = 'preto'; c.trans.inDur = v; } }
       else c.trans.fadeOut = v < 1 / p.fps ? 0 : v;
       /* só as marcas deste clipe (redesenhar a linha do tempo cortaria o arrasto) */
-      const mark = (cls, wpx, side) => { let m = el.querySelector(`.${cls}`); if (!m) { m = Object.assign(document.createElement('span'), { className: cls }); el.prepend(m); } m.style.width = `${wpx}px`; m.style[side] = '0'; };
+      const mark = (cls, wpx, side) => { let m = el.querySelector(`.${cls}`); if (!m) { m = Object.assign(document.createElement('span'), { className: cls, innerHTML: cls === 'clip__tin' ? FADE_SVG.in : FADE_SVG.out }); el.prepend(m); } m.style.width = `${wpx}px`; m.style[side] = '0'; m.hidden = wpx < 1; };
       const inW = c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0, outW = (c.trans.fadeOut || 0) * st.pps;
       mark('clip__tin', inW, 'left'); mark('clip__tout', outW, 'right');
       el.querySelector('.clip__fade--in').style.left = `${inW}px`; el.querySelector('.clip__fade--out').style.right = `${outW}px`;
@@ -934,8 +943,8 @@ const BIND = {
   pg: { get: (c) => c.post.grain, set: (c, v) => { c.post.grain = v; }, show: (v) => `${Math.round(v)}` },
   pc: { get: (c) => c.post.chroma, set: (c, v) => { c.post.chroma = v; }, show: (v) => `${Math.round(v)}` },
   pv: { get: (c) => c.post.vig, set: (c, v) => { c.post.vig = v; }, show: (v) => `${Math.round(v)}` },
-  tin: { get: (c) => c.trans.inDur, set: (c, v) => { c.trans.inDur = v; }, show: (v) => `${v.toFixed(1).replace('.', ',')} s` },
-  tout: { get: (c) => c.trans.fadeOut, set: (c, v) => { c.trans.fadeOut = v; }, show: (v) => `${v.toFixed(1).replace('.', ',')} s` },
+  tin: { get: (c) => c.trans.inDur, set: (c, v) => { c.trans.inDur = Math.max(1 / p.fps, Math.min(v, P.clipDur(c) - (c.trans.fadeOut || 0) - 1 / p.fps)); }, show: (v) => `${v.toFixed(1).replace('.', ',')} s` },
+  tout: { get: (c) => c.trans.fadeOut, set: (c, v) => { c.trans.fadeOut = Math.max(0, Math.min(v, P.clipDur(c) - (c.trans.in !== 'nenhuma' ? c.trans.inDur : 0) - 1 / p.fps)); }, show: (v) => `${v.toFixed(1).replace('.', ',')} s` },
 };
 const outOf = (id) => $(BIND[id].out || `${id}Val`);
 /* quadros-chave: com chaves, o slider mostra e grava o valor no cursor; sem chaves, o valor do clipe */
@@ -1455,8 +1464,8 @@ function pasteAttrs() {
 }
 function fadeHere(start) {
   const c = workClip(); if (!c || !(st.t > c.start && st.t < P.clipEnd(c))) { notice({ title: 'Ponha o cursor dentro do clipe', text: 'O fade vai da ponta do clipe até o cursor', timeout: 4000 }); return; }
-  if (start) { if (c.trans.in === 'nenhuma') c.trans.in = 'preto'; c.trans.inDur = Math.max(1 / p.fps, P.snapFrame(p, st.t) - c.start); }
-  else c.trans.fadeOut = Math.max(1 / p.fps, P.clipEnd(c) - P.snapFrame(p, st.t));
+  if (start) { if (c.trans.in === 'nenhuma') c.trans.in = 'preto'; c.trans.inDur = Math.max(1 / p.fps, Math.min(P.snapFrame(p, st.t) - c.start, P.clipDur(c) - (c.trans.fadeOut || 0) - 1 / p.fps)); }
+  else c.trans.fadeOut = Math.max(1 / p.fps, Math.min(P.clipEnd(c) - P.snapFrame(p, st.t), P.clipDur(c) - (c.trans.in !== 'nenhuma' ? c.trans.inDur : 0) - 1 / p.fps));
   st.sel = c.id; commit(); announce(start ? 'Fade de entrada até o cursor' : 'Fade de saída até o cursor');
 }
 /* estender a ponta mais perto até o cursor (como o Extend Edit): estica ou encurta sem invadir o vizinho */
