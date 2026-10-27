@@ -1,6 +1,6 @@
 # effects-dae
 
-Editor de imagens, vídeos e motion feito de efeitos, para os studios parceiros. É um **software para Windows** (`.exe`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/myangdae/effects-dae-atualizacoes](https://github.com/myangdae/effects-dae-atualizacoes/releases).
+Editor de imagens, vídeos e motion feito de efeitos, para os studios parceiros. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/myangdae/effects-dae-atualizacoes](https://github.com/myangdae/effects-dae-atualizacoes/releases).
 
 Software da **Bingzhan Studios**, feito pela equipe **Aurea Sub Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan. **Dono:** Renato Sousa.
 
@@ -22,6 +22,7 @@ Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exp
     npm install       # uma vez
     npm start         # abre o app
     npm run dist      # gera os .exe em app/dist
+    npm run dist:linux  # gera o AppImage e o .deb em app/dist
     npm run publicar  # publica o patch (ver app/README.md)
 
 ## Estrutura

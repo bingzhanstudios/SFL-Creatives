@@ -2,7 +2,7 @@
 
 Software da **Bingzhan Studios**, feito pela equipe **Aurea Sub Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan (dono: Renato Sousa). No `.exe`, a empresa aparece como fabricante (`author`), no copyright e no menu ajuda → sobre.
 
-O editor numa janela própria, empacotado como `.exe` para Windows, com **Electron**. Não há versão web: o editor mora em **`app/web`** (`index.html`, `src/`, `assets/`).
+O editor numa janela própria, empacotado como `.exe` para Windows e como AppImage e `.deb` para Linux, com **Electron**. Não há versão web: o editor mora em **`app/web`** (`index.html`, `src/`, `assets/`).
 
 **Visual 100% do app:** a janela não tem moldura nativa (`titleBarStyle: hidden`; o topo do editor é a barra de título, e minimizar/maximizar/fechar ficam na cor do app pelo `titleBarOverlay`), nem barra de menu (os atalhos do menu continuam valendo). Rolagem, listas, dicas e o "sobre" são desenhados pelo editor.
 
@@ -15,6 +15,7 @@ cd app
 npm install          # uma vez: baixa o Electron e o empacotador (~200 MB, ficam em app/node_modules)
 npm start            # copia a biblioteca da legenda para app/web/vendor e abre o app lendo app/web (recarregar: ctrl+r, ferramentas: ctrl+shift+i)
 npm run dist         # gera os .exe em app/dist
+npm run dist:linux   # gera o AppImage e o .deb em app/dist
 ```
 
 O `npm run dist` gera em `app/dist/` (com a versão do `package.json` no nome):
@@ -23,6 +24,11 @@ O `npm run dist` gera em `app/dist/` (com a versão do `package.json` no nome):
 - `latest.yml` e `*.blockmap`: o que o app consulta para saber se há versão nova.
 
 Só o portátil: `npm run dist:portatil`.
+
+O `npm run dist:linux` (rodar no Linux) gera:
+- `safelayer-editor-<versão>.AppImage`: roda direto (`chmod +x` e abrir); **se atualiza sozinho**;
+- `safelayer-editor-<versão>.deb`: instalador para Ubuntu, Debian e derivados (`sudo apt install ./arquivo.deb`); avisa do patch, mas a versão nova é baixada e instalada à mão;
+- `latest-linux.yml`: o que o AppImage consulta para saber se há versão nova.
 
 ### Se o `npm run dist` falhar com "Cannot create symbolic link"
 
@@ -41,7 +47,7 @@ Se a variável `ELECTRON_RUN_AS_NODE` estiver ligada (acontece em tarefas aberta
 ## Patches: atualizações e avisos
 
 O app procura atualização 4 s depois de abrir e a cada 6 horas (ou em ajuda → procurar atualização):
-- **instalado:** baixa em segundo plano (notificação com a porcentagem e a **central de atualizações**, no ícone da barra da esquerda) e avisa "patch pronto · reiniciar e atualizar" (também no topo). Reiniciar instala **em silêncio**, sem assistente, e abre o app de novo; se a pessoa não reiniciar, instala ao fechar. Com a janela em segundo plano, também sai a notificação do Windows;
+- **instalado:** baixa em segundo plano (notificação com a porcentagem e a **central de atualizações**, no ícone da barra da esquerda) e avisa "patch pronto · reiniciar e atualizar" (também no topo). Reiniciar instala **em silêncio**, sem assistente, e abre o app de novo; se a pessoa não reiniciar, instala ao fechar. Com a janela em segundo plano, também sai a notificação do sistema. No Linux, o AppImage funciona do mesmo jeito;
 - **portátil:** avisa "patch disponível" com o botão **baixar** (a versão portátil não se instala sozinha).
 
 Depois de instalar, a primeira abertura mostra **o que mudou** (as notas de `web/src/patches.js`); ajuda → novidades mostra todas as versões.
@@ -49,13 +55,13 @@ Depois de instalar, a primeira abertura mostra **o que mudou** (as notas de `web
 ### Para lançar um patch
 1. subir a versão em `package.json` (`"version": "0.4.1"`: correção no terceiro número, novidade no segundo);
 2. escrever o que mudou no topo de `web/src/patches.js` (frases curtas, para quem usa);
-3. `npm run dist` (antes de gerar, `scripts/notas.js` põe as notas da versão no `latest.yml`, e o app mostra "o que vem na versão" antes de atualizar);
-4. `npm run publicar`: cria a release `v<versão>` no repositório público **[myangdae/effects-dae-atualizacoes](https://github.com/myangdae/effects-dae-atualizacoes/releases)** com o instalador, o `.blockmap`, o portátil e o `latest.yml`, e as notas de `patches.js`. Precisa do GitHub CLI (`gh`) logado numa conta com acesso a esse repositório.
+3. `npm run dist` e, no Linux, `npm run dist:linux` (antes de gerar, `scripts/notas.js` põe as notas da versão no `latest.yml`, e o app mostra "o que vem na versão" antes de atualizar);
+4. `npm run publicar`: cria a release `v<versão>` no repositório público **[myangdae/effects-dae-atualizacoes](https://github.com/myangdae/effects-dae-atualizacoes/releases)** com o instalador, o `.blockmap`, o portátil e o `latest.yml` (e, se foram gerados, o AppImage, o `.deb` e o `latest-linux.yml`), e as notas de `patches.js`. Precisa do GitHub CLI (`gh`) logado numa conta com acesso a esse repositório.
 
 Em poucos minutos, quem tem o app instalado recebe o aviso e o patch baixa sozinho.
 
 ### O servidor de atualizações
-São as **Releases do GitHub** do repositório público `myangdae/effects-dae-atualizacoes` (só instaladores, sem código; o código fica no repositório privado). O app procura em `https://github.com/myangdae/effects-dae-atualizacoes/releases/latest/download` (`atualizacoes.url` no `package.json`), lendo o `latest.yml` da última release. Grátis e sem servidor para manter. (O Supabase foi descartado: o plano gratuito limita arquivos a 50 MB, e o instalador tem ~82 MB.)
+São as **Releases do GitHub** do repositório público `myangdae/effects-dae-atualizacoes` (só instaladores, sem código; o código fica no repositório privado). O app procura em `https://github.com/myangdae/effects-dae-atualizacoes/releases/latest/download` (`atualizacoes.url` no `package.json`), lendo o `latest.yml` (Windows) ou o `latest-linux.yml` (Linux) da última release. Grátis e sem servidor para manter. (O Supabase foi descartado: o plano gratuito limita arquivos a 50 MB, e o instalador tem ~82 MB.)
 
 Para testar sem publicar: `EFFECTS_UPDATE_URL=http://localhost:5190` antes de abrir o app, com uma pasta servida nessa porta contendo um `latest.yml` de versão maior.
 
@@ -67,7 +73,7 @@ Para testar sem publicar: `EFFECTS_UPDATE_URL=http://localhost:5190` antes de ab
 | --- | --- |
 | `web/` | o editor: `index.html`, `src/` (efeitos e interface), `assets/` (logo, fontes) |
 | `main.js` | tela de abertura (`web/splash.html`), launcher (`web/launcher.html`) e os três softwares (`web/index.html?app=imagem|motion` e `web/video.html`, uma janela cada); serve `web/` pelo protocolo `app://effects/`, menu invisível só de atalhos e as atualizações (avisa todas as janelas) |
-| `package.json` | versão, dependências e a receita do `.exe` (electron-builder: instalador NSIS + portátil) |
+| `package.json` | versão, dependências e a receita do `.exe` (electron-builder: instalador NSIS + portátil) e do Linux (AppImage + `.deb`) |
 | `preload.js` | a ponte com as páginas (`window.effectsApp`): versão, avisos e estado da atualização, instalar, procurar, abrir link, abrir um software (`openApp`), voltar ao início (`home`) |
 | `web/splash.html`, `web/launcher.html` | abertura e início; artes desenhadas na hora (`web/src/arte.js`) |
 | `web/video.html`, `web/src/nle/` | o safelayer vídeo: editor de linha do tempo (modelo, compositor, efeitos e looks, projetos em `banco.js`, mixer e onda em `audio.js`, interface) |
