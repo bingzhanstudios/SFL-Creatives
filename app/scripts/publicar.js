@@ -12,16 +12,23 @@ const root = path.join(__dirname, '..');
 const { version } = require(path.join(root, 'package.json'));
 const dist = path.join(root, 'dist');
 const files = [`safelayer-editor-${version}-instalador.exe`, `safelayer-editor-${version}-instalador.exe.blockmap`, `safelayer-editor-${version}-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
+/* Linux (npm run dist:linux): vai junto só se foi gerado; o AppImage se atualiza pelo latest-linux.yml */
+const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${version}.deb`, 'latest-linux.yml'].map((f) => path.join(dist, f));
 
 (async () => {
   const missing = files.filter((f) => !fs.existsSync(f));
   if (missing.length) { console.error(`faltam arquivos (rode npm run dist):\n${missing.join('\n')}`); process.exit(1); }
   const yml = fs.readFileSync(path.join(dist, 'latest.yml'), 'utf8');
   if (!yml.includes(`version: ${version}`)) { console.error(`o latest.yml não é da versão ${version}: rode npm run dist de novo`); process.exit(1); }
+  const linuxYml = path.join(dist, 'latest-linux.yml');
+  if (fs.existsSync(linuxYml)) {
+    if (!fs.readFileSync(linuxYml, 'utf8').includes(`version: ${version}`)) { console.error(`o latest-linux.yml não é da versão ${version}: rode npm run dist:linux de novo`); process.exit(1); }
+    files.push(...linux.filter((f) => fs.existsSync(f)));
+  }
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
-  const notes = `${p.notes.map((n) => `- ${n}`).join('\n')}\n\n**Instalador:** se atualiza sozinho. **Portátil:** baixe e troque o arquivo.`;
+  const notes = `${p.notes.map((n) => `- ${n}`).join('\n')}\n\n**Instalador:** se atualiza sozinho. **Portátil:** baixe e troque o arquivo. **Linux (AppImage):** se atualiza sozinho.`;
   execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `safelayer editor ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
   console.log(`\npublicado: https://github.com/${REPO}/releases/tag/v${version}`);
 })();
