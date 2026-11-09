@@ -24,6 +24,9 @@
   --ease:cubic-bezier(.2,.8,.2,1);   /* micro interações: sai rápido, assenta devagar */
   --fast:.14s;
   --mid:.26s;
+  --slow:.42s;
+  --spring:cubic-bezier(.34,1.36,.64,1);   /* entrada com um leve passar do ponto e voltar (caixas, avisos, sinais) */
+  --exit:cubic-bezier(.4,0,1,1);           /* saída: começa devagar e some rápido */
   color-scheme:dark;
 }
 *{ box-sizing:border-box }
@@ -585,3 +588,22 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .sair__busy[hidden]{ display:none }
 .sair__acts{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px }
 .sair__gap{ flex:1 }
+
+/* ---------- movimento (movimento.js e os componentes): o mesmo ritmo nos três softwares ----------
+   Rápido (--fast) para hover e clique, médio (--mid) para painéis e segmentos, lento (--slow) para entradas
+   grandes. Tudo some com "Animações reduzidas" e com o reduzir movimento do sistema */
+.seg{ position:relative }
+.seg > :not(.seg__pill){ position:relative; z-index:1 }
+.seg__pill{ position:absolute; left:0; top:0; z-index:0; border-radius:8px; background:var(--raise); pointer-events:none;
+  transition:transform var(--mid) var(--ease), width var(--mid) var(--ease), height var(--mid) var(--ease), opacity var(--fast) }
+.seg.has-pill > .chip[aria-pressed="true"]{ background:transparent }
+@keyframes dlg-in{ from{ opacity:0; transform:translateY(8px) scale(.97) } }
+@keyframes fade-in{ from{ opacity:0 } }
+@keyframes pane-in{ from{ opacity:0; transform:translateY(4px) } }
+@keyframes flag-in{ 0%{ opacity:0; transform:scale(.4) } 60%{ transform:scale(1.15) } }
+.sair{ animation:fade-in var(--fast) var(--ease) }
+.sair__box{ animation:dlg-in var(--mid) var(--spring) }
+.dd__list:not([hidden]), .fxmenu__list:not([hidden]){ animation:pop var(--fast) var(--ease) }
+.chip--lead[aria-pressed="true"]::before{ animation:flag-in var(--mid) var(--spring) }
+.btn--lime{ transition:background var(--fast), color var(--fast), transform var(--fast) var(--ease), filter var(--fast) }
+.btn--lime:hover{ filter:brightness(1.06) }

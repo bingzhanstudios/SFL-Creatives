@@ -22,6 +22,7 @@ import { initLayout } from './janela.js';
 import { initWindowControls } from '../controles.js';
 import { saveBlob, showExported, durText } from '../exportado.js';
 import { initExit } from '../sair.js';
+import { initMotion } from '../movimento.js';
 
 const $ = (id) => document.getElementById(id);
 const app = window.effectsApp;
@@ -2759,3 +2760,4 @@ function openFromHome() {
 }
 openFromHome();
 addEventListener('storage', (e) => { if (e.key === 'safelayer:abrir-projeto' && e.newValue) openFromHome(); });
+initMotion();   /* fundo deslizante nos segmentos (movimento.js) */

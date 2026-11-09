@@ -11,6 +11,7 @@ import * as C from './config.js';
 import { initMenu, openMenu as openEscMenu } from './menu.js';
 import { initMenubar } from './menubar.js';
 import { initExit } from './sair.js';
+import { initMotion } from './movimento.js';
 import { luminance, histogram, levelsLUT, toneLUT, render } from './threshold.js';
 import { dither, paint, METHODS } from './bitmap.js';
 import { textCanvas, FONTS, DIRS } from './text.js';
@@ -197,7 +198,7 @@ function wrongApp(kind) {
   if (!APP_LOCK || (kind === 'video') === (APP_LOCK === 'video')) return false;
   const target = kind === 'video' ? 'video' : 'imagem';
   notice({ id: 'app', title: kind === 'video' ? 'Isto é um vídeo' : 'Isto é uma imagem', text: `Este é o ${APP_NAMES[APP_LOCK]}: abra no ${APP_NAMES[target]}`,
-    actions: [{ label: `Abrir o ${APP_NAMES[target]}`, primary: true, run: () => window.effectsApp?.openApp(target) }, { label: 'ok' }], timeout: 9000 });
+    actions: [{ label: `Abrir o ${APP_NAMES[target]}`, primary: true, run: () => window.effectsApp?.openApp(target) }, { label: 'OK' }], timeout: 9000 });
   return true;
 }
 async function loadImage(file) {
@@ -1647,7 +1648,7 @@ const SEEN = 'effects-dae:versao-vista';
   let seen = null; try { seen = localStorage.getItem(SEEN); localStorage.setItem(SEEN, info.version); } catch (e) { /* sem armazenamento */ }
   if (!seen || !newer(info.version, seen)) return;   /* primeira vez no app, ou a mesma versão: nada a contar */
   const news = PATCHES.filter((p) => newer(p.version, seen) && !newer(p.version, info.version));
-  if (news.length) notice({ id: 'news', title: `Atualizado para ${info.version}`, text: 'O que mudou:', list: news.flatMap((p) => p.notes).slice(0, 5), actions: [{ label: 'Ver tudo', run: () => showPatches(true) }, { label: 'ok' }] });
+  if (news.length) notice({ id: 'news', title: `Atualizado para ${info.version}`, text: 'O que mudou:', list: news.flatMap((p) => p.notes).slice(0, 5), actions: [{ label: 'Ver tudo', run: () => showPatches(true) }, { label: 'OK' }] });
 }).catch(() => {});
 
 /* ---------- dicas: o title vira uma dica desenhada pelo app (nunca o tooltip nativo) ---------- */
@@ -1873,3 +1874,4 @@ buildDocks();
 applyLayout();
 syncPlayback();
 sync();
+initMotion();   /* fundo deslizante nos segmentos (movimento.js) */

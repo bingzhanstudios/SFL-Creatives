@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.23', date: '2026-11-09',
+    notes: [
+      'Começamos o movimento dos três softwares: nos botões de escolha (abas, ferramentas, estilos), o fundo agora desliza até o item escolhido em vez de trocar seco; caixas, avisos e janelas soltas entram com um leve crescer; abas e painéis aparecem suavemente. Tudo usa o mesmo ritmo e some com Configurações → Animações reduzidas',
+      'Já estamos trabalhando na próxima parte: movimento na linha do tempo (ímã, soltar o clipe, lâmina) e no início',
+    ],
+  },
+  {
     version: '1.0.22', date: '2026-11-09',
     notes: [
       'Os clipes agora mostram sinais no canto de cima: vermelho quando algo tira o som ou a imagem (faixa muda, volume em 0%, fora do solo, imagem escondida, clipe desativado) e cinza para avisos (faixa travada, vídeo sem som, vídeo e áudio desvinculados). Assim dá para ver de longe por que um clipe não toca',

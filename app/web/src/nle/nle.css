@@ -597,3 +597,14 @@ body.is-docking .dockzone{ transition:background var(--fast), border-color var(-
 /* vários textos escolhidos: o aviso de que a aparência vale para todos */
 .insp__multi{ margin:6px 0 0; padding:8px 10px; border-radius:9px; background:rgba(198,255,0,.08); border:1px solid rgba(198,255,0,.25); font-size:12px; line-height:1.45; color:var(--ink) }
 .insp__multi[hidden]{ display:none }
+
+/* movimento no safelayer vídeo: caixas, janelas soltas, abas e painéis entram em vez de aparecer de uma vez */
+.xdlg:not([hidden]){ animation:fade-in var(--fast) var(--ease) }
+.xdlg:not([hidden]) .xdlg__box{ animation:dlg-in var(--mid) var(--spring) }
+.fwin:not([hidden]){ animation:dlg-in var(--mid) var(--spring) }
+.nle__pane:not([hidden]), .tpane:not([hidden]){ animation:pane-in var(--mid) var(--ease) }
+.dockzones:not([hidden]) .dockzone{ animation:fade-in var(--mid) var(--ease) }
+.dockzone{ transition:background var(--fast), border-color var(--fast), transform var(--mid) var(--spring) }
+.dockzone.is-on{ transform:scale(1.02) }
+.insp__multi:not([hidden]){ animation:pane-in var(--mid) var(--ease) }
+.tl__hover:not([hidden]){ animation:fade-in var(--fast) var(--ease) }

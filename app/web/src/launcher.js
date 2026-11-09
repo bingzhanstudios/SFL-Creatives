@@ -3,6 +3,7 @@
 import { PATCHES } from './patches.js';
 import { initMenu, openMenu } from './menu.js';
 import { listProjects } from './nle/banco.js';
+import { initMotion } from './movimento.js';
 import { initWindowControls } from './controles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,3 +88,4 @@ async function recents() {
 }
 recents();
 addEventListener('focus', recents);   /* voltou ao início: a lista pode ter mudado */
+initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
