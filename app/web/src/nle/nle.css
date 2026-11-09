@@ -93,7 +93,9 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 /* visualizador */
 .nle__viewer{ display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--bg) }
 .nle__screen{ position:relative; flex:1; min-height:0; overflow:hidden;
-  background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px); background-size:18px 18px }
+  /* a mesma textura de listras da barra de progresso (mesmo ângulo e largura), parada e mais escura: o vazio em
+     volta do quadro fica com a cara do app sem disputar com o vídeo */
+  background-color:var(--bg); background-image:repeating-linear-gradient(-45deg, var(--well) 0 12px, var(--bg) 12px 24px); background-size:33.941px 33.941px }
 #comp{ position:absolute; inset:16px; margin:auto; max-width:calc(100% - 32px); max-height:calc(100% - 32px); background:#000; border-radius:4px; outline:1px solid var(--line) }
 .nle__empty{ position:absolute; inset:16px; display:grid; place-content:center; justify-items:center; gap:6px; text-align:center }
 .nle__transport{ display:flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; border-top:1px solid var(--line); background:var(--panel) }

@@ -201,7 +201,8 @@ button, input, select, textarea{ font:inherit; color:inherit }
 
 /* ---------- palco ---------- */
 .stage{ position:relative; display:grid; grid-template:minmax(0, 1fr) / minmax(0, 1fr); place-items:center; min-height:0; padding:24px 24px 60px; overflow:hidden;
-  background-color:var(--bg); background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px); background-size:18px 18px }
+  /* as mesmas listras da barra de progresso e do visualizador do vídeo: paradas e escuras, só para marcar o vazio */
+  background-color:var(--bg); background-image:repeating-linear-gradient(-45deg, var(--well) 0 12px, var(--bg) 12px 24px); background-size:33.941px 33.941px }
 .drop{ display:grid; justify-items:center; gap:6px; padding:48px 56px; border:1px dashed var(--line-2); border-radius:18px; background:rgba(26,26,29,.6); cursor:pointer; text-align:center; transition:border-color var(--fast), background var(--fast), transform var(--mid) var(--ease) }
 .drop:hover, .stage.is-over .drop{ border-color:var(--lime); background:var(--card) }
 .stage.is-over .drop{ transform:scale(1.02) }
