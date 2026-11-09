@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.20', date: '2026-11-09',
+    notes: [
+      'No safelayer vídeo, o botão Importar agora mostra todos os arquivos: o Linux escondia do seletor os arquivos sem extensão, como um áudio baixado do YouTube. O app confere o conteúdo e abre como vídeo, foto ou áudio; os botões + Vídeo, + Foto e + Áudio continuam filtrando',
+    ],
+  },
+  {
     version: '1.0.19', date: '2026-11-09',
     notes: [
       'Corrigimos a importação de áudio M4A no Linux: quando o sistema não informava o tipo do arquivo (comum ao arrastar ou colar), o app descartava o arquivo sem avisar, e um M4A gravado no celular podia virar vídeo. Agora quem decide é o conteúdo: o app confere se o arquivo tem imagem e, se não tiver, abre como áudio. Vale para os três softwares',

@@ -150,7 +150,11 @@ function thumbOf(src, w, h) {
 $('importBtn').addEventListener('click', () => $('fileInput').click());
 $('poolAdd').addEventListener('click', () => $('fileInput').click());
 $('emptyImport').addEventListener('click', () => $('fileInput').click());
-$('fileInput').addEventListener('change', () => { importFiles($('fileInput').files); $('fileInput').value = ''; $('fileInput').accept = 'video/*,audio/*,image/*'; });
+/* Importar mostra todos os arquivos: o Linux esconde do seletor o que não tem extensão (como um áudio baixado do
+   YouTube), e quem decide o tipo é o conteúdo (arquivos.js). Só + Vídeo, + Foto e + Áudio filtram; o filtro volta
+   a "todos" quando o seletor fecha, escolhendo ou cancelando */
+$('fileInput').addEventListener('change', () => { importFiles($('fileInput').files); $('fileInput').value = ''; $('fileInput').accept = ''; });
+addEventListener('focus', () => { $('fileInput').accept = ''; });
 /* importar só um tipo (o seletor de arquivos já filtra) */
 document.querySelectorAll('[data-import]').forEach((b) => b.addEventListener('click', () => { $('fileInput').accept = b.dataset.import; $('fileInput').click(); }));
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('is-over'); });
