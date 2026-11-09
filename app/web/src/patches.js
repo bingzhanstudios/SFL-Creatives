@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.29', date: '2026-11-09',
+    notes: [
+      'Criamos oito modelos novos no safelayer marca, pensados a partir das animações de marca mais usadas hoje: Revelação de logo, Texto cinético (marque as palavras de destaque com *asterisco*), Grade bento, Letreiro infinito, Mockup de celular, Antes e depois, Números de impacto e Polaroides (com grão de filme). Todos trocam o conteúdo pelo da marca e exportam em vídeo em laço ou PNG',
+      'Já estamos trabalhando no kit da marca: cores, fontes e logos guardados por cliente, para todo modelo já abrir com a cara dele',
+    ],
+  },
+  {
     version: '1.0.28', date: '2026-11-09',
     notes: [
       'Nasceu o safelayer marca, o quarto software, para criar assets de marca para as nossas empresas e para clientes. Ele funciona com modelos animados: você escolhe um modelo na galeria, troca o conteúdo pelo da marca e exporta em vídeo (em laço perfeito) ou PNG, em 16:9, 1:1, 4:5 ou 9:16',
