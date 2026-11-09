@@ -1,7 +1,8 @@
 // sair.js — o aviso ao sair, igual nos três softwares (proteção contra perder trabalho, como nos editores
 // profissionais). O app (main.js) não fecha a janela na hora: pede aqui (onAskClose) e espera a resposta.
-// O aviso pergunta "Sair do …?", diz se há alterações não salvas, deixa escolher para onde ir (voltar ao início
-// do app ou sair para a área de trabalho) e tem Cancelar, Não salvar e Salvar e sair (só Sair, se está tudo salvo).
+// O aviso pergunta "Sair do …?", diz se há alterações não salvas e tem Cancelar, Não salvar e Salvar e sair (só
+// Sair, se está tudo salvo). Para onde vai depende de como saiu: fechar a janela do editor volta ao início; sair do
+// app (menu, fechar o início) vai para a área de trabalho.
 // Cada software diz o que é "salvo" para ele:
 //   initExit({ app: 'safelayer vídeo', state(): { dirty, what }, save(): Promise<boolean>, discard(): Promise })
 //   · state: há alterações? e o que é (nome do projeto ou do arquivo);
@@ -30,9 +31,6 @@ export function initExit({ app, state, save, discard = async () => {} }) {
     }
     e.stopImmediatePropagation();   /* com o aviso aberto, os atalhos da página param */
   }
-  function paint() {
-    dlg.querySelectorAll('[data-to]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.to === to)));
-  }
 
   fx.onAskClose(async (d) => {
     if (dlg) return;
@@ -45,10 +43,6 @@ export function initExit({ app, state, save, discard = async () => {} }) {
     dlg.innerHTML = `<div class="sair__box">
       <h2 class="sair__title" id="sairTitle">Sair do ${esc(app)}?</h2>
       <p class="sair__text" id="sairText">${s.dirty ? `${esc(s.what || 'O trabalho')} tem alterações que ainda não foram salvas.` : 'Está tudo salvo.'}</p>
-      <div class="sair__row"><span>Para onde</span><div class="seg" role="group" aria-label="Para onde ir">
-        <button class="chip" type="button" data-to="inicio">Voltar ao início</button>
-        <button class="chip" type="button" data-to="desktop">Sair para a área de trabalho</button>
-      </div></div>
       <p class="sair__busy" hidden></p>
       <div class="sair__acts">
         <button class="btn" type="button" data-act="cancel">Cancelar</button>
@@ -56,10 +50,8 @@ export function initExit({ app, state, save, discard = async () => {} }) {
           : '<button class="btn btn--lime" type="button" data-act="go">Sair</button>'}
       </div></div>`;
     document.body.append(dlg);
-    paint();
     addEventListener('keydown', keys, true);
     dlg.addEventListener('click', async (e) => {
-      const t = e.target.closest('[data-to]'); if (t && !busy) { to = t.dataset.to; paint(); return; }
       const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
       if (a === 'cancel') return close(null);   /* Cancelar vale até no meio do salvar: fica no app */
       if (busy) return;

@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.21', date: '2026-11-09',
+    notes: [
+      'Simplificamos o aviso ao sair: ficaram só a mensagem e os botões (Cancelar, Não salvar, Salvar e sair). Fechar a janela do editor volta ao início; sair do app vai para a área de trabalho',
+    ],
+  },
+  {
     version: '1.0.20', date: '2026-11-09',
     notes: [
       'No safelayer vídeo, o botão Importar agora mostra todos os arquivos: o Linux escondia do seletor os arquivos sem extensão, como um áudio baixado do YouTube. O app confere o conteúdo e abre como vídeo, foto ou áudio; os botões + Vídeo, + Foto e + Áudio continuam filtrando',
