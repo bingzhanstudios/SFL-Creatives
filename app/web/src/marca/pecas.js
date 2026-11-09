@@ -201,6 +201,33 @@ function polaroides(g, W, H, t, o, imgs) {
   if (o.grain) grain(g, W, H, t);
 }
 
+/* ---------- 9. sanfona ---------- */
+/* uma fila de cartões verticais: um de cada vez se abre e os outros se espremem em fatias. O conteúdo de cada
+   cartão fica parado enquanto a janela dele abre e fecha; a bolinha embaixo marca a vez */
+function sanfona(g, W, H, t, o, imgs) {
+  const n = Math.max(2, Math.min(8, imgs.length)), u = Math.min(W, H), gap = u * 0.018;
+  const tw = W * 0.9, ch = Math.min(H * 0.66, u * 0.95), x0 = (W - tw) / 2, y0 = (H - ch) / 2 - u * 0.03;
+  const k = t / o.per, i = Math.floor(k), f = ease(seg(k - i, 0, 0.45)), p = i + f;   /* desliza 45% do tempo e para */
+  const open = (j) => { let d = Math.abs(((j - p) % n + n) % n); d = Math.min(d, n - d); return clamp(1 - d); };   /* 1 = aberto */
+  const big = o.focus / 100, small = (1 - big) / (n - 1), ws = [];
+  for (let j = 0; j < n; j++) ws.push(small + (big - small) * ease(open(j)));
+  const sum = ws.reduce((a, b) => a + b, 0), free = tw - gap * (n - 1);
+  let x = x0;
+  for (let j = 0; j < n; j++) {
+    const w = (ws[j] / sum) * free, img = imgs[j % imgs.length];
+    g.save(); rr(g, x, y0, w, ch, u * (o.radius / 100) * 0.06); g.clip();
+    const k2 = Math.max(free * big / iw(img), ch / ih(img)), sw = iw(img) * k2, sh = ih(img) * k2;   /* a imagem no tamanho do cartão aberto, presa no centro da janela */
+    g.drawImage(img, x + w / 2 - sw / 2, y0 + ch / 2 - sh / 2, sw, sh);
+    g.restore();
+    x += w + gap;
+  }
+  const dy = y0 + ch + u * 0.06, dr = u * 0.008, act = ((Math.round(p) % n) + n) % n;   /* a paginação: a da vez vira uma pílula */
+  for (let j = 0; j < n; j++) {
+    const wpill = j === act ? dr * 5 : dr * 2, cx = W / 2 + (j - (n - 1) / 2) * dr * 4.2;
+    g.fillStyle = j === act ? o.accent : 'rgba(128,128,128,.45)'; rr(g, cx - wpill / 2, dy - dr, wpill, dr * 2, dr); g.fill();
+  }
+}
+
 /* ---------- a descrição de cada modelo (o painel e a galeria vêm daqui) ---------- */
 const BG = { k: 'bg', kind: 'swatches', label: 'Fundo', list: 'bg' }, ACC = { k: 'accent', kind: 'swatches', label: 'Cor da marca', list: 'accent' }, INK = { k: 'ink', kind: 'swatches', label: 'Cor do texto', list: 'ink' };
 const range = (k, label, min, max, unit = '%', step = 1) => ({ k, kind: 'range', label, min, max, unit, step });
@@ -229,6 +256,10 @@ export const PECAS = {
   numeros: { name: 'Números de impacto', desc: 'Até 3 números contando do zero, com a cor da marca', icon: '<path d="M5 18V9M12 18V5M19 18v-6"/>', photos: false, render: numeros, duration: () => 4.5,
     defaults: { s1: '120+ clientes', s2: '98% de satisfação', s3: '4 anos de estrada', bg: '#0b0b0c', accent: '#c6ff00', ink: '#ffffff' },
     items: [text('s1', 'Número 1', 'Ex.: 120+ clientes'), text('s2', 'Número 2', 'Ex.: 98% de satisfação'), text('s3', 'Número 3', 'Ex.: R$ 2,5 mi vendidos'), ACC, INK, BG] },
+  sanfona: { name: 'Sanfona', desc: 'Uma fila de cartões: um de cada vez se abre, os outros viram fatias', icon: '<rect x="2" y="5" width="3" height="14" rx="1"/><rect x="6.5" y="5" width="9" height="14" rx="1.2"/><rect x="17" y="5" width="2.2" height="14" rx="1"/><rect x="20.4" y="5" width="1.6" height="14" rx=".8"/>', photos: true, render: sanfona,
+    duration: (o, n) => Math.max(2, Math.min(8, n)) * o.per,
+    defaults: { per: 1.4, focus: 40, radius: 20, bg: '#e4e4e4', accent: '#1d3b8a' },
+    items: [range('per', 'Tempo de cada cartão', 0.6, 3, ' s', 0.1), range('focus', 'Largura do aberto', 25, 70), range('radius', 'Cantos', 0, 100), ACC, BG] },
   polaroides: { name: 'Polaroides', desc: 'As fotos caem como polaroides e formam uma pilha', icon: '<rect x="5" y="4" width="12" height="14" rx="1" transform="rotate(-8 11 11)"/><path d="M7 13.5h8"/>', photos: true, render: polaroides,
     duration: (o, n) => Math.min(12, Math.max(1, n)) * o.per + 1.4,
     defaults: { per: 0.45, caption: '', grain: true, bg: '#e9e4da' },

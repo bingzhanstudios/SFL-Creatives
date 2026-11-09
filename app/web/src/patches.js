@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.30', date: '2026-11-09',
+    notes: [
+      'Criamos a aba Mockups no safelayer marca, para mostrar a marca do cliente em telas conhecidas. O primeiro é o Perfil de rede social: capa, logo, nome, selo de verificado, usuário, bio, local, link, números, botão e abas, tudo editável, em tema claro ou escuro. A estrutura fica travada, para o mockup nunca quebrar. Ele entra animado: o cartão sobe, o logo salta, os textos aparecem em cascata, os números contam e um cursor clica em Seguir',
+      'Novo modelo, a Sanfona: uma fila de cartões em que um de cada vez se abre e os outros viram fatias, com a paginação embaixo, em laço',
+      'Já estamos trabalhando nos próximos mockups: post, story, site e celular',
+    ],
+  },
+  {
     version: '1.0.29', date: '2026-11-09',
     notes: [
       'Criamos oito modelos novos no safelayer marca, pensados a partir das animações de marca mais usadas hoje: Revelação de logo, Texto cinético (marque as palavras de destaque com *asterisco*), Grade bento, Letreiro infinito, Mockup de celular, Antes e depois, Números de impacto e Polaroides (com grão de filme). Todos trocam o conteúdo pelo da marca e exportam em vídeo em laço ou PNG',

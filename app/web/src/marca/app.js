@@ -7,6 +7,7 @@ import { Logo3D, PROFILES, MATERIALS, TEXTURES, MOTIONS, DEFAULTS as LOGO_DEFAUL
 import { CARROSSEL, STYLES, CARDS, render as renderCarrossel } from './carrossel.js';
 import { CENAS_DEFAULTS, DURATION, renderCena } from './cenas.js';
 import { PECAS, renderPeca } from './pecas.js';
+import { MOCKUPS, renderMockup } from './mockups.js';
 import { initMenubar } from '../menubar.js';
 import { initMenu, openMenu } from '../menu.js';
 import { initWindowControls } from '../controles.js';
@@ -25,13 +26,26 @@ const RATIOS = { '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350],
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* começa do padrão */ }
-const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), secs3d: saved.secs3d || 6, playing: true, t: 0 };
+const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => [k, { ...M.defaults, ...saved.mk?.[k] }])), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
 const photos = [];   /* { id, name, blob, img } na ordem do carrossel */
 let logo = null;     /* o 3D só nasce quando o modelo é aberto (economiza a placa de vídeo) */
-function store() { try { localStorage.setItem(KEY, JSON.stringify({ model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
+function store() { try { localStorage.setItem(KEY, JSON.stringify({ model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
 
 /* ---------- fotos: guardadas no IndexedDB para voltarem na próxima vez ---------- */
-const db = new Promise((ok) => { const r = indexedDB.open('safelayer-marca', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+const db = new Promise((ok) => {   /* v2: + "slots", as imagens próprias de cada mockup (capa, logo…) */
+  const r = indexedDB.open('safelayer-marca', 2);
+  r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('fotos')) d.createObjectStore('fotos', { keyPath: 'id' }); if (!d.objectStoreNames.contains('slots')) d.createObjectStore('slots', { keyPath: 'key' }); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => ok(null);
+});
+const slots = {};   /* "perfil:banner" → imagem */
+async function loadSlots() { const d = await db; if (!d) return; const all = await new Promise((ok) => { const q = d.transaction('slots').objectStore('slots').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => ok([]); }); for (const r of all) slots[r.key] = await imgOf(r.blob); }
+async function setSlot(key, blob) {
+  const d = await db; if (slots[key]) URL.revokeObjectURL(slots[key].src);
+  if (blob) slots[key] = await imgOf(blob); else delete slots[key];
+  if (d) { const s = d.transaction('slots', 'readwrite').objectStore('slots'); if (blob) s.put({ key, blob }); else s.delete(key); }
+  renderPanel();
+}
+const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.key, slots[`${kind}:${s.key}`]]));
 async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
 async function dbSync() {
   const d = await db; if (!d) return;
@@ -69,7 +83,7 @@ function cena(kind, name, desc, icon) {
   };
 }
 /* os oito modelos de pecas.js: o painel vem da descrição de cada um; as fotos (quando usa) são as mesmas de todos */
-const LISTS = { bg: ['#0b0b0c', '#000000', '#16161a', '#ffffff', '#f2f2f2', '#e9e4da', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a'], accent: ['#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#ffffff', '#0b0b0c'], ink: INKS };
+const LISTS = { badge: ['#1d9bf0', '#c6ff00', '#8b5cf6', '#e8c547', '#3fd17a', '#ff3d9a', '#71767b', '#0f1419'], ink2: ['#0f1419', '#1d9bf0', '#c6ff00', '#8b5cf6', '#ff3d9a', '#3fd17a'], avatar: ['#f5f5f5', '#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a', '#e9e4da'], bg: ['#0b0b0c', '#000000', '#16161a', '#ffffff', '#f2f2f2', '#e9e4da', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a'], accent: ['#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#ffffff', '#0b0b0c'], ink: INKS };
 function peca(kind) {
   const P = PECAS[kind];
   return {
@@ -79,6 +93,17 @@ function peca(kind) {
     duration: () => P.duration(st.pc[kind], photos.length),
     draw: (g, W, H, t) => renderPeca(kind, g, W, H, t, st.pc[kind], photos.map((p) => p.img)),
     groups: [...(P.photos ? [{ title: P.photos === 'opcional' ? 'Fotos (opcional)' : 'Fotos', items: [{ kind: 'photos' }] }] : []), { title: 'Conteúdo e estilo', reset: P.items.map((it) => it.k).filter(Boolean), items: P.items }],
+  };
+}
+/* os mockups (mockups.js): estrutura travada, conteúdo editável; imagens próprias (slots), não as fotos */
+function mockup(kind) {
+  const M = MOCKUPS[kind];
+  return {
+    cat: 'mockups', name: M.name, desc: M.desc, icon: M.icon, hint: 'Troque o conteúdo no painel · a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
+    get: (k) => st.mk[kind][k], set: (o) => { Object.assign(st.mk[kind], o); },
+    duration: () => M.duration(st.mk[kind]),
+    draw: (g, W, H, t) => renderMockup(kind, g, W, H, t, st.mk[kind], slotsOf(kind)),
+    groups: [{ title: 'Conteúdo do mockup', reset: M.items.map((it) => it.k).filter(Boolean), items: M.items }],
   };
 }
 const MODELS = {
@@ -100,6 +125,7 @@ const MODELS = {
   clique: cena('clique', 'Clique que transforma', 'Um cursor seleciona a foto, clica no botão da marca e ela se transforma', '<rect x="4" y="4" width="11" height="13" rx="1.5"/><path d="M14 13l6 6M14 13v6l2-2"/>'),
   colagem: cena('colagem', 'Explosão em colagem', 'A foto principal encolhe e as outras voam para formar uma colagem', '<rect x="9" y="9" width="6" height="6" rx="1"/><rect x="2" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="5" height="5" rx="1"/><rect x="2" y="16" width="5" height="5" rx="1"/><rect x="17" y="16" width="5" height="5" rx="1"/>'),
   ...Object.fromEntries(Object.keys(PECAS).map((k) => [k, peca(k)])),
+  ...Object.fromEntries(Object.keys(MOCKUPS).map((k) => [k, mockup(k)])),
   logo3d: {
     name: 'Logo em 3D', desc: 'O logo da marca em peça de cromo, ouro ou vidro, girando em laço', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
     hint: 'Solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar', drop: 'Solte o SVG',
@@ -124,16 +150,20 @@ const MODELS = {
   },
 };
 const cur = () => MODELS[st.model];
-const DEF = (k) => (st.model === 'carrossel' ? CARROSSEL.defaults[k] : st.model === 'logo3d' ? LOGO_DEFAULTS[k] : PECAS[st.model] ? PECAS[st.model].defaults[k] : CENAS_DEFAULTS[k]);
+const DEF = (k) => (st.model === 'carrossel' ? CARROSSEL.defaults[k] : st.model === 'logo3d' ? LOGO_DEFAULTS[k] : PECAS[st.model] ? PECAS[st.model].defaults[k] : MOCKUPS[st.model] ? MOCKUPS[st.model].defaults[k] : CENAS_DEFAULTS[k]);
 
 /* ---------- galeria de modelos ---------- */
 function renderModels() {
-  $('models').innerHTML = Object.entries(MODELS).map(([id, m]) => `<button class="mk__model" type="button" role="listitem" data-model="${id}" aria-pressed="${id === st.model}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><b>${m.name}</b><span>${m.desc}</span></button>`).join('')
-    + '<p class="mk__soon">Em breve: kit da marca (cores, fontes e logos guardados por cliente) e mais modelos em 3D</p>';
+  $('libTabs').querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === st.cat)));
+  $('models').innerHTML = Object.entries(MODELS).filter(([, m]) => (m.cat || 'modelos') === st.cat).map(([id, m]) => `<button class="mk__model" type="button" role="listitem" data-model="${id}" aria-pressed="${id === st.model}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><b>${m.name}</b><span>${m.desc}</span></button>`).join('')
+    + (st.cat === 'mockups' ? '<p class="mk__soon">Em breve: mais mockups (post, story, site, celular)</p>' : '<p class="mk__soon">Em breve: kit da marca (cores, fontes e logos guardados por cliente) e mais modelos em 3D</p>');
 }
+function setCat(c) { st.cat = c; store(); renderModels(); const first = Object.entries(MODELS).find(([, m]) => (m.cat || 'modelos') === c); if (first && (MODELS[st.model].cat || 'modelos') !== c) pick(first[0]);
+}
+$('libTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) setCat(b.dataset.cat); });
 $('models').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b && b.dataset.model !== st.model) pick(b.dataset.model); });
 async function pick(id) {
-  st.model = id; st.t = 0;
+  st.model = id; st.t = 0; st.cat = MODELS[id].cat || 'modelos';
   const is3d = id === 'logo3d';
   $('c2d').hidden = is3d; $('c3d').hidden = !is3d;
   if (is3d && !logo) {
@@ -187,7 +217,9 @@ function item(it, g) {
   if (it.kind === 'range') return `<label class="mk__row"><span>${it.label}</span><output>${fmt(g(it.k), it.unit)}</output><input class="range" type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${g(it.k)}" aria-label="${it.label}"></label>`;
   if (it.kind === 'swatches') return `<div class="mk__row mk__row--sw"><span>${it.label}</span><div class="mk__sw" data-k="${it.k}">${(typeof it.list === 'string' ? LISTS[it.list] : it.list).map((c) => `<button type="button" data-v="${c}" aria-pressed="${g(it.k) === c}" aria-label="${c || 'Cor do material'}" style="${c ? `background:${c}` : ''}">${c ? '' : 'Auto'}</button>`).join('')}</div></div>`;
   if (it.kind === 'toggle') return `<button class="chip chip--lead mk__toggle" type="button" data-toggle="${it.k}" aria-pressed="${!!g(it.k)}">${it.label}</button>`;
-  if (it.kind === 'text') return `<label class="mk__row mk__row--txt"><span>${it.label}</span><input class="text" type="text" data-text="${it.k}" maxlength="140" value="${esc(g(it.k))}" placeholder="${it.ph}"></label>`;
+  if (it.kind === 'text') return it.long ? `<label class="mk__row mk__row--txt"><span>${it.label}</span><textarea class="text mk__area" data-text="${it.k}" maxlength="200" rows="2" placeholder="${it.ph}">${esc(g(it.k))}</textarea></label>`
+    : `<label class="mk__row mk__row--txt"><span>${it.label}</span><input class="text" type="text" data-text="${it.k}" maxlength="140" value="${esc(g(it.k))}" placeholder="${it.ph}"></label>`;
+  if (it.kind === 'slots') return `<div class="mk__slots">${MOCKUPS[st.model].slots.map((sl) => { const im = slots[`${st.model}:${sl.key}`]; return `<div class="mk__slot"><button type="button" class="mk__slotpic" data-slot-pick="${sl.key}" aria-label="Escolher: ${sl.label}">${im ? `<img src="${im.src}" alt="">` : '<b>+</b>'}</button><span>${sl.label}</span>${im ? `<button type="button" class="link" data-slot-del="${sl.key}">Tirar</button>` : ''}</div>`; }).join('')}</div>`;
   if (it.kind === 'secs3d') return `<div class="mk__row mk__row--sw"><span>Duração do laço</span><div class="seg mk__seg mk__seg--3" data-secs>${[3, 6, 10].map((s) => `<button class="chip" type="button" data-v="${s}" aria-pressed="${st.secs3d === s}">${s} s</button>`).join('')}</div></div>`;
   /* fotos: miniaturas na ordem do carrossel (arrastar muda a ordem, × tira) e o botão de pôr mais */
   return `<div class="mk__photos" id="photoList">${photos.map((p, i) => `<figure class="mk__photo" draggable="true" data-i="${i}"><img src="${p.img.src}" alt=""><figcaption>${i + 1}</figcaption><button type="button" data-del="${i}" aria-label="Tirar ${esc(p.name)}">×</button></figure>`).join('')}
@@ -209,6 +241,13 @@ $('panel').addEventListener('input', (e) => {
 $('panel').addEventListener('keydown', (e) => e.stopPropagation(), true);   /* digitar no título não aciona atalhos */
 $('panel').addEventListener('click', (e) => {
   if (e.target.closest('#addPhotos')) { $('photoInput').click(); return; }
+  const sp = e.target.closest('[data-slot-pick]');
+  if (sp) {   /* uma imagem própria do mockup (capa, logo): fica guardada no banco */
+    const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+    inp.addEventListener('change', () => { const f = inp.files[0]; if (f && /^image\//.test(f.type) && f.size < 60e6) setSlot(`${st.model}:${sp.dataset.slotPick}`, f); });
+    inp.click(); return;
+  }
+  const sd = e.target.closest('[data-slot-del]'); if (sd) { setSlot(`${st.model}:${sd.dataset.slotDel}`, null); return; }
   const del = e.target.closest('[data-del]'); if (del) { const [p] = photos.splice(+del.dataset.del, 1); URL.revokeObjectURL(p.img.src); dbSync(); renderPanel(); return; }
   const b = e.target.closest('[data-v]'), host = b?.parentElement;
   if (b && host?.hasAttribute('data-secs')) { st.secs3d = +b.dataset.v; store(); renderPanel(); return; }
@@ -289,7 +328,7 @@ async function record2d(w, h, secs, fps, onProgress) {
 let cancel = false;
 async function exportVideo() {
   if (exporting) return;
-  const needsPhotos = st.model !== 'logo3d' && (PECAS[st.model] ? PECAS[st.model].photos === true : true);
+  const needsPhotos = st.model !== 'logo3d' && !MOCKUPS[st.model] && (PECAS[st.model] ? PECAS[st.model].photos === true : true);
   if (needsPhotos && !photos.length) { notice('Escolha as fotos antes de exportar'); return; }
   const [w, h] = RATIOS[st.ratio], secs = cur().duration(), bar = (k) => $('busyBar').style.setProperty('--k', `${Math.round(k * 100)}%`);
   exporting = true; cancel = false; $('busy').hidden = false; $('busyTitle').textContent = 'Gravando o vídeo…'; bar(0);
@@ -332,6 +371,7 @@ initMenu({ app: 'marca' });
 initWindowControls(document.querySelector('.top'));
 initExit({ app: 'safelayer marca', state: () => ({ dirty: false }), save: async () => true });   /* os ajustes e as fotos se guardam sozinhos */
 
+await loadSlots();
 for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
 await pick(MODELS[st.model] ? st.model : 'carrossel');
 requestAnimationFrame(frame);
