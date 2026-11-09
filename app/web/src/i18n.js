@@ -656,7 +656,7 @@ const D = [
   ['em breve: mais mockups (post, story, site, celular)', 'Coming soon: more mockups (post, story, website, phone)', 'Próximamente: más mockups (post, story, sitio, celular)'],
   /* safelayer marca: órbita e lista de palavras (1.0.30) */
   ['órbita de fotos', 'photo orbit', 'órbita de fotos'],
-  ['um anel de fotos e bolinhas girando com bounce; resolução fixa 1:1', 'A ring of photos and dots spinning with bounce; fixed 1:1 resolution', 'Un anillo de fotos y puntos girando con rebote; resolución fija 1:1'],
+  ['um anel de fotos quadradas girando com bounce; resolução fixa 1:1', 'A ring of square photos spinning with bounce; fixed 1:1 resolution', 'Un anillo de fotos cuadradas girando con rebote; resolución fija 1:1'],
   ['tempo de cada passo', 'time per step', 'tiempo de cada paso'],
   ['bounce', 'bounce', 'rebote'],
   ['tamanho das fotos', 'photo size', 'tamaño de las fotos'],

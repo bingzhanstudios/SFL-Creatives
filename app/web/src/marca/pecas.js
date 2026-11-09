@@ -229,22 +229,25 @@ function sanfona(g, W, H, t, o, imgs) {
 }
 
 /* ---------- 10. órbita de fotos ---------- */
-/* um anel que alterna bolinhas e fotos redondas; a foto cresce quando passa pelo lado direito do anel (o tamanho
-   depende do lugar na tela, não da foto). Gira em passos com bounce: arranca rápido e assenta devagar */
+/* um anel de fotos quadradas; a foto cresce quando passa pelo lado escolhido do anel (o tamanho depende do lugar
+   na tela, não da foto). Gira em passos com bounce: arranca rápido e assenta devagar */
 function orbita(g, W, H, t, o, imgs) {
-  const n = Math.max(4, Math.min(14, imgs.length * 2 > 8 ? imgs.length : 8)), slots = n * 2, u = Math.min(W, H), R = u * 0.38;
+  const n = Math.max(6, Math.min(16, imgs.length < 6 ? imgs.length * 2 : imgs.length)), u = Math.min(W, H), R = u * 0.36;
   const step = (Math.PI * 2) / n, k = t / o.per, i = Math.floor(k), f = k - i;
   const b = o.bounce / 100, prog = f < 0.55 ? 1 - Math.pow(1 - f / 0.55, 4) : 1;   /* arranca rápido e desacelera em 55% do passo */
-  const over = b * 0.12 * Math.sin(clamp((f - 0.35) / 0.4) * Math.PI) * (f > 0.35 && f < 0.75 ? 1 : 0);   /* o bounce: passa do ponto e volta */
+  const over = f > 0.35 && f < 0.75 ? b * 0.12 * Math.sin(((f - 0.35) / 0.4) * Math.PI) : 0;   /* o bounce: passa do ponto e volta */
   const rot = (i + prog + over) * step - Math.PI / 2;
-  const cx = W / 2, cy = H / 2, max = u * (o.size / 100) * 0.085, min = max * 0.36;   /* como na referência: a maior com uns 17% do quadro de diâmetro */
-  for (let s = 0; s < slots; s++) {
-    const a = rot + (s / slots) * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * (o.oval / 100);
-    if (s % 2) { g.fillStyle = o.ink; g.beginPath(); g.arc(x, y, u * 0.009, 0, Math.PI * 2); g.fill(); continue; }
-    const side = 0.5 + 0.5 * Math.cos(a - (o.side * Math.PI) / 180), r = min + (max - min) * Math.pow(side, 1.6);   /* maior do lado escolhido */
-    const img = imgs[(s / 2) % Math.max(1, imgs.length)];
-    g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
-    if (img) cover(g, img, x - r, y - r, r * 2, r * 2); else { g.fillStyle = '#2a2a2a'; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const cx = W / 2, cy = H / 2, max = u * (o.size / 100) * 0.085, min = max * 0.36;
+  const items = [];
+  for (let s = 0; s < n; s++) {
+    const a = rot + (s / n) * Math.PI * 2, side = 0.5 + 0.5 * Math.cos(a - (o.side * Math.PI) / 180);
+    items.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R * (o.oval / 100), r: min + (max - min) * Math.pow(side, 1.6), img: imgs[s % Math.max(1, imgs.length)] });
+  }
+  items.sort((a, b) => a.r - b.r);   /* as maiores por cima */
+  for (const it of items) {
+    const sz = it.r * 2;
+    g.save(); rr(g, it.x - it.r, it.y - it.r, sz, sz, sz * (o.radius / 100) * 0.25); g.clip();
+    if (it.img) cover(g, it.img, it.x - it.r, it.y - it.r, sz, sz); else { g.fillStyle = '#2a2a2a'; g.fillRect(it.x - it.r, it.y - it.r, sz, sz); }
     g.restore();
   }
   if (o.title) { g.fillStyle = o.ink; font(g, 700, u * 0.06); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.title, cx, cy, R * 1.3); }
@@ -315,10 +318,10 @@ export const PECAS = {
     duration: (o, n) => Math.max(2, Math.min(8, n)) * o.per,
     defaults: { per: 1.4, focus: 40, radius: 20, bg: '#e4e4e4', accent: '#1d3b8a' },
     items: [range('per', 'Tempo de cada cartão', 0.6, 3, ' s', 0.1), range('focus', 'Largura do aberto', 25, 70), range('radius', 'Cantos', 0, 100), ACC, BG] },
-  orbita: { name: 'Órbita de fotos', desc: 'Um anel de fotos e bolinhas girando com bounce; resolução fixa 1:1', icon: '<circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="4.5" r="1.4"/>', photos: true, render: orbita, fixed: '1:1',
-    duration: (o, n) => Math.max(4, Math.min(14, n * 2 > 8 ? n : 8)) * o.per,
-    defaults: { per: 1.1, bounce: 60, size: 100, oval: 100, side: 0, title: '', bg: '#0b0b0c', ink: '#f2f2f2' },
-    items: [range('per', 'Tempo de cada passo', 0.4, 3, ' s', 0.1), range('bounce', 'Bounce', 0, 100), range('size', 'Tamanho das fotos', 50, 160), range('side', 'Lado das fotos maiores', 0, 359, '°'), range('oval', 'Achatar o anel', 50, 100), text('title', 'Texto no meio', 'Ex.: nome da marca'), INK, BG] },
+  orbita: { name: 'Órbita de fotos', desc: 'Um anel de fotos quadradas girando com bounce; resolução fixa 1:1', icon: '<circle cx="12" cy="12" r="8" stroke-dasharray="2 4"/><rect x="16.5" y="9.5" width="5" height="5" rx=".8"/><rect x="10.8" y="3" width="2.6" height="2.6" rx=".5"/>', photos: true, render: orbita, fixed: '1:1',
+    duration: (o, n) => Math.max(6, Math.min(16, n < 6 ? n * 2 : n)) * o.per,
+    defaults: { per: 1.1, bounce: 60, size: 100, radius: 12, oval: 100, side: 0, title: '', bg: '#0b0b0c', ink: '#f2f2f2' },
+    items: [range('per', 'Tempo de cada passo', 0.4, 3, ' s', 0.1), range('bounce', 'Bounce', 0, 100), range('size', 'Tamanho das fotos', 50, 160), range('radius', 'Cantos', 0, 100), range('side', 'Lado das fotos maiores', 0, 359, '°'), range('oval', 'Achatar o anel', 50, 100), text('title', 'Texto no meio', 'Ex.: nome da marca'), INK, BG] },
   palavras: { name: 'Lista de palavras', desc: 'Palavras rolando com a do meio acesa: funções do app ou a cara da marca', icon: '<rect x="3" y="10" width="4" height="4"/><path d="M10 5h11M10 12h11M10 19h11"/>', photos: 'opcional', render: palavras,
     duration: (o) => Math.max(1, String(o.words).split(/\n|,/).filter((w) => w.trim()).length) * o.per,
     defaults: { words: 'Pesquisa\nTranscrições\nLegendas\nTradução\nEfeitos\nMotion\nLogo 3D\nMockups', per: 0.9, useLogo: false, bg: '#000000', ink: '#ffffff', dim: '#4a4a4a' },
