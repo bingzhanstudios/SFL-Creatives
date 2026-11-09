@@ -555,6 +555,23 @@ const D = [
   ['centralizar a câmera do 3D', 'center the 3D camera', 'centrar la cámara 3D'],
   ['solte fotos em qualquer lugar para pôr no carrossel', 'Drop photos anywhere to add them to the carousel', 'Suelta fotos en cualquier lugar para ponerlas en el carrusel'],
   ['escolha as fotos no painel', 'Choose the photos in the panel', 'Elige las fotos en el panel'],
+  /* safelayer marca: cenas (1.0.28) */
+  ['reel de criativos', 'creatives reel', 'reel de creatividades'],
+  ['pilha rápida, clique que transforma e explosão em colagem, em sequência', 'Fast stack, click to transform and collage burst, in sequence', 'Pila rápida, clic que transforma y explosión en collage, en secuencia'],
+  ['pilha rápida', 'fast stack', 'pila rápida'],
+  ['as fotos trocando rápido no centro, empilhadas', 'Photos swapping fast in the center, stacked', 'Las fotos cambiando rápido en el centro, apiladas'],
+  ['clique que transforma', 'click to transform', 'clic que transforma'],
+  ['um cursor seleciona a foto, clica no botão da marca e ela se transforma', 'A cursor selects the photo, clicks the brand button and it transforms', 'Un cursor selecciona la foto, hace clic en el botón de la marca y se transforma'],
+  ['explosão em colagem', 'collage burst', 'explosión en collage'],
+  ['a foto principal encolhe e as outras voam para formar uma colagem', 'The main photo shrinks and the others fly in to form a collage', 'La foto principal se encoge y las otras vuelan para formar un collage'],
+  ['cena', 'scene', 'escena'],
+  ['tempo de cada foto na pilha', 'time of each photo in the stack', 'tiempo de cada foto en la pila'],
+  ['tamanho da foto principal', 'main photo size', 'tamaño de la foto principal'],
+  ['texto do botão', 'button text', 'texto del botón'],
+  ['cor do botão e da seleção', 'button and selection color', 'color del botón y de la selección'],
+  ['mostrar o cursor', 'show the cursor', 'mostrar el cursor'],
+  ['solte fotos em qualquer lugar · a primeira foto é a principal', 'Drop photos anywhere · the first photo is the main one', 'Suelta fotos en cualquier lugar · la primera foto es la principal'],
+  ['gerar vídeo', 'generate video', 'generar video'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */
