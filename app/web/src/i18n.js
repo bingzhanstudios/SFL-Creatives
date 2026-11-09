@@ -654,6 +654,22 @@ const D = [
   ['cor da capa sem imagem', 'cover color without image', 'color de la portada sin imagen'],
   ['cursor clicando em Seguir', 'cursor clicking Follow', 'cursor haciendo clic en Seguir'],
   ['em breve: mais mockups (post, story, site, celular)', 'Coming soon: more mockups (post, story, website, phone)', 'Próximamente: más mockups (post, story, sitio, celular)'],
+  /* safelayer marca: órbita e lista de palavras (1.0.30) */
+  ['órbita de fotos', 'photo orbit', 'órbita de fotos'],
+  ['um anel de fotos e bolinhas girando com bounce; resolução fixa 1:1', 'A ring of photos and dots spinning with bounce; fixed 1:1 resolution', 'Un anillo de fotos y puntos girando con rebote; resolución fija 1:1'],
+  ['tempo de cada passo', 'time per step', 'tiempo de cada paso'],
+  ['bounce', 'bounce', 'rebote'],
+  ['tamanho das fotos', 'photo size', 'tamaño de las fotos'],
+  ['lado das fotos maiores', 'side of the bigger photos', 'lado de las fotos más grandes'],
+  ['achatar o anel', 'flatten the ring', 'achatar el anillo'],
+  ['texto no meio', 'text in the middle', 'texto en el centro'],
+  ['lista de palavras', 'word list', 'lista de palabras'],
+  ['palavras rolando com a do meio acesa: funções do app ou a cara da marca', 'Words scrolling with the middle one lit: app features or the brand’s personality', 'Palabras desplazándose con la del medio encendida: funciones de la app o la cara de la marca'],
+  ['palavras (uma por linha)', 'words (one per line)', 'palabras (una por línea)'],
+  ['tempo de cada palavra', 'time per word', 'tiempo de cada palabra'],
+  ['logo à esquerda: a primeira foto (sem ela, a marca de pixels)', 'Logo on the left: the first photo (without it, the pixel mark)', 'Logo a la izquierda: la primera foto (sin ella, la marca de píxeles)'],
+  ['cor das apagadas', 'dimmed color', 'color de las apagadas'],
+  ['este modelo tem resolução fixa', 'This template has a fixed resolution', 'Esta plantilla tiene resolución fija'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

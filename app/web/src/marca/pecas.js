@@ -228,6 +228,61 @@ function sanfona(g, W, H, t, o, imgs) {
   }
 }
 
+/* ---------- 10. órbita de fotos ---------- */
+/* um anel que alterna bolinhas e fotos redondas; a foto cresce quando passa pelo lado direito do anel (o tamanho
+   depende do lugar na tela, não da foto). Gira em passos com bounce: arranca rápido e assenta devagar */
+function orbita(g, W, H, t, o, imgs) {
+  const n = Math.max(4, Math.min(14, imgs.length * 2 > 8 ? imgs.length : 8)), slots = n * 2, u = Math.min(W, H), R = u * 0.38;
+  const step = (Math.PI * 2) / n, k = t / o.per, i = Math.floor(k), f = k - i;
+  const b = o.bounce / 100, prog = f < 0.55 ? 1 - Math.pow(1 - f / 0.55, 4) : 1;   /* arranca rápido e desacelera em 55% do passo */
+  const over = b * 0.12 * Math.sin(clamp((f - 0.35) / 0.4) * Math.PI) * (f > 0.35 && f < 0.75 ? 1 : 0);   /* o bounce: passa do ponto e volta */
+  const rot = (i + prog + over) * step - Math.PI / 2;
+  const cx = W / 2, cy = H / 2, max = u * (o.size / 100) * 0.085, min = max * 0.36;   /* como na referência: a maior com uns 17% do quadro de diâmetro */
+  for (let s = 0; s < slots; s++) {
+    const a = rot + (s / slots) * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * (o.oval / 100);
+    if (s % 2) { g.fillStyle = o.ink; g.beginPath(); g.arc(x, y, u * 0.009, 0, Math.PI * 2); g.fill(); continue; }
+    const side = 0.5 + 0.5 * Math.cos(a - (o.side * Math.PI) / 180), r = min + (max - min) * Math.pow(side, 1.6);   /* maior do lado escolhido */
+    const img = imgs[(s / 2) % Math.max(1, imgs.length)];
+    g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+    if (img) cover(g, img, x - r, y - r, r * 2, r * 2); else { g.fillStyle = '#2a2a2a'; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    g.restore();
+  }
+  if (o.title) { g.fillStyle = o.ink; font(g, 700, u * 0.06); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.title, cx, cy, R * 1.3); }
+}
+
+/* ---------- 11. lista de palavras ---------- */
+/* à direita, uma lista que rola de palavra em palavra (a do meio acesa, as outras apagadas); à esquerda o logo (a
+   1ª foto) ou uma marca de pixels que se rearranja a cada palavra */
+function pixelMark(g, x, y, s, seed, k, color) {   /* 4 blocos: um quadrado cheio e três grupos de pixels que trocam de desenho */
+  g.fillStyle = color; g.fillRect(x, y - s / 2, s, s);
+  const p = s / 3.4, gap = s * 0.35;
+  for (let gI = 0; gI < 3; gI++) {
+    const gx = x + s + gap + gI * (p * 2.6 + gap * 0.6);
+    for (let c = 0; c < 2; c++) for (let r = 0; r < 3; r++) {
+      const on = hash(seed * 13 + gI * 7 + c * 3 + r) > 0.42, was = hash((seed - 1) * 13 + gI * 7 + c * 3 + r) > 0.42;
+      const a = on && was ? 1 : on ? k : was ? 1 - k : 0;
+      if (a > 0.01) { g.globalAlpha = a; g.fillRect(gx + c * p * 1.6, y - s / 2 + r * p * 1.2, p, p); }
+    }
+  }
+  g.globalAlpha = 1;
+}
+function palavras(g, W, H, t, o, imgs) {
+  const words = String(o.words).split(/\n|,/).map((w) => w.trim()).filter(Boolean); if (!words.length) return;
+  const n = words.length, u = Math.min(W, H), lh = u * 0.115, px = u * 0.085, k = t / o.per, i = Math.floor(k), f = k - i;
+  const move = ease(seg(f, 0, 0.35)), pos = i + move, lx = W * 0.46, cy = H / 2;
+  font(g, 500, px, 'Inter, sans-serif'); g.textAlign = 'left'; g.textBaseline = 'middle';
+  for (let d = -6; d <= 6; d++) {
+    const j = Math.floor(pos) + d, y = cy + (j - pos) * lh; if (y < -lh || y > H + lh) continue;
+    const near = clamp(1 - Math.abs(j - pos)), w = words[((j % n) + n) % n];
+    g.fillStyle = near > 0.5 ? o.ink : o.dim; g.globalAlpha = near > 0.5 ? 0.6 + 0.4 * near : 1;
+    g.fillText(w, lx, y, W - lx - u * 0.04);
+  }
+  g.globalAlpha = 1;
+  const ms = u * 0.075;   /* o logo, à esquerda, na linha da palavra acesa */
+  if (o.useLogo && imgs[0]) contain(g, imgs[0], W * 0.2, cy, W * 0.3, u * 0.3);
+  else pixelMark(g, W * 0.05, cy, ms, ((i % n) + n) % n + 1, move, o.ink);
+}
+
 /* ---------- a descrição de cada modelo (o painel e a galeria vêm daqui) ---------- */
 const BG = { k: 'bg', kind: 'swatches', label: 'Fundo', list: 'bg' }, ACC = { k: 'accent', kind: 'swatches', label: 'Cor da marca', list: 'accent' }, INK = { k: 'ink', kind: 'swatches', label: 'Cor do texto', list: 'ink' };
 const range = (k, label, min, max, unit = '%', step = 1) => ({ k, kind: 'range', label, min, max, unit, step });
@@ -260,6 +315,14 @@ export const PECAS = {
     duration: (o, n) => Math.max(2, Math.min(8, n)) * o.per,
     defaults: { per: 1.4, focus: 40, radius: 20, bg: '#e4e4e4', accent: '#1d3b8a' },
     items: [range('per', 'Tempo de cada cartão', 0.6, 3, ' s', 0.1), range('focus', 'Largura do aberto', 25, 70), range('radius', 'Cantos', 0, 100), ACC, BG] },
+  orbita: { name: 'Órbita de fotos', desc: 'Um anel de fotos e bolinhas girando com bounce; resolução fixa 1:1', icon: '<circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/><circle cx="19" cy="12" r="2.5"/><circle cx="12" cy="4.5" r="1.4"/>', photos: true, render: orbita, fixed: '1:1',
+    duration: (o, n) => Math.max(4, Math.min(14, n * 2 > 8 ? n : 8)) * o.per,
+    defaults: { per: 1.1, bounce: 60, size: 100, oval: 100, side: 0, title: '', bg: '#0b0b0c', ink: '#f2f2f2' },
+    items: [range('per', 'Tempo de cada passo', 0.4, 3, ' s', 0.1), range('bounce', 'Bounce', 0, 100), range('size', 'Tamanho das fotos', 50, 160), range('side', 'Lado das fotos maiores', 0, 359, '°'), range('oval', 'Achatar o anel', 50, 100), text('title', 'Texto no meio', 'Ex.: nome da marca'), INK, BG] },
+  palavras: { name: 'Lista de palavras', desc: 'Palavras rolando com a do meio acesa: funções do app ou a cara da marca', icon: '<rect x="3" y="10" width="4" height="4"/><path d="M10 5h11M10 12h11M10 19h11"/>', photos: 'opcional', render: palavras,
+    duration: (o) => Math.max(1, String(o.words).split(/\n|,/).filter((w) => w.trim()).length) * o.per,
+    defaults: { words: 'Pesquisa\nTranscrições\nLegendas\nTradução\nEfeitos\nMotion\nLogo 3D\nMockups', per: 0.9, useLogo: false, bg: '#000000', ink: '#ffffff', dim: '#4a4a4a' },
+    items: [{ ...text('words', 'Palavras (uma por linha)', 'Ex.: Pesquisa'), long: true }, range('per', 'Tempo de cada palavra', 0.4, 3, ' s', 0.1), { k: 'useLogo', kind: 'toggle', label: 'Logo à esquerda: a primeira foto (sem ela, a marca de pixels)' }, INK, { k: 'dim', kind: 'swatches', label: 'Cor das apagadas', list: 'dim' }, BG] },
   polaroides: { name: 'Polaroides', desc: 'As fotos caem como polaroides e formam uma pilha', icon: '<rect x="5" y="4" width="12" height="14" rx="1" transform="rotate(-8 11 11)"/><path d="M7 13.5h8"/>', photos: true, render: polaroides,
     duration: (o, n) => Math.min(12, Math.max(1, n)) * o.per + 1.4,
     defaults: { per: 0.45, caption: '', grain: true, bg: '#e9e4da' },

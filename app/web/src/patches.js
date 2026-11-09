@@ -9,6 +9,7 @@ export const PATCHES = [
     notes: [
       'Criamos a aba Mockups no safelayer marca, para mostrar a marca do cliente em telas conhecidas. O primeiro é o Perfil de rede social: capa, logo, nome, selo de verificado, usuário, bio, local, link, números, botão e abas, tudo editável, em tema claro ou escuro. A estrutura fica travada, para o mockup nunca quebrar. Ele entra animado: o cartão sobe, o logo salta, os textos aparecem em cascata, os números contam e um cursor clica em Seguir',
       'Novo modelo, a Sanfona: uma fila de cartões em que um de cada vez se abre e os outros viram fatias, com a paginação embaixo, em laço',
+      'Dois modelos novos: Órbita de fotos (um anel de fotos redondas e bolinhas girando com bounce, rápido e depois devagar, com as fotos crescendo de um lado; resolução fixa 1:1 para a animação não quebrar) e Lista de palavras (palavras rolando com a do meio acesa, para mostrar funções de um app ou a cara da marca, com o logo ou uma marca de pixels à esquerda)',
       'Já estamos trabalhando nos próximos mockups: post, story, site e celular',
     ],
   },

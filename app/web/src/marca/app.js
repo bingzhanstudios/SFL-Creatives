@@ -83,11 +83,11 @@ function cena(kind, name, desc, icon) {
   };
 }
 /* os oito modelos de pecas.js: o painel vem da descrição de cada um; as fotos (quando usa) são as mesmas de todos */
-const LISTS = { badge: ['#1d9bf0', '#c6ff00', '#8b5cf6', '#e8c547', '#3fd17a', '#ff3d9a', '#71767b', '#0f1419'], ink2: ['#0f1419', '#1d9bf0', '#c6ff00', '#8b5cf6', '#ff3d9a', '#3fd17a'], avatar: ['#f5f5f5', '#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a', '#e9e4da'], bg: ['#0b0b0c', '#000000', '#16161a', '#ffffff', '#f2f2f2', '#e9e4da', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a'], accent: ['#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#ffffff', '#0b0b0c'], ink: INKS };
+const LISTS = { dim: ['#4a4a4a', '#333338', '#6b6b70', '#8b5cf6', '#1d3b8a', '#c8c8c8'], badge: ['#1d9bf0', '#c6ff00', '#8b5cf6', '#e8c547', '#3fd17a', '#ff3d9a', '#71767b', '#0f1419'], ink2: ['#0f1419', '#1d9bf0', '#c6ff00', '#8b5cf6', '#ff3d9a', '#3fd17a'], avatar: ['#f5f5f5', '#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a', '#e9e4da'], bg: ['#0b0b0c', '#000000', '#16161a', '#ffffff', '#f2f2f2', '#e9e4da', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a'], accent: ['#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#ffffff', '#0b0b0c'], ink: INKS };
 function peca(kind) {
   const P = PECAS[kind];
   return {
-    name: P.name, desc: P.desc, icon: P.icon,
+    name: P.name, desc: P.desc, icon: P.icon, fixed: P.fixed,
     hint: P.photos ? 'Solte fotos em qualquer lugar · a primeira foto é a principal' : 'Escreva no painel à direita', drop: 'Solte as fotos',
     get: (k) => st.pc[kind][k], set: (o) => { Object.assign(st.pc[kind], o); },
     duration: () => P.duration(st.pc[kind], photos.length),
@@ -150,6 +150,7 @@ const MODELS = {
   },
 };
 const cur = () => MODELS[st.model];
+const ratio = () => cur().fixed || st.ratio;   /* alguns modelos têm resolução fixa: a animação foi feita para ela */
 const DEF = (k) => (st.model === 'carrossel' ? CARROSSEL.defaults[k] : st.model === 'logo3d' ? LOGO_DEFAULTS[k] : PECAS[st.model] ? PECAS[st.model].defaults[k] : MOCKUPS[st.model] ? MOCKUPS[st.model].defaults[k] : CENAS_DEFAULTS[k]);
 
 /* ---------- galeria de modelos ---------- */
@@ -230,7 +231,7 @@ function renderPanel() {
   const m = cur(), g = m.get;
   $('panel').innerHTML = m.groups.map((gr, gi) => `<section class="mk__group"><div class="mk__ghead"><h3>${gr.title}</h3>${gr.reset ? `<button class="link" type="button" data-reset="${gi}">Zerar</button>` : ''}</div>${gr.items.map((it) => item(it, g)).join('')}</section>`).join('');
   $('panel').querySelectorAll('.range').forEach(fill);
-  $('ratio').innerHTML = Object.keys(RATIOS).map((r) => `<button class="chip" type="button" data-r="${r}" aria-pressed="${st.ratio === r}">${r}</button>`).join('');
+  $('ratio').innerHTML = Object.keys(RATIOS).map((r) => `<button class="chip" type="button" data-r="${r}" aria-pressed="${ratio() === r}"${cur().fixed && cur().fixed !== r ? ' disabled data-title="Este modelo tem resolução fixa"' : ''}>${r}</button>`).join('');
 }
 const unitOf = (k) => cur().groups.flatMap((g) => g.items).find((it) => it.k === k)?.unit ?? '';
 $('panel').addEventListener('input', (e) => {
@@ -269,7 +270,7 @@ $('panel').addEventListener('dragend', () => { dragFrom = -1; });
 /* ---------- palco: a moldura no formato escolhido, cabendo no espaço ---------- */
 $('ratio').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) { st.ratio = b.dataset.r; store(); renderPanel(); fit(); } });
 function fit() {
-  const [w, h] = RATIOS[st.ratio], box = $('stage').getBoundingClientRect(), k = Math.min((box.width - 48) / w, (box.height - 48) / h);
+  const [w, h] = RATIOS[ratio()], box = $('stage').getBoundingClientRect(), k = Math.min((box.width - 48) / w, (box.height - 48) / h);
   const fw = Math.max(80, Math.floor(w * k)), fh = Math.max(80, Math.floor(h * k));
   Object.assign($('frame').style, { width: `${fw}px`, height: `${fh}px` });
   const c = $('c2d'), dpr = Math.min(2, devicePixelRatio); c.width = Math.round(fw * dpr); c.height = Math.round(fh * dpr);
@@ -302,7 +303,7 @@ function frame(now) {
 let exporting = false;
 const fileName = () => cur().name.replace(/[\\/:*?"<>|]+/g, '').trim();
 async function exportPNG() {
-  const [w, h] = RATIOS[st.ratio]; let blob;
+  const [w, h] = RATIOS[ratio()]; let blob;
   if (st.model === 'logo3d') blob = await logo.png(w, h);
   else { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); cur().draw(c.getContext('2d'), w, h, st.t); blob = await new Promise((ok) => c.toBlob(ok, 'image/png')); }
   const name = `${fileName()}.png`;
@@ -330,7 +331,7 @@ async function exportVideo() {
   if (exporting) return;
   const needsPhotos = st.model !== 'logo3d' && !MOCKUPS[st.model] && (PECAS[st.model] ? PECAS[st.model].photos === true : true);
   if (needsPhotos && !photos.length) { notice('Escolha as fotos antes de exportar'); return; }
-  const [w, h] = RATIOS[st.ratio], secs = cur().duration(), bar = (k) => $('busyBar').style.setProperty('--k', `${Math.round(k * 100)}%`);
+  const [w, h] = RATIOS[ratio()], secs = cur().duration(), bar = (k) => $('busyBar').style.setProperty('--k', `${Math.round(k * 100)}%`);
   exporting = true; cancel = false; $('busy').hidden = false; $('busyTitle').textContent = 'Gravando o vídeo…'; bar(0);
   const out = st.model === 'logo3d' ? await logo.video({ secs, w, h, onProgress: bar }) : await record2d(w, h, secs, 30, bar);
   exporting = false; $('busy').hidden = true;
