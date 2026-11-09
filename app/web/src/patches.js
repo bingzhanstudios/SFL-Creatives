@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.32', date: '2026-11-09',
+    notes: [
+      "Comparamos o mockup de perfil com um perfil de verdade e corrigimos o que estava diferente: a descrição longa agora quebra em linhas (antes ficava espremida numa só) e o cartão cresce junto",
+      "Corrigimos o botão Seguir, que estava invertido: agora ele é o botão cheio e, depois do clique, vira Seguindo, só com a borda. No tema escuro, o botão e o traço da aba não somem mais",
+      "Menções, #tags e o site aparecem em azul, e entrou a linha Ingressou em, com o calendário. Também dá para editar local, site, data de entrada e o número de Seguindo no painel",
+    ],
+  },
+  {
     version: '1.0.31', date: '2026-11-09',
     notes: [
       'Todo modelo do safelayer marca agora abre com a nossa marca: o logo, o banner e as artes da safelayer aparecem até você trocar pelo conteúdo do cliente',

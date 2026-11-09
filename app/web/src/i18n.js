@@ -681,6 +681,14 @@ const D = [
   ['este mockup é só imagem: use Exportar PNG', 'This mockup is image only: use Export PNG', 'Este mockup es solo imagen: usa Exportar PNG'],
   ['logo da marca', 'brand logo', 'logo de la marca'],
   ['1ª foto', '1st photo', '1.ª foto'],
+  ['site', 'website', 'sitio'],
+  ['data de entrada', 'join date', 'fecha de ingreso'],
+  ['cor dos links e da aba', 'link and tab color', 'color de los enlaces y la pestaña'],
+  ['ex.: São Paulo', 'e.g.: São Paulo', 'ej.: São Paulo'],
+  ['ex.: marca.com', 'e.g.: brand.com', 'ej.: marca.com'],
+  ['ex.: Ingressou em março de 2026', 'e.g.: Joined March 2026', 'ej.: Se unió en marzo de 2026'],
+  ['ex.: 97', 'e.g.: 97', 'ej.: 97'],
+  ['ex.: o que a marca faz · @menções e #tags ficam azuis', 'e.g.: what the brand does · @mentions and #tags turn blue', 'ej.: qué hace la marca · las @menciones y #etiquetas quedan azules'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

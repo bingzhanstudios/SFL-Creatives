@@ -30,13 +30,37 @@ function badge(g, cx, cy, r, color, outline) {
 function pin(g, x, y, s, c) { g.strokeStyle = c; g.lineWidth = s * 0.12; g.beginPath(); g.arc(x, y - s * 0.12, s * 0.32, Math.PI * 0.82, Math.PI * 2.18); g.lineTo(x, y + s * 0.45); g.closePath(); g.stroke(); g.beginPath(); g.arc(x, y - s * 0.12, s * 0.11, 0, Math.PI * 2); g.stroke(); }
 function chain(g, x, y, s, c) { g.strokeStyle = c; g.lineWidth = s * 0.12; g.lineCap = 'round'; for (const d of [-1, 1]) { g.save(); g.translate(x + d * s * 0.16, y - d * s * 0.16); g.rotate(-Math.PI / 4); rr(g, -s * 0.28, -s * 0.15, s * 0.56, s * 0.3, s * 0.15); g.stroke(); g.restore(); } }
 
+function calendar(g, x, y, s, c) { g.strokeStyle = c; g.lineWidth = s * 0.11; g.lineJoin = 'round'; rr(g, x - s * 0.36, y - s * 0.3, s * 0.72, s * 0.66, s * 0.1); g.stroke(); g.beginPath(); g.moveTo(x - s * 0.36, y - s * 0.08); g.lineTo(x + s * 0.36, y - s * 0.08); g.moveTo(x - s * 0.17, y - s * 0.42); g.lineTo(x - s * 0.17, y - s * 0.24); g.moveTo(x + s * 0.17, y - s * 0.42); g.lineTo(x + s * 0.17, y - s * 0.24); g.stroke(); }
+
 /* ---------- perfil de rede social ---------- */
-/* medidas da referência, em fração da largura do cartão (fixas: é a estrutura) */
-const PF = { aspect: 0.841, banner: 0.334, av: { x: 0.028, y: 0.195, s: 0.227, r: 0.026, border: 0.007 }, pad: 0.029, name: 0.456, handle: 0.5, bio: 0.552, meta: 0.634, counts: 0.69, tabs: 0.79, fs: { name: 0.034, body: 0.025 } };
+/* medidas da referência (perfil do X), em fração da largura do cartão — fixas: é a estrutura. As linhas de baixo
+   (descrição, site e data, números, abas) seguem umas às outras: a descrição quebra em até 4 linhas e o cartão
+   cresce junto, sem nada se sobrepor */
+const PF = { banner: 0.334, av: { x: 0.028, y: 0.195, s: 0.227, r: 0.026, border: 0.007 }, pad: 0.029, name: 0.456, handle: 0.5, bio: 0.552,
+  line: 0.036, gapMeta: 0.072, gapCounts: 0.056, gapTabs: 0.1, foot: 0.051, fs: { name: 0.034, body: 0.025 } };
+/* @menção, #tag e endereços aparecem na cor de link, como na rede de verdade */
+const isLink = (w) => /^[@#]\w/.test(w) || /^(https?:\/\/|www\.)/i.test(w) || /^[\w-]+\.(com|net|org|br|io|app|gg|tv|me)(\/|$|\.)/i.test(w);
+/* quebra a descrição em linhas que cabem em `max` (medida no tamanho de fonte atual); respeita as quebras escritas */
+function wrapLines(g, text, max, limit = 4) {
+  const lines = [];
+  for (const para of String(text || '').split('\n')) {
+    let cur = '';
+    for (const w of para.split(' ')) { const t = cur ? `${cur} ${w}` : w; if (cur && g.measureText(t).width > max) { lines.push(cur); cur = w; } else cur = t; }
+    lines.push(cur);
+  }
+  if (lines.length > limit) { lines.length = limit; lines[limit - 1] = `${lines[limit - 1].replace(/\s*\S*$/, '')}…`; }
+  return lines.filter((l, i) => l || i < lines.length - 1);
+}
 function perfil(g, W, H, t, o, slots) {
   if (o.still) { t = 2.6; o = { ...o, cursor: false }; }   /* só imagem: tudo no lugar, antes do clique */
   const dark = o.theme === 'escuro', bg = dark ? '#000000' : '#ffffff', ink = dark ? '#e7e9ea' : '#0f1419', mute = dark ? '#71767b' : '#536471', line = dark ? '#2f3336' : '#cfd9de';
-  const cw = Math.min(W * 0.8, (H * 0.9) / PF.aspect), chh = cw * PF.aspect, cx = (W - cw) / 2, cy = (H - chh) / 2, F = (v) => v * cw;
+  const link = o.linkColor || '#1d9bf0';
+  /* a descrição define a altura: mede num tamanho de referência e monta as linhas antes de desenhar */
+  g.font = `400 100px ${SANS}`;
+  const bioLines = wrapLines(g, o.bio, (0.94 / PF.fs.body) * 100);
+  const bioEnd = PF.bio + (Math.max(1, bioLines.length) - 1) * PF.line;
+  const metaY = bioEnd + PF.gapMeta, countsY = metaY + PF.gapCounts, tabsY = countsY + PF.gapTabs, aspect = tabsY + PF.foot;
+  const cw = Math.min(W * 0.8, (H * 0.9) / aspect), chh = cw * aspect, cx = (W - cw) / 2, cy = (H - chh) / 2, F = (v) => v * cw;
   const tin = o.still ? 1 : out(seg(t, 0, 0.7)), tout = o.still ? 0 : ease(seg(t, o.secs - 0.5, o.secs));   /* o cartão sobe e entra; no fim sai para o laço */
   g.save(); g.globalAlpha = tin * (1 - tout); g.translate(0, (1 - tin) * F(0.06) - tout * F(0.03));
   rr(g, cx, cy, cw, chh, F(0.02)); g.fillStyle = bg; g.fill(); g.strokeStyle = line; g.lineWidth = Math.max(1, F(0.0015)); g.stroke();
@@ -53,7 +77,7 @@ function perfil(g, W, H, t, o, slots) {
     g.globalAlpha = tin * (1 - tout);
   }
   g.restore();
-  /* logo: caixa com borda, salta com mola */
+  /* logo: caixa com borda na cor do fundo, salta com mola */
   const av = PF.av, as = spring(seg(t, 0.35, 1.0)), ax = cx + F(av.x), ay = cy + F(av.y), s = F(av.s);
   g.save(); g.translate(ax + s / 2, ay + s / 2); g.scale(as, as);
   rr(g, -s / 2, -s / 2, s, s, F(av.r)); g.fillStyle = bg; g.fill();
@@ -61,7 +85,8 @@ function perfil(g, W, H, t, o, slots) {
   if (slots.avatar) contain(g, slots.avatar, 0, 0, (s - b * 2) * 0.72, (s - b * 2) * 0.72);
   else { g.fillStyle = o.accent; g.font = `700 ${Math.round(s * 0.42)}px "Space Grotesk", ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((o.name || '?').trim().charAt(0).toUpperCase(), 0, s * 0.02); }
   g.restore();
-  /* botões: "…" e Seguir; o clique troca para Seguindo */
+  /* botões, como na rede: "Seguir" é o botão cheio (na cor do texto do tema); depois do clique vira "Seguindo",
+     vazado, só com a borda */
   const bh = F(0.062), by = cy + F(0.37), followed = t > 3.1, press = t > 2.95 && t < 3.15, bk = out(seg(t, 0.9, 1.4));
   g.globalAlpha = tin * (1 - tout) * bk;
   g.strokeStyle = line; g.lineWidth = Math.max(1, F(0.002)); g.beginPath(); g.arc(cx + F(0.775), by + bh / 2, bh / 2, 0, Math.PI * 2); g.stroke();
@@ -69,8 +94,8 @@ function perfil(g, W, H, t, o, slots) {
   const label = followed ? o.followingLabel : o.followLabel, fw = F(0.15), fx = cx + F(0.82);
   g.save(); g.translate(fx + fw / 2, by + bh / 2); const ps = press ? 0.94 : 1; g.scale(ps, ps);
   rr(g, -fw / 2, -bh / 2, fw, bh, bh / 2);
-  if (followed) { g.fillStyle = o.buttonColor; g.fill(); } else { g.strokeStyle = line; g.lineWidth = Math.max(1.5, F(0.003)); g.stroke(); }
-  g.fillStyle = followed ? '#ffffff' : ink; g.font = `700 ${Math.round(F(0.024))}px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, F(0.001), fw * 0.86); g.restore();
+  if (followed) { g.strokeStyle = line; g.lineWidth = Math.max(1.5, F(0.003)); g.stroke(); } else { g.fillStyle = dark ? '#eff3f4' : '#0f1419'; g.fill(); }
+  g.fillStyle = followed ? ink : bg; g.font = `700 ${Math.round(F(0.024))}px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, F(0.001), fw * 0.86); g.restore();
   /* textos: entram em cascata */
   const tx = cx + F(PF.pad), line1 = (i) => out(seg(t, 0.8 + i * 0.12, 1.3 + i * 0.12)), at = (y, i) => cy + F(y) + (1 - line1(i)) * F(0.015);
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -79,12 +104,25 @@ function perfil(g, W, H, t, o, slots) {
   if (o.verified) badge(g, tx + nw + F(0.026), at(PF.name, 0) - F(0.012), F(0.015), o.badgeColor, o.badgeStyle === 'contorno');
   g.font = `400 ${Math.round(F(PF.fs.body))}px ${SANS}`;
   g.globalAlpha = tin * (1 - tout) * line1(1); g.fillStyle = mute; g.fillText(o.handle, tx, at(PF.handle, 1), F(0.9));
-  g.globalAlpha = tin * (1 - tout) * line1(2); g.fillStyle = ink; g.fillText(o.bio, tx, at(PF.bio, 2), F(0.94));
-  const hasMeta = !!(o.location || o.link), countsY = hasMeta ? PF.counts : PF.meta;
-  g.globalAlpha = tin * (1 - tout) * line1(3); g.fillStyle = mute;
-  let mx = tx;
-  if (o.location) { pin(g, mx + F(0.012), at(PF.meta, 3) - F(0.009), F(0.03), mute); mx += F(0.04); g.fillText(o.location, mx, at(PF.meta, 3), F(0.4)); mx += Math.min(F(0.4), g.measureText(o.location).width) + F(0.03); }
-  if (o.link) { chain(g, mx + F(0.012), at(PF.meta, 3) - F(0.009), F(0.03), mute); mx += F(0.04); g.fillText(o.link, mx, at(PF.meta, 3), F(0.4)); }
+  /* descrição: palavra por palavra, com menções, tags e endereços na cor de link */
+  g.globalAlpha = tin * (1 - tout) * line1(2);
+  const space = g.measureText(' ').width;
+  bioLines.forEach((l, i) => {
+    let x = tx; const y = at(PF.bio + i * PF.line, 2);
+    for (const w of l.split(' ')) {
+      if (!w) continue;
+      const core = w.replace(/[.,!?;:)…]+$/, ''), tail = w.slice(core.length);   /* a pontuação do fim não é parte do link */
+      g.fillStyle = isLink(core) ? link : ink; g.fillText(core, x, y); x += g.measureText(core).width;
+      if (tail) { g.fillStyle = ink; g.fillText(tail, x, y); x += g.measureText(tail).width; }
+      x += space;
+    }
+  });
+  /* local, site (na cor de link) e data de entrada, com os ícones */
+  g.globalAlpha = tin * (1 - tout) * line1(3);
+  let mx = tx; const my = at(metaY, 3), item = (draw, text, color) => { draw(mx + F(0.012), my - F(0.009)); mx += F(0.034); g.fillStyle = color; g.fillText(text, mx, my, F(0.4)); mx += Math.min(F(0.4), g.measureText(text).width) + F(0.03); };
+  if (o.location) item((x, y) => pin(g, x, y, F(0.03), mute), o.location, mute);
+  if (o.link) item((x, y) => chain(g, x, y, F(0.03), mute), o.link, link);
+  if (o.joined) item((x, y) => calendar(g, x, y, F(0.03), mute), o.joined, mute);
   g.globalAlpha = tin * (1 - tout) * line1(4);
   const ck = ease(seg(t, 1.3, 2.5));   /* os números contam */
   let nx = tx;
@@ -92,13 +130,13 @@ function perfil(g, W, H, t, o, slots) {
     g.fillStyle = ink; g.font = `700 ${Math.round(F(PF.fs.body))}px ${SANS}`; const nt = counting(num, o.still ? 1 : ck); g.fillText(nt, nx, at(countsY, 4)); nx += g.measureText(nt).width + F(0.008);
     g.fillStyle = mute; g.font = `400 ${Math.round(F(PF.fs.body))}px ${SANS}`; g.fillText(lab, nx, at(countsY, 4)); nx += g.measureText(lab).width + F(0.035);
   }
-  /* abas: quatro, a primeira escolhida, com o traço */
+  /* abas: quatro, a primeira escolhida, com o traço na cor de link (como na rede) */
   g.globalAlpha = tin * (1 - tout) * line1(5);
   const tabs = [o.tab1, o.tab2, o.tab3, o.tab4], tw = cw / 4;
   tabs.forEach((label, i) => {
     g.fillStyle = i === 0 ? ink : mute; g.font = `${i === 0 ? 700 : 500} ${Math.round(F(PF.fs.body))}px ${SANS}`; g.textAlign = 'center';
-    g.fillText(label, cx + tw * (i + 0.5), cy + F(PF.tabs), tw * 0.9);
-    if (i === 0) { const lw = Math.min(tw * 0.9, g.measureText(label).width) * 1.1 * ease(seg(t, 1.6, 2.1)); g.fillStyle = o.buttonColor; rr(g, cx + tw * 0.5 - lw / 2, cy + chh - F(0.005), lw, F(0.005), F(0.003)); g.fill(); }
+    g.fillText(label, cx + tw * (i + 0.5), cy + F(tabsY), tw * 0.9);
+    if (i === 0) { const lw = Math.min(tw * 0.9, g.measureText(label).width) * 1.1 * ease(seg(t, 1.6, 2.1)); g.fillStyle = link; rr(g, cx + tw * 0.5 - lw / 2, cy + chh - F(0.006), lw, F(0.006), F(0.003)); g.fill(); }
   });
   g.restore();
   /* o cursor que clica em Seguir */
@@ -116,16 +154,18 @@ const text = (k, label, ph) => ({ k, kind: 'text', label, ph });
    identidade da marca: logo, capa, cores, selo, nome, @, descrição e seguidores */
 const PERFIL_DEFAULTS = {
   theme: 'claro', name: 'safelayer', verified: true, badgeColor: '#1d9bf0', badgeStyle: 'cheio', handle: '@safelayer', bio: 'Ferramentas criativas para marcas que se movem',
-  location: '', link: '', following: '97', followingText: 'Seguindo', followers: '3,2 mil', followersText: 'Seguidores',
-  followLabel: 'Seguir', followingLabel: 'Seguindo', buttonColor: '#0f1419', tab1: 'Posts', tab2: 'Respostas', tab3: 'Destaques', tab4: 'Mídia',
+  location: '', link: 'safelayer.com', joined: 'Ingressou em março de 2026', following: '97', followingText: 'Seguindo', followers: '3,2 mil', followersText: 'Seguidores',
+  followLabel: 'Seguir', followingLabel: 'Seguindo', linkColor: '#1d9bf0', tab1: 'Posts', tab2: 'Respostas', tab3: 'Destaques', tab4: 'Mídia',
   bannerTitle: '', bannerText: '', bannerInk: '#ffffff', avatarBg: '#0b0b0c', accent: '#c6ff00', cursor: true, secs: 6, bg: '#ebeae6',
 };
 const PERFIL_ITEMS = [
   { k: 'theme', kind: 'seg', opts: { claro: 'Claro', escuro: 'Escuro' } },
   { kind: 'slots' },
-  text('name', 'Nome', 'Ex.: safelayer'), text('handle', 'Usuário', 'Ex.: @marca'), text('bio', 'Descrição', 'Ex.: o que a marca faz'), text('followers', 'Seguidores', 'Ex.: 3,2 mil'),
+  text('name', 'Nome', 'Ex.: safelayer'), text('handle', 'Usuário', 'Ex.: @marca'), text('bio', 'Descrição', 'Ex.: o que a marca faz · @menções e #tags ficam azuis'),
+  text('location', 'Local', 'Ex.: São Paulo'), text('link', 'Site', 'Ex.: marca.com'), text('joined', 'Data de entrada', 'Ex.: Ingressou em março de 2026'),
+  text('following', 'Seguindo', 'Ex.: 97'), text('followers', 'Seguidores', 'Ex.: 3,2 mil'),
   { k: 'verified', kind: 'toggle', label: 'Selo de verificado' }, { k: 'badgeStyle', kind: 'seg', opts: { cheio: 'Selo cheio', contorno: 'Selo em contorno' } }, { k: 'badgeColor', kind: 'swatches', label: 'Cor do selo', list: 'badge' },
-  { k: 'buttonColor', kind: 'swatches', label: 'Cor do botão e da aba', list: 'ink2' }, { k: 'avatarBg', kind: 'swatches', label: 'Fundo do logo', list: 'avatar' },
+  { k: 'linkColor', kind: 'swatches', label: 'Cor dos links e da aba', list: 'badge' }, { k: 'avatarBg', kind: 'swatches', label: 'Fundo do logo', list: 'avatar' },
   { k: 'accent', kind: 'swatches', label: 'Cor da capa sem imagem', list: 'accent' }, { k: 'bg', kind: 'swatches', label: 'Fundo', list: 'bg' },
 ];
 const PERFIL_SLOTS = [{ key: 'banner', label: 'Banner (capa)' }, { key: 'avatar', label: 'Logo' }];
