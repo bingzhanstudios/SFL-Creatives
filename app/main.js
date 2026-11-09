@@ -113,7 +113,8 @@ function createSplash() {
 /* ---------- launcher: escolher o software ---------- */
 let launcher = null;
 function createLauncher() {
-  launcher = frameless({ width: 1080, height: 700, minWidth: 900, minHeight: 600, title: 'safelayer editor' });
+  /* o início tem tamanho fixo: tudo cabe numa tela, sem sobrar espaço vazio nem rolar */
+  launcher = frameless({ width: 1120, height: 700, resizable: false, maximizable: false, fullscreenable: false, title: 'safelayer editor' });
   launcher.loadURL('app://effects/launcher.html');
   const shown = Date.now();
   launcher.once('ready-to-show', () => {

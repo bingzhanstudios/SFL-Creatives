@@ -453,6 +453,7 @@ const D = [
   ['não deu para salvar. Tente de novo, ou saia sem salvar.', "Couldn't save. Try again, or exit without saving.", 'No se pudo guardar. Inténtalo de nuevo o sal sin guardar.'],
   /* início redesenhado (1.0.17) */
   ['projetos recentes', 'recent projects', 'proyectos recientes'],
+  ["três softwares, o mesmo motor de efeitos · gratuito, sem assinatura e sem marca d'água", 'Three apps, one effects engine · free, no subscription and no watermark', 'Tres programas, el mismo motor de efectos · gratis, sin suscripción y sin marca de agua'],
   ['ver todos', 'see all', 'ver todos'],
   ['39 idiomas', '39 languages', '39 idiomas'],
   ["três softwares, o mesmo motor de efeitos e packs de presets prontos · gratuito, sem assinatura e sem marca d'água", 'Three apps, one effects engine and ready-made preset packs · free, no subscription and no watermark', 'Tres programas, el mismo motor de efectos y packs de presets listos · gratis, sin suscripción y sin marca de agua'],

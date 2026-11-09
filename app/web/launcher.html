@@ -11,41 +11,23 @@
 <link rel="stylesheet" href="src/menu.css">
 </head>
 <body class="hub">
-<header class="hub__top" aria-label="Barra da janela"></header>
+<!-- barra de cima: marca, versão e configurações; os botões da janela entram no fim (controles.js) -->
+<header class="hub__top">
+  <div class="brand hub__brand">
+    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+    <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
+  </div>
+  <span class="hub__ver">editor <span id="ver"></span></span>
+  <button class="iconbtn hub__cfg" type="button" id="navConfig" aria-label="Configurações" data-title="Configurações · Esc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5 6.8 16M17.2 8l2.6-1.5"/></svg></button>
+</header>
 
-<div class="hub__shell">
-  <!-- barra lateral: marca, navegação e a atualização -->
-  <nav class="hubnav" aria-label="Início">
-    <div class="brand hubnav__brand">
-      <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
-      <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
-    </div>
-    <div class="hubnav__list">
-      <a class="hubnav__item" href="#criar" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>Início</a>
-      <a class="hubnav__item" href="#recentes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>Projetos recentes</a>
-      <a class="hubnav__item" href="#novidades"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.5l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></svg>Novidades</a>
-      <button class="hubnav__item" type="button" id="navConfig"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5 6.8 16M17.2 8l2.6-1.5"/></svg>Configurações<kbd>Esc</kbd></button>
-    </div>
+<main class="hub__main">
+  <header class="hub__head">
+    <h1 class="hub__title">O que vamos criar hoje?</h1>
+    <p class="hub__sub">Três softwares, o mesmo motor de efeitos · gratuito, sem assinatura e sem marca d'água</p>
+  </header>
 
-    <!-- atualização: estado, porcentagem e o botão -->
-    <section class="hubupd" id="upd" aria-live="polite">
-      <p class="hubupd__kicker">Atualização</p>
-      <b class="hubupd__title" id="updTitle">safelayer editor</b>
-      <span class="hubupd__sub" id="updSub">Procurando atualização…</span>
-      <div class="pbar hubupd__bar" id="updBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
-      <button class="btn hubupd__btn" type="button" id="updMain">Procurar atualização</button>
-    </section>
-    <p class="hubnav__foot">safelayer editor <span id="ver"></span><br><b>Safelayer Inc.</b> · Bingzhan Studios</p>
-  </nav>
-
-  <main class="hub__main">
-    <div class="hub__wrap">
-      <header class="hub__head" id="criar">
-        <h1 class="hub__title">O que vamos criar hoje?</h1>
-        <p class="hub__sub">Três softwares, o mesmo motor de efeitos e packs de presets prontos · gratuito, sem assinatura e sem marca d'água</p>
-      </header>
-
-      <div class="apps" role="list">
+  <div class="apps" role="list">
         <article class="appcard" role="listitem">
           <div class="appcard__art" style="--art:url(/assets/launcher/imagem.webp)"><span class="appcard__kind">Foto e texto</span></div>
           <div class="appcard__body">
@@ -75,18 +57,29 @@
         </article>
       </div>
 
-      <section class="hubsec" id="recentes" aria-labelledby="recTitle">
-        <div class="hubsec__head"><h2 id="recTitle">Projetos recentes</h2><span class="hubsec__hint">safelayer vídeo</span><button class="link hubsec__more" type="button" data-app="video">Ver todos</button></div>
-        <div class="recents" id="recents"></div>
-      </section>
+  <div class="hub__row">
+    <section class="hubsec hubsec--rec" aria-labelledby="recTitle">
+      <div class="hubsec__head"><h2 id="recTitle">Projetos recentes</h2><span class="hubsec__hint">safelayer vídeo</span><button class="link hubsec__more" type="button" data-app="video">Ver todos</button></div>
+      <div class="recents" id="recents"></div>
+    </section>
 
-      <section class="hubsec" id="novidades" aria-labelledby="notesTitle">
+    <aside class="hubside">
+      <!-- atualização: estado, porcentagem e o botão -->
+      <section class="hubupd" id="upd" aria-live="polite">
+        <div class="hubupd__txt">
+          <b class="hubupd__title" id="updTitle">safelayer editor</b>
+          <span class="hubupd__sub" id="updSub">Procurando atualização…</span>
+        </div>
+        <button class="btn hubupd__btn" type="button" id="updMain">Procurar atualização</button>
+        <div class="pbar hubupd__bar" id="updBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+      </section>
+      <section class="hubsec hubsec--news" aria-labelledby="notesTitle">
         <div class="hubsec__head"><h2 id="notesTitle">O que mudou</h2></div>
         <ul class="news" id="newsList"></ul>
       </section>
-    </div>
-  </main>
-</div>
+    </aside>
+  </div>
+</main>
 <script type="module" src="src/launcher.js"></script>
 </body>
 </html>

@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.25', date: '2026-11-09',
+    notes: [
+      'Enxugamos o início: agora ele tem tamanho fixo e tudo cabe numa tela, sem rolar e sem espaços vazios. Tiramos a barra lateral e a navegação, que não levavam a lugar nenhum novo; as configurações ficaram no botão de engrenagem, em cima. Os projetos recentes ganharam miniaturas maiores e as novidades das últimas versões ficam ao lado, marcadas com a versão',
+    ],
+  },
+  {
     version: '1.0.24', date: '2026-11-09',
     notes: [
       'Ao sair com Salvar e sair, o aviso agora mostra um check com "Salvo" antes de fechar, para você ter certeza de que o trabalho ficou guardado',
