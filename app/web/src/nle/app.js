@@ -21,6 +21,7 @@ import { hasModel } from './modelos.js';
 import { initLayout } from './janela.js';
 import { initWindowControls } from '../controles.js';
 import { saveBlob, showExported, durText } from '../exportado.js';
+import { initExit } from '../sair.js';
 
 const $ = (id) => document.getElementById(id);
 const app = window.effectsApp;
@@ -2150,6 +2151,7 @@ function enterProject(np) {
   document.body.classList.remove('pm-on');
   $('projName').textContent = p.name; $('fmtLabel').textContent = p.format;
   commit(); setZoom(40, 0);
+  mark();   /* o projeto aberto é o ponto salvo (Não salvar, ao sair, volta para cá) */
 }
 function closeProject() {
   for (const el of els.values()) { el.pause(); el.removeAttribute('src'); el.load(); el.gainNode.disconnect(); }
@@ -2161,7 +2163,7 @@ function closeProject() {
 let saveTimer = 0;
 function scheduleSave() { if (!st.open) return; $('saveState').textContent = 'Salvando…'; $('saveState').className = 'savestate is-saving'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); }
 function saveNow() {
-  if (!st.open) return Promise.resolve();
+  if (!st.open || st.discard) return Promise.resolve(false);
   clearTimeout(saveTimer);
   let thumb = '';
   try {
@@ -2170,9 +2172,27 @@ function saveNow() {
     thumb = p.clips.length ? t.toDataURL('image/jpeg', 0.7) : '';
   } catch (e) { /* sem miniatura */ }
   const rec = { id: p.id, name: p.name, created: st.created || Date.now(), updated: Date.now(), format: p.format, dur: P.projectDur(p), thumb, data: JSON.stringify(p), media: [...st.allMedia] };
-  return B.putProject(rec).then(() => { $('saveState').textContent = 'Salvo'; $('saveState').className = 'savestate'; })
-    .catch(() => { $('saveState').textContent = 'Não salvou'; notice({ title: 'Não deu para salvar o projeto', text: 'Falta espaço no disco?', timeout: 6000 }); });
+  return B.putProject(rec).then(() => { showSaved(); return true; })
+    .catch(() => { $('saveState').textContent = 'Não salvou'; notice({ title: 'Não deu para salvar o projeto', text: 'Falta espaço no disco?', timeout: 6000 }); return false; });
 }
+/* ---------- salvo e não salvo ----------
+   O projeto se grava sozinho meio segundo depois de cada mudança (proteção contra queda e falta de luz), mas o
+   ponto salvo é o que vale ao sair: o projeto aberto ou o último Ctrl+S. "Não salvo" no topo quer dizer que mudou
+   desde esse ponto; ao sair, Não salvar volta o projeto para ele (sair.js). */
+function mark() { st.checkpoint = { data: JSON.stringify(p), name: p.name }; showSaved(); }
+function unsaved() { return st.open && !!st.checkpoint && JSON.stringify(p) !== st.checkpoint.data; }
+function showSaved() { if (!st.open) return; const u = unsaved(); $('saveState').textContent = u ? 'Não salvo · Ctrl+S' : 'Salvo'; $('saveState').className = `savestate${u ? ' is-unsaved' : ''}`; }
+const saveAll = () => saveNow().then((ok) => { if (ok) mark(); return ok; });
+initExit({
+  app: 'safelayer vídeo',
+  state: () => ({ dirty: unsaved(), what: st.open ? `O projeto "${p.name}"` : '' }),
+  save: saveAll,
+  async discard() {   /* volta o projeto gravado ao ponto salvo e não grava mais nada até a janela fechar */
+    clearTimeout(saveTimer); st.discard = true;
+    const pr = await B.getProject(p.id); if (!pr || !st.checkpoint) return;
+    await B.putProject({ ...pr, name: st.checkpoint.name, data: st.checkpoint.data, dur: P.projectDur(JSON.parse(st.checkpoint.data)), updated: Date.now() });
+  },
+});
 addEventListener('pagehide', () => saveNow());
 addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 /* renomear: clique no nome do projeto */
@@ -2616,7 +2636,7 @@ const KEYS = {
   undo: () => travel(-1), redo: () => travel(1), deselect: () => { st.sel = null; renderAll(); },
   sel: () => setTool('sel'), blade: () => setTool('blade'), snap: () => setSnap(!st.snap),
   zin: () => setZoom(Math.min(100, +$('zoom').value + 8)), zout: () => setZoom(Math.max(0, +$('zoom').value - 8)),
-  import: () => $('fileInput').click(), export: openExport, save: () => saveNow().then(() => announce('Projeto salvo')),
+  import: () => $('fileInput').click(), export: openExport, save: () => saveAll().then((ok) => ok && announce('Projeto salvo')),
   projects: showProjects, mixer: () => setSide(st.side === 'mixer' ? 'insp' : 'mixer'),
   saveAs, rippleCut, pasteAttrs, autoColor, playAgain, palette: openPalette, extendEdit, markClip,
   fadeInHere: () => fadeHere(true), fadeOutHere: () => fadeHere(false), clearIn: () => clearEnd(true), clearOut: () => clearEnd(false),

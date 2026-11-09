@@ -122,6 +122,8 @@ function createLauncher() {
       if (APPS[conf.start]) openEditor(conf.start); else { launcher?.show(); splash?.close(); }
     }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
   });
+  /* fechar o início com editores abertos é sair do app: cada editor pergunta antes (guardExit) */
+  launcher.on('close', (e) => { if (editors.size && !quitOk) { e.preventDefault(); app.quit(); } });
   launcher.on('closed', () => { launcher = null; app.quit(); });
   /* se a página não carregar (ou o processo dela cair), carrega de novo */
   let tries = 0;
@@ -146,9 +148,42 @@ function openEditor(kind) {
   w.kind = kind;
   w.loadURL(kind === 'video' ? 'app://effects/video.html' : `app://effects/index.html?app=${kind}`);   /* o vídeo é o editor de linha do tempo */
   w.once('ready-to-show', () => { w.show(); launcher?.hide(); splash?.close(); });
-  w.on('closed', () => { editors.delete(w); if (!editors.size && launcher) { launcher.show(); launcher.focus(); } });
+  w.on('closed', () => {
+    editors.delete(w);
+    if (quitting) { const next = [...editors][0]; if (next) next.close(); else app.quit(); return; }   /* saindo do app: o próximo editor pergunta */
+    if (!editors.size && launcher) { launcher.show(); launcher.focus(); }
+  });
+  guardExit(w);
   editors.add(w);
 }
+
+/* ---------- proteção ao sair ----------
+   Fechar um editor (o × do app, Alt+F4, sair pelo menu ou pelo início) não fecha na hora: a página mostra o aviso
+   "Sair do …?" (sair.js) com Salvar, Não salvar, Cancelar e para onde ir (voltar ao início ou sair para a área de
+   trabalho) e responde aqui. Página que não carregou ou caiu fecha direto, para nunca prender a janela. Sair do
+   app pergunta em cada editor aberto, um de cada vez; Cancelar em qualquer um para tudo. */
+let quitting = false, quitOk = false;
+function guardExit(w) {
+  w.on('close', (e) => {
+    const wc = w.webContents;
+    if (w.okClose || wc.isDestroyed() || wc.isCrashed?.() || wc.isLoading()) return;
+    e.preventDefault();
+    if (w.isMinimized()) w.restore();
+    w.show(); w.focus();
+    wc.send('app:ask-close', { to: quitting ? 'desktop' : 'inicio' });
+  });
+}
+ipcMain.on('app:close-reply', (e, go) => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w || !editors.has(w)) return;
+  if (go !== 'inicio' && go !== 'desktop') { quitting = false; return; }   /* cancelou: nada fecha */
+  if (go === 'desktop') quitting = true;
+  w.okClose = true; w.close();
+});
+app.on('before-quit', (e) => {
+  const open = [...editors].filter((w) => !w.okClose);
+  if (!open.length) { quitOk = true; return; }
+  e.preventDefault(); quitting = true; open[0].close();
+});
 ipcMain.on('open:app', (_e, kind) => openEditor(kind));
 ipcMain.on('show:launcher', () => { if (launcher) { launcher.show(); launcher.focus(); } });
 

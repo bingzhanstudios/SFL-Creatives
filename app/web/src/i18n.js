@@ -441,6 +441,16 @@ const D = [
   ['ajustes', 'adjustments', 'ajustes'],
   ['recolher todos os blocos', 'collapse all blocks', 'contraer todos los bloques'],
   ['abrir todos os blocos', 'expand all blocks', 'abrir todos los bloques'],
+  /* aviso ao sair (1.0.17) */
+  ['para onde', 'where to', 'a dónde'],
+  ['sair para a área de trabalho', 'exit to desktop', 'salir al escritorio'],
+  ['não salvar', "don't save", 'no guardar'],
+  ['salvar e sair', 'save and exit', 'guardar y salir'],
+  ['sair', 'exit', 'salir'],
+  ['está tudo salvo.', 'Everything is saved.', 'Todo está guardado.'],
+  ['saindo sem salvar…', 'exiting without saving…', 'saliendo sin guardar…'],
+  ['não salvo · Ctrl+S', 'not saved · Ctrl+S', 'sin guardar · Ctrl+S'],
+  ['não deu para salvar. Tente de novo, ou saia sem salvar.', "Couldn't save. Try again, or exit without saving.", 'No se pudo guardar. Inténtalo de nuevo o sal sin guardar.'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

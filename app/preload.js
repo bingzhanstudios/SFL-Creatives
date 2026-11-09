@@ -6,7 +6,8 @@
 //   · open(url): abre um link no navegador;
 //   · openApp(kind): abre um dos softwares (imagem, video, motion);  · home(): mostra o launcher;
 //   · saveConfig(c): o que o app precisa saber antes de abrir janela;  · setZoom(f): tamanho da interface;
-//   · quit(): fecha o safelayer editor.
+//   · quit(): fecha o safelayer editor (cada editor aberto pergunta antes);
+//   · onAskClose(fn) / closeReply(go): o aviso ao sair (sair.js); go = 'inicio', 'desktop' ou null (cancelou).
 //   · onDownload(fn): uma exportação terminou de salvar (pasta Downloads);  · showFile(file): mostra na pasta.
 //   · win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app) e onWin(fn) com { max }.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
@@ -23,6 +24,8 @@ contextBridge.exposeInMainWorld('effectsApp', {
   saveConfig: (c) => ipcRenderer.send('config:save', c),
   setZoom: (f) => { if (f > 0.5 && f < 2) webFrame.setZoomFactor(f); },
   quit: () => ipcRenderer.send('app:quit'),
+  onAskClose: (fn) => { ipcRenderer.on('app:ask-close', (_e, d) => fn(d)); },
+  closeReply: (go) => ipcRenderer.send('app:close-reply', go),
   onDownload: (fn) => { ipcRenderer.on('download:done', (_e, d) => fn(d)); },
   showFile: (file) => ipcRenderer.send('download:show', file),
   win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close') },

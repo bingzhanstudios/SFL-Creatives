@@ -585,3 +585,4 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 .tl__trackhead{ transition:background var(--fast) }
 .tl__trackhead:hover{ background-color:rgba(255,255,255,.03) }
 body.is-docking .dockzone{ transition:background var(--fast), border-color var(--fast) }
+.savestate.is-unsaved{ color:var(--muted) }

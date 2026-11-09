@@ -10,6 +10,7 @@ import { checkFile } from './arquivos.js';
 import * as C from './config.js';
 import { initMenu, openMenu as openEscMenu } from './menu.js';
 import { initMenubar } from './menubar.js';
+import { initExit } from './sair.js';
 import { luminance, histogram, levelsLUT, toneLUT, render } from './threshold.js';
 import { dither, paint, METHODS } from './bitmap.js';
 import { textCanvas, FONTS, DIRS } from './text.js';
@@ -386,6 +387,7 @@ function draw() {
 
   /* o que aparece no palco */
   const ready = video ? state.vid.ready : !!state.bitmap;
+  noteOpened(ready);
   ui.drop.hidden = ready; ui.bar.hidden = !ready; $('idleNote').hidden = ready;
   $('transport').hidden = !ready || state.mode === 'imagem';
   if (state.mode === 'motion' && !anim.playing) { $('tLen').textContent = clock(+moDur.value); }
@@ -593,7 +595,7 @@ async function exportVideo() {
   if (vid.playing) ui.video.play().catch(() => {}); else ui.video.pause();
   if (blob) {
     const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', name = `safelayer-${state.fx}-${Date.now()}.${ext}`, v = ui.video;
-    saveBlob(blob, name).then((saved) => showExported({ title: 'Vídeo exportado', saved, fallback: name, meta: [Number.isFinite(v.duration) ? durText(v.duration) : null, `${ui.tv.width} × ${ui.tv.height}`, ext.toUpperCase()] }));
+    saveBlob(blob, name).then((saved) => markSaved() || showExported({ title: 'Vídeo exportado', saved, fallback: name, meta: [Number.isFinite(v.duration) ? durText(v.duration) : null, `${ui.tv.width} × ${ui.tv.height}`, ext.toUpperCase()] }));
   }
   ui.exp.classList.remove('is-busy');
   if (blob) done(ui.exp, expLabel); else if (vid.cancel) setLabel(ui.exp, expLabel()); else ui.exp.textContent = 'Não deu para gravar';
@@ -770,7 +772,7 @@ async function pngWork() {
   if (x) postPass(c, s);   /* acabamento: threshold, bitmap, relevo (e halftone sem WebGL2) */
   const png = withPPI(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer(), s.ppi);
   const name = `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}${expLabel().endsWith('sem fundo') ? '-sem-fundo' : ''}-${Date.now()}.png`;
-  saveBlob(new Blob([png], { type: 'image/png' }), name).then((saved) => showExported({ title: 'Imagem exportada', saved, fallback: name, meta: [`${w} × ${h}`, `${s.ppi} ppi`, 'PNG'] }));
+  saveBlob(new Blob([png], { type: 'image/png' }), name).then((saved) => markSaved() || showExported({ title: 'Imagem exportada', saved, fallback: name, meta: [`${w} × ${h}`, `${s.ppi} ppi`, 'PNG'] }));
 }
 
 /* relevo e halftone: SVG com largura e altura na unidade escolhida (abre no tamanho real em Illustrator, Figma, plotter) */
@@ -782,7 +784,7 @@ function exportSVG() {
   const svg = s.fx === 'halftone' ? halftoneSVG(htDots(lum, pw, ph, s), pw, ph, w, h, opts)
     : ridgeSVG(relevoPaths(lum, pw, ph, s), w, h, { ...opts, stroke: s.rl.stroke, fill: s.rl.fill });
   const name = `safelayer-${s.fx}${s.source === 'texto' ? '-texto' : ''}-${Date.now()}.svg`;
-  saveBlob(new Blob([svg], { type: 'image/svg+xml' }), name).then((saved) => showExported({ title: 'SVG exportado', saved, fallback: name, meta: ['Vetor', 'SVG'] }));
+  saveBlob(new Blob([svg], { type: 'image/svg+xml' }), name).then((saved) => markSaved() || showExported({ title: 'SVG exportado', saved, fallback: name, meta: ['Vetor', 'SVG'] }));
   done(ui.svg, () => 'svg');
 }
 
@@ -1007,7 +1009,7 @@ ui.frameBtn.addEventListener('click', () => {
   ui.tv.toBlob(async (b) => {
     if (!b) return;
     const name = `safelayer-${state.fx}-quadro-${at}s-${Date.now()}.png`;
-    saveBlob(new Blob([withPPI(await b.arrayBuffer(), ppi())], { type: 'image/png' }), name).then((saved) => showExported({ title: 'Quadro exportado', saved, fallback: name, meta: [`${at} s`, 'PNG'] }));
+    saveBlob(new Blob([withPPI(await b.arrayBuffer(), ppi())], { type: 'image/png' }), name).then((saved) => markSaved() || showExported({ title: 'Quadro exportado', saved, fallback: name, meta: [`${at} s`, 'PNG'] }));
     done(ui.frameBtn, () => 'PNG deste quadro');
   }, 'image/png');
 });
@@ -1301,7 +1303,7 @@ async function exportAnim() {
   anim.rec = false; anim.playing = was; clearInterval(tick); prog.close();
   if (cancel) { ui.exp.disabled = false; ui.exp.classList.remove('is-busy'); setLabel(ui.exp, expLabel()); announce('Exportação cancelada'); sync(); return; }
   const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm', name = `safelayer-motion-${state.fx}-${Date.now()}.${ext}`;
-  saveBlob(new Blob(chunks, { type: mime }), name).then((saved) => showExported({ title: 'Animação exportada', saved, fallback: name, meta: [durText(total), `${ui.tv.width} × ${ui.tv.height}`, `${anim.fps} q/s`, ext.toUpperCase()] }));
+  saveBlob(new Blob(chunks, { type: mime }), name).then((saved) => markSaved() || showExported({ title: 'Animação exportada', saved, fallback: name, meta: [durText(total), `${ui.tv.width} × ${ui.tv.height}`, `${anim.fps} q/s`, ext.toUpperCase()] }));
   ui.exp.disabled = false; done(ui.exp, expLabel);
   sync();
 }
@@ -1414,6 +1416,27 @@ function showPanel(on) {
   ui.app.classList.toggle('no-panel', !on); $('panelBtn').setAttribute('aria-pressed', String(on));
   scheduleRulers();
 }
+/* ---------- salvo e não salvo (o aviso ao sair, sair.js) ----------
+   Aqui não há projeto: o trabalho está salvo quando foi exportado. Abrir um arquivo (ou o exemplo) começa salvo;
+   mexer nos ajustes depois disso deixa "não salvo" até a próxima exportação. Salvar e sair exporta e espera. */
+let savedKey = null, lastOpened = null, savedWait = null;
+const workKey = () => `${$('fileName').textContent}|${hist.list[hist.i] || ''}`;
+function noteOpened(ready) {
+  const name = ready ? $('fileName').textContent : null;
+  if (name === lastOpened) return;
+  lastOpened = name; savedKey = workKey();
+  setTimeout(() => { if (lastOpened === name) savedKey = workKey(); }, 900);   /* os tons automáticos da abertura não contam como mudança */
+}
+function markSaved() { savedKey = workKey(); savedWait?.(true); savedWait = null; }
+initExit({
+  app: APP_NAMES[APP_LOCK] || 'safelayer editor',
+  state: () => ({ dirty: !!lastOpened && workKey() !== savedKey, what: `O arquivo "${$('fileName').textContent}"` }),
+  save: () => new Promise((done) => {
+    if (ui.exp.disabled && !state.vid.recording) { done(false); return; }
+    savedWait = done;
+    if (!state.vid.recording) ui.exp.click();   /* exporta como o botão Exportar; a gravação em andamento só é esperada */
+  }),
+});
 /* barra de menus do app, a mesma do safelayer vídeo (menubar.js): cada item aciona o botão que já existe na tela,
    então os menus e os botões fazem sempre a mesma coisa */
 function buildMenubar() {
