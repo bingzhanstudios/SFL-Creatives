@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.33', date: '2026-11-09',
+    notes: [
+      "Trocamos o fundo pontilhado em volta da imagem e do vídeo pelas mesmas listras da barra de progresso, paradas e mais escuras. Assim os softwares ficam com a mesma cara e o vazio em volta do quadro não disputa com o que você está editando",
+    ],
+  },
+  {
     version: '1.0.32', date: '2026-11-09',
     notes: [
       "Comparamos o mockup de perfil com um perfil de verdade e corrigimos o que estava diferente: a descrição longa agora quebra em linhas (antes ficava espremida numa só) e o cartão cresce junto",
