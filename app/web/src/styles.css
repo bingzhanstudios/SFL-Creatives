@@ -607,3 +607,12 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .chip--lead[aria-pressed="true"]::before{ animation:flag-in var(--mid) var(--spring) }
 .btn--lime{ transition:background var(--fast), color var(--fast), transform var(--fast) var(--ease), filter var(--fast) }
 .btn--lime:hover{ filter:brightness(1.06) }
+/* "Salvar e sair": o check de que salvou antes de fechar */
+.sair__done{ display:grid; justify-items:center; gap:10px; padding:18px 0 14px; font-size:15px; color:var(--ink) }
+.sair__done svg{ width:44px; height:44px; fill:none; stroke:var(--lime); stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.sair__done circle{ stroke-dasharray:63; stroke-dashoffset:63; animation:draw var(--slow) var(--ease) forwards }
+.sair__done path{ stroke-dasharray:16; stroke-dashoffset:16; animation:draw var(--mid) var(--ease) .2s forwards }
+.sair__done b{ animation:pane-in var(--mid) var(--ease) .15s both }
+@keyframes draw{ to{ stroke-dashoffset:0 } }
+.is-calm .sair__done circle, .is-calm .sair__done path{ stroke-dashoffset:0 }
+@media (prefers-reduced-motion:reduce){ .sair__done circle, .sair__done path{ stroke-dashoffset:0 } }

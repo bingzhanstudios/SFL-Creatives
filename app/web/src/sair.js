@@ -63,7 +63,11 @@ export function initExit({ app, state, save, discard = async () => {} }) {
       msg.textContent = 'Salvando…';
       const ok = await Promise.resolve(save()).catch(() => false);
       if (!dlg) return;   /* cancelou enquanto salvava: fica no app */
-      if (ok) return close(to);
+      if (ok) {   /* o retorno de que salvou: o aviso vira um check com "Salvo" por um instante, e só então fecha */
+        dlg.querySelector('.sair__box').innerHTML = '<div class="sair__done" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b>Salvo</b></div>';
+        await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('is-calm') ? 500 : 900));
+        return close(to);
+      }
       busy = false; msg.textContent = 'Não deu para salvar. Tente de novo, ou saia sem salvar.';
       dlg.querySelectorAll('button').forEach((b) => { b.disabled = false; });
     });

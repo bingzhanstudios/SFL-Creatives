@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.24', date: '2026-11-09',
+    notes: [
+      'Ao sair com Salvar e sair, o aviso agora mostra um check com "Salvo" antes de fechar, para você ter certeza de que o trabalho ficou guardado',
+    ],
+  },
+  {
     version: '1.0.23', date: '2026-11-09',
     notes: [
       'Começamos o movimento dos três softwares: nos botões de escolha (abas, ferramentas, estilos), o fundo agora desliza até o item escolhido em vez de trocar seco; caixas, avisos e janelas soltas entram com um leve crescer; abas e painéis aparecem suavemente. Tudo usa o mesmo ritmo e some com Configurações → Animações reduzidas',
