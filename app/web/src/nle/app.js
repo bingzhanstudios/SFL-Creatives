@@ -2668,3 +2668,14 @@ addEventListener('resize', () => renderTimeline());
 setZoom(40, 0);
 applyLayout(false);
 showProjects();   /* abre no gerenciador de projetos */
+/* projeto escolhido nos recentes do início (launcher.js): abre direto nele, ao abrir o editor ou com ele já aberto */
+function openFromHome() {
+  let req = null;
+  try { req = JSON.parse(localStorage.getItem('safelayer:abrir-projeto') || 'null'); localStorage.removeItem('safelayer:abrir-projeto'); } catch (e) { return; }
+  if (!req?.id || Date.now() - req.at > 30000) return;
+  if (st.open && p.id === req.id) return;
+  if (st.open) { play(false); saveNow(); closeProject(); }
+  openProject(req.id);
+}
+openFromHome();
+addEventListener('storage', (e) => { if (e.key === 'safelayer:abrir-projeto' && e.newValue) openFromHome(); });

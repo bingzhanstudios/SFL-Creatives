@@ -1,45 +1,76 @@
-/* launcher (início): escolher o software. Usa os tokens de styles.css */
-body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden }
-.hub__top{ flex:none; display:flex; align-items:stretch; height:36px; -webkit-app-region:drag; user-select:none }   /* barra da janela: só arrastar e os botões (controles.js) */
+/* launcher (início): barra lateral (marca, navegação, atualização) e a área principal com largura máxima, como as
+   telas iniciais das ferramentas profissionais. Usa os tokens de styles.css */
+body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; background:var(--bg) }
+.hub__top{ position:fixed; top:0; left:0; right:0; z-index:5; display:flex; align-items:stretch; height:36px; -webkit-app-region:drag; user-select:none }   /* barra da janela: só arrastar e os botões (controles.js) */
+.hub__shell{ flex:1; min-height:0; display:grid; grid-template-columns:248px minmax(0, 1fr) }
 
-.hub__main{ flex:1; display:flex; flex-direction:column; min-height:0; overflow:auto; padding:6px 36px 14px }
-.hub__head{ display:grid; gap:6px }
-.hub__brand{ margin-bottom:8px }
-.hub__title{ margin:0; font:700 27px/1.1 var(--brand); letter-spacing:-.02em }
+/* ---------- barra lateral ---------- */
+.hubnav{ display:flex; flex-direction:column; gap:6px; min-height:0; padding:22px 14px 14px; border-right:1px solid var(--line); background:var(--panel) }
+.hubnav__brand{ padding:0 8px 18px; -webkit-app-region:drag }
+.hubnav__list{ display:grid; gap:2px }
+.hubnav__item{ display:flex; align-items:center; gap:10px; height:36px; padding:0 10px; border:0; border-radius:9px; background:transparent; color:var(--muted); font:500 13px var(--sans); text-decoration:none; text-align:left; cursor:pointer; transition:background var(--fast), color var(--fast) }
+.hubnav__item:hover{ background:var(--raise); color:var(--ink) }
+.hubnav__item[aria-current="page"]{ background:var(--card); color:var(--ink) }
+.hubnav__item[aria-current="page"] .ico{ color:var(--lime) }
+.hubnav__item kbd{ margin-left:auto; background:transparent; color:var(--faint); font-size:11px; min-width:0; padding:0 }
+.hubnav__foot{ margin:10px 8px 0; font-size:11px; line-height:1.5; color:var(--faint) }
+.hubnav__foot b{ font-weight:500; color:var(--muted) }
+
+/* atualização: no pé da barra lateral, o estado, a barra de progresso e o botão */
+.hubupd{ margin-top:auto; display:grid; gap:5px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--card) }
+.hubupd__kicker{ margin:0; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--faint) }
+.hubupd__title{ font-size:14px; font-weight:700 }
+.hubupd__sub{ font-size:12px; line-height:1.45; color:var(--muted) }
+.hubupd__bar{ height:26px; margin-top:4px }
+.hubupd__bar[hidden]{ display:none }
+.hubupd__btn{ height:32px; margin-top:6px }
+.hubupd__btn[hidden]{ display:none }
+.hubupd.is-ready{ border-color:rgba(198,255,0,.35) }
+.hubupd.is-ready .hubupd__title{ color:var(--lime) }
+
+/* ---------- área principal ---------- */
+.hub__main{ min-height:0; overflow-y:auto; scroll-behavior:smooth }
+.hub__wrap{ width:min(1180px, 100%); margin:0 auto; padding:52px 36px 40px }
+.hub__head{ display:grid; gap:6px; scroll-margin-top:52px }
+.hub__title{ margin:0; font:700 30px/1.1 var(--brand); letter-spacing:-.02em }
 .hub__sub{ margin:0; font-size:13px; color:var(--muted) }
 
-/* cartões: a imagem (feita com os nossos efeitos) ocupa o cartão inteiro e escurece para baixo; o texto vai por cima */
-.apps{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin-top:18px }
-.appcard{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; min-height:300px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
-.appcard::before{ content:''; position:absolute; inset:0; z-index:-2; background:var(--art) center / cover no-repeat; transition:transform var(--slow, .6s) var(--ease) }
-.appcard::after{ content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(11,11,12,0) 0%, rgba(11,11,12,.15) 30%, rgba(17,17,19,.86) 58%, #141416 82%) }
+/* cartões dos softwares: a arte (feita com os nossos efeitos) em cima, o texto embaixo, o botão no pé */
+.apps{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; margin-top:24px }
+.appcard{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
 .appcard:hover{ border-color:var(--line-2); transform:translateY(-2px) }
-.appcard:hover::before{ transform:scale(1.04) }
-.appcard__body{ padding:0 16px 2px }
-.appcard__kind{ margin:0; font-size:11px; font-weight:600; letter-spacing:.04em; color:rgba(255,255,255,.7) }
-.appcard h2{ margin:4px 0 0; font:700 20px var(--brand); letter-spacing:-.01em }
-.appcard__desc{ margin:8px 0 0; font-size:12.5px; line-height:1.5; color:rgba(255,255,255,.72) }
+.appcard__art{ position:relative; aspect-ratio:16 / 8; overflow:hidden; isolation:isolate }
+.appcard__art::before{ content:''; position:absolute; inset:0; z-index:-1; background:var(--art) center 40% / cover no-repeat; transition:transform var(--slow, .6s) var(--ease) }
+.appcard:hover .appcard__art::before{ transform:scale(1.05) }
+.appcard__kind{ position:absolute; left:12px; top:12px; padding:3px 8px; border-radius:6px; background:rgba(11,11,12,.7); font-size:11px; font-weight:600; color:var(--ink) }
+.appcard__body{ flex:1; padding:14px 16px 0 }
+.appcard h2{ margin:0; font:700 18px var(--brand); letter-spacing:-.01em }
+.appcard__desc{ margin:6px 0 0; font-size:12.5px; line-height:1.5; color:var(--muted) }
 .appcard__tags{ display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0 }
-.appcard__tags span{ padding:2px 8px; border-radius:6px; background:rgba(255,255,255,.1); font-size:11px; color:var(--ink) }
-.appcard__open{ margin:12px 16px 14px; height:36px; display:flex; align-items:center; justify-content:center; gap:10px }
+.appcard__tags span{ padding:2px 8px; border-radius:6px; background:var(--well); font-size:11px; color:var(--muted) }
+.appcard__open{ margin:14px 16px 16px; height:36px; display:flex; align-items:center; justify-content:center; gap:10px }
 .appcard__open kbd{ padding:1px 6px; border-radius:5px; background:rgba(11,11,12,.15); font:600 11px var(--sans) }
 
-/* atualização: à esquerda o estado e a barra (o mesmo desenho da caixa de progresso), à direita o que mudou */
-.hubupd{ display:grid; grid-template-columns:minmax(240px, 300px) minmax(0, 1fr); gap:22px; margin-top:14px; padding:16px 18px; border:1px solid var(--line); border-radius:14px; background:var(--card) }
-.hubupd__side{ display:grid; align-content:start; gap:6px }
-.hubupd__kicker{ margin:0; font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--muted) }
-.hubupd__title{ font-size:16px; font-weight:700 }
-.hubupd__sub{ font-size:12.5px; line-height:1.45; color:var(--muted) }
-.hubupd__bar{ height:30px; margin-top:4px }
-.hubupd__bar[hidden]{ display:none }
-.hubupd__acts{ margin-top:6px }
-.hubupd__acts .btn{ height:34px }
-.hubupd.is-ready .hubupd__title{ color:var(--lime) }
-.hubupd__notes{ min-width:0 }
-.hubupd__notes h3{ margin:0 0 6px; font-size:13px; font-weight:600 }
-.hubupd__notes h3 span{ color:var(--lime) }
-.hubupd__notes ul{ margin:0; padding-left:16px; max-height:118px; overflow-y:auto; font-size:12.5px; line-height:1.55; color:var(--muted) }
-.hubupd__notes li{ margin-bottom:4px }
-.hub__foot{ padding:6px 36px 10px; font-size:11px; color:var(--faint) }
-.hub__foot b{ font-weight:500; color:var(--muted) }
-@media (max-width:900px){ .apps{ grid-template-columns:1fr } .hubupd{ grid-template-columns:1fr } }
+/* seções: projetos recentes e novidades */
+.hubsec{ margin-top:36px; scroll-margin-top:24px }
+.hubsec__head{ display:flex; align-items:baseline; gap:10px; margin-bottom:12px }
+.hubsec__head h2{ margin:0; font-size:15px; font-weight:600 }
+.hubsec__hint{ font-size:12px; color:var(--faint) }
+.hubsec__more{ margin-left:auto }
+.hubsec__head h2 span{ color:var(--lime) }
+
+.recents{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px }
+.reccard{ display:grid; gap:8px; padding:8px 8px 10px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
+.reccard:hover, .reccard:focus-visible{ border-color:var(--line-2); background:var(--raise); outline:none }
+.reccard__thumb{ display:grid; place-items:center; aspect-ratio:16 / 9; border-radius:8px; background:#000 center / contain no-repeat; color:var(--faint) }
+.reccard__name{ padding:0 4px; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.reccard__meta{ padding:0 4px; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums }
+.recents__empty{ grid-column:1 / -1; display:flex; align-items:center; gap:14px; padding:18px; border:1px dashed var(--line-2); border-radius:12px; font-size:12.5px; color:var(--muted) }
+.recents__empty .btn{ margin-left:auto; height:32px }
+
+.news{ display:grid; gap:8px; margin:0; padding:0; list-style:none }
+.news li{ position:relative; padding:12px 14px 12px 34px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:12.5px; line-height:1.55; color:var(--muted) }
+.news li::before{ content:''; position:absolute; left:15px; top:19px; width:6px; height:6px; border-radius:2px; background:var(--lime) }
+
+@media (max-width:980px){ .apps{ grid-template-columns:1fr 1fr } }
+@media (max-width:760px){ .hub__shell{ grid-template-columns:1fr } .hubnav{ display:none } .apps{ grid-template-columns:1fr } }

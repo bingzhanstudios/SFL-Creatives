@@ -451,6 +451,14 @@ const D = [
   ['saindo sem salvar…', 'exiting without saving…', 'saliendo sin guardar…'],
   ['não salvo · Ctrl+S', 'not saved · Ctrl+S', 'sin guardar · Ctrl+S'],
   ['não deu para salvar. Tente de novo, ou saia sem salvar.', "Couldn't save. Try again, or exit without saving.", 'No se pudo guardar. Inténtalo de nuevo o sal sin guardar.'],
+  /* início redesenhado (1.0.17) */
+  ['projetos recentes', 'recent projects', 'proyectos recientes'],
+  ['ver todos', 'see all', 'ver todos'],
+  ['39 idiomas', '39 languages', '39 idiomas'],
+  ["três softwares, o mesmo motor de efeitos e packs de presets prontos · gratuito, sem assinatura e sem marca d'água", 'Three apps, one effects engine and ready-made preset packs · free, no subscription and no watermark', 'Tres programas, el mismo motor de efectos y packs de presets listos · gratis, sin suscripción y sin marca de agua'],
+  ['linha do tempo de verdade, com efeitos, looks e transições em cada clipe, legenda automática, tradução e MP4 com som', 'A real timeline, with effects, looks and transitions on every clip, auto captions, translation and MP4 with sound', 'Línea de tiempo de verdad, con efectos, looks y transiciones en cada clip, subtítulos automáticos, traducción y MP4 con sonido'],
+  ['marque o início e o fim e o efeito anima sozinho; curvas e exportação em vídeo', 'Mark the start and the end and the effect animates itself; curves and video export', 'Marca el inicio y el final y el efecto se anima solo; curvas y exportación en video'],
+  ['os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique.', 'Your safelayer vídeo projects show up here, one click away.', 'Los proyectos de safelayer vídeo aparecen aquí, a un clic.'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

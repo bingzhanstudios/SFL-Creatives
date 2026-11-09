@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.18', date: '2026-11-09',
+    notes: [
+      'Redesenhamos o início: uma barra lateral com a navegação e a atualização, os três softwares em cartões que não esticam em telas grandes, os Projetos recentes do safelayer vídeo (um clique abre direto no projeto) e a lista completa das novidades',
+    ],
+  },
+  {
     version: '1.0.17', date: '2026-11-09',
     notes: [
       'Criamos a tradução de vídeo: a legenda automática agora traduz para mais de 30 idiomas (Traduzir para), e Traduzir legendas leva uma faixa de legendas para outro idioma, inclusive de volta ao original. Tudo roda no seu computador; o tradutor (cerca de 900 MB) baixa uma vez, no primeiro uso',

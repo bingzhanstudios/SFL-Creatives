@@ -1,7 +1,8 @@
 // launcher.js — o início: abre os softwares (safelayer imagem, vídeo e motion) e mostra a atualização, com a
 // porcentagem do download e as notas do que mudou (da versão nova, quando há; senão, da instalada).
 import { PATCHES } from './patches.js';
-import { initMenu } from './menu.js';
+import { initMenu, openMenu } from './menu.js';
+import { listProjects } from './nle/banco.js';
 import { initWindowControls } from './controles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ function bar(k) {
 function state(title, sub, label, run, k = null, cls = '') {
   $('updTitle').textContent = title; $('updSub').textContent = sub;
   $('updMain').textContent = label; $('updMain').hidden = !run; act = run;   /* sem ação (procurando, baixando): o botão some, a barra mostra */
-  $('updMain').className = `btn${cls === 'is-ready' ? ' btn--lime' : ''}`;
+  $('updMain').className = `btn hubupd__btn${cls === 'is-ready' ? ' btn--lime' : ''}`;
   $('upd').className = `hubupd ${cls}`; bar(k);
 }
 let newV = null;
@@ -55,5 +56,34 @@ if (app) {
   app.updateState().then((d) => d && onUpdate(d));
 } else { $('ver').textContent = installed; onUpdate({ type: 'off' }); }
 
-/* menu do Esc com as configurações (idioma, tamanho, início, atalhos…) */
+/* menu do Esc com as configurações (idioma, tamanho, início, atalhos…); também no item Configurações */
 initMenu({ app: 'launcher' });
+$('navConfig').addEventListener('click', () => openMenu());
+
+/* navegação da barra lateral: o item da seção que está à vista fica aceso */
+const nav = [...document.querySelectorAll('.hubnav__item[href]')];
+const spy = new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) nav.forEach((a) => (a.getAttribute('href') === `#${e.target.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+}, { root: document.querySelector('.hub__main'), rootMargin: '-30% 0px -60% 0px' });
+for (const a of nav) { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); }
+
+/* projetos recentes do safelayer vídeo (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido
+   vai pelo localStorage, que o editor lê ao abrir ou, se já estiver aberto, pelo evento storage */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+async function recents() {
+  const list = (await listProjects().catch(() => [])).slice(0, 6);
+  if (!list.length) {
+    $('recents').innerHTML = '<div class="recents__empty">Os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique.<button class="btn" type="button" data-new>Novo projeto</button></div>';
+    $('recents').querySelector('[data-new]').addEventListener('click', () => open('video'));
+    return;
+  }
+  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '✦'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${esc(pr.format)} · ${mmss(+pr.dur || 0)} · ${when(pr.updated)}</span></button>`).join('');
+  $('recents').querySelectorAll('[data-pid]').forEach((b) => b.addEventListener('click', () => {
+    try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ id: b.dataset.pid, at: Date.now() })); } catch (e) { /* sem armazenamento: abre o gerenciador */ }
+    open('video');
+  }));
+}
+recents();
+addEventListener('focus', recents);   /* voltou ao início: a lista pode ter mudado */
