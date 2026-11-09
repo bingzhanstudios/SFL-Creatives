@@ -320,6 +320,18 @@ export function detachAudio(p, c) {
   return a;
 }
 
+/* o par vinculado de um clipe (vídeo ↔ o seu áudio separado), mesmo desvinculado; null se não tiver */
+export const pairOf = (p, c) => p.clips.find((o) => o !== c && (o.id === c.detached || o.id === c.link || o.link === c.id || o.detached === c.id)) || null;
+/* desvincular: vídeo e áudio continuam separados, mas cada um se move, corta e sai sozinho (como o Unlink do Premiere).
+   Vídeo que ainda tem o som dentro: primeiro separa o áudio. Devolve o par, ou null se não houver o que separar */
+export function unlink(p, c, sound = true) {
+  if (c.kind === 'video' && !c.detached && sound) detachAudio(p, c);
+  const o = pairOf(p, c); if (!o) return null;
+  c.unlinked = o.unlinked = true;
+  return o;
+}
+export function relink(p, c) { const o = pairOf(p, c); if (!o) return null; delete c.unlinked; delete o.unlinked; return o; }
+
 /* velocidade: a duração na linha do tempo muda junto (o início fica) */
 export function setSpeed(p, c, speed) {
   c.speed = Math.max(0.1, Math.min(4, speed));   /* até 10%: câmera lenta (com a suavização, fica sem tranco) */

@@ -459,6 +459,21 @@ const D = [
   ['linha do tempo de verdade, com efeitos, looks e transições em cada clipe, legenda automática, tradução e MP4 com som', 'A real timeline, with effects, looks and transitions on every clip, auto captions, translation and MP4 with sound', 'Línea de tiempo de verdad, con efectos, looks y transiciones en cada clip, subtítulos automáticos, traducción y MP4 con sonido'],
   ['marque o início e o fim e o efeito anima sozinho; curvas e exportação em vídeo', 'Mark the start and the end and the effect animates itself; curves and video export', 'Marca el inicio y el final y el efecto se anima solo; curvas y exportación en video'],
   ['os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique.', 'Your safelayer vídeo projects show up here, one click away.', 'Los proyectos de safelayer vídeo aparecen aquí, a un clic.'],
+  /* sinais no clipe e vínculo (1.0.22) */
+  ['desvincular', 'unlink', 'desvincular'],
+  ['desvincular áudio e vídeo', 'unlink audio and video', 'desvincular audio y video'],
+  ['vincular de novo', 'link again', 'vincular de nuevo'],
+  ['áudio do vídeo em faixa separada', 'video audio on its own track', 'audio del video en pista aparte'],
+  ['faixa muda', 'track muted', 'pista silenciada'],
+  ['volume do clipe em 0%', 'clip volume at 0%', 'volumen del clip en 0 %'],
+  ['fora do solo: não toca', 'outside solo: not playing', 'fuera del solo: no suena'],
+  ['imagem da faixa escondida', 'track picture hidden', 'imagen de la pista oculta'],
+  ['clipe desativado', 'clip disabled', 'clip desactivado'],
+  ['vídeo sem som no arquivo', 'video file has no sound', 'el video no tiene sonido'],
+  ['vídeo e áudio desvinculados', 'video and audio unlinked', 'video y audio desvinculados'],
+  ['faixa travada', 'track locked', 'pista bloqueada'],
+  ['nada para desvincular', 'nothing to unlink', 'nada para desvincular'],
+  ['já está desvinculado', 'already unlinked', 'ya está desvinculado'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

@@ -586,3 +586,11 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 .tl__trackhead:hover{ background-color:rgba(255,255,255,.03) }
 body.is-docking .dockzone{ transition:background var(--fast), border-color var(--fast) }
 .savestate.is-unsaved{ color:var(--muted) }
+
+/* sinais no clipe (clipFlags): canto de cima, à direita; vermelho quando tira o som ou a imagem */
+.clip__flags{ position:absolute; z-index:3; top:3px; right:5px; display:flex; gap:2px; pointer-events:none }
+.clip__flag{ width:15px; height:15px; padding:2px; border-radius:4px; background:rgba(11,11,12,.72); fill:none; stroke:var(--muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.clip__flag.is-red{ background:#ff4d4d; stroke:#fff }
+.clip--title .clip__flags, .clip--solid .clip__flags{ right:20px }
+.tl__row--text .clip__flags{ top:50%; transform:translateY(-50%) }
+.clip.is-unlink{ cursor:crosshair }

@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.22', date: '2026-11-09',
+    notes: [
+      'Os clipes agora mostram sinais no canto de cima: vermelho quando algo tira o som ou a imagem (faixa muda, volume em 0%, fora do solo, imagem escondida, clipe desativado) e cinza para avisos (faixa travada, vídeo sem som, vídeo e áudio desvinculados). Assim dá para ver de longe por que um clipe não toca',
+      'Vídeo com som agora entra como no Premiere e no DaVinci: a imagem na faixa de vídeo e o som na faixa de áudio logo abaixo, vinculados. Dá para desligar em Linha do tempo → Áudio do vídeo em faixa separada',
+      'Criamos a ferramenta Desvincular (U): clique num clipe e o vídeo e o áudio se separam, cada um se movendo sozinho. Botão direito → Vincular de novo junta os dois. Cortar com a lâmina agora mantém as duas metades vinculadas',
+    ],
+  },
+  {
     version: '1.0.21', date: '2026-11-09',
     notes: [
       'Simplificamos o aviso ao sair: ficaram só a mensagem e os botões (Cancelar, Não salvar, Salvar e sair). Fechar a janela do editor volta ao início; sair do app vai para a área de trabalho',

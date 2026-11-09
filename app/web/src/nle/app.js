@@ -88,7 +88,13 @@ async function importFiles(files) {
     p.pool.push(m.id); st.allMedia.add(m.id);
     await B.putMedia(rec).catch(() => notice({ title: 'Não deu para guardar', text: `${f.name} fica só nesta sessão (falta espaço?)`, timeout: 6000 }));
     /* forma de onda (som de áudio e de vídeo), sem travar a importação */
-    if (m.kind !== 'image') peaksOf(f, actx).then((pk) => { if (!pk) return; m.peaks = pk; rec.peaks = pk; B.putMedia(rec).catch(() => {}); renderTimeline(); });
+    if (m.kind !== 'image') peaksOf(f, actx).then((pk) => {
+      if (!pk) { m.noAudio = rec.noAudio = true; B.putMedia(rec).catch(() => {}); }
+      else { m.peaks = pk; rec.peaks = pk; B.putMedia(rec).catch(() => {}); }
+      let split = 0;   /* clipes deste vídeo que entraram antes de saber se ele tem som */
+      for (const c of p.clips.filter((o) => o.media === m.id && o.wantAudio)) { delete c.wantAudio; if (pk && P.detachAudio(p, c)) split++; }
+      if (split) commit(); else renderTimeline();
+    });
   }
   commit(); announce(`${list.length} ${list.length > 1 ? 'arquivos importados' : 'arquivo importado'}`);
 }
@@ -206,7 +212,15 @@ function photoDur(c) { if (c.kind === 'image') P.setImageDur(p, c, C.get().video
 function appendMedia(m) {
   const tr = p.tracks.slice().reverse().find((t) => P.fits(p, t.id, m));   /* V1 antes de V2 */
   const c = P.addClip(p, m, tr.id, P.onTrack(p, tr.id).reduce((e, o) => Math.max(e, P.clipEnd(o)), 0));
-  photoDur(c); st.sel = c.id; commit();
+  photoDur(c); withAudio(c); st.sel = c.id; commit();
+}
+/* vídeo com som entra como no Premiere e no DaVinci: a imagem na faixa de vídeo e o som na faixa de áudio logo
+   abaixo, vinculados (movem, cortam e saem juntos; U desvincula). Se ainda não sabemos se o vídeo tem som (a forma
+   de onda está sendo lida), o clipe espera e separa quando ela chegar. Desliga em Linha do tempo */
+function withAudio(c) {
+  if (c.kind !== 'video' || c.detached || !C.get().video.splitAudio) return;
+  const m = media.get(c.media); if (!m || m.noAudio) return;
+  if (m.peaks) P.detachAudio(p, c); else c.wantAudio = true;
 }
 
 /* ---------- arrastar da biblioteca (mídia, efeito ou look) até a linha do tempo ---------- */
@@ -245,7 +259,7 @@ function dragFromPool(e, item) {
       if (P.trackOf(p, r.dataset.track).locked) { locked(r.dataset.track); return; }
       if (st.insert) { const dur = item.gen ? C.get().video.photo : item.media.kind === 'image' ? C.get().video.photo : item.media.duration; P.pushFrom(p, r.dataset.track, splitAt(r.dataset.track, t), dur); }
       const c = item.gen ? addGen(item.gen, r.dataset.track, t) : P.addClip(p, item.media, r.dataset.track, t);
-      if (!item.gen) photoDur(c); st.sel = c.id; commit();
+      if (!item.gen) { photoDur(c); withAudio(c); } st.sel = c.id; commit();
     } else if (ev.target.closest('#screen')) { if (item.gen) addGenAtPlayhead(item.gen); else appendMedia(item.media); }
   };
   addEventListener('pointermove', move); addEventListener('pointerup', up);
@@ -728,7 +742,7 @@ const FADE_SVG = {
 /* entrada e saída nunca se cruzam: juntas, cabem no clipe e ainda sobra um vão entre os dois puxadores */
 const fadeRoom = (c, other) => Math.max(0, P.clipDur(c) - other - 28 / st.pps);   /* 28 px: os dois puxadores (10 px cada) e um vão de 8 px */
 function clipEl(c) {
-  const m = media.get(c.media), lost = P.hasMedia(c) && !m, el = Object.assign(document.createElement('div'), { className: `clip clip--${c.kind}${isSel(c) ? ' is-sel' : ''}${c.off ? ' is-off' : ''}${lost ? ' is-missing' : ''}${st.tool === 'blade' ? ' is-blade' : ''}` });
+  const m = media.get(c.media), lost = P.hasMedia(c) && !m, el = Object.assign(document.createElement('div'), { className: `clip clip--${c.kind}${isSel(c) ? ' is-sel' : ''}${c.off ? ' is-off' : ''}${lost ? ' is-missing' : ''}${st.tool === 'blade' ? ' is-blade' : ''}${st.tool === 'unlink' ? ' is-unlink' : ''}` });
   if (lost) { el.dataset.title = 'Mídia não encontrada: o arquivo saiu do app · dois cliques para encontrar'; }
   el.dataset.clip = c.id;
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
@@ -738,7 +752,8 @@ function clipEl(c) {
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Puxe para a direita: entrada com fade"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Puxe para a esquerda: saída com fade"></span>`;
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!isSel(c)) { st.sel = c.id; st.multi.clear(); renderAll(); } clipMenu(e.clientX, e.clientY); });
-  el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? ` · ${Math.round(c.speed * 100)}%` : ''}${c.link || c.detached ? ' · vinculado' : ''}`;
+  el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? ` · ${Math.round(c.speed * 100)}%` : ''}${(c.link || c.detached) && !c.unlinked ? ' · vinculado' : ''}`;
+  clipFlags(c, el, m);
   if (c.kind === 'title' || c.kind === 'solid') {
     el.insertAdjacentHTML('afterbegin', `<span class="clip__kind">${c.kind === 'title' ? 'T' : '■'}</span>`);
     if (c.kind === 'solid') el.style.background = c.solid.grad ? `linear-gradient(90deg, ${c.solid.color}, ${c.solid.color2})` : c.solid.color;
@@ -877,7 +892,12 @@ function clipDown(e, c, el) {
   const now = performance.now(), dbl = st.lastDown?.id === c.id && now - st.lastDown.t < 400; st.lastDown = { id: c.id, t: now };
   if (dbl && P.hasMedia(c) && !media.get(c.media)) { st.lastDown = null; relink(c.media, c.kind); return; }
   if (P.trackOf(p, c.track)?.locked) { st.sel = c.id; renderAll(); return; }   /* faixa travada: só escolhe */
-  if (st.tool === 'blade') { const t = P.snapFrame(p, timeAtX(e.clientX)), b = P.split(p, c, t); const pr = partner(c); if (b && pr) P.split(p, pr, t); if (b) { st.sel = b.id; commit(); } return; }
+  if (st.tool === 'blade') {
+    const t = P.snapFrame(p, timeAtX(e.clientX)), pr = partner(c), b = P.split(p, c, t), pb = b && pr ? P.split(p, pr, t) : null;
+    if (b && pb) { const [v, a] = c.kind === 'video' ? [b, pb] : [pb, b]; v.detached = a.id; a.link = v.id; }   /* as segundas metades também ficam vinculadas */
+    if (b) { st.sel = b.id; commit(); } return;
+  }
+  if (st.tool === 'unlink') { unlinkClip(c); return; }
   if (e.ctrlKey || e.metaKey || e.shiftKey) { toggleSel(c); return; }   /* ctrl/shift + clique: põe ou tira da seleção */
   if (!isSel(c)) st.multi.clear(); else if (st.sel !== c.id) { st.multi.add(st.sel); st.multi.delete(c.id); }
   st.sel = c.id; renderInspector(); markSel();
@@ -981,11 +1001,41 @@ function clipDown(e, c, el) {
   };
   el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
 }
+/* ---------- sinais no clipe: o que está desligando a imagem ou o som dele ----------
+   Ícones pequenos no canto de cima, à direita: vermelhos quando algo tira o som ou a imagem (faixa muda, volume
+   zerado, fora do solo, imagem da faixa escondida, clipe desativado); cinza para o que é só aviso (faixa travada,
+   vídeo sem som no arquivo, vídeo e áudio desvinculados). O leitor de tela lê a mesma lista */
+const FLAG = {
+  mudo: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  solo: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M3 3l18 18"/>',
+  oculto: '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3 3.6M6.4 7.7A16 16 0 0 0 2.5 12S6 18 12 18a9 9 0 0 0 4-.9"/>',
+  desligado: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  travado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  semsom: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 12h5" />',
+  solto: '<path d="M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5M5 5l2 2M17 17l2 2"/>',
+};
+function clipFlags(c, el, m) {
+  const tr = P.trackOf(p, c.track), sound = c.kind === 'video' || c.kind === 'audio', solo = p.tracks.some((t) => t.solo);
+  const f = [];
+  if (c.off) f.push(['desligado', 'Clipe desativado', true]);
+  if (sound && tr?.muted) f.push(['mudo', 'Faixa muda', true]);
+  else if (sound && !(c.vol > 0) && !c.detached && !(c.kind === 'video' && m?.noAudio)) f.push(['mudo', 'Volume do clipe em 0%', true]);
+  if (sound && solo && !tr?.solo) f.push(['solo', 'Fora do solo: não toca', true]);
+  if (c.kind !== 'audio' && tr?.hidden) f.push(['oculto', 'Imagem da faixa escondida', true]);
+  if (c.kind === 'video' && m?.noAudio) f.push(['semsom', 'Vídeo sem som no arquivo', false]);
+  if (c.unlinked) f.push(['solto', 'Vídeo e áudio desvinculados', false]);
+  if (tr?.locked) f.push(['travado', 'Faixa travada', false]);
+  if (!f.length) return;
+  const box = Object.assign(document.createElement('span'), { className: 'clip__flags' });
+  box.innerHTML = f.map(([k, t, red]) => `<svg class="clip__flag${red ? ' is-red' : ''}" viewBox="0 0 24 24" role="img" aria-label="${t}"><title>${t}</title>${FLAG[k]}</svg>`).join('');
+  el.append(box);
+  el.setAttribute('aria-description', f.map((x) => x[1]).join(', '));
+}
 /* o par ligado de um clipe (com a seleção ligada e a faixa dele destravada) */
 function partner(c) {
   if (!st.linked) return null;
-  const pr = p.clips.find((o) => o.id === c.detached || o.id === c.link || o.link === c.id);
-  return pr && !P.trackOf(p, pr.track)?.locked ? pr : null;
+  const pr = P.pairOf(p, c);
+  return pr && !c.unlinked && !pr.unlinked && !P.trackOf(p, pr.track)?.locked ? pr : null;
 }
 const markSel = () => document.querySelectorAll('.clip').forEach((x) => x.classList.toggle('is-sel', x.dataset.clip === st.sel || st.multi.has(x.dataset.clip)));
 /* seleção: o clipe principal (st.sel, que o inspetor mostra) e os outros (st.multi) */
@@ -1016,6 +1066,18 @@ document.querySelectorAll('[data-th]').forEach((b) => b.addEventListener('click'
 }));
 
 /* ferramentas, ímã, zoom */
+/* U: desvincular. O próximo clique num clipe separa vídeo e áudio (se o som ainda estiver dentro do vídeo, separa
+   primeiro); depois cada um se move sozinho. Esc ou U de novo cancela */
+const canUnlink = (c) => !!c && (((c.kind === 'video' || c.kind === 'audio') && !!P.pairOf(p, c) && !c.unlinked) || (c.kind === 'video' && !c.detached && !media.get(c.media)?.noAudio));
+function unlinkClip(c) {
+  setTool('sel');
+  if (P.trackOf(p, c.track)?.locked) { locked(c.track); return; }
+  if (!canUnlink(c)) { notice({ title: c.unlinked ? 'Já está desvinculado' : 'Nada para desvincular', text: c.unlinked ? 'Botão direito → Vincular de novo junta os dois outra vez' : 'Este clipe não tem um áudio ou vídeo ligado a ele', timeout: 4000 }); return; }
+  const o = P.unlink(p, c, !media.get(c.media)?.noAudio);
+  if (!o) return;
+  st.sel = c.id; st.multi.clear(); commit(); announce('Vídeo e áudio desvinculados: cada um se move sozinho');
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.tool === 'unlink') { e.preventDefault(); e.stopImmediatePropagation(); setTool('sel'); } }, true);
 function setTool(t) { st.tool = t; document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t))); renderTimeline(); }
 document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 function setSnap(on) { st.snap = on; $('snapBtn').setAttribute('aria-pressed', String(on)); }
@@ -2142,7 +2204,7 @@ async function openProject(id) {
   for (const mid of ids) {
     const r = await B.getMedia(mid).catch(() => null);
     if (!r) { missing++; continue; }
-    const m = { id: r.id, name: r.name, kind: r.kind, url: URL.createObjectURL(r.blob), duration: r.duration, w: r.w, h: r.h, thumb: r.thumb, peaks: r.peaks };
+    const m = { id: r.id, name: r.name, kind: r.kind, url: URL.createObjectURL(r.blob), duration: r.duration, w: r.w, h: r.h, thumb: r.thumb, peaks: r.peaks, noAudio: !!r.noAudio };
     if (m.kind === 'image') m.bmp = await createImageBitmap(r.blob).catch(() => null);
     media.set(m.id, m);
   }
@@ -2432,6 +2494,8 @@ const MENUS = [
     { label: 'Título no cursor', key: keyOf('title'), enabled: has, run: () => KEYS.title() },
     { label: 'Escrever no texto', enabled: () => sel() && selClip().kind === 'title' && onScreenNow(selClip()), run: () => startEdit(selClip()) },
     { label: 'Separar o áudio', enabled: () => sel() && selClip().kind === 'video' && !selClip().detached, run: () => $('detachBtn').click() },
+    { label: 'Desvincular áudio e vídeo', key: keyOf('unlink'), enabled: () => sel() && canUnlink(selClip()), run: () => unlinkClip(selClip()) },
+    { label: 'Áudio do vídeo em faixa separada', checked: () => C.get().video.splitAudio !== false, run: () => C.set('video.splitAudio', C.get().video.splitAudio === false) },
     { sep: true },
     ...['encaixar', 'preencher', 'esticar'].map((f) => ({ label: { encaixar: 'Encaixar no quadro', preencher: 'Preencher o quadro', esticar: 'Esticar até as bordas' }[f], enabled: vis, checked: () => (selClip()?.fit || 'encaixar') === f, run: () => { selClip().fit = f; commit(); } })),
     { sep: true },
@@ -2580,6 +2644,8 @@ function clipMenu(x, y) {
     { sep: true },
     { label: c.off ? 'Ativar o clipe' : 'Desativar o clipe', key: keyOfV('toggleClip'), run: toggleOff },
     { label: 'Separar o áudio', enabled: () => !many && c.kind === 'video' && !c.detached, run: () => $('detachBtn').click() },
+    { label: 'Desvincular áudio e vídeo', key: keyOf('unlink'), enabled: () => !many && canUnlink(c), run: () => unlinkClip(c) },
+    { label: 'Vincular de novo', enabled: () => !many && !!c.unlinked, run: () => { P.relink(p, c); commit(); announce('Vídeo e áudio vinculados de novo'); } },
     { label: 'Escrever no texto', enabled: () => !many && c.kind === 'title' && onScreenNow(c), run: () => startEdit(c) },
     { label: 'Traduzir legendas…', enabled: () => !many && c.kind === 'title', run: () => { st.sel = c.id; openTranslate(); } },
     vis && !many ? { sep: true } : null,
@@ -2638,7 +2704,7 @@ const KEYS = {
   start: () => seek(0), end: () => seek(P.projectDur(p)),
   split: splitAtPlayhead, del: () => removeSel(false), ripple: () => removeSel(true), dup: duplicateSel,
   undo: () => travel(-1), redo: () => travel(1), deselect: () => { st.sel = null; renderAll(); },
-  sel: () => setTool('sel'), blade: () => setTool('blade'), snap: () => setSnap(!st.snap),
+  sel: () => setTool('sel'), blade: () => setTool('blade'), unlink: () => setTool(st.tool === 'unlink' ? 'sel' : 'unlink'), snap: () => setSnap(!st.snap),
   zin: () => setZoom(Math.min(100, +$('zoom').value + 8)), zout: () => setZoom(Math.max(0, +$('zoom').value - 8)),
   import: () => $('fileInput').click(), export: openExport, save: () => saveAll().then((ok) => ok && announce('Projeto salvo')),
   projects: showProjects, mixer: () => setSide(st.side === 'mixer' ? 'insp' : 'mixer'),
