@@ -103,7 +103,7 @@ export class Logo3D {
     this.pivot = new THREE.Group(); this.scene.add(this.pivot);
     this.logo = new THREE.Group(); this.pivot.add(this.logo);
     this.sparkTex = sparkTexture(); this.sparks = [];
-    this.tex = {}; this.shapes = []; this.t = 0; this.last = performance.now();
+    this.tex = {}; this.shapes = []; this.t = 0; this.len = 6; this.paused = false; this.last = performance.now();   /* len: duração do laço (a barra de tempo do app) */
     this.resize(); new ResizeObserver(() => this.resize()).observe(canvas);
     this.loop = this.loop.bind(this); requestAnimationFrame(this.loop);
   }
@@ -203,7 +203,7 @@ export class Logo3D {
   }
   loop(now) {
     const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
-    if (!this.recording) { this.t += dt; this.pose(this.t); }
+    if (!this.recording) { if (!this.paused) this.t = (this.t + dt) % this.len; this.pose(this.t, this.len); }
     this.controls.update(); this.r.render(this.scene, this.cam);
     requestAnimationFrame(this.loop);
   }

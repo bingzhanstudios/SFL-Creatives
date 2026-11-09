@@ -1,7 +1,10 @@
-// app.js — o safelayer marca: assets de marca. Primeira parte: o logo em 3D (logo3d.js). Abre um SVG (botão,
-// soltar ou colar), mostra a peça girando com luz de estúdio, e o painel ajusta forma, material, textura, luz e
-// movimento. Exporta PNG e vídeo em laço. Os ajustes e o último logo ficam guardados (localStorage).
-import { Logo3D, PROFILES, MATERIALS, TEXTURES, MOTIONS, DEFAULTS } from './logo3d.js';
+// app.js — o safelayer marca: modelos animados para assets de marca. Escolha um modelo na galeria (carrossel de
+// criativos, logo em 3D…), troque o conteúdo pelo da marca (fotos, textos, cores, o logo) e exporte em vídeo
+// (laço perfeito) ou PNG. Cada modelo diz o que tem no painel (GROUPS) e como desenha um instante (render);
+// a prévia e a exportação usam o mesmo desenho, então o vídeo sai igual ao que se vê.
+// Os ajustes ficam no localStorage; as fotos, no IndexedDB "safelayer-marca".
+import { Logo3D, PROFILES, MATERIALS, TEXTURES, MOTIONS, DEFAULTS as LOGO_DEFAULTS } from './logo3d.js';
+import { CARROSSEL, STYLES, CARDS, render as renderCarrossel } from './carrossel.js';
 import { initMenubar } from '../menubar.js';
 import { initMenu, openMenu } from '../menu.js';
 import { initWindowControls } from '../controles.js';
@@ -14,118 +17,256 @@ const KEY = 'safelayer:marca';
 const announce = (t) => { $('status').textContent = t; };
 const PALETTE = ['', '#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#e8c547'];
 const BGS = ['#0b0b0c', '#000000', '#16161a', '#f2f2f2', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a'];
+const INKS = ['#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#e8c547'];
+/* formatos de saída: proporção da prévia e tamanho do arquivo */
+const RATIOS = { '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
 
-/* o logo de exemplo: a marca da Safelayer, que já está na barra de cima */
-const SAMPLE = () => document.querySelector('.brand__logo').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/currentColor/g, '#000');
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* começa do padrão */ }
-const logo = new Logo3D($('c3d'));
-logo.set({ ...DEFAULTS, ...saved.o });
-const exp = { secs: 6, ratio: '16:9', ...saved.exp };
-function store() { try { localStorage.setItem(KEY, JSON.stringify({ o: logo.o, exp, svg: saved.svg, name: saved.name })); } catch (e) { /* SVG grande demais: guarda só os ajustes */ try { localStorage.setItem(KEY, JSON.stringify({ o: logo.o, exp })); } catch (er) { /* sem armazenamento */ } } }
+const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, secs3d: saved.secs3d || 6, playing: true, t: 0 };
+const photos = [];   /* { id, name, blob, img } na ordem do carrossel */
+let logo = null;     /* o 3D só nasce quando o modelo é aberto (economiza a placa de vídeo) */
+function store() { try { localStorage.setItem(KEY, JSON.stringify({ model: st.model, ratio: st.ratio, car: st.car, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
 
-/* ---------- abrir o logo: botão, soltar ou colar ---------- */
-function load(text, name) {
-  try {
-    const n = logo.setSVG(text);
-    saved.svg = text.length < 400000 ? text : undefined; saved.name = name; store();
-    $('logoName').textContent = name; announce(`${name}: ${n} forma(s) em 3D`);
-    return true;
-  } catch (e) { notice(e.message || 'Não deu para ler este SVG'); return false; }
+/* ---------- fotos: guardadas no IndexedDB para voltarem na próxima vez ---------- */
+const db = new Promise((ok) => { const r = indexedDB.open('safelayer-marca', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
+async function dbSync() {
+  const d = await db; if (!d) return;
+  const tx = d.transaction('fotos', 'readwrite'), s = tx.objectStore('fotos');
+  s.clear(); photos.forEach((p, order) => s.put({ id: p.id, name: p.name, blob: p.blob, order }));
 }
-async function loadFile(f) {
-  if (!f) return;
-  if (f.size > 8e6) { notice('O SVG tem mais de 8 MB; um logo costuma ter poucos KB'); return; }
-  const text = await f.text();
-  if (!/<svg[\s>]/i.test(text)) { notice('Este arquivo não é um SVG'); return; }
-  load(text, f.name.replace(/\.svg$/i, ''));
+async function imgOf(blob) { const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode().catch(() => {}); return img; }
+async function addPhotos(files) {
+  const list = [...files].filter((f) => /^image\//.test(f.type) && !/svg/.test(f.type) && f.size < 60e6).slice(0, 40 - photos.length);
+  if (!list.length) { notice('Escolha fotos (JPG, PNG, WebP ou GIF), até 40 no carrossel'); return; }
+  for (const f of list) photos.push({ id: crypto.randomUUID(), name: f.name, blob: f, img: await imgOf(f) });
+  dbSync(); renderPanel(); announce(`${list.length} foto(s) no carrossel`);
 }
-$('openBtn').addEventListener('click', () => $('fileInput').click());
-$('fileInput').addEventListener('change', () => { loadFile($('fileInput').files[0]); $('fileInput').value = ''; });
-addEventListener('dragover', (e) => { e.preventDefault(); $('drop').hidden = false; });
-addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').hidden = true; });
-addEventListener('drop', (e) => { e.preventDefault(); $('drop').hidden = true; loadFile(e.dataTransfer.files[0]); });
-addEventListener('paste', (e) => {   /* SVG colado como arquivo ou como texto (copiado do Figma, do Illustrator…) */
-  if (e.target.closest?.('input, textarea')) return;
-  const f = [...(e.clipboardData?.files || [])][0]; if (f) { loadFile(f); return; }
-  const t = e.clipboardData?.getData('text/plain') || '';
-  if (/<svg[\s>]/i.test(t)) load(t, 'Logo colado');
-});
-let toast = 0;
-function notice(t) { const n = $('status'); n.textContent = t; const el = Object.assign(document.createElement('div'), { className: 'mk__toast', textContent: t }); document.body.append(el); clearTimeout(toast); toast = setTimeout(() => el.remove(), 4500); setTimeout(() => el.remove(), 4600); }
 
-/* ---------- painel: montado a partir da descrição (como o inspetor de efeitos do vídeo) ---------- */
+/* ---------- os modelos: o que cada um tem no painel e como desenha ---------- */
 const seg = (k, opts) => ({ k, kind: 'seg', opts });
-const range = (k, label, min, max, unit = '%') => ({ k, kind: 'range', label, min, max, unit });
-const GROUPS = [
-  { title: 'Forma', reset: ['profile', 'depth', 'bevel', 'wall', 'swell', 'layer'], items: [
-    seg('profile', PROFILES), range('depth', 'Profundidade', 0, 200), range('bevel', 'Chanfro', 0, 200), range('wall', 'Parede lateral', 0, 100),
-    { ...range('swell', 'Face estufada', 0, 200), only: (o) => o.profile === 'almofada' }, { ...range('layer', 'Altura da camada', 0, 200), only: (o) => o.profile === 'degrau' },
-  ] },
-  { title: 'Material', reset: ['material', 'color', 'texture', 'texAmount'], items: [
-    seg('material', Object.fromEntries(Object.entries(MATERIALS).map(([k, m]) => [k, m.name]))),
-    { k: 'color', kind: 'swatches', label: 'Cor', list: PALETTE },
-    seg('texture', TEXTURES), { ...range('texAmount', 'Intensidade', 0, 100), only: (o) => o.texture !== 'liso' },
-  ] },
-  { title: 'Luz e fundo', reset: ['env', 'light', 'sparkles', 'bg', 'transparent'], items: [
-    range('env', 'Reflexo', 0, 200), range('light', 'Direção da luz', 0, 360, '°'), range('sparkles', 'Brilhos', 0, 12, ''),
-    { k: 'bg', kind: 'swatches', label: 'Fundo', list: BGS }, { k: 'transparent', kind: 'toggle', label: 'Fundo transparente' },
-  ] },
-  { title: 'Movimento', reset: ['motion', 'speed'], items: [seg('motion', MOTIONS), range('speed', 'Velocidade', 0, 100)] },
-];
-const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min || 1)) * 100}%`);
-function renderPanel() {
-  const o = logo.o;
-  $('panel').innerHTML = GROUPS.map((g, gi) => `<section class="mk__group"><div class="mk__ghead"><h3>${g.title}</h3><button class="link" type="button" data-reset="${gi}">Zerar</button></div>${g.items.map((it) => {
-    if (it.only && !it.only(o)) return '';
-    if (it.kind === 'seg') return `<div class="seg mk__seg" data-k="${it.k}">${Object.entries(it.opts).map(([v, n]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${o[it.k] === v}">${n}</button>`).join('')}</div>`;
-    if (it.kind === 'range') return `<label class="mk__row"><span>${it.label}</span><output>${o[it.k]}${it.unit}</output><input class="range" type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" value="${o[it.k]}" aria-label="${it.label}"></label>`;
-    if (it.kind === 'swatches') return `<div class="mk__row mk__row--sw"><span>${it.label}</span><div class="mk__sw" data-k="${it.k}">${it.list.map((c) => `<button type="button" data-v="${c}" aria-pressed="${o[it.k] === c}" aria-label="${c || 'Cor do material'}" style="${c ? `background:${c}` : ''}">${c ? '' : 'Auto'}</button>`).join('')}</div></div>`;
-    return `<button class="chip chip--lead mk__toggle" type="button" data-toggle="${it.k}" aria-pressed="${!!o[it.k]}">${it.label}</button>`;
-  }).join('')}</section>`).join('')
-    + `<section class="mk__group"><div class="mk__ghead"><h3>Exportar vídeo</h3></div>
-      <div class="seg mk__seg" data-exp="secs">${[3, 6, 10].map((s) => `<button class="chip" type="button" data-v="${s}" aria-pressed="${exp.secs === s}">${s} s</button>`).join('')}</div>
-      <div class="seg mk__seg" data-exp="ratio">${['16:9', '1:1', '9:16'].map((r) => `<button class="chip" type="button" data-v="${r}" aria-pressed="${exp.ratio === r}">${r}</button>`).join('')}</div>
-      <p class="mk__note">O vídeo fecha em laço: o fim emenda no começo. PNG e vídeo respeitam o fundo transparente (o vídeo com fundo só no WebM).</p></section>`;
-  $('panel').querySelectorAll('.range').forEach(fill);
-}
-const unitOf = (k) => GROUPS.flatMap((g) => g.items).find((it) => it.k === k)?.unit ?? '';
-$('panel').addEventListener('input', (e) => {
-  const r = e.target.closest('.range'); if (!r) return;
-  logo.set({ [r.dataset.k]: +r.value }); r.previousElementSibling.textContent = `${r.value}${unitOf(r.dataset.k)}`; fill(r); store();
-});
-$('panel').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-v]'), host = b?.parentElement;
-  if (b && host?.dataset.k) { logo.set({ [host.dataset.k]: host.classList.contains('mk__seg') && !isNaN(+b.dataset.v) && b.dataset.v !== '' ? +b.dataset.v : b.dataset.v }); store(); renderPanel(); return; }
-  if (b && host?.dataset.exp) { exp[host.dataset.exp] = host.dataset.exp === 'secs' ? +b.dataset.v : b.dataset.v; store(); renderPanel(); return; }
-  const t = e.target.closest('[data-toggle]'); if (t) { logo.set({ [t.dataset.toggle]: !logo.o[t.dataset.toggle] }); store(); renderPanel(); return; }
-  const z = e.target.closest('[data-reset]'); if (z) { logo.set(Object.fromEntries(GROUPS[z.dataset.reset].reset.map((k) => [k, DEFAULTS[k]]))); store(); renderPanel(); }
-});
+const range = (k, label, min, max, unit = '%', step = 1) => ({ k, kind: 'range', label, min, max, unit, step });
+const MODELS = {
+  carrossel: {
+    name: CARROSSEL.name, desc: CARROSSEL.desc, icon: '<rect x="2" y="7" width="5" height="10" rx="1.5"/><rect x="8.5" y="5" width="7" height="14" rx="1.5"/><rect x="17" y="7" width="5" height="10" rx="1.5"/>',
+    hint: 'Solte fotos em qualquer lugar para pôr no carrossel', drop: 'Solte as fotos',
+    get: (k) => st.car[k], set: (o) => { Object.assign(st.car, o); },
+    duration: () => CARROSSEL.duration(st.car, photos.length),
+    groups: [
+      { title: 'Fotos', items: [{ kind: 'photos' }] },
+      { title: 'Movimento', reset: ['style', 'per'], items: [seg('style', STYLES), range('per', 'Tempo por foto', 0.6, 4, ' s', 0.1)] },
+      { title: 'Cartões', reset: ['card', 'size', 'gap', 'radius', 'dim'], items: [seg('card', Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, v[0]]))), range('size', 'Tamanho', 30, 100), range('gap', 'Espaço entre eles', 0, 20), range('radius', 'Cantos', 0, 100), range('dim', 'Escurecer os de fora', 0, 90)] },
+      { title: 'Texto e fundo', reset: ['title', 'sub', 'ink', 'bg'], items: [{ k: 'title', kind: 'text', label: 'Título', ph: 'Ex.: Coleção verão' }, { k: 'sub', kind: 'text', label: 'Subtítulo', ph: 'Ex.: marca · 2026' }, { k: 'ink', kind: 'swatches', label: 'Cor do texto', list: INKS }, { k: 'bg', kind: 'swatches', label: 'Fundo', list: BGS }] },
+    ],
+  },
+  logo3d: {
+    name: 'Logo em 3D', desc: 'O logo da marca em peça de cromo, ouro ou vidro, girando em laço', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+    hint: 'Solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar', drop: 'Solte o SVG',
+    get: (k) => logo.o[k], set: (o) => { logo.set(o); },
+    duration: () => st.secs3d,
+    groups: [
+      { title: 'Forma', reset: ['profile', 'depth', 'bevel', 'wall', 'swell', 'layer'], items: [
+        seg('profile', PROFILES), range('depth', 'Profundidade', 0, 200), range('bevel', 'Chanfro', 0, 200), range('wall', 'Parede lateral', 0, 100),
+        { ...range('swell', 'Face estufada', 0, 200), only: (g) => g('profile') === 'almofada' }, { ...range('layer', 'Altura da camada', 0, 200), only: (g) => g('profile') === 'degrau' },
+      ] },
+      { title: 'Material', reset: ['material', 'color', 'texture', 'texAmount'], items: [
+        seg('material', Object.fromEntries(Object.entries(MATERIALS).map(([k, m]) => [k, m.name]))),
+        { k: 'color', kind: 'swatches', label: 'Cor', list: PALETTE },
+        seg('texture', TEXTURES), { ...range('texAmount', 'Intensidade', 0, 100), only: (g) => g('texture') !== 'liso' },
+      ] },
+      { title: 'Luz e fundo', reset: ['env', 'light', 'sparkles', 'bg', 'transparent'], items: [
+        range('env', 'Reflexo', 0, 200), range('light', 'Direção da luz', 0, 360, '°'), range('sparkles', 'Brilhos', 0, 12, ''),
+        { k: 'bg', kind: 'swatches', label: 'Fundo', list: BGS }, { k: 'transparent', kind: 'toggle', label: 'Fundo transparente' },
+      ] },
+      { title: 'Movimento', reset: ['motion', 'speed'], items: [seg('motion', MOTIONS), range('speed', 'Velocidade', 0, 100), { kind: 'secs3d' }] },
+    ],
+  },
+};
+const cur = () => MODELS[st.model];
+const DEF = (k) => (st.model === 'carrossel' ? CARROSSEL.defaults[k] : LOGO_DEFAULTS[k]);
 
-/* ---------- exportar ---------- */
-const fileName = () => ($('logoName').textContent || 'logo').replace(/[\\/:*?"<>|]+/g, '').trim() || 'logo';
+/* ---------- galeria de modelos ---------- */
+function renderModels() {
+  $('models').innerHTML = Object.entries(MODELS).map(([id, m]) => `<button class="mk__model" type="button" role="listitem" data-model="${id}" aria-pressed="${id === st.model}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><b>${m.name}</b><span>${m.desc}</span></button>`).join('')
+    + '<p class="mk__soon">Em breve: revelação de logo, grade de fotos, texto cinético, mockup de celular</p>';
+}
+$('models').addEventListener('click', (e) => { const b = e.target.closest('[data-model]'); if (b && b.dataset.model !== st.model) pick(b.dataset.model); });
+async function pick(id) {
+  st.model = id; st.t = 0;
+  const is3d = id === 'logo3d';
+  $('c2d').hidden = is3d; $('c3d').hidden = !is3d;
+  if (is3d && !logo) {
+    logo = new Logo3D($('c3d')); logo.set({ ...LOGO_DEFAULTS, ...saved.o });
+    if (!(saved.svg && loadSVG(saved.svg, saved.name || 'Logo'))) loadSVG(SAMPLE(), 'Logo safelayer');
+  }
+  if (logo) logo.paused = !is3d || !st.playing;
+  $('modelName').textContent = cur().name; $('hint').textContent = cur().hint; $('dropText').textContent = cur().drop;
+  renderModels(); renderPanel(); fit(); store();
+}
+
+/* ---------- logo 3D: abrir o SVG ---------- */
+const SAMPLE = () => document.querySelector('.brand__logo').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/currentColor/g, '#000');
+function loadSVG(text, name) {
+  try { const n = logo.setSVG(text); saved.svg = text.length < 400000 ? text : undefined; saved.name = name; store(); announce(`${name}: ${n} forma(s) em 3D`); return true; } catch (e) { notice(e.message || 'Não deu para ler este SVG'); return false; }
+}
+async function openFiles(files) {
+  const list = [...files]; if (!list.length) return;
+  const svg = list.find((f) => /svg/.test(f.type) || /\.svg$/i.test(f.name));
+  if (svg) {   /* SVG vai para o logo 3D (abre o modelo, se precisar) */
+    if (svg.size > 8e6) { notice('O SVG tem mais de 8 MB; um logo costuma ter poucos KB'); return; }
+    const text = await svg.text(); if (!/<svg[\s>]/i.test(text)) { notice('Este arquivo não é um SVG'); return; }
+    if (st.model !== 'logo3d') await pick('logo3d');
+    loadSVG(text, svg.name.replace(/\.svg$/i, '')); return;
+  }
+  if (st.model !== 'carrossel') await pick('carrossel');
+  addPhotos(list);
+}
+$('openBtn').addEventListener('click', () => (st.model === 'logo3d' ? $('fileInput') : $('photoInput')).click());
+$('fileInput').addEventListener('change', () => { openFiles($('fileInput').files); $('fileInput').value = ''; });
+$('photoInput').addEventListener('change', () => { addPhotos($('photoInput').files); $('photoInput').value = ''; });
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('drop').hidden = false; } });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').hidden = true; });
+addEventListener('drop', (e) => { if (!e.dataTransfer?.files.length) return; e.preventDefault(); $('drop').hidden = true; openFiles(e.dataTransfer.files); });
+addEventListener('paste', (e) => {
+  if (e.target.closest?.('input, textarea')) return;
+  const files = [...(e.clipboardData?.files || [])]; if (files.length) { openFiles(files); return; }
+  const t = e.clipboardData?.getData('text/plain') || '';
+  if (/<svg[\s>]/i.test(t)) { (st.model === 'logo3d' ? Promise.resolve() : pick('logo3d')).then(() => loadSVG(t, 'Logo colado')); }
+});
+let toastTimer = 0;
+function notice(t) { announce(t); document.querySelector('.mk__toast')?.remove(); const el = Object.assign(document.createElement('div'), { className: 'mk__toast', textContent: t }); document.body.append(el); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 4500); }
+
+/* ---------- painel: montado a partir da descrição do modelo ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v, unit) => `${unit === ' s' ? (+v).toFixed(1).replace('.', ',') : v}${unit}`;
+const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min || 1)) * 100}%`);
+function item(it, g) {
+  if (it.only && !it.only(g)) return '';
+  if (it.kind === 'seg') return `<div class="seg mk__seg" data-k="${it.k}">${Object.entries(it.opts).map(([v, n]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${g(it.k) === v}">${n}</button>`).join('')}</div>`;
+  if (it.kind === 'range') return `<label class="mk__row"><span>${it.label}</span><output>${fmt(g(it.k), it.unit)}</output><input class="range" type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${g(it.k)}" aria-label="${it.label}"></label>`;
+  if (it.kind === 'swatches') return `<div class="mk__row mk__row--sw"><span>${it.label}</span><div class="mk__sw" data-k="${it.k}">${it.list.map((c) => `<button type="button" data-v="${c}" aria-pressed="${g(it.k) === c}" aria-label="${c || 'Cor do material'}" style="${c ? `background:${c}` : ''}">${c ? '' : 'Auto'}</button>`).join('')}</div></div>`;
+  if (it.kind === 'toggle') return `<button class="chip chip--lead mk__toggle" type="button" data-toggle="${it.k}" aria-pressed="${!!g(it.k)}">${it.label}</button>`;
+  if (it.kind === 'text') return `<label class="mk__row mk__row--txt"><span>${it.label}</span><input class="text" type="text" data-text="${it.k}" maxlength="80" value="${esc(g(it.k))}" placeholder="${it.ph}"></label>`;
+  if (it.kind === 'secs3d') return `<div class="mk__row mk__row--sw"><span>Duração do laço</span><div class="seg mk__seg mk__seg--3" data-secs>${[3, 6, 10].map((s) => `<button class="chip" type="button" data-v="${s}" aria-pressed="${st.secs3d === s}">${s} s</button>`).join('')}</div></div>`;
+  /* fotos: miniaturas na ordem do carrossel (arrastar muda a ordem, × tira) e o botão de pôr mais */
+  return `<div class="mk__photos" id="photoList">${photos.map((p, i) => `<figure class="mk__photo" draggable="true" data-i="${i}"><img src="${p.img.src}" alt=""><figcaption>${i + 1}</figcaption><button type="button" data-del="${i}" aria-label="Tirar ${esc(p.name)}">×</button></figure>`).join('')}
+    <button class="mk__add" type="button" id="addPhotos"><b>+</b><span>${photos.length ? 'Mais fotos' : 'Escolher fotos'}</span></button></div>
+    <p class="mk__note">${photos.length ? `${photos.length} foto(s) · arraste para mudar a ordem · também dá para soltar ou colar fotos na janela` : 'JPG, PNG, WebP ou GIF, até 40. Também dá para soltar ou colar na janela'}</p>`;
+}
+function renderPanel() {
+  const m = cur(), g = m.get;
+  $('panel').innerHTML = m.groups.map((gr, gi) => `<section class="mk__group"><div class="mk__ghead"><h3>${gr.title}</h3>${gr.reset ? `<button class="link" type="button" data-reset="${gi}">Zerar</button>` : ''}</div>${gr.items.map((it) => item(it, g)).join('')}</section>`).join('');
+  $('panel').querySelectorAll('.range').forEach(fill);
+  $('ratio').innerHTML = Object.keys(RATIOS).map((r) => `<button class="chip" type="button" data-r="${r}" aria-pressed="${st.ratio === r}">${r}</button>`).join('');
+}
+const unitOf = (k) => cur().groups.flatMap((g) => g.items).find((it) => it.k === k)?.unit ?? '';
+$('panel').addEventListener('input', (e) => {
+  const r = e.target.closest('.range');
+  if (r) { cur().set({ [r.dataset.k]: +r.value }); r.previousElementSibling.textContent = fmt(r.value, unitOf(r.dataset.k)); fill(r); store(); return; }
+  const tx = e.target.closest('[data-text]'); if (tx) { cur().set({ [tx.dataset.text]: tx.value }); store(); }
+});
+$('panel').addEventListener('keydown', (e) => e.stopPropagation(), true);   /* digitar no título não aciona atalhos */
+$('panel').addEventListener('click', (e) => {
+  if (e.target.closest('#addPhotos')) { $('photoInput').click(); return; }
+  const del = e.target.closest('[data-del]'); if (del) { const [p] = photos.splice(+del.dataset.del, 1); URL.revokeObjectURL(p.img.src); dbSync(); renderPanel(); return; }
+  const b = e.target.closest('[data-v]'), host = b?.parentElement;
+  if (b && host?.hasAttribute('data-secs')) { st.secs3d = +b.dataset.v; store(); renderPanel(); return; }
+  if (b && host?.dataset.k) { cur().set({ [host.dataset.k]: b.dataset.v }); store(); renderPanel(); return; }
+  const t = e.target.closest('[data-toggle]'); if (t) { cur().set({ [t.dataset.toggle]: !cur().get(t.dataset.toggle) }); store(); renderPanel(); return; }
+  const z = e.target.closest('[data-reset]'); if (z) { cur().set(Object.fromEntries(cur().groups[z.dataset.reset].reset.map((k) => [k, DEF(k)]))); store(); renderPanel(); }
+});
+/* mudar a ordem das fotos arrastando a miniatura */
+let dragFrom = -1;
+$('panel').addEventListener('dragstart', (e) => { const f = e.target.closest('.mk__photo'); if (f) { dragFrom = +f.dataset.i; e.dataTransfer.effectAllowed = 'move'; e.stopPropagation(); } });
+$('panel').addEventListener('dragover', (e) => { if (dragFrom >= 0 && e.target.closest('.mk__photo')) { e.preventDefault(); e.stopPropagation(); } });
+$('panel').addEventListener('drop', (e) => {
+  const f = e.target.closest('.mk__photo'); if (dragFrom < 0 || !f) return;
+  e.preventDefault(); e.stopPropagation();
+  const [p] = photos.splice(dragFrom, 1); photos.splice(+f.dataset.i, 0, p); dragFrom = -1; dbSync(); renderPanel();
+});
+$('panel').addEventListener('dragend', () => { dragFrom = -1; });
+
+/* ---------- palco: a moldura no formato escolhido, cabendo no espaço ---------- */
+$('ratio').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) { st.ratio = b.dataset.r; store(); renderPanel(); fit(); } });
+function fit() {
+  const [w, h] = RATIOS[st.ratio], box = $('stage').getBoundingClientRect(), k = Math.min((box.width - 48) / w, (box.height - 48) / h);
+  const fw = Math.max(80, Math.floor(w * k)), fh = Math.max(80, Math.floor(h * k));
+  Object.assign($('frame').style, { width: `${fw}px`, height: `${fh}px` });
+  const c = $('c2d'), dpr = Math.min(2, devicePixelRatio); c.width = Math.round(fw * dpr); c.height = Math.round(fh * dpr);
+}
+new ResizeObserver(fit).observe($('stage'));
+
+/* ---------- tempo: tocar, pausar, arrastar; o modelo 2D é desenhado aqui, o 3D se desenha sozinho ---------- */
+const sec = (s) => `${s.toFixed(1).replace('.', ',')} s`;
+function setPlaying(on) { st.playing = on; $('playBtn').setAttribute('aria-pressed', String(on)); $('playBtn').textContent = on ? 'Pausar' : 'Tocar'; if (logo) logo.paused = !on || st.model !== 'logo3d'; }
+$('playBtn').addEventListener('click', () => setPlaying(!st.playing));
+$('scrub').addEventListener('input', () => {
+  setPlaying(false); const t = (+$('scrub').value / 1000) * cur().duration();
+  if (st.model === 'logo3d') logo.t = t; else st.t = t;
+});
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dur = cur().duration();
+  if (st.model === 'logo3d' && logo) { logo.len = dur; st.t = logo.t; }
+  else {
+    if (st.playing && !exporting) st.t = (st.t + dt) % dur;
+    const c = $('c2d'); renderCarrossel(c.getContext('2d'), c.width, c.height, st.t, st.car, photos.map((p) => p.img));
+  }
+  if (document.activeElement !== $('scrub')) { $('scrub').value = String(Math.round((st.t / dur) * 1000)); fill($('scrub')); }
+  $('timeNow').textContent = sec(st.t); $('timeDur').textContent = sec(dur);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- exportar: PNG do instante e vídeo do laço inteiro, no formato escolhido ---------- */
+let exporting = false;
+const fileName = () => cur().name.replace(/[\\/:*?"<>|]+/g, '').trim();
 async function exportPNG() {
-  const blob = await logo.png(2048, 2048), name = `${fileName()} 3d.png`;
-  saveBlob(blob, name).then((s) => showExported({ title: 'Imagem exportada', saved: s, fallback: name, meta: ['2048 × 2048', logo.o.transparent ? 'Fundo transparente' : 'Com fundo', 'PNG'] }));
+  const [w, h] = RATIOS[st.ratio]; let blob;
+  if (st.model === 'logo3d') blob = await logo.png(w, h);
+  else { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); renderCarrossel(c.getContext('2d'), w, h, st.t, st.car, photos.map((p) => p.img)); blob = await new Promise((ok) => c.toBlob(ok, 'image/png')); }
+  const name = `${fileName()}.png`;
+  saveBlob(blob, name).then((s) => showExported({ title: 'Imagem exportada', saved: s, fallback: name, meta: [`${w} × ${h}`, 'PNG'] }));
 }
+/* grava quadro a quadro no tempo certo: o mesmo desenho da prévia, num canvas do tamanho do arquivo */
+async function record2d(w, h, secs, fps, onProgress) {
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
+  const track = c.captureStream(0).getVideoTracks()[0], stream = new MediaStream([track]);
+  const mime = ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6 }), chunks = [];
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise((ok) => { rec.onstop = ok; });
+  rec.start();
+  const n = Math.round(secs * fps), imgs = photos.map((p) => p.img);
+  for (let i = 0; i < n && !cancel; i++) {
+    renderCarrossel(g, w, h, i / fps, st.car, imgs); track.requestFrame(); onProgress((i + 1) / n);
+    await new Promise((r) => setTimeout(r, 1000 / fps));
+  }
+  rec.stop(); await done;
+  return { blob: new Blob(chunks, { type: mime.split(';')[0] }), ext: mime.includes('mp4') ? 'mp4' : 'webm' };
+}
+let cancel = false;
 async function exportVideo() {
-  const [w, h] = { '16:9': [1920, 1080], '1:1': [1080, 1080], '9:16': [1080, 1920] }[exp.ratio];
-  $('busy').hidden = false; $('busyTitle').textContent = 'Gravando o vídeo…'; $('busyBar').style.setProperty('--k', '0%');
-  const { blob, ext } = await logo.video({ secs: exp.secs, w, h, onProgress: (k) => $('busyBar').style.setProperty('--k', `${Math.round(k * 100)}%`) });
-  $('busy').hidden = true;
-  if (logo.cancelled) { logo.cancelled = false; announce('Exportação cancelada'); return; }
-  const name = `${fileName()} 3d.${ext}`;
-  saveBlob(blob, name).then((s) => showExported({ title: 'Vídeo exportado', saved: s, fallback: name, meta: [`${exp.secs} s em laço`, `${w} × ${h}`, ext.toUpperCase()] }));
+  if (exporting) return;
+  if (st.model === 'carrossel' && !photos.length) { notice('Escolha as fotos do carrossel antes de exportar'); return; }
+  const [w, h] = RATIOS[st.ratio], secs = cur().duration(), bar = (k) => $('busyBar').style.setProperty('--k', `${Math.round(k * 100)}%`);
+  exporting = true; cancel = false; $('busy').hidden = false; $('busyTitle').textContent = 'Gravando o vídeo…'; bar(0);
+  const out = st.model === 'logo3d' ? await logo.video({ secs, w, h, onProgress: bar }) : await record2d(w, h, secs, 30, bar);
+  exporting = false; $('busy').hidden = true;
+  if (cancel || logo?.cancelled) { if (logo) logo.cancelled = false; cancel = false; announce('Exportação cancelada'); return; }
+  const name = `${fileName()}.${out.ext}`;
+  saveBlob(out.blob, name).then((s) => showExported({ title: 'Vídeo exportado', saved: s, fallback: name, meta: [`${sec(secs)} em laço`, `${w} × ${h}`, out.ext.toUpperCase()] }));
 }
-$('busyCancel').addEventListener('click', () => { logo.cancel = true; logo.cancelled = true; });
+$('busyCancel').addEventListener('click', () => { cancel = true; if (logo) { logo.cancel = true; logo.cancelled = true; } });
 $('pngBtn').addEventListener('click', exportPNG);
 $('videoBtn').addEventListener('click', exportVideo);
 
 /* ---------- moldura do app: menus, janela, Esc, sair ---------- */
 initMenubar($('menubar'), [
   { label: 'Arquivo', items: [
-    { label: 'Abrir SVG…', key: 'Ctrl+O', run: () => $('fileInput').click() },
-    { label: 'Usar o logo de exemplo', run: () => load(SAMPLE(), 'Logo safelayer') },
+    { label: 'Abrir fotos…', run: () => { (st.model === 'carrossel' ? Promise.resolve() : pick('carrossel')).then(() => $('photoInput').click()); } },
+    { label: 'Abrir SVG do logo…', run: () => $('fileInput').click() },
     { sep: true },
     { label: 'Exportar PNG', run: exportPNG },
     { label: 'Exportar vídeo', key: 'Ctrl+E', run: exportVideo },
@@ -133,20 +274,24 @@ initMenubar($('menubar'), [
     { label: 'Voltar ao início', key: 'Ctrl+Shift+H', enabled: () => !!window.effectsApp, run: () => window.effectsApp?.home() },
     { label: 'Configurações', key: 'Esc', run: () => openMenu() },
   ] },
-  { label: 'Movimento', items: Object.entries(MOTIONS).map(([k, n]) => ({ label: n, checked: () => logo.o.motion === k, run: () => { logo.set({ motion: k }); store(); renderPanel(); } })) },
-  { label: 'Ver', items: [{ label: 'Centralizar a câmera', run: () => { logo.controls.reset(); } }] },
+  { label: 'Modelo', items: Object.entries(MODELS).map(([id, m]) => ({ label: m.name, checked: () => st.model === id, run: () => pick(id) })) },
+  { label: 'Reprodução', items: [{ label: 'Tocar / pausar', key: 'Espaço', run: () => setPlaying(!st.playing) }, { label: 'Voltar ao começo', key: 'Home', run: () => { st.t = 0; if (logo) logo.t = 0; } }] },
+  { label: 'Ver', items: [{ label: 'Centralizar a câmera do 3D', enabled: () => !!logo && st.model === 'logo3d', run: () => logo.controls.reset() }] },
 ]);
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea')) return;
   const k = e.key.toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && k === 'o') { e.preventDefault(); $('fileInput').click(); }
+  if ((e.ctrlKey || e.metaKey) && k === 'o') { e.preventDefault(); $('openBtn').click(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'e') { e.preventDefault(); exportVideo(); }
+  else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); setPlaying(!st.playing); }
+  else if (e.key === 'Home') { st.t = 0; if (logo) logo.t = 0; }
 });
 document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
 initMenu({ app: 'marca' });
 initWindowControls(document.querySelector('.top'));
-initExit({ app: 'safelayer marca', state: () => ({ dirty: false }), save: async () => true });   /* os ajustes se guardam sozinhos */
+initExit({ app: 'safelayer marca', state: () => ({ dirty: false }), save: async () => true });   /* os ajustes e as fotos se guardam sozinhos */
 
-if (!(saved.svg && load(saved.svg, saved.name || 'Logo'))) load(SAMPLE(), 'Logo safelayer');
-renderPanel();
+for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
+await pick(MODELS[st.model] ? st.model : 'carrossel');
+requestAnimationFrame(frame);
 initMotion();

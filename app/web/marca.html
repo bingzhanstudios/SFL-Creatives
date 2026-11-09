@@ -23,23 +23,37 @@
   <nav class="menubar" id="menubar" aria-label="Menu principal"></nav>
 </header>
 <div class="projbar" role="toolbar" aria-label="Logo">
-  <p class="crumb"><b id="logoName">Logo safelayer</b></p>
+  <p class="crumb"><b id="modelName">Carrossel de criativos</b></p>
   <div class="top__actions">
-    <button class="btn" type="button" id="openBtn" data-title="Abrir um logo em SVG · Ctrl+O · ou solte/cole o SVG">Abrir SVG</button>
-    <button class="btn" type="button" id="pngBtn" data-title="Exportar o quadro atual em PNG (2048 px)">Exportar PNG</button>
+    <button class="btn" type="button" id="openBtn" data-title="Abrir conteúdo: fotos no carrossel, SVG no logo 3D · Ctrl+O · ou solte/cole">Abrir</button>
+    <button class="btn" type="button" id="pngBtn" data-title="Exportar o quadro atual em PNG">Exportar PNG</button>
     <button class="btn btn--lime" type="button" id="videoBtn" data-title="Exportar o movimento em vídeo, em laço">Exportar vídeo</button>
   </div>
   <input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden>
 </div>
 
 <main class="mk">
-  <section class="mk__stage" id="stage" aria-label="Logo em 3D">
-    <canvas id="c3d" aria-label="Prévia do logo em 3D"></canvas>
-    <p class="mk__hint">Solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar</p>
-    <div class="mk__drop" id="drop" hidden><b>Solte o SVG</b></div>
+  <aside class="mk__lib" aria-label="Modelos">
+    <p class="mk__libtitle">Modelos</p>
+    <div class="mk__models" id="models" role="list"></div>
+  </aside>
+  <section class="mk__center">
+    <div class="mk__stage" id="stage" aria-label="Prévia">
+      <div class="mk__frame" id="frame"><canvas id="c2d" aria-label="Prévia do modelo"></canvas><canvas id="c3d" aria-label="Prévia do logo em 3D" hidden></canvas></div>
+      <p class="mk__hint" id="hint"></p>
+      <div class="mk__drop" id="drop" hidden><b id="dropText">Solte aqui</b></div>
+    </div>
+    <div class="mk__transport" role="group" aria-label="Tempo">
+      <button class="chip chip--play" type="button" id="playBtn" aria-pressed="true" data-title="Tocar / pausar · espaço">Pausar</button>
+      <output class="mk__time" id="timeNow">0,0 s</output>
+      <input class="range mk__scrub" type="range" id="scrub" min="0" max="1000" value="0" aria-label="Posição no tempo">
+      <output class="mk__time" id="timeDur">0,0 s</output>
+      <div class="seg mk__ratio" id="ratio" role="group" aria-label="Formato"></div>
+    </div>
   </section>
-  <aside class="mk__panel" id="panel" aria-label="Ajustes do logo"></aside>
+  <aside class="mk__panel" id="panel" aria-label="Conteúdo e estilo do modelo"></aside>
 </main>
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
 
 <div class="mk__busy" id="busy" hidden><div class="mk__busybox" role="status" aria-live="polite"><b id="busyTitle">Gravando o vídeo…</b><div class="pbar" id="busyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="btn" type="button" id="busyCancel">Cancelar</button></div></div>
 <script type="module" src="src/marca/app.js"></script>

@@ -7,8 +7,10 @@ export const PATCHES = [
   {
     version: '1.0.28', date: '2026-11-09',
     notes: [
-      'Nasceu o safelayer marca, o quarto software, para criar assets de marca para as nossas empresas e para clientes. A primeira parte é o logo em 3D: solte ou cole um SVG e ele vira uma peça com chanfro (arredondado, chanfro, almofada ou degrau), material (cromo, ouro, escovado, vidro, plástico, néon), textura (riscos, granulado, martelado), luz de estúdio, brilhos piscando e movimento (girar, balançar, flutuar). Exporta PNG de 2048 px, com ou sem fundo, e vídeo em laço em 16:9, 1:1 ou 9:16',
-      'Já estamos trabalhando na próxima parte do safelayer marca: as apresentações de marca, com imagens, GIFs e animações em sequência, exportadas em MP4',
+      'Nasceu o safelayer marca, o quarto software, para criar assets de marca para as nossas empresas e para clientes. Ele funciona com modelos animados: você escolhe um modelo na galeria, troca o conteúdo pelo da marca e exporta em vídeo (em laço perfeito) ou PNG, em 16:9, 1:1, 4:5 ou 9:16',
+      'Primeiro modelo, o Carrossel de criativos: escolha até 40 fotos (GIF também), arraste para mudar a ordem, e elas passam em fila, uma de cada vez em destaque, nos estilos Passo, Deslizar ou Leque, com título, subtítulo, cantos, tamanho e fundo',
+      'Segundo modelo, o logo em 3D: solte ou cole um SVG e ele vira uma peça com chanfro (arredondado, chanfro, almofada ou degrau), material (cromo, ouro, escovado, vidro, plástico, néon), textura (riscos, granulado, martelado), luz de estúdio, brilhos piscando e movimento (girar, balançar, flutuar). Exporta PNG, com ou sem fundo, e vídeo em laço',
+      'Já estamos trabalhando nos próximos modelos: revelação de logo, grade de fotos, texto cinético e mockup de celular, e no kit da marca (cores, fontes e logos guardados por cliente)',
     ],
   },
   {
