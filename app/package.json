@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.27",
+  "version": "1.0.28",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "homepage": "https://github.com/myangdae/effects-dae-atualizacoes",
   "desktopName": "safelayer-editor.desktop",
@@ -27,9 +27,10 @@
     "electron-updater": "6.8.10"
   },
   "devDependencies": {
+    "@huggingface/transformers": "4.3.1",
     "electron": "44.9.3",
     "electron-builder": "26.17.0",
-    "@huggingface/transformers": "4.3.1"
+    "three": "0.180.0"
   },
   "build": {
     "appId": "com.bingzhanstudios.effects",

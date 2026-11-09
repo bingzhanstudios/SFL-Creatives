@@ -14,7 +14,7 @@ let opts = { app: 'launcher', extra: [], onConfig: null }, root = null, section 
 
 export function initMenu(o = {}) {
   opts = { ...opts, ...o };
-  keysApp = opts.app === 'launcher' ? 'video' : opts.app === 'motion' ? 'imagem' : opts.app;
+  keysApp = opts.app === 'launcher' ? 'video' : opts.app === 'motion' || opts.app === 'marca' ? 'imagem' : opts.app;
   apply(C.get());
   C.onChange((c) => { apply(c); if (root && !root.hidden) render(); });
   addEventListener('keydown', onKey, true);   /* captura: o menu aberto vem antes dos atalhos da página */
@@ -224,6 +224,7 @@ function sobre(main) {
       <li><b>Electron</b> (MIT): a base do app no Windows.</li>
       <li><b>transformers.js</b> (Apache-2.0, Hugging Face) e <b>ONNX Runtime</b> (MIT, Microsoft): rodam a legenda automática e a edição pelo texto no seu computador.</li>
       <li><b>Whisper</b> (MIT, OpenAI), na versão em ONNX da comunidade onnx-community: o modelo de voz.</li>
+      <li><b>Three.js</b> (MIT, mrdoob e colaboradores): o 3D do safelayer marca.</li>
       <li><b>NLLB-200</b> (CC BY-NC 4.0, Meta), na versão em ONNX do Xenova: o modelo de tradução das legendas.</li>
       <li><b>FilmCraft</b> (MIT ou Apache-2.0): estudamos esse editor aberto e reescrevemos do nosso jeito algumas ideias, como transições, atalhos de corte e a leitura de legendas.</li>
       <li>Fontes <b>Inter</b>, <b>Space Grotesk</b> e <b>Space Mono</b> (SIL Open Font License).</li>

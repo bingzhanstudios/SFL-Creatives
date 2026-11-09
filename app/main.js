@@ -19,7 +19,7 @@ const FEED = (process.env.EFFECTS_UPDATE_URL || pkg.atualizacoes?.url || '').rep
 /* a versão portátil não se instala sozinha: avisa e manda para o download */
 const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
 const ICON = path.join(__dirname, 'build', 'icon.png');
-const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion' };
+const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
 
 /* app:// se comporta como https (módulos, localStorage, fetch) */
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -169,7 +169,7 @@ function openEditor(kind) {
   /* o vídeo tem duas faixas no topo (barra do app com os menus + barra do projeto): a do app é mais baixa */
   const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind] });
   w.kind = kind;
-  w.loadURL(kind === 'video' ? 'app://effects/video.html' : `app://effects/index.html?app=${kind}`);   /* o vídeo é o editor de linha do tempo */
+  w.loadURL(kind === 'video' ? 'app://effects/video.html' : kind === 'marca' ? 'app://effects/marca.html' : `app://effects/index.html?app=${kind}`);   /* o marca é o software de assets de marca (logo 3D) */   /* o vídeo é o editor de linha do tempo */
   w.once('ready-to-show', () => { showCentered(w, launcher?.isVisible() ? launcher : null); launcher?.hide(); splash?.close(); });
   w.on('close', () => { if (!w.isDestroyed()) w.lastBounds = w.getBounds(); });
   w.on('closed', () => {

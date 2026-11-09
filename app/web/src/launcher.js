@@ -13,7 +13,7 @@ initWindowControls(document.querySelector('.hub__top'), { max: false });   /* o 
 /* abrir: botão, ou as teclas 1, 2, 3 */
 const open = (kind) => (app ? app.openApp(kind) : location.assign(`index.html?app=${kind}`));
 document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => open(b.dataset.app)));
-addEventListener('keydown', (e) => { const k = { 1: 'imagem', 2: 'video', 3: 'motion' }[e.key]; if (k && !e.ctrlKey && !e.altKey) open(k); });
+addEventListener('keydown', (e) => { const k = { 1: 'imagem', 2: 'video', 3: 'motion', 4: 'marca' }[e.key]; if (k && !e.ctrlKey && !e.altKey) open(k); });
 
 /* notas: as da versão instalada (patches.js) ou as da versão nova (vêm do servidor, uma por linha com "- ") */
 let installed = PATCHES[0].version;

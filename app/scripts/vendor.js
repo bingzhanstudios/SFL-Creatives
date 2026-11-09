@@ -48,3 +48,24 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 const ort = require(path.join(NM, 'onnxruntime-web', 'package.json')).version;
 const js = fs.readFileSync(path.join(OUT, 'transformers.min.js'), 'utf8');
 if (!js.includes(`"${ort}"`)) { console.error(`vendor: o onnxruntime-web ${ort} não é o que o transformers.js espera`); process.exit(1); }
+
+/* ---------- Three.js (MIT), o 3D do safelayer marca ----------
+   O núcleo vai como está; os complementos (ler SVG, girar com o mouse, luz de estúdio) importam "three" pelo
+   nome do pacote, o que só funciona com um empacotador: aqui trocamos pelo arquivo local, e o app segue sem build */
+const T_OUT = path.join(__dirname, '..', 'web', 'vendor', 'three');
+fs.mkdirSync(T_OUT, { recursive: true });
+const T_FILES = [
+  ['three/build/three.module.js', 'three.module.js'],
+  ['three/build/three.core.js', 'three.core.js'],
+  ['three/examples/jsm/loaders/SVGLoader.js', 'SVGLoader.js'],
+  ['three/examples/jsm/controls/OrbitControls.js', 'OrbitControls.js'],
+  ['three/examples/jsm/environments/RoomEnvironment.js', 'RoomEnvironment.js'],
+  ['three/LICENSE', 'LICENSE-three.txt'],
+];
+for (const [from, to] of T_FILES) {
+  const src = path.join(NM, from);
+  if (!fs.existsSync(src)) { console.error(`vendor: falta ${from} (rode npm install em app/)`); process.exit(1); }
+  const txt = fs.readFileSync(src, 'utf8').replace(/from\s+['"]three['"]/g, "from './three.module.js'");
+  const dst = path.join(T_OUT, to);
+  if (!fs.existsSync(dst) || fs.readFileSync(dst, 'utf8') !== txt) fs.writeFileSync(dst, txt);
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- política de conteúdo: só arquivos do próprio app (app://), imagens e vídeos criados aqui (blob:) e estilos em linha -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:">
+<title>safelayer marca</title>
+<meta name="author" content="Safelayer Inc. · Bingzhan Studios · Aurea Sub Studio">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/fonts.css">
+<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="src/menu.css">
+<link rel="stylesheet" href="src/marca/marca.css">
+</head>
+<body class="marca">
+<p class="sr" id="status" aria-live="polite"></p>
+<header class="top">
+  <a class="brand" href="launcher.html" id="brandHome" aria-label="Voltar ao início" data-title="Voltar ao início">
+    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+    <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
+  </a>
+  <nav class="menubar" id="menubar" aria-label="Menu principal"></nav>
+</header>
+<div class="projbar" role="toolbar" aria-label="Logo">
+  <p class="crumb"><b id="logoName">Logo safelayer</b></p>
+  <div class="top__actions">
+    <button class="btn" type="button" id="openBtn" data-title="Abrir um logo em SVG · Ctrl+O · ou solte/cole o SVG">Abrir SVG</button>
+    <button class="btn" type="button" id="pngBtn" data-title="Exportar o quadro atual em PNG (2048 px)">Exportar PNG</button>
+    <button class="btn btn--lime" type="button" id="videoBtn" data-title="Exportar o movimento em vídeo, em laço">Exportar vídeo</button>
+  </div>
+  <input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden>
+</div>
+
+<main class="mk">
+  <section class="mk__stage" id="stage" aria-label="Logo em 3D">
+    <canvas id="c3d" aria-label="Prévia do logo em 3D"></canvas>
+    <p class="mk__hint">Solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar</p>
+    <div class="mk__drop" id="drop" hidden><b>Solte o SVG</b></div>
+  </section>
+  <aside class="mk__panel" id="panel" aria-label="Ajustes do logo"></aside>
+</main>
+
+<div class="mk__busy" id="busy" hidden><div class="mk__busybox" role="status" aria-live="polite"><b id="busyTitle">Gravando o vídeo…</b><div class="pbar" id="busyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="btn" type="button" id="busyCancel">Cancelar</button></div></div>
+<script type="module" src="src/marca/app.js"></script>
+</body>
+</html>

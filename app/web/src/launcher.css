@@ -19,10 +19,10 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hub__sub{ margin:0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 
 /* cartões dos softwares: a arte (feita com os nossos efeitos) em cima, nome, descrição e o botão */
-.apps{ flex:none; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px }
+.apps{ flex:none; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px }
 .appcard{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
 .appcard:hover{ border-color:var(--line-2); transform:translateY(-2px) }
-.appcard__art{ position:relative; height:112px; overflow:hidden; isolation:isolate }
+.appcard__art{ position:relative; height:104px; overflow:hidden; isolation:isolate }
 .appcard__art::before{ content:''; position:absolute; inset:0; z-index:-1; background:var(--art) center 42% / cover no-repeat; transition:transform var(--slow) var(--ease) }
 .appcard:hover .appcard__art::before{ transform:scale(1.05) }
 .appcard__kind{ position:absolute; left:10px; top:10px; padding:2px 7px; border-radius:6px; background:rgba(11,11,12,.72); font-size:10.5px; font-weight:600; color:var(--ink) }
@@ -72,3 +72,4 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .news li{ position:relative; padding:9px 10px 9px 26px; border:1px solid var(--line); border-radius:9px; background:var(--card); font-size:11.5px; line-height:1.5; color:var(--muted) }
 .news li::before{ content:''; position:absolute; left:11px; top:15px; width:5px; height:5px; border-radius:2px; background:var(--lime) }
 .news__v{ display:inline-block; margin-right:6px; padding:0 5px; border-radius:4px; background:var(--well); font-size:10.5px; font-weight:600; color:var(--lime); font-variant-numeric:tabular-nums }
+.appcard__new{ position:absolute; right:10px; top:10px; padding:2px 7px; border-radius:6px; background:var(--lime); font-size:10.5px; font-weight:700; color:var(--lime-ink) }

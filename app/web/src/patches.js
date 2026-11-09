@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.28', date: '2026-11-09',
+    notes: [
+      'Nasceu o safelayer marca, o quarto software, para criar assets de marca para as nossas empresas e para clientes. A primeira parte é o logo em 3D: solte ou cole um SVG e ele vira uma peça com chanfro (arredondado, chanfro, almofada ou degrau), material (cromo, ouro, escovado, vidro, plástico, néon), textura (riscos, granulado, martelado), luz de estúdio, brilhos piscando e movimento (girar, balançar, flutuar). Exporta PNG de 2048 px, com ou sem fundo, e vídeo em laço em 16:9, 1:1 ou 9:16',
+      'Já estamos trabalhando na próxima parte do safelayer marca: as apresentações de marca, com imagens, GIFs e animações em sequência, exportadas em MP4',
+    ],
+  },
+  {
     version: '1.0.27', date: '2026-11-09',
     notes: [
       'Limpamos a barra da linha do tempo: Ímã, Vínculo e Inserir viraram ícones de liga/desliga ao lado das ferramentas, como no Premiere e no DaVinci (passe o mouse para ver o que cada um faz). Os botões de faixa nova saíram da barra e ficam no botão direito, no cabeçalho das faixas e no vazio da linha do tempo',
