@@ -19,7 +19,8 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hub__sub{ margin:0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 
 /* cartões dos softwares: a arte (feita com os nossos efeitos) em cima, nome, descrição e o botão */
-.apps{ flex:none; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px }
+.apps{ --n:4; flex:none; display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:10px }
+.appcard[hidden]{ display:none }
 .appcard{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
 .appcard:hover{ border-color:var(--line-2); transform:translateY(-2px) }
 .appcard__art{ position:relative; height:104px; overflow:hidden; isolation:isolate }
@@ -73,3 +74,14 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .news li::before{ content:''; position:absolute; left:11px; top:15px; width:5px; height:5px; border-radius:2px; background:var(--lime) }
 .news__v{ display:inline-block; margin-right:6px; padding:0 5px; border-radius:4px; background:var(--well); font-size:10.5px; font-weight:600; color:var(--lime); font-variant-numeric:tabular-nums }
 .appcard__new{ position:absolute; right:10px; top:10px; padding:2px 7px; border-radius:6px; background:var(--lime); font-size:10.5px; font-weight:700; color:var(--lime-ink) }
+/* meus softwares: "⋯" no cartão (tirar do início) e o cartão de adicionar os que faltam */
+.appcard__more{ position:absolute; right:8px; bottom:8px; width:26px; height:22px; padding:0; border:0; border-radius:6px; background:rgba(11,11,12,.72); color:var(--ink); font-size:14px; line-height:1; cursor:pointer; opacity:0; transition:opacity var(--fast), background var(--fast) }
+.appcard:hover .appcard__more, .appcard__more:focus-visible{ opacity:1 }
+.appcard__more:hover{ background:var(--raise) }
+.appcard--add{ border-style:dashed; background:transparent }
+.appcard__addbtn{ flex:1; display:grid; place-content:center; justify-items:center; gap:4px; padding:16px; border:0; background:transparent; color:var(--muted); font:inherit; cursor:pointer; transition:color var(--fast) }
+.appcard__addbtn b{ font-size:28px; font-weight:400; line-height:1 }
+.appcard__addbtn span{ font-size:13px; font-weight:600 }
+.appcard__addbtn small{ font-size:11.5px; color:var(--faint) }
+.appcard--add:hover{ border-color:var(--lime) }
+.appcard--add:hover .appcard__addbtn{ color:var(--ink) }

@@ -10,6 +10,7 @@ export const PATCHES = [
       'Nasceu o safelayer marca, o quarto software, para criar assets de marca para as nossas empresas e para clientes. Ele funciona com modelos animados: você escolhe um modelo na galeria, troca o conteúdo pelo da marca e exporta em vídeo (em laço perfeito) ou PNG, em 16:9, 1:1, 4:5 ou 9:16',
       'Primeiro modelo, o Carrossel de criativos: escolha até 40 fotos (GIF também), arraste para mudar a ordem, e elas passam em fila, uma de cada vez em destaque, nos estilos Passo, Deslizar ou Leque, com título, subtítulo, cantos, tamanho e fundo',
       'Segundo modelo, o logo em 3D: solte ou cole um SVG e ele vira uma peça com chanfro (arredondado, chanfro, almofada ou degrau), material (cromo, ouro, escovado, vidro, plástico, néon), textura (riscos, granulado, martelado), luz de estúdio, brilhos piscando e movimento (girar, balançar, flutuar). Exporta PNG, com ou sem fundo, e vídeo em laço',
+      'O início virou o seu hub: cada pessoa escolhe quais softwares aparecem. O ⋯ em cada cartão tira do início, e o cartão Adicionar software põe de volta os que faltam; as teclas 1 a 4 seguem a ordem de quem está lá',
       'Já estamos trabalhando nos próximos modelos: revelação de logo, grade de fotos, texto cinético e mockup de celular, e no kit da marca (cores, fontes e logos guardados por cliente)',
     ],
   },

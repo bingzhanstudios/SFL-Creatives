@@ -3,6 +3,8 @@
 import { PATCHES } from './patches.js';
 import { initMenu, openMenu } from './menu.js';
 import { listProjects } from './nle/banco.js';
+import * as C from './config.js';
+import { popupMenu } from './menubar.js';
 import { initMotion } from './movimento.js';
 import { initWindowControls } from './controles.js';
 
@@ -13,7 +15,36 @@ initWindowControls(document.querySelector('.hub__top'), { max: false });   /* o 
 /* abrir: botão, ou as teclas 1, 2, 3 */
 const open = (kind) => (app ? app.openApp(kind) : location.assign(`index.html?app=${kind}`));
 document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => open(b.dataset.app)));
-addEventListener('keydown', (e) => { const k = { 1: 'imagem', 2: 'video', 3: 'motion', 4: 'marca' }[e.key]; if (k && !e.ctrlKey && !e.altKey) open(k); });
+/* ---------- meus softwares: cada pessoa escolhe quais aparecem no início (config "apps"; sem escolha, todos) ----------
+   O código dos quatro já vem no app (é pequeno: o peso do instalador é o motor, que todos usam igual), então
+   adicionar e tirar é na hora, sem baixar nada. As teclas 1 a 4 seguem a ordem dos que estão no início */
+const ALL = ['imagem', 'video', 'motion', 'marca'];
+const NAMES = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
+const mine = () => { const a = C.get().apps; return Array.isArray(a) && a.length ? ALL.filter((k) => a.includes(k)) : ALL; };
+const cardOf = (k) => document.querySelector(`.appcard [data-app="${k}"]`)?.closest('.appcard');
+function renderApps() {
+  const on = mine(), off = ALL.filter((k) => !on.includes(k));
+  ALL.forEach((k) => { const c = cardOf(k); if (!c) return; c.hidden = !on.includes(k); const kb = c.querySelector('.appcard__open kbd'); if (kb) kb.textContent = String(on.indexOf(k) + 1); });
+  $('addApp').hidden = !off.length;
+  $('addAppList').textContent = off.map((k) => NAMES[k].replace('safelayer ', '')).join(' · ');
+  document.querySelector('.apps').style.setProperty('--n', String(Math.min(4, on.length + (off.length ? 1 : 0))));
+}
+function setApps(list) { C.set('apps', ALL.filter((k) => list.includes(k))); renderApps(); }
+/* "⋯" em cada cartão: tirar do início (sempre fica pelo menos um) */
+for (const k of ALL) {
+  const art = cardOf(k)?.querySelector('.appcard__art'); if (!art) continue;
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'appcard__more', textContent: '⋯' });
+  b.setAttribute('aria-label', `Opções do ${NAMES[k]}`);
+  b.addEventListener('click', (e) => { e.stopPropagation(); const r = b.getBoundingClientRect(); popupMenu(r.left, r.bottom + 4, [{ label: `Abrir o ${NAMES[k]}`, run: () => open(k) }, { sep: true }, { label: 'Tirar do início', enabled: () => mine().length > 1, run: () => setApps(mine().filter((x) => x !== k)) }]); });
+  art.append(b);
+}
+$('addAppBtn').addEventListener('click', () => {
+  const r = $('addAppBtn').getBoundingClientRect(), off = ALL.filter((k) => !mine().includes(k));
+  popupMenu(r.left + 12, r.top + 12, off.map((k) => ({ label: `Adicionar o ${NAMES[k]}`, run: () => setApps([...mine(), k]) })));
+});
+C.onChange(renderApps);
+renderApps();
+addEventListener('keydown', (e) => { const k = mine()[+e.key - 1]; if (k && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea')) open(k); });
 
 /* notas: as da versão instalada (patches.js) ou as da versão nova (vêm do servidor, uma por linha com "- ") */
 let installed = PATCHES[0].version;

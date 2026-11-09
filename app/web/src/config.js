@@ -17,6 +17,7 @@ export const DEFAULTS = {
   openAfter: false,           /* abrir a pasta depois de exportar */
   video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4', layout: 'padrao', splitAudio: true },   /* splitAudio: vídeo com som entra com o áudio numa faixa de áudio, vinculado */
   layouts: [],                /* layouts de texto salvos pelo usuário (nle/layouts.js) */
+  apps: null,                 /* softwares no início (launcher.js): lista de ids; null = todos */
   image: { remember: true },  /* lembrar os últimos ajustes ao abrir */
   keys: {},
 };
