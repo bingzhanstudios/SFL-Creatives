@@ -9,6 +9,8 @@ export const PATCHES = [
     notes: [
       'Os clipes agora mostram sinais no canto de cima: vermelho quando algo tira o som ou a imagem (faixa muda, volume em 0%, fora do solo, imagem escondida, clipe desativado) e cinza para avisos (faixa travada, vídeo sem som, vídeo e áudio desvinculados). Assim dá para ver de longe por que um clipe não toca',
       'Vídeo com som agora entra como no Premiere e no DaVinci: a imagem na faixa de vídeo e o som na faixa de áudio logo abaixo, vinculados. Dá para desligar em Linha do tempo → Áudio do vídeo em faixa separada',
+      'Agora dá para mudar a aparência de vários textos de uma vez: escolha os textos na linha do tempo (Ctrl ou Shift + clique, ou um retângulo) e mude fonte, tamanho, cor, caixa, contorno, sombra, alinhamento ou animação no inspetor; vale para todos os escolhidos, e o que está escrito em cada um não muda. Por enquanto só nos textos',
+      'Clicar sem arrastar num clipe de um grupo escolhido agora deixa só ele escolhido, como no Premiere; arrastando, o grupo continua indo junto',
       'Criamos a ferramenta Desvincular (U): clique num clipe e o vídeo e o áudio se separam, cada um se movendo sozinho. Botão direito → Vincular de novo junta os dois. Cortar com a lâmina agora mantém as duas metades vinculadas',
     ],
   },

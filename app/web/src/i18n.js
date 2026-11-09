@@ -472,6 +472,7 @@ const D = [
   ['vídeo sem som no arquivo', 'video file has no sound', 'el video no tiene sonido'],
   ['vídeo e áudio desvinculados', 'video and audio unlinked', 'video y audio desvinculados'],
   ['faixa travada', 'track locked', 'pista bloqueada'],
+  ['a aparência que você mudar aqui vale para todos os textos escolhidos. O que está escrito em cada um não muda.', 'Changes to the look here apply to all selected texts. What each one says stays the same.', 'Lo que cambies aquí en la apariencia vale para todos los textos elegidos. Lo que dice cada uno no cambia.'],
   ['nada para desvincular', 'nothing to unlink', 'nada para desvincular'],
   ['já está desvinculado', 'already unlinked', 'ya está desvinculado'],
 ];

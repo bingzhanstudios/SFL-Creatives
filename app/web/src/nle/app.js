@@ -989,7 +989,7 @@ function clipDown(e, c, el) {
   }
   const up = () => {
     end();
-    if (!moved) { renderAll(); return; }
+    if (!moved) { st.sel = c.id; st.multi.clear(); renderAll(); return; }   /* clique sem arrastar num grupo: fica só este (arrastando, o grupo vai junto) */
     if (mode === 'fadein' || mode === 'fadeout' || mode === 'roll' || mode === 'slip') { commit(); return; }
     if (mode === 'move') {
       for (const g of group) g.o.start = P.freeStart(p, g.o.track, g.o.start, P.clipDur(g.o), g.o.id);
@@ -1163,23 +1163,30 @@ function jumpKey(dir) {
 }
 
 /* ---------- texto (título) e gerador ---------- */
+/* textos escolhidos juntos (Ctrl/Shift+clique ou retângulo na linha do tempo): a aparência mudada no inspetor vale
+   para todos de uma vez (fonte, tamanho, cor, caixa, contorno, sombra, alinhamento, animação…). O que está escrito
+   em cada um não muda. Por enquanto só nos textos; vídeo e foto continuam um por um */
+const selTitles = () => { const c = selClip(); return c?.title ? [c, ...[...st.multi].map((id) => p.clips.find((o) => o.id === id)).filter((o) => o?.title)] : []; };
+const eachTitle = (fn) => { for (const c of selTitles()) fn(c.title); };
 const PALETTE = ['#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#e8c547'];
 for (const box of document.querySelectorAll('.swatches')) {   /* inclui a sombra do texto (data-off="shadow") */
   box.innerHTML = (box.dataset.off ? '<button type="button" class="sw--off" data-sw="" aria-label="Sem caixa">∅</button>' : '') + PALETTE.map((c) => `<button type="button" data-sw="${c}" style="background:${c}" aria-label="cor ${c}"></button>`).join('');
   box.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sw]'), c = selClip(); if (!b || !c) return;
-    const obj = c.title || c.solid, k = box.dataset.k;
-    if (box.dataset.off) { obj[box.dataset.off] = !!b.dataset.sw; if (b.dataset.sw) obj[k] = b.dataset.sw; } else obj[k] = b.dataset.sw;
+    const k = box.dataset.k;
+    for (const obj of c.title ? selTitles().map((o) => o.title) : [c.solid]) {
+      if (box.dataset.off) { obj[box.dataset.off] = !!b.dataset.sw; if (b.dataset.sw) obj[k] = b.dataset.sw; } else obj[k] = b.dataset.sw;
+    }
     commit();
   });
 }
-const segPick = (id, k, num) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c?.title) return; c.title[k] = num ? +b.dataset.v : b.dataset.v; commit(); });
+const segPick = (id, k, num) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c?.title) return; eachTitle((t) => { t[k] = num ? +b.dataset.v : b.dataset.v; }); commit(); });
 segPick('tFont', 'font'); segPick('tWeight', 'weight', true); segPick('tAlign', 'align'); segPick('tAnim', 'anim');
 let textTimer = 0;
 $('tText').addEventListener('input', () => { const c = selClip(); if (!c?.title) return; c.title.text = $('tText').value; c.name = c.title.text.split('\n')[0] || 'título'; st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 400); });
 $('tText').addEventListener('keydown', (e) => e.stopPropagation());
 for (const [id, k] of [['tSize', 'size'], ['tStroke', 'stroke']]) $(id).addEventListener('input', () => {
-  const c = selClip(); if (!c?.title) return; c.title[k] = +$(id).value; $(`${id}Val`).textContent = $(id).value; fill($(id)); st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
+  const c = selClip(); if (!c?.title) return; eachTitle((t) => { t[k] = +$(id).value; }); $(`${id}Val`).textContent = $(id).value; fill($(id)); st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
 });
 $('gGrad').addEventListener('click', () => { const c = selClip(); if (!c?.solid) return; c.solid.grad = !c.solid.grad; c.name = c.solid.grad ? 'Degradê' : 'Cor sólida'; commit(); });
 $('gAngle').addEventListener('input', () => { const c = selClip(); if (!c?.solid) return; c.solid.angle = +$('gAngle').value; $('gAngleVal').textContent = `${$('gAngle').value}°`; fill($('gAngle')); st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 300); });
@@ -1232,7 +1239,10 @@ $('idur').addEventListener('input', () => {
 $('detachBtn').addEventListener('click', () => { const c = selClip(); const a = c && P.detachAudio(p, c); if (a) { st.sel = a.id; commit(); announce(`Áudio separado em ${a.track}`); } });
 function renderInspector() {
   const c = selClip();
-  $('inspIdle').hidden = !!c; $('inspBody').hidden = !c; $('inspName').textContent = c ? c.name : 'Nenhum clipe';
+  const nt = selTitles().length;
+  $('inspIdle').hidden = !!c; $('inspBody').hidden = !c; $('inspName').textContent = !c ? 'Nenhum clipe' : nt > 1 ? `${nt} textos escolhidos` : c.name;
+  $('inspMulti').hidden = nt < 2;
+  $('tText').disabled = nt > 1;   /* com vários textos, o que está escrito não muda: só a aparência */
   if (!c) return;
   for (const [id, b] of Object.entries(BIND)) { const v = b.get(c); $(id).value = v; outOf(id).textContent = b.show(+$(id).value); fill($(id)); }
   $('clipLen').textContent = fmtDur(P.clipDur(c));
@@ -2424,11 +2434,11 @@ const fontOpen = (on) => { $('tFont').hidden = !on; $('tFontBtn').setAttribute('
 $('tFontBtn').addEventListener('click', () => fontOpen($('tFont').hidden));
 $('tFont').addEventListener('click', () => fontOpen(false));
 addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd')) fontOpen(false); });
-for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; c.title[k] = !c.title[k]; commit(); });
+for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; const v = !c.title[k]; eachTitle((t) => { t[k] = v; }); commit(); });
 const TXT_RANGES = [['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {
   const c = selClip(); if (!c?.title) return;
-  c.title[k] = +$(id).value; $(`${id}Val`).textContent = show(+$(id).value); fill($(id)); st.dirty = true;
+  eachTitle((t) => { t[k] = +$(id).value; }); $(`${id}Val`).textContent = show(+$(id).value); fill($(id)); st.dirty = true;
   clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
 });
 $('smoothBtn').addEventListener('click', () => {

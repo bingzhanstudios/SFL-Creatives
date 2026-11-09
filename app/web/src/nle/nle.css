@@ -594,3 +594,6 @@ body.is-docking .dockzone{ transition:background var(--fast), border-color var(-
 .clip--title .clip__flags, .clip--solid .clip__flags{ right:20px }
 .tl__row--text .clip__flags{ top:50%; transform:translateY(-50%) }
 .clip.is-unlink{ cursor:crosshair }
+/* vários textos escolhidos: o aviso de que a aparência vale para todos */
+.insp__multi{ margin:6px 0 0; padding:8px 10px; border-radius:9px; background:rgba(198,255,0,.08); border:1px solid rgba(198,255,0,.25); font-size:12px; line-height:1.45; color:var(--ink) }
+.insp__multi[hidden]{ display:none }
