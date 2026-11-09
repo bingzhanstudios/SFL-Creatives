@@ -8,7 +8,7 @@
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
 // safelayer editor, da Safelayer Inc.: software da Bingzhan Studios, feito pela equipe Aurea Sub Studio. Gratuito, sem assinatura e sem coletar dados.
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const pkg = require('./package.json');
@@ -74,7 +74,7 @@ app.on('second-instance', () => {
   if (!w) return;
   if (w.isMinimized()) w.restore();
   w.show(); w.focus();
-  if (!launcher?.isVisible() && !editors.size) launcher?.show();
+  if (!launcher?.isVisible() && !editors.size) showLauncher();
 });
 
 const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') };
@@ -110,6 +110,28 @@ function createSplash() {
   splash.on('closed', () => { splash = null; });
 }
 
+/* ---------- centralizar: o início e os softwares abrem no meio da tela, em qualquer monitor ----------
+   O Linux (e às vezes o Windows) põe a janela onde quiser quando não dizemos o lugar, e o início, ao voltar de um
+   editor, reaparecia onde estava antes, até fora da tela. Agora cada janela abre no centro da área útil da tela do
+   editor que fechou (ref) ou, sem ele, da tela onde está o mouse; maior que a tela, encolhe para caber */
+function centerOn(w, ref) {
+  if (!w || w.isDestroyed() || w.isMaximized() || w.isFullScreen()) return;
+  const rb = ref && (!ref.isDestroyed() ? ref.getBounds() : ref.lastBounds);   /* do editor que fechou, a posição guardada no close */
+  const d = rb ? screen.getDisplayMatching(rb) : screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+  const a = d.workArea, [ww, wh] = w.getSize(), width = Math.min(ww, a.width), height = Math.min(wh, a.height);
+  w.setBounds({ x: Math.round(a.x + (a.width - width) / 2), y: Math.round(a.y + (a.height - height) / 2), width, height });
+}
+/* mostra centralizada; no Linux o gerenciador de janelas decide o lugar da primeira vez que ela aparece, então
+   centraliza de novo logo depois de mostrar */
+function showCentered(w, ref) {
+  if (!w || w.isDestroyed()) return;
+  const was = w.isVisible();
+  if (!was) centerOn(w, ref);
+  w.show(); w.focus();
+  if (!was) setTimeout(() => centerOn(w, ref), 60);
+}
+const showLauncher = (ref) => showCentered(launcher, ref);
+
 /* ---------- launcher: escolher o software ---------- */
 let launcher = null;
 function createLauncher() {
@@ -120,7 +142,7 @@ function createLauncher() {
   launcher.once('ready-to-show', () => {
     /* a abertura fica pelo menos 1,6 s, para não piscar; nas configurações dá para abrir direto num software */
     setTimeout(() => {
-      if (APPS[conf.start]) openEditor(conf.start); else { launcher?.show(); splash?.close(); }
+      if (APPS[conf.start]) openEditor(conf.start); else { showLauncher(); splash?.close(); }
     }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
   });
   /* fechar o início com editores abertos é sair do app: cada editor pergunta antes (guardExit) */
@@ -134,7 +156,7 @@ function createLauncher() {
   setTimeout(() => {
     if (!splash) return;
     splash.close();
-    if (launcher && !launcher.isVisible() && !editors.size) launcher.show();
+    if (launcher && !launcher.isVisible() && !editors.size) showLauncher();
   }, 12000);
 }
 
@@ -148,11 +170,12 @@ function openEditor(kind) {
   const w = frameless({ width: 1440, height: 900, minWidth: 980, minHeight: 640, title: APPS[kind] });
   w.kind = kind;
   w.loadURL(kind === 'video' ? 'app://effects/video.html' : `app://effects/index.html?app=${kind}`);   /* o vídeo é o editor de linha do tempo */
-  w.once('ready-to-show', () => { w.show(); launcher?.hide(); splash?.close(); });
+  w.once('ready-to-show', () => { showCentered(w, launcher?.isVisible() ? launcher : null); launcher?.hide(); splash?.close(); });
+  w.on('close', () => { if (!w.isDestroyed()) w.lastBounds = w.getBounds(); });
   w.on('closed', () => {
     editors.delete(w);
     if (quitting) { const next = [...editors][0]; if (next) next.close(); else app.quit(); return; }   /* saindo do app: o próximo editor pergunta */
-    if (!editors.size && launcher) { launcher.show(); launcher.focus(); }
+    if (!editors.size && launcher) showLauncher(w);
   });
   guardExit(w);
   editors.add(w);
@@ -186,7 +209,7 @@ app.on('before-quit', (e) => {
   e.preventDefault(); quitting = true; open[0].close();
 });
 ipcMain.on('open:app', (_e, kind) => openEditor(kind));
-ipcMain.on('show:launcher', () => { if (launcher) { launcher.show(); launcher.focus(); } });
+ipcMain.on('show:launcher', (e) => showLauncher(BrowserWindow.fromWebContents(e.sender)));
 
 /* chama uma função do editor (window.effects) na janela da frente */
 const page = (code) => (BrowserWindow.getFocusedWindow() || [...editors][0])?.webContents.executeJavaScript(`window.${code}`).catch(() => {});
@@ -271,7 +294,7 @@ app.whenReady().then(() => {
   });
   /* menu invisível: só atalhos (a barra de menu nativa nunca aparece) */
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'arquivo', submenu: [{ label: 'início', accelerator: 'CmdOrCtrl+Shift+H', click: () => { launcher?.show(); launcher?.focus(); } }, { role: 'quit', label: 'sair' }] },
+    { label: 'arquivo', submenu: [{ label: 'início', accelerator: 'CmdOrCtrl+Shift+H', click: () => showLauncher(BrowserWindow.getFocusedWindow()) }, { role: 'quit', label: 'sair' }] },
     /* desfazer/refazer: o histórico de ajustes do editor (o atalho fica com a página, para os campos de texto
        seguirem com o desfazer deles) */
     { label: 'editar', submenu: [

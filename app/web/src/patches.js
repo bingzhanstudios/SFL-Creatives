@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.26', date: '2026-11-09',
+    notes: [
+      'Corrigimos a posição das janelas: o início e os três softwares agora abrem sempre no centro da tela, em qualquer monitor. Antes, ao sair de um editor, o início podia voltar para fora da tela',
+    ],
+  },
+  {
     version: '1.0.25', date: '2026-11-09',
     notes: [
       'Enxugamos o início: agora ele tem tamanho fixo e tudo cabe numa tela, sem rolar e sem espaços vazios. Tiramos a barra lateral e a navegação, que não levavam a lugar nenhum novo; as configurações ficaram no botão de engrenagem, em cima. Os projetos recentes ganharam miniaturas maiores e as novidades das últimas versões ficam ao lado, marcadas com a versão',
