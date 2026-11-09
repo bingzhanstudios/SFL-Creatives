@@ -306,18 +306,17 @@
         <button class="chip" type="button" data-tool="blade" aria-pressed="false" data-title="Lâmina: clique para cortar · B"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L18 4M15.7 15.7L6 4"/></svg>Lâmina</button>
         <button class="chip" type="button" data-tool="unlink" aria-pressed="false" data-title="Desvincular: clique num clipe para separar o vídeo do áudio · U"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5M5 5l2 2M17 17l2 2M12 3v2M3 12h2M12 19v2M19 12h2"/></svg>Desvincular</button>
       </div>
-      <button class="chip chip--lead" type="button" id="snapBtn" aria-pressed="true" data-title="Ímã: gruda nas bordas e no cursor · N">Ímã</button>
-      <button class="chip chip--lead" type="button" id="linkBtn" aria-pressed="true" data-title="Seleção ligada: vídeo e o áudio separado dele andam juntos · Ctrl+Shift+L">Vínculo</button>
-      <button class="chip chip--lead" type="button" id="insertBtn" aria-pressed="false" data-title="Inserir: soltar um clipe empurra os seguintes, em vez de procurar um vão">Inserir</button>
+      <!-- modos de edição (como no Premiere e no DaVinci): ícones de liga/desliga ao lado das ferramentas -->
+      <div class="seg seg--nopill tl__modes" role="group" aria-label="Modos de edição">
+        <button class="iconbtn tl__mode" type="button" id="snapBtn" aria-pressed="true" aria-label="Ímã" data-title="Ímã: ao arrastar ou aparar, o clipe gruda nas bordas dos outros e no cursor · N"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/></svg></button>
+        <button class="iconbtn tl__mode" type="button" id="linkBtn" aria-pressed="true" aria-label="Vínculo" data-title="Vínculo: o vídeo e o áudio dele se movem, cortam e saem juntos · Ctrl+Shift+L"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+        <button class="iconbtn tl__mode" type="button" id="insertBtn" aria-pressed="false" aria-label="Inserir" data-title="Inserir: soltar um clipe no meio de outro corta e empurra o resto, em vez de procurar um espaço vazio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M20 5v14"/><path d="M12 4v9M8.5 9.5 12 13l3.5-3.5"/><path d="M8 18h8"/></svg></button>
+      </div>
       <div class="seg" role="group" aria-label="Marcas">
         <button class="chip" type="button" id="markBtn" data-title="Marcador no cursor · M">Marcador</button>
         <button class="chip" type="button" id="inBtn" data-title="Entrada · I">I</button>
         <button class="chip" type="button" id="outBtn" data-title="Saída · O">O</button>
         <button class="chip" type="button" id="loopBtn" aria-pressed="false" data-title="Tocar em laço (o trecho de entrada e saída, ou tudo) · Ctrl+L">Laço</button>
-      </div>
-      <div class="seg" role="group" aria-label="Faixas">
-        <button class="chip" type="button" data-addtrack="video" data-title="Nova faixa de vídeo, por cima">+ Faixa de vídeo</button>
-        <button class="chip" type="button" data-addtrack="audio" data-title="Nova faixa de áudio">+ Faixa de áudio</button>
       </div>
 
       <div class="seg tl__heights" role="group" aria-label="Altura das faixas"><button class="chip" type="button" data-th="p" aria-pressed="false" data-title="Faixas baixas">P</button><button class="chip" type="button" data-th="m" aria-pressed="true" data-title="Faixas médias">M</button><button class="chip" type="button" data-th="g" aria-pressed="false" data-title="Faixas altas">G</button></div>

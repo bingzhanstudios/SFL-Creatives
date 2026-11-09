@@ -608,3 +608,9 @@ body.is-docking .dockzone{ transition:background var(--fast), border-color var(-
 .dockzone.is-on{ transform:scale(1.02) }
 .insp__multi:not([hidden]){ animation:pane-in var(--mid) var(--ease) }
 .tl__hover:not([hidden]){ animation:fade-in var(--fast) var(--ease) }
+/* modos de edição (ímã, vínculo, inserir): ícones de liga/desliga ao lado das ferramentas, limão quando ligados */
+.tl__modes{ gap:2px }
+.tl__mode{ width:30px; height:28px; border-radius:8px; color:var(--faint); transition:color var(--fast), background var(--fast), transform var(--fast) var(--ease) }
+.tl__mode:hover{ color:var(--ink) }
+.tl__mode[aria-pressed="true"]{ background:var(--raise); color:var(--lime) }
+.tl__mode .ico{ width:16px; height:16px }

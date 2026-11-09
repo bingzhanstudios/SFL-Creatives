@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.27', date: '2026-11-09',
+    notes: [
+      'Limpamos a barra da linha do tempo: Ímã, Vínculo e Inserir viraram ícones de liga/desliga ao lado das ferramentas, como no Premiere e no DaVinci (passe o mouse para ver o que cada um faz). Os botões de faixa nova saíram da barra e ficam no botão direito, no cabeçalho das faixas e no vazio da linha do tempo',
+      'Mudo e solo agora ficam só onde há som: como o áudio do vídeo vai para uma faixa de áudio, as faixas de vídeo sem som não mostram mais mudo, solo, canal no mixer nem volume no inspetor',
+    ],
+  },
+  {
     version: '1.0.26', date: '2026-11-09',
     notes: [
       'Corrigimos a posição das janelas: o início e os três softwares agora abrem sempre no centro da tela, em qualquer monitor. Antes, ao sair de um editor, o início podia voltar para fora da tela',

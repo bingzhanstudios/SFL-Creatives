@@ -669,7 +669,7 @@ function renderTimeline() {
     h.innerHTML = `<span class="th__name" data-title="Duplo clique: renomear">${esc(tr.name || tr.id)}${tr.gain ? `<small>${tr.gain > 0 ? '+' : ''}${Math.round(tr.gain)} dB</small>` : tr.name ? `<small>${tr.id}</small>` : ''}</span>`
       + `<button class="iconbtn" type="button" data-l aria-pressed="${!!tr.locked}" aria-label="travar a faixa ${tr.id}" data-title="Travar: nada nesta faixa mexe">${lock}</button>`
       + (tr.kind === 'video' ? `<button class="iconbtn" type="button" data-h aria-pressed="${tr.hidden}" aria-label="esconder a imagem da faixa ${tr.id}" data-title="Esconder a imagem">${eye}</button>` : '')
-      + (txt ? '' : `<button class="iconbtn" type="button" data-m aria-pressed="${tr.muted}" aria-label="silenciar a faixa ${tr.id}" data-title="Mudo">M</button>`
+      + (!trackSound(tr) ? '' : `<button class="iconbtn" type="button" data-m aria-pressed="${tr.muted}" aria-label="silenciar a faixa ${tr.id}" data-title="Mudo">M</button>`
       + `<button class="iconbtn" type="button" data-s aria-pressed="${tr.solo}" aria-label="solo na faixa ${tr.id}" data-title="Solo: só esta faixa toca">S</button>`)
       + (P.canRemoveTrack(p, tr.id) && !['V1', 'A1'].includes(tr.id) ? `<button class="iconbtn" type="button" data-x aria-label="remover a faixa ${tr.id}" data-title="Remover a faixa (vazia)">×</button>` : '');
     h.addEventListener('click', (e) => {
@@ -1016,14 +1016,13 @@ const FLAG = {
   solto: '<path d="M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5M5 5l2 2M17 17l2 2"/>',
 };
 function clipFlags(c, el, m) {
-  const tr = P.trackOf(p, c.track), sound = c.kind === 'video' || c.kind === 'audio', solo = p.tracks.some((t) => t.solo);
+  const tr = P.trackOf(p, c.track), sound = clipSound(c), solo = p.tracks.some((t) => t.solo);
   const f = [];
   if (c.off) f.push(['desligado', 'Clipe desativado', true]);
   if (sound && tr?.muted) f.push(['mudo', 'Faixa muda', true]);
-  else if (sound && !(c.vol > 0) && !c.detached && !(c.kind === 'video' && m?.noAudio)) f.push(['mudo', 'Volume do clipe em 0%', true]);
+  else if (sound && !(c.vol > 0)) f.push(['mudo', 'Volume do clipe em 0%', true]);
   if (sound && solo && !tr?.solo) f.push(['solo', 'Fora do solo: não toca', true]);
   if (c.kind !== 'audio' && tr?.hidden) f.push(['oculto', 'Imagem da faixa escondida', true]);
-  if (c.kind === 'video' && m?.noAudio) f.push(['semsom', 'Vídeo sem som no arquivo', false]);
   if (c.unlinked) f.push(['solto', 'Vídeo e áudio desvinculados', false]);
   if (tr?.locked) f.push(['travado', 'Faixa travada', false]);
   if (!f.length) return;
@@ -1091,7 +1090,12 @@ function setZoom(z, anchorT = st.t) {
 }
 $('zoom').addEventListener('input', () => setZoom(+$('zoom').value));
 $('tlScroll').addEventListener('scroll', () => { $('heads').style.transform = `translateY(${-$('tlScroll').scrollTop}px)`; });
-document.querySelectorAll('[data-addtrack]').forEach((b) => b.addEventListener('click', () => { const t = P.addTrack(p, b.dataset.addtrack); commit(); announce(`Faixa ${t.id} criada`); }));
+/* faixa nova: pelo botão direito (cabeçalho das faixas, vazio da linha do tempo) e pelo menu Linha do tempo */
+function addTrackOf(kind) { const t = P.addTrack(p, kind); commit(); announce(`Faixa ${t.id} criada`); }
+/* tem som? A faixa de áudio sempre; a de vídeo só se algum vídeo dela ainda tem o som dentro (projeto antigo ou
+   com a separação desligada). Sem som, a faixa de vídeo não mostra mudo, solo nem canal no mixer */
+const clipSound = (c) => c.kind === 'audio' || (c.kind === 'video' && !c.detached && !media.get(c.media)?.noAudio);
+const trackSound = (tr) => tr.kind === 'audio' || p.clips.some((c) => c.track === tr.id && clipSound(c));
 /* a linha que segue o mouse nas faixas, com o tempo na régua: mostra onde vai cair um corte, um texto ou um clipe */
 const hover = Object.assign(document.createElement('div'), { className: 'tl__hover', hidden: true });
 hover.append(Object.assign(document.createElement('span'), { className: 'tl__hovertc' }));
@@ -1248,7 +1252,7 @@ function renderInspector() {
   for (const [id, b] of Object.entries(BIND)) { const v = b.get(c); $(id).value = v; outOf(id).textContent = b.show(+$(id).value); fill($(id)); }
   $('clipLen').textContent = fmtDur(P.clipDur(c));
   document.querySelectorAll('[data-visual]').forEach((s) => { s.hidden = c.kind === 'audio'; });
-  document.querySelectorAll('[data-audio]').forEach((s) => { s.hidden = c.kind !== 'video' && c.kind !== 'audio'; });
+  document.querySelectorAll('[data-audio]').forEach((s) => { s.hidden = !clipSound(c); });   /* vídeo com o som separado: o volume fica no clipe de áudio */
   document.querySelectorAll('[data-image]').forEach((s) => { s.hidden = c.kind !== 'image'; });
   document.querySelectorAll('[data-free]').forEach((s) => { s.hidden = !P.free(c); });
   document.querySelectorAll('[data-media]').forEach((s) => { s.hidden = !P.hasMedia(c); });
@@ -2099,7 +2103,7 @@ function stripEl(id, name, sub, obj, isMaster) {
 }
 function renderMixer() {
   const box = $('mixer');
-  box.replaceChildren(...p.tracks.slice().reverse().filter((t) => t.kind === 'video').concat(p.tracks.filter((t) => t.kind === 'audio'))
+  box.replaceChildren(...p.tracks.slice().reverse().filter((t) => t.kind === 'video' && trackSound(t)).concat(p.tracks.filter((t) => t.kind === 'audio'))
     .map((t) => stripEl(t.id, t.name || t.id, t.kind === 'video' ? 'Vídeo' : 'Áudio', t, false)), stripEl('master', 'Master', 'Saída', p.master, true));
 }
 /* medidores: pico com queda suave e marca do maior pico (some depois de 1,5 s) */
@@ -2516,8 +2520,8 @@ const MENUS = [
     { label: 'Cor automática', key: keyOf('autoColor'), enabled: () => sel() && P.takesFx(selClip()), run: autoColor },
   ] },
   { label: 'Linha do tempo', items: [
-    { label: 'Nova faixa de vídeo', enabled: has, run: () => document.querySelector('[data-addtrack="video"]').click() },
-    { label: 'Nova faixa de áudio', enabled: has, run: () => document.querySelector('[data-addtrack="audio"]').click() },
+    { label: 'Nova faixa de vídeo', enabled: has, run: () => addTrackOf('video') },
+    { label: 'Nova faixa de áudio', enabled: has, run: () => addTrackOf('audio') },
     { sep: true },
     { label: 'Ímã', key: keyOf('snap'), checked: () => st.snap, run: () => setSnap(!st.snap) },
     { label: 'Seleção ligada (vínculo)', key: keyOf('linked'), checked: () => st.linked, run: () => setLinked(!st.linked) },
@@ -2678,12 +2682,12 @@ $('heads').addEventListener('contextmenu', (e) => {
     { label: 'Renomear a faixa', run: () => h.querySelector('.th__name')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })) },
     { label: 'Travar', checked: () => !!tr.locked, run: () => { tr.locked = !tr.locked; commit(); } },
     tr.kind === 'video' ? { label: 'Esconder a imagem', checked: () => !!tr.hidden, run: () => { tr.hidden = !tr.hidden; commit(); } } : null,
-    { label: 'Mudo', checked: () => !!tr.muted, run: () => { tr.muted = !tr.muted; commit(); } },
-    { label: 'Solo', checked: () => !!tr.solo, run: () => { tr.solo = !tr.solo; commit(); } },
+    trackSound(tr) ? { label: 'Mudo', checked: () => !!tr.muted, run: () => { tr.muted = !tr.muted; commit(); } } : null,
+    trackSound(tr) ? { label: 'Solo', checked: () => !!tr.solo, run: () => { tr.solo = !tr.solo; commit(); } } : null,
     { sep: true },
     { label: 'Escolher todos os clipes da faixa', enabled: () => P.onTrack(p, tr.id).length > 0, run: () => { const l = P.onTrack(p, tr.id); st.sel = l[0].id; st.multi = new Set(l.slice(1).map((c) => c.id)); renderAll(); } },
-    { label: 'Nova faixa de vídeo', run: () => document.querySelector('[data-addtrack="video"]').click() },
-    { label: 'Nova faixa de áudio', run: () => document.querySelector('[data-addtrack="audio"]').click() },
+    { label: 'Nova faixa de vídeo', run: () => addTrackOf('video') },
+    { label: 'Nova faixa de áudio', run: () => addTrackOf('audio') },
     { label: 'Remover a faixa', enabled: () => P.canRemoveTrack(p, tr.id), run: () => { P.removeTrack(p, tr.id); commit(); } },
   ]);
 });
@@ -2694,6 +2698,9 @@ $('rows').addEventListener('contextmenu', (e) => {
   const r = rowAt(e.clientX, e.clientY), rt = r && P.trackOf(p, r.dataset.track), at = timeAtX(e.clientX);
   popupMenu(e.clientX, e.clientY, [
     { label: 'Inserir texto aqui', enabled: () => rt?.kind === 'video', run: () => textOnTrack(rt.id, at) },
+    { label: 'Nova faixa de vídeo', run: () => addTrackOf('video') },
+    { label: 'Nova faixa de áudio', run: () => addTrackOf('audio') },
+    { sep: true },
     { label: 'Colar no cursor', key: keyOfV('paste'), enabled: () => !!st.clip?.length, run: paste },
     { label: 'Escolher todos os clipes', key: keyOfV('selectAll'), enabled: () => p.clips.length > 0, run: selectAll },
     { sep: true },
