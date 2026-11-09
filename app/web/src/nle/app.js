@@ -79,7 +79,7 @@ const kindOf = (f) => (f.type.startsWith('video/') ? 'video' : f.type.startsWith
 const fmtDur = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${s.toFixed(1).replace('.', ',')} s`);
 async function importFiles(files) {
   if (!st.open) return;
-  const list = [...files].filter(kindOf);
+  const list = [...files].filter((f) => kindOf(f) || !f.type);   /* sem tipo (o Linux às vezes não diz): a conferência pelo conteúdo decide */
   if (!list.length) return;
   for (const f of list) {
     const got = await mediaFrom(f); if (!got) continue;
@@ -162,7 +162,7 @@ addEventListener('drop', (e) => {
   const onScreen = !!e.target.closest?.('#screen'), files = [...e.dataTransfer.files];
   importFiles(files).then(() => {
     if (!onScreen) return;
-    for (const f of files.filter((x) => kindOf(x) === 'image')) {
+    for (const f of files.filter((x) => kindOf(x) === 'image' || !x.type)) {
       const m = [...media.values()].reverse().find((x) => x.name === f.name && x.kind === 'image'); if (!m) continue;
       let tr = p.tracks.find((t) => t.kind === 'video' && P.freeStart(p, t.id, st.t, P.IMAGE_SECONDS) === st.t);
       if (!tr) tr = P.addTrack(p, 'video');

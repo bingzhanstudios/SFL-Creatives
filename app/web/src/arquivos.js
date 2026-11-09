@@ -34,6 +34,21 @@ function sniff(b) {
   if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return 'image';   /* ico */
   return null;
 }
+/* contêiner que pode ser vídeo ou áudio (mp4, m4a, webm, ogg): tem imagem? O tipo que o sistema informa não basta:
+   no Linux, ao arrastar do gerenciador de arquivos, ele vem vazio, e um .m4a com a marca genérica (mp42, isom)
+   virava vídeo. O Chromium lê só o cabeçalho; sem imagem (largura 0), é áudio. null: não deu para ler */
+function hasPicture(file) {
+  return new Promise((ok) => {
+    const u = URL.createObjectURL(file), v = document.createElement('video');
+    const end = (r) => { clearTimeout(t); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); ok(r); };
+    const t = setTimeout(() => end(null), 5000);
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => end(v.videoWidth > 0 && v.videoHeight > 0);
+    v.onerror = () => end(null);
+    v.src = u;
+  });
+}
+const AUDIO_EXT = /\.(m4a|m4b|aac|mp3|oga|ogg|opus|weba|wav|flac)$/i;
 /* dimensões da imagem sem decodificar tudo */
 function imageSize(file) {
   return new Promise((ok) => {
@@ -49,7 +64,10 @@ export async function checkFile(file, want = ['image', 'video', 'audio']) {
   const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());
   let kind = sniff(head);
   const mime = (file.type || '').split('/')[0];
-  if (kind === 'av') kind = mime === 'audio' ? 'audio' : 'video';
+  if (kind === 'av') {
+    const pic = typeof document !== 'undefined' ? await hasPicture(file) : null;
+    kind = pic === null ? (mime === 'audio' || AUDIO_EXT.test(file.name || '') ? 'audio' : 'video') : pic ? 'video' : 'audio';
+  }
   if (!kind) return { ok: false, reason: 'O conteúdo não é de uma imagem, vídeo ou áudio que a gente reconheça.' };
   if (!want.includes(kind)) return { ok: false, kind, reason: `Este arquivo é ${{ image: 'uma imagem', video: 'um vídeo', audio: 'um áudio' }[kind]}, e aqui ele não entra.` };
   if (file.size > LIMITS[kind]) return { ok: false, kind, reason: `O arquivo tem ${mb(file.size)}; aceitamos até ${mb(LIMITS[kind])} para não travar o computador.` };

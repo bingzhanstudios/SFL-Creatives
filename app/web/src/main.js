@@ -1052,7 +1052,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* arrastar e soltar em qualquer lugar do palco */
-const media = (f) => /^(image|video)\//.test(f.type);
+const media = (f) => /^(image|video)\//.test(f.type) || !f.type;   /* sem tipo (o Linux às vezes não diz): a conferência pelo conteúdo decide */
 ui.stage.addEventListener('dragover', (e) => { e.preventDefault(); ui.stage.classList.add('is-over'); });
 ui.stage.addEventListener('dragleave', (e) => { if (!ui.stage.contains(e.relatedTarget)) ui.stage.classList.remove('is-over'); });
 ui.stage.addEventListener('drop', (e) => { e.preventDefault(); ui.stage.classList.remove('is-over'); load([...e.dataTransfer.files].find(media)); });

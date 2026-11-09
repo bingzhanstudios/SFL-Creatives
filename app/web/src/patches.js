@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.19', date: '2026-11-09',
+    notes: [
+      'Corrigimos a importação de áudio M4A no Linux: quando o sistema não informava o tipo do arquivo (comum ao arrastar ou colar), o app descartava o arquivo sem avisar, e um M4A gravado no celular podia virar vídeo. Agora quem decide é o conteúdo: o app confere se o arquivo tem imagem e, se não tiver, abre como áudio. Vale para os três softwares',
+    ],
+  },
+  {
     version: '1.0.18', date: '2026-11-09',
     notes: [
       'Redesenhamos o início: uma barra lateral com a navegação e a atualização, os três softwares em cartões que não esticam em telas grandes, os Projetos recentes do safelayer vídeo (um clique abre direto no projeto) e a lista completa das novidades',
