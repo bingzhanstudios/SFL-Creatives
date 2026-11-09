@@ -34,9 +34,10 @@ function chain(g, x, y, s, c) { g.strokeStyle = c; g.lineWidth = s * 0.12; g.lin
 /* medidas da referência, em fração da largura do cartão (fixas: é a estrutura) */
 const PF = { aspect: 0.841, banner: 0.334, av: { x: 0.028, y: 0.195, s: 0.227, r: 0.026, border: 0.007 }, pad: 0.029, name: 0.456, handle: 0.5, bio: 0.552, meta: 0.634, counts: 0.69, tabs: 0.79, fs: { name: 0.034, body: 0.025 } };
 function perfil(g, W, H, t, o, slots) {
+  if (o.still) { t = 2.6; o = { ...o, cursor: false }; }   /* só imagem: tudo no lugar, antes do clique */
   const dark = o.theme === 'escuro', bg = dark ? '#000000' : '#ffffff', ink = dark ? '#e7e9ea' : '#0f1419', mute = dark ? '#71767b' : '#536471', line = dark ? '#2f3336' : '#cfd9de';
   const cw = Math.min(W * 0.8, (H * 0.9) / PF.aspect), chh = cw * PF.aspect, cx = (W - cw) / 2, cy = (H - chh) / 2, F = (v) => v * cw;
-  const tin = out(seg(t, 0, 0.7)), tout = ease(seg(t, o.secs - 0.5, o.secs));   /* o cartão sobe e entra; no fim sai para o laço */
+  const tin = o.still ? 1 : out(seg(t, 0, 0.7)), tout = o.still ? 0 : ease(seg(t, o.secs - 0.5, o.secs));   /* o cartão sobe e entra; no fim sai para o laço */
   g.save(); g.globalAlpha = tin * (1 - tout); g.translate(0, (1 - tin) * F(0.06) - tout * F(0.03));
   rr(g, cx, cy, cw, chh, F(0.02)); g.fillStyle = bg; g.fill(); g.strokeStyle = line; g.lineWidth = Math.max(1, F(0.0015)); g.stroke();
   /* capa: a imagem escolhida (ou um degradê na cor da marca), com zoom lento; o texto da capa por cima */
@@ -79,6 +80,7 @@ function perfil(g, W, H, t, o, slots) {
   g.font = `400 ${Math.round(F(PF.fs.body))}px ${SANS}`;
   g.globalAlpha = tin * (1 - tout) * line1(1); g.fillStyle = mute; g.fillText(o.handle, tx, at(PF.handle, 1), F(0.9));
   g.globalAlpha = tin * (1 - tout) * line1(2); g.fillStyle = ink; g.fillText(o.bio, tx, at(PF.bio, 2), F(0.94));
+  const hasMeta = !!(o.location || o.link), countsY = hasMeta ? PF.counts : PF.meta;
   g.globalAlpha = tin * (1 - tout) * line1(3); g.fillStyle = mute;
   let mx = tx;
   if (o.location) { pin(g, mx + F(0.012), at(PF.meta, 3) - F(0.009), F(0.03), mute); mx += F(0.04); g.fillText(o.location, mx, at(PF.meta, 3), F(0.4)); mx += Math.min(F(0.4), g.measureText(o.location).width) + F(0.03); }
@@ -87,8 +89,8 @@ function perfil(g, W, H, t, o, slots) {
   const ck = ease(seg(t, 1.3, 2.5));   /* os números contam */
   let nx = tx;
   for (const [num, lab] of [[o.following, o.followingText], [o.followers, o.followersText]]) {
-    g.fillStyle = ink; g.font = `700 ${Math.round(F(PF.fs.body))}px ${SANS}`; const nt = counting(num, ck); g.fillText(nt, nx, at(PF.counts, 4)); nx += g.measureText(nt).width + F(0.008);
-    g.fillStyle = mute; g.font = `400 ${Math.round(F(PF.fs.body))}px ${SANS}`; g.fillText(lab, nx, at(PF.counts, 4)); nx += g.measureText(lab).width + F(0.035);
+    g.fillStyle = ink; g.font = `700 ${Math.round(F(PF.fs.body))}px ${SANS}`; const nt = counting(num, o.still ? 1 : ck); g.fillText(nt, nx, at(countsY, 4)); nx += g.measureText(nt).width + F(0.008);
+    g.fillStyle = mute; g.font = `400 ${Math.round(F(PF.fs.body))}px ${SANS}`; g.fillText(lab, nx, at(countsY, 4)); nx += g.measureText(lab).width + F(0.035);
   }
   /* abas: quatro, a primeira escolhida, com o traço */
   g.globalAlpha = tin * (1 - tout) * line1(5);
@@ -110,30 +112,29 @@ function perfil(g, W, H, t, o, slots) {
 
 /* ---------- a descrição de cada mockup: o painel tem só o conteúdo, nunca a estrutura ---------- */
 const text = (k, label, ph) => ({ k, kind: 'text', label, ph });
+/* o que é fixo (estrutura e textos do aparelho) fica nos padrões e não aparece no painel; editável é só a
+   identidade da marca: logo, capa, cores, selo, nome, @, descrição e seguidores */
+const PERFIL_DEFAULTS = {
+  theme: 'claro', name: 'safelayer', verified: true, badgeColor: '#1d9bf0', badgeStyle: 'cheio', handle: '@safelayer', bio: 'Ferramentas criativas para marcas que se movem',
+  location: '', link: '', following: '97', followingText: 'Seguindo', followers: '3,2 mil', followersText: 'Seguidores',
+  followLabel: 'Seguir', followingLabel: 'Seguindo', buttonColor: '#0f1419', tab1: 'Posts', tab2: 'Respostas', tab3: 'Destaques', tab4: 'Mídia',
+  bannerTitle: '', bannerText: '', bannerInk: '#ffffff', avatarBg: '#0b0b0c', accent: '#c6ff00', cursor: true, secs: 6, bg: '#ebeae6',
+};
+const PERFIL_ITEMS = [
+  { k: 'theme', kind: 'seg', opts: { claro: 'Claro', escuro: 'Escuro' } },
+  { kind: 'slots' },
+  text('name', 'Nome', 'Ex.: safelayer'), text('handle', 'Usuário', 'Ex.: @marca'), text('bio', 'Descrição', 'Ex.: o que a marca faz'), text('followers', 'Seguidores', 'Ex.: 3,2 mil'),
+  { k: 'verified', kind: 'toggle', label: 'Selo de verificado' }, { k: 'badgeStyle', kind: 'seg', opts: { cheio: 'Selo cheio', contorno: 'Selo em contorno' } }, { k: 'badgeColor', kind: 'swatches', label: 'Cor do selo', list: 'badge' },
+  { k: 'buttonColor', kind: 'swatches', label: 'Cor do botão e da aba', list: 'ink2' }, { k: 'avatarBg', kind: 'swatches', label: 'Fundo do logo', list: 'avatar' },
+  { k: 'accent', kind: 'swatches', label: 'Cor da capa sem imagem', list: 'accent' }, { k: 'bg', kind: 'swatches', label: 'Fundo', list: 'bg' },
+];
+const PERFIL_SLOTS = [{ key: 'banner', label: 'Banner (capa)' }, { key: 'avatar', label: 'Logo' }];
+const ICON = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><rect x="5.5" y="7.5" width="4.5" height="4.5" rx="1"/><path d="M6 15h8M6 17.5h5"/>';
 export const MOCKUPS = {
-  perfil: {
-    name: 'Perfil de rede social', desc: 'A marca num perfil de rede social: capa, logo, bio e números, animados', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><rect x="5.5" y="7.5" width="4.5" height="4.5" rx="1"/><path d="M6 15h8M6 17.5h5"/>',
-    render: perfil, duration: (o) => o.secs,
-    slots: [{ key: 'banner', label: 'Capa' }, { key: 'avatar', label: 'Logo (PNG sem fundo de preferência)' }],
-    defaults: {
-      theme: 'claro', name: 'safelayer', verified: true, badgeColor: '#1d9bf0', badgeStyle: 'cheio', handle: '@safelayer', bio: 'Ferramentas criativas para marcas que se movem',
-      location: 'São Paulo, SP', link: 'safelayer.com.br', following: '97', followingText: 'Seguindo', followers: '3,2 mil', followersText: 'Seguidores',
-      followLabel: 'Seguir', followingLabel: 'Seguindo', buttonColor: '#0f1419', tab1: 'Posts', tab2: 'Respostas', tab3: 'Destaques', tab4: 'Mídia',
-      bannerTitle: 'safelayer', bannerText: 'Ferramentas para criar\nmarcas que se movem', bannerInk: '#ffffff', avatarBg: '#f5f5f5', accent: '#3fd17a', cursor: true, secs: 6, bg: '#ebeae6',
-    },
-    items: [
-      { k: 'theme', kind: 'seg', opts: { claro: 'Claro', escuro: 'Escuro' } },
-      { kind: 'slots' },
-      text('bannerTitle', 'Título na capa', 'Ex.: nome da marca'), { ...text('bannerText', 'Frase na capa (Enter quebra a linha)', 'Ex.: slogan'), long: true }, { k: 'bannerInk', kind: 'swatches', label: 'Cor do texto da capa', list: 'ink' },
-      text('name', 'Nome', 'Ex.: safelayer'), { k: 'verified', kind: 'toggle', label: 'Selo de verificado' }, { k: 'badgeStyle', kind: 'seg', opts: { cheio: 'Selo cheio', contorno: 'Selo em contorno' } }, { k: 'badgeColor', kind: 'swatches', label: 'Cor do selo', list: 'badge' },
-      text('handle', 'Usuário', 'Ex.: @marca'), text('bio', 'Bio', 'Ex.: o que a marca faz'), text('location', 'Local', 'Ex.: São Paulo, SP'), text('link', 'Link', 'Ex.: marca.com.br'),
-      text('following', 'Número de seguindo', 'Ex.: 97'), text('followingText', 'Texto de seguindo', 'Seguindo'), text('followers', 'Número de seguidores', 'Ex.: 3,2 mil'), text('followersText', 'Texto de seguidores', 'Seguidores'),
-      text('followLabel', 'Botão antes do clique', 'Seguir'), text('followingLabel', 'Botão depois do clique', 'Seguindo'), { k: 'buttonColor', kind: 'swatches', label: 'Cor do botão clicado e da aba', list: 'ink2' },
-      text('tab1', 'Aba 1', 'Posts'), text('tab2', 'Aba 2', 'Respostas'), text('tab3', 'Aba 3', 'Destaques'), text('tab4', 'Aba 4', 'Mídia'),
-      { k: 'avatarBg', kind: 'swatches', label: 'Fundo do logo', list: 'avatar' }, { k: 'accent', kind: 'swatches', label: 'Cor da capa sem imagem', list: 'accent' },
-      { k: 'cursor', kind: 'toggle', label: 'Cursor clicando em Seguir' }, { k: 'secs', kind: 'range', label: 'Duração', min: 4, max: 12, unit: ' s', step: 0.5 }, { k: 'bg', kind: 'swatches', label: 'Fundo', list: 'bg' },
-    ],
-  },
+  perfilImg: { name: 'Perfil de rede social', desc: 'Só imagem: a marca num perfil de rede social, pronto para PNG', icon: ICON, still: true, slotsOf: 'perfil',
+    render: perfil, duration: () => 1, slots: PERFIL_SLOTS, defaults: { ...PERFIL_DEFAULTS, still: true }, items: PERFIL_ITEMS },
+  perfil: { name: 'Perfil de rede social animado', desc: 'O mesmo perfil entrando animado, com os números contando e o clique em Seguir', icon: ICON, slotsOf: 'perfil',
+    render: perfil, duration: (o) => o.secs, slots: PERFIL_SLOTS, defaults: PERFIL_DEFAULTS, items: PERFIL_ITEMS },
 };
 export function renderMockup(kind, g, W, H, t, o, slots) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';

@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.31', date: '2026-11-09',
+    notes: [
+      'Todo modelo do safelayer marca agora abre com a nossa marca: o logo, o banner e as artes da safelayer aparecem até você trocar pelo conteúdo do cliente',
+      'Criamos a versão só imagem do Perfil de rede social, pronta para PNG; a versão animada continua ao lado',
+      'Limitamos o que muda no mockup: logo, banner, cores, selo, nome, usuário, descrição e seguidores. O resto é estrutura e fica travado, para o mockup nunca perder a cara de perfil de verdade',
+    ],
+  },
+  {
     version: '1.0.30', date: '2026-11-09',
     notes: [
       'Criamos a aba Mockups no safelayer marca, para mostrar a marca do cliente em telas conhecidas. O primeiro é o Perfil de rede social: capa, logo, nome, selo de verificado, usuário, bio, local, link, números, botão e abas, tudo editável, em tema claro ou escuro. A estrutura fica travada, para o mockup nunca quebrar. Ele entra animado: o cartão sobe, o logo salta, os textos aparecem em cascata, os números contam e um cursor clica em Seguir',

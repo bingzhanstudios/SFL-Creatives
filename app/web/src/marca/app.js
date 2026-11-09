@@ -6,7 +6,7 @@
 import { Logo3D, PROFILES, MATERIALS, TEXTURES, MOTIONS, DEFAULTS as LOGO_DEFAULTS } from './logo3d.js';
 import { CARROSSEL, STYLES, CARDS, render as renderCarrossel } from './carrossel.js';
 import { CENAS_DEFAULTS, DURATION, renderCena } from './cenas.js';
-import { PECAS, renderPeca } from './pecas.js';
+import { PECAS, renderPeca, setBrandLogo } from './pecas.js';
 import { MOCKUPS, renderMockup } from './mockups.js';
 import { initMenubar } from '../menubar.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -26,7 +26,7 @@ const RATIOS = { '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350],
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* começa do padrão */ }
-const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => [k, { ...M.defaults, ...saved.mk?.[k] }])), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
+const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => { const ed = new Set(M.items.map((it) => it.k).filter(Boolean)); return [k, { ...M.defaults, ...Object.fromEntries(Object.entries(saved.mk?.[k] || {}).filter(([key]) => ed.has(key))) }]; })), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
 const photos = [];   /* { id, name, blob, img } na ordem do carrossel */
 let logo = null;     /* o 3D só nasce quando o modelo é aberto (economiza a placa de vídeo) */
 function store() { try { localStorage.setItem(KEY, JSON.stringify({ model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
@@ -45,7 +45,18 @@ async function setSlot(key, blob) {
   if (d) { const s = d.transaction('slots', 'readwrite').objectStore('slots'); if (blob) s.put({ key, blob }); else s.delete(key); }
   renderPanel();
 }
-const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.key, slots[`${kind}:${s.key}`]]));
+const slotKey = (kind, key) => `${MOCKUPS[kind].slotsOf || kind}:${key}`;   /* os dois perfis (imagem e animado) dividem o logo e o banner */
+/* a marca da safelayer por padrão: todo modelo abre com o nosso logo, o nosso banner e as nossas artes, nunca vazio */
+const BRAND = { logo: null, banner: null, photos: [] };
+async function loadBrand() {
+  const svg = document.querySelector('.brand__logo').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/currentColor/g, '#c6ff00');
+  BRAND.logo = await imgOf(new Blob([svg], { type: 'image/svg+xml' }));
+  BRAND.photos = await Promise.all(['imagem', 'video', 'motion', 'marca'].map(async (k) => { const im = new Image(); im.src = `assets/launcher/${k}.webp`; await im.decode().catch(() => {}); return im; }));
+  BRAND.banner = BRAND.photos[0];
+  setBrandLogo(BRAND.logo);
+}
+const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.key, slots[slotKey(kind, s.key)] || (s.key === 'avatar' ? BRAND.logo : BRAND.banner)]));
+const imgsNow = () => (photos.length ? photos.map((p) => p.img) : BRAND.photos);   /* sem fotos: as artes da safelayer */
 async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
 async function dbSync() {
   const d = await db; if (!d) return;
@@ -69,8 +80,8 @@ function cena(kind, name, desc, icon) {
   return {
     name, desc, icon, hint: 'Solte fotos em qualquer lugar · a primeira foto é a principal', drop: 'Solte as fotos',
     get: (k) => st.cena[k], set: (o) => { Object.assign(st.cena, o); },
-    duration: () => DURATION[kind](st.cena, photos.length),
-    draw: (g, W, H, t) => renderCena(kind, g, W, H, t, st.cena, photos.map((p) => p.img)),
+    duration: () => DURATION[kind](st.cena, imgsNow().length),
+    draw: (g, W, H, t) => renderCena(kind, g, W, H, t, st.cena, imgsNow()),
     groups: [
       { title: 'Fotos', items: [{ kind: 'photos' }] },
       { title: 'Cena', reset: ['per', 'size', 'label', 'accent', 'cursor', 'bg'], items: [
@@ -90,8 +101,8 @@ function peca(kind) {
     name: P.name, desc: P.desc, icon: P.icon, fixed: P.fixed,
     hint: P.photos ? 'Solte fotos em qualquer lugar · a primeira foto é a principal' : 'Escreva no painel à direita', drop: 'Solte as fotos',
     get: (k) => st.pc[kind][k], set: (o) => { Object.assign(st.pc[kind], o); },
-    duration: () => P.duration(st.pc[kind], photos.length),
-    draw: (g, W, H, t) => renderPeca(kind, g, W, H, t, st.pc[kind], photos.map((p) => p.img)),
+    duration: () => P.duration(st.pc[kind], imgsNow().length),
+    draw: (g, W, H, t) => renderPeca(kind, g, W, H, t, st.pc[kind], P.photos ? imgsNow() : photos.map((p) => p.img)),
     groups: [...(P.photos ? [{ title: P.photos === 'opcional' ? 'Fotos (opcional)' : 'Fotos', items: [{ kind: 'photos' }] }] : []), { title: 'Conteúdo e estilo', reset: P.items.map((it) => it.k).filter(Boolean), items: P.items }],
   };
 }
@@ -99,7 +110,7 @@ function peca(kind) {
 function mockup(kind) {
   const M = MOCKUPS[kind];
   return {
-    cat: 'mockups', name: M.name, desc: M.desc, icon: M.icon, hint: 'Troque o conteúdo no painel · a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
+    cat: 'mockups', still: !!M.still, name: M.name, desc: M.desc, icon: M.icon, hint: 'Troque o conteúdo no painel · a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
     get: (k) => st.mk[kind][k], set: (o) => { Object.assign(st.mk[kind], o); },
     duration: () => M.duration(st.mk[kind]),
     draw: (g, W, H, t) => renderMockup(kind, g, W, H, t, st.mk[kind], slotsOf(kind)),
@@ -111,8 +122,8 @@ const MODELS = {
     name: CARROSSEL.name, desc: CARROSSEL.desc, icon: '<rect x="2" y="7" width="5" height="10" rx="1.5"/><rect x="8.5" y="5" width="7" height="14" rx="1.5"/><rect x="17" y="7" width="5" height="10" rx="1.5"/>',
     hint: 'Solte fotos em qualquer lugar para pôr no carrossel', drop: 'Solte as fotos',
     get: (k) => st.car[k], set: (o) => { Object.assign(st.car, o); },
-    duration: () => CARROSSEL.duration(st.car, photos.length),
-    draw: (g, W, H, t) => renderCarrossel(g, W, H, t, st.car, photos.map((p) => p.img)),
+    duration: () => CARROSSEL.duration(st.car, imgsNow().length),
+    draw: (g, W, H, t) => renderCarrossel(g, W, H, t, st.car, imgsNow()),
     groups: [
       { title: 'Fotos', items: [{ kind: 'photos' }] },
       { title: 'Movimento', reset: ['style', 'per'], items: [seg('style', STYLES), range('per', 'Tempo por foto', 0.6, 4, ' s', 0.1)] },
@@ -172,6 +183,7 @@ async function pick(id) {
     if (!(saved.svg && loadSVG(saved.svg, saved.name || 'Logo'))) loadSVG(SAMPLE(), 'Logo safelayer');
   }
   if (logo) logo.paused = !is3d || !st.playing;
+  $('videoBtn').disabled = !!cur().still; $('videoBtn').dataset.title = cur().still ? 'Este mockup é só imagem: use Exportar PNG' : 'Exportar o movimento em vídeo, em laço';
   $('modelName').textContent = cur().name; $('hint').textContent = cur().hint; $('dropText').textContent = cur().drop;
   renderModels(); renderPanel(); fit(); store();
 }
@@ -220,7 +232,7 @@ function item(it, g) {
   if (it.kind === 'toggle') return `<button class="chip chip--lead mk__toggle" type="button" data-toggle="${it.k}" aria-pressed="${!!g(it.k)}">${it.label}</button>`;
   if (it.kind === 'text') return it.long ? `<label class="mk__row mk__row--txt"><span>${it.label}</span><textarea class="text mk__area" data-text="${it.k}" maxlength="200" rows="2" placeholder="${it.ph}">${esc(g(it.k))}</textarea></label>`
     : `<label class="mk__row mk__row--txt"><span>${it.label}</span><input class="text" type="text" data-text="${it.k}" maxlength="140" value="${esc(g(it.k))}" placeholder="${it.ph}"></label>`;
-  if (it.kind === 'slots') return `<div class="mk__slots">${MOCKUPS[st.model].slots.map((sl) => { const im = slots[`${st.model}:${sl.key}`]; return `<div class="mk__slot"><button type="button" class="mk__slotpic" data-slot-pick="${sl.key}" aria-label="Escolher: ${sl.label}">${im ? `<img src="${im.src}" alt="">` : '<b>+</b>'}</button><span>${sl.label}</span>${im ? `<button type="button" class="link" data-slot-del="${sl.key}">Tirar</button>` : ''}</div>`; }).join('')}</div>`;
+  if (it.kind === 'slots') return `<div class="mk__slots">${MOCKUPS[st.model].slots.map((sl) => { const im = slots[slotKey(st.model, sl.key)]; return `<div class="mk__slot"><button type="button" class="mk__slotpic" data-slot-pick="${sl.key}" aria-label="Escolher: ${sl.label}">${im ? `<img src="${im.src}" alt="">` : '<b>+</b>'}</button><span>${sl.label}</span>${im ? `<button type="button" class="link" data-slot-del="${sl.key}">Tirar</button>` : ''}</div>`; }).join('')}</div>`;
   if (it.kind === 'secs3d') return `<div class="mk__row mk__row--sw"><span>Duração do laço</span><div class="seg mk__seg mk__seg--3" data-secs>${[3, 6, 10].map((s) => `<button class="chip" type="button" data-v="${s}" aria-pressed="${st.secs3d === s}">${s} s</button>`).join('')}</div></div>`;
   /* fotos: miniaturas na ordem do carrossel (arrastar muda a ordem, × tira) e o botão de pôr mais */
   return `<div class="mk__photos" id="photoList">${photos.map((p, i) => `<figure class="mk__photo" draggable="true" data-i="${i}"><img src="${p.img.src}" alt=""><figcaption>${i + 1}</figcaption><button type="button" data-del="${i}" aria-label="Tirar ${esc(p.name)}">×</button></figure>`).join('')}
@@ -245,10 +257,10 @@ $('panel').addEventListener('click', (e) => {
   const sp = e.target.closest('[data-slot-pick]');
   if (sp) {   /* uma imagem própria do mockup (capa, logo): fica guardada no banco */
     const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-    inp.addEventListener('change', () => { const f = inp.files[0]; if (f && /^image\//.test(f.type) && f.size < 60e6) setSlot(`${st.model}:${sp.dataset.slotPick}`, f); });
+    inp.addEventListener('change', () => { const f = inp.files[0]; if (f && /^image\//.test(f.type) && f.size < 60e6) setSlot(slotKey(st.model, sp.dataset.slotPick), f); });
     inp.click(); return;
   }
-  const sd = e.target.closest('[data-slot-del]'); if (sd) { setSlot(`${st.model}:${sd.dataset.slotDel}`, null); return; }
+  const sd = e.target.closest('[data-slot-del]'); if (sd) { setSlot(slotKey(st.model, sd.dataset.slotDel), null); return; }
   const del = e.target.closest('[data-del]'); if (del) { const [p] = photos.splice(+del.dataset.del, 1); URL.revokeObjectURL(p.img.src); dbSync(); renderPanel(); return; }
   const b = e.target.closest('[data-v]'), host = b?.parentElement;
   if (b && host?.hasAttribute('data-secs')) { st.secs3d = +b.dataset.v; store(); renderPanel(); return; }
@@ -330,7 +342,8 @@ let cancel = false;
 async function exportVideo() {
   if (exporting) return;
   const needsPhotos = st.model !== 'logo3d' && !MOCKUPS[st.model] && (PECAS[st.model] ? PECAS[st.model].photos === true : true);
-  if (needsPhotos && !photos.length) { notice('Escolha as fotos antes de exportar'); return; }
+  if (cur().still) { notice('Este mockup é só imagem: use Exportar PNG'); return; }
+  if (needsPhotos && !imgsNow().length) { notice('Escolha as fotos antes de exportar'); return; }
   const [w, h] = RATIOS[ratio()], secs = cur().duration(), bar = (k) => $('busyBar').style.setProperty('--k', `${Math.round(k * 100)}%`);
   exporting = true; cancel = false; $('busy').hidden = false; $('busyTitle').textContent = 'Gravando o vídeo…'; bar(0);
   const out = st.model === 'logo3d' ? await logo.video({ secs, w, h, onProgress: bar }) : await record2d(w, h, secs, 30, bar);
@@ -372,6 +385,7 @@ initMenu({ app: 'marca' });
 initWindowControls(document.querySelector('.top'));
 initExit({ app: 'safelayer marca', state: () => ({ dirty: false }), save: async () => true });   /* os ajustes e as fotos se guardam sozinhos */
 
+await loadBrand();
 await loadSlots();
 for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
 await pick(MODELS[st.model] ? st.model : 'carrossel');

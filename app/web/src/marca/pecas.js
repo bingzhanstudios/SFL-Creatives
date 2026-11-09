@@ -9,6 +9,8 @@ const spring = (x) => { x = clamp(x); return x === 0 ? 0 : 1 - Math.pow(2, -9 * 
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const iw = (img) => img?.naturalWidth || img?.width || 1, ih = (img) => img?.naturalHeight || img?.height || 1;
 const BRAND = '"Space Grotesk", Inter, sans-serif';
+let brandLogo = null;   /* o logo da safelayer: o padrão quando o modelo pede um logo e ninguém escolheu outro */
+export const setBrandLogo = (img) => { brandLogo = img; };
 function hash(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }   /* número "sorteado" fixo por índice */
 /* a imagem cobrindo a caixa (corta o excesso), com zoom z em torno do centro */
 function cover(g, img, x, y, w, h, z = 1) {
@@ -37,7 +39,10 @@ function revelacao(g, W, H, t, o, imgs) {
     g.save(); g.translate(W / 2, H * 0.46); g.scale(s * outro, s * outro);
     let box;
     if (o.useLogo && imgs[0]) box = contain(g, imgs[0], 0, 0, u * 0.5, u * 0.34);
-    else { g.fillStyle = o.ink; font(g, 700, u * 0.13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.brand, 0, 0, W * 0.86); box = { w: Math.min(W * 0.86, g.measureText(o.brand).width), h: u * 0.13 }; }
+    else {
+      if (brandLogo) contain(g, brandLogo, 0, -u * 0.13, u * 0.14, u * 0.14);
+      g.fillStyle = o.ink; font(g, 700, u * 0.13); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.brand, 0, brandLogo ? u * 0.04 : 0, W * 0.86); box = { w: Math.min(W * 0.86, g.measureText(o.brand).width), h: u * 0.3 };
+    }
     const k = seg(t, 1.6, 2.3);   /* a luz passando por cima do logo */
     if (k > 0 && k < 1) {
       g.globalCompositeOperation = 'source-atop';
@@ -282,8 +287,9 @@ function palavras(g, W, H, t, o, imgs) {
   }
   g.globalAlpha = 1;
   const ms = u * 0.075;   /* o logo, à esquerda, na linha da palavra acesa */
-  if (o.useLogo && imgs[0]) contain(g, imgs[0], W * 0.2, cy, W * 0.3, u * 0.3);
-  else pixelMark(g, W * 0.05, cy, ms, ((i % n) + n) % n + 1, move, o.ink);
+  if (o.mark === 'foto' && imgs[0]) contain(g, imgs[0], W * 0.2, cy, W * 0.3, u * 0.3);
+  else if (o.mark === 'pixels' || !brandLogo) pixelMark(g, W * 0.05, cy, ms, ((i % n) + n) % n + 1, move, o.ink);
+  else contain(g, brandLogo, W * 0.2, cy, W * 0.26, u * 0.26);
 }
 
 /* ---------- a descrição de cada modelo (o painel e a galeria vêm daqui) ---------- */
@@ -324,8 +330,8 @@ export const PECAS = {
     items: [range('per', 'Tempo de cada passo', 0.4, 3, ' s', 0.1), range('bounce', 'Bounce', 0, 100), range('size', 'Tamanho das fotos', 50, 160), range('radius', 'Cantos', 0, 100), range('side', 'Lado das fotos maiores', 0, 359, '°'), range('oval', 'Achatar o anel', 50, 100), text('title', 'Texto no meio', 'Ex.: nome da marca'), INK, BG] },
   palavras: { name: 'Lista de palavras', desc: 'Palavras rolando com a do meio acesa: funções do app ou a cara da marca', icon: '<rect x="3" y="10" width="4" height="4"/><path d="M10 5h11M10 12h11M10 19h11"/>', photos: 'opcional', render: palavras,
     duration: (o) => Math.max(1, String(o.words).split(/\n|,/).filter((w) => w.trim()).length) * o.per,
-    defaults: { words: 'Pesquisa\nTranscrições\nLegendas\nTradução\nEfeitos\nMotion\nLogo 3D\nMockups', per: 0.9, useLogo: false, bg: '#000000', ink: '#ffffff', dim: '#4a4a4a' },
-    items: [{ ...text('words', 'Palavras (uma por linha)', 'Ex.: Pesquisa'), long: true }, range('per', 'Tempo de cada palavra', 0.4, 3, ' s', 0.1), { k: 'useLogo', kind: 'toggle', label: 'Logo à esquerda: a primeira foto (sem ela, a marca de pixels)' }, INK, { k: 'dim', kind: 'swatches', label: 'Cor das apagadas', list: 'dim' }, BG] },
+    defaults: { words: 'Pesquisa\nTranscrições\nLegendas\nTradução\nEfeitos\nMotion\nLogo 3D\nMockups', per: 0.9, mark: 'logo', bg: '#000000', ink: '#ffffff', dim: '#4a4a4a' },
+    items: [{ ...text('words', 'Palavras (uma por linha)', 'Ex.: Pesquisa'), long: true }, range('per', 'Tempo de cada palavra', 0.4, 3, ' s', 0.1), { k: 'mark', kind: 'seg', opts: { logo: 'Logo da marca', foto: '1ª foto', pixels: 'Pixels' } }, INK, { k: 'dim', kind: 'swatches', label: 'Cor das apagadas', list: 'dim' }, BG] },
   polaroides: { name: 'Polaroides', desc: 'As fotos caem como polaroides e formam uma pilha', icon: '<rect x="5" y="4" width="12" height="14" rx="1" transform="rotate(-8 11 11)"/><path d="M7 13.5h8"/>', photos: true, render: polaroides,
     duration: (o, n) => Math.min(12, Math.max(1, n)) * o.per + 1.4,
     defaults: { per: 0.45, caption: '', grain: true, bg: '#e9e4da' },

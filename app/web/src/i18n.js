@@ -670,6 +670,17 @@ const D = [
   ['logo à esquerda: a primeira foto (sem ela, a marca de pixels)', 'Logo on the left: the first photo (without it, the pixel mark)', 'Logo a la izquierda: la primera foto (sin ella, la marca de píxeles)'],
   ['cor das apagadas', 'dimmed color', 'color de las apagadas'],
   ['este modelo tem resolução fixa', 'This template has a fixed resolution', 'Esta plantilla tiene resolución fija'],
+  /* safelayer marca: mockup só imagem e a marca por padrão (1.0.31) */
+  ['perfil de rede social animado', 'animated social profile', 'perfil de red social animado'],
+  ['só imagem: a marca num perfil de rede social, pronto para PNG', 'Image only: the brand on a social profile, ready for PNG', 'Solo imagen: la marca en un perfil de red social, listo para PNG'],
+  ['o mesmo perfil entrando animado, com os números contando e o clique em Seguir', 'The same profile animating in, with numbers counting and a click on Follow', 'El mismo perfil entrando animado, con los números contando y el clic en Seguir'],
+  ['banner (capa)', 'banner (cover)', 'banner (portada)'],
+  ['descrição', 'description', 'descripción'],
+  ['seguidores', 'followers', 'seguidores'],
+  ['cor do botão e da aba', 'button and tab color', 'color del botón y de la pestaña'],
+  ['este mockup é só imagem: use Exportar PNG', 'This mockup is image only: use Export PNG', 'Este mockup es solo imagen: usa Exportar PNG'],
+  ['logo da marca', 'brand logo', 'logo de la marca'],
+  ['1ª foto', '1st photo', '1.ª foto'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */
