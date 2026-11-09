@@ -97,7 +97,11 @@
     </div>
     <div class="nle__pane" data-pane="titulos" hidden>
       <button class="titlecard capcard" type="button" id="capOpen"><i aria-hidden="true">CC</i><b>Legenda automática</b><span>Ouve a fala e escreve as legendas, no seu computador</span></button>
-      <p class="pane__hint">Clique para pôr no cursor, numa faixa de vídeo por cima, ou arraste até a linha do tempo · Ctrl+T</p>
+      <button class="titlecard capcard" type="button" id="trOpen"><i aria-hidden="true">文A</i><b>Traduzir legendas</b><span>Mais de 30 idiomas, também de volta ao original</span></button>
+      <div class="layoutbar"><p class="pane__hint">Layout de texto</p><div class="seg" id="layoutSeg" aria-label="Layout de texto"></div>
+        <div class="layoutbar__acts"><button class="chip" type="button" id="layoutSave">Salvar layout</button><button class="chip chip--danger" type="button" id="layoutDel">Excluir</button></div></div>
+      <div class="fxlist" id="slotList"></div>
+      <p class="pane__hint">Clique para pôr no cursor, numa faixa de vídeo por cima, ou arraste até a linha do tempo · Ctrl+T · com a ferramenta texto (T), clique numa faixa</p>
       <div class="fxlist" id="titleList"></div>
       <p class="pane__hint">Geradores</p>
       <div class="fxlist" id="genList"></div>
@@ -119,6 +123,7 @@
 
   <div class="split split--l" data-split="l" role="separator" aria-orientation="vertical" aria-label="Largura do painel da esquerda" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
   <!-- visualizador -->
+  <div class="dock dock--c" data-dock="meio">
   <section class="nle__viewer" aria-label="Visualizador">
     <div class="nle__screen" id="screen">
       <canvas id="comp" aria-label="Prévia da montagem"></canvas>
@@ -138,7 +143,7 @@
         <div class="drop__actions"><button class="btn btn--lime" type="button" id="emptyImport">Importar mídia</button></div>
       </div>
     </div>
-    <div class="nle__transport">
+    <div class="nle__transport" data-grip>
       <div class="seg nle__vtools" role="group" aria-label="Ferramentas do visualizador">
         <button class="chip" type="button" data-vtool="mover" aria-pressed="true" data-title="Mover, girar e mudar o tamanho direto na tela · V"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg><span>Mover</span></button>
         <button class="chip" type="button" data-vtool="texto" aria-pressed="false" data-title="Texto: clique na tela para escrever ali · T"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg><span>Texto</span></button>
@@ -151,6 +156,7 @@
       <p class="clock nle__clock"><b id="tc">00:00:00:00</b><span id="dur">00:00:00:00</span></p>
     </div>
   </section>
+  </div>
 
   <div class="split split--r" data-split="r" role="separator" aria-orientation="vertical" aria-label="Largura do painel da direita" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
   <!-- inspetor do clipe -->
@@ -347,13 +353,25 @@
 <div class="xdlg emenu-block" id="capDlg" role="dialog" aria-modal="true" aria-labelledby="capTitle" hidden>
   <form class="xdlg__box" id="capForm" autocomplete="off">
     <div class="xdlg__head"><h2 id="capTitle">Legenda automática</h2><button class="iconbtn" type="button" id="capClose" aria-label="Fechar">×</button></div>
-    <div class="xdlg__row"><span>Idioma da fala</span><div class="seg" data-c="lang"><button class="chip" type="button" data-v="portuguese">Português</button><button class="chip" type="button" data-v="english">Inglês</button><button class="chip" type="button" data-v="spanish">Espanhol</button><button class="chip" type="button" data-v="">Detectar</button></div></div>
+    <div class="xdlg__row"><span>Idioma da fala</span><div class="seg" data-c="lang"><button class="chip" type="button" data-v="">Detectar</button><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-v="es">Espanhol</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
     <div class="xdlg__row"><span>Precisão</span><div class="seg" data-c="model"><button class="chip" type="button" data-v="base">Normal</button><button class="chip" type="button" data-v="small">Alta</button></div></div>
     <div class="xdlg__row"><span>Trecho</span><div class="seg" data-c="range"><button class="chip" type="button" data-v="tudo">Tudo</button><button class="chip" type="button" data-v="io">Entrada → saída</button></div></div>
-    <div class="xdlg__row"><span>Estilo</span><div class="seg" data-c="style"><button class="chip" type="button" data-v="caixa">Com caixa</button><button class="chip" type="button" data-v="contorno">Contorno</button><button class="chip" type="button" data-v="limao">Destaque</button></div></div>
+    <div class="xdlg__row"><span>Traduzir para</span><div class="seg" data-c="to"><button class="chip" type="button" data-v="">Não traduzir</button><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
+    <div class="xdlg__row" id="capKeep"><span>Legenda original</span><div class="seg" data-c="keep"><button class="chip" type="button" data-v="sim">Manter junto</button><button class="chip" type="button" data-v="nao">Só a tradução</button></div></div>
+    <div class="xdlg__row"><span>Estilo</span><div class="seg" data-c="style"><button class="chip" type="button" data-v="layout">Do layout</button><button class="chip" type="button" data-v="caixa">Com caixa</button><button class="chip" type="button" data-v="contorno">Contorno</button><button class="chip" type="button" data-v="limao">Destaque</button></div></div>
     <p class="xdlg__sum" id="capSum"></p>
-    <p class="xdlg__note">O áudio é ouvido aqui no seu computador e nunca vai para a internet. Só o modelo de voz é baixado, uma vez, na primeira legenda.</p>
+    <p class="xdlg__note">O áudio é ouvido e traduzido aqui no seu computador e nunca vai para a internet. Só os modelos de voz e de tradução são baixados, uma vez, no primeiro uso.</p>
     <div class="xdlg__acts"><button class="btn" type="button" id="capCancel">Cancelar</button><button class="btn btn--lime" type="submit">Criar legendas</button></div>
+  </form>
+</div>
+<div class="xdlg emenu-block" id="trDlg" role="dialog" aria-modal="true" aria-labelledby="trTitle" hidden>
+  <form class="xdlg__box" id="trForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="trTitle">Traduzir legendas</h2><button class="iconbtn" type="button" id="trClose" aria-label="Fechar">×</button></div>
+    <div class="xdlg__row"><span>Idioma das legendas</span><div class="seg" data-c="from"><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-v="es">Espanhol</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
+    <div class="xdlg__row"><span>Traduzir para</span><div class="seg" data-c="to"><button class="chip" type="button" data-v="orig">Original</button><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
+    <p class="xdlg__sum" id="trSum"></p>
+    <p class="xdlg__note">A tradução vai para uma faixa nova, no lugar "Tradução" do layout, com o mesmo tempo das legendas. Tudo no seu computador.</p>
+    <div class="xdlg__acts"><button class="btn" type="button" id="trCancel">Cancelar</button><button class="btn btn--lime" type="submit">Traduzir</button></div>
   </form>
 </div>
 <div class="xdlg emenu-block" id="markDlg" role="dialog" aria-modal="true" aria-labelledby="markTitle" hidden>

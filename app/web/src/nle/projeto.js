@@ -47,6 +47,18 @@ export function addTrack(p, kind) {
 /* só sai faixa vazia, e sempre fica pelo menos uma de cada tipo */
 export const canRemoveTrack = (p, id) => { const t = trackOf(p, id); return !!t && !p.clips.some((c) => c.track === id) && p.tracks.filter((o) => o.kind === t.kind).length > 1; };
 export function removeTrack(p, id) { if (canRemoveTrack(p, id)) p.tracks = p.tracks.filter((t) => t.id !== id); }
+/* faixa de texto: criada para textos (t.text) ou só com títulos. Fica fina na linha do tempo, sem mudo nem solo */
+export const isTextTrack = (p, t) => {
+  if (t.kind !== 'video') return false;
+  const cs = p.clips.filter((c) => c.track === t.id);
+  return cs.length ? cs.every((c) => c.kind === 'title') : !!t.text;
+};
+/* tira as faixas vazias (fica pelo menos uma de cada tipo); devolve quantas saíram */
+export function removeEmptyTracks(p) {
+  const n = p.tracks.length;
+  for (const t of [...p.tracks]) removeTrack(p, t.id);
+  return n - p.tracks.length;
+}
 
 export const clipDur = (c) => (c.out - c.in) / c.speed;
 export const clipEnd = (c) => c.start + clipDur(c);

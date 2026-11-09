@@ -15,7 +15,8 @@ export const DEFAULTS = {
   updates: { auto: true },    /* procurar atualização sozinho */
   exportDir: 'downloads',     /* para onde vão as exportações: downloads · videos · imagens · mesa */
   openAfter: false,           /* abrir a pasta depois de exportar */
-  video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4' },
+  video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4', layout: 'padrao' },
+  layouts: [],                /* layouts de texto salvos pelo usuário (nle/layouts.js) */
   image: { remember: true },  /* lembrar os últimos ajustes ao abrir */
   keys: {},
 };

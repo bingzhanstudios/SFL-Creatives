@@ -9,6 +9,7 @@ import { CurveEditor, DEFAULT_POINTS } from './curve.js';
 import { checkFile } from './arquivos.js';
 import * as C from './config.js';
 import { initMenu, openMenu as openEscMenu } from './menu.js';
+import { initMenubar } from './menubar.js';
 import { luminance, histogram, levelsLUT, toneLUT, render } from './threshold.js';
 import { dither, paint, METHODS } from './bitmap.js';
 import { textCanvas, FONTS, DIRS } from './text.js';
@@ -1264,7 +1265,7 @@ function syncAnim() {
   $('moTimeline').style.setProperty('--n', Math.max(1, Math.round(+moDur.value)));   /* uma marca por segundo */
   document.querySelectorAll('.timeline__key').forEach((k) => k.classList.toggle('is-set', !!anim[k.dataset.k]));
   $('moTimeline').classList.toggle('has-keys', !!(anim.start && anim.end));
-  $('moPlay').textContent = anim.playing ? 'pausar' : 'tocar'; $('moPlay').setAttribute('aria-pressed', String(anim.playing));
+  $('moPlay').textContent = anim.playing ? 'Pausar' : 'Tocar'; $('moPlay').setAttribute('aria-pressed', String(anim.playing));
   for (const [id, key] of [['moStart', 'start'], ['moEnd', 'end']]) { $(id).classList.toggle('is-set', !!anim[key]); $(`${id}St`).textContent = anim[key] ? 'Marcado · clique para refazer' : 'Clique para marcar'; }
   document.querySelectorAll('[data-mofps]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mofps === anim.fps)));
   document.querySelectorAll('[data-moease]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.moease === anim.ease)));
@@ -1412,6 +1413,51 @@ function showPanel(on) {
   layout.panel = on; saveLayout();
   ui.app.classList.toggle('no-panel', !on); $('panelBtn').setAttribute('aria-pressed', String(on));
   scheduleRulers();
+}
+/* barra de menus do app, a mesma do safelayer vídeo (menubar.js): cada item aciona o botão que já existe na tela,
+   então os menus e os botões fazem sempre a mesma coisa */
+function buildMenubar() {
+  const el = (id) => document.getElementById(id), on = (id) => !!el(id) && !el(id).disabled && !el(id).hidden;
+  const press = (id) => () => el(id)?.click(), pressed = (id) => () => el(id)?.getAttribute('aria-pressed') === 'true';
+  const arr = (k) => ({ label: ARR_NAMES[k], checked: () => layout.arrange === k, run: () => { arrange(k); } });
+  initMenubar(el('menubar'), [
+    { label: 'Arquivo', items: [
+      { label: el('openBtn').textContent.trim() + '…', key: 'Ctrl+O', run: press('openBtn') },
+      { label: 'Usar um exemplo', enabled: () => !el('sampleBtn').hidden, run: press('sampleBtn') },
+      { sep: true },
+      { label: () => el('exportBtn').textContent.trim(), enabled: () => on('exportBtn'), run: press('exportBtn') },
+      { label: 'Exportar SVG', enabled: () => on('svgBtn'), run: press('svgBtn') },
+      { sep: true },
+      { label: 'Voltar ao início', key: 'Ctrl+Shift+H', enabled: () => !!window.effectsApp, run: () => window.effectsApp?.home() },
+      { label: 'Configurações', key: 'Esc', run: () => openEscMenu() },
+    ] },
+    { label: 'Editar', items: [
+      { label: 'Desfazer', key: 'Ctrl+Z', enabled: () => on('undoBtn'), run: press('undoBtn') },
+      { label: 'Refazer', key: 'Ctrl+Shift+Z', enabled: () => on('redoBtn'), run: press('redoBtn') },
+    ] },
+    { label: 'Efeito', items: [
+      { label: 'Escolher o efeito…', run: press('fxBtn') },
+    ] },
+    { label: 'Ferramentas', items: [
+      { label: 'Mover', key: 'V', checked: pressed('toolMove'), run: press('toolMove') },
+      { label: 'Desmanchar', key: 'P', checked: pressed('toolBrush'), enabled: () => on('toolBrush'), run: press('toolBrush') },
+      { label: 'Conta-gotas', key: 'I', checked: pressed('toolPick'), enabled: () => on('toolPick'), run: press('toolPick') },
+      { sep: true },
+      { label: 'Texto como origem', key: 'T', checked: pressed('toolText'), run: press('toolText') },
+      { label: 'Réguas', checked: pressed('rulerBtn'), run: press('rulerBtn') },
+    ] },
+    { label: 'Janela', items: [
+      { label: 'Ajustes', key: '\\', checked: () => layout.panel, run: () => showPanel(!layout.panel) },
+      { sep: true }, arr('direita'), arr('esquerda'), arr('solto'),
+      { sep: true },
+      { label: 'Recolher todos os blocos', run: press('foldAll') },
+      { label: 'Abrir todos os blocos', run: press('unfoldAll') },
+    ] },
+    { label: 'Ajuda', items: [
+      { label: 'Atalhos', key: '?', run: press('toolKeys') },
+      { label: 'Atualizações e novidades', run: press('toolNews') },
+    ] },
+  ]);
 }
 /* lista suspensa do arranjo (do app, não a nativa) */
 const ARR_NAMES = { direita: 'Painel à direita', esquerda: 'Painel à esquerda', solto: 'Janelas soltas' };
@@ -1793,13 +1839,13 @@ restore();
 if (APP_LOCK) {   /* software do launcher: o modo dele, sem abas; o logo volta ao início */
   setMode(APP_LOCK, true);
   document.querySelector('.modes').hidden = true;
-  document.querySelector('.crumb span').textContent = APP_NAMES[APP_LOCK];
   $('sampleBtn').hidden = APP_LOCK === 'video';   /* o exemplo é uma imagem */
   document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
   document.querySelector('.brand').setAttribute('aria-label', 'safelayer editor, voltar ao início');
   document.querySelector('.brand').dataset.title = 'Voltar ao início';
 }
 buildMenu();
+buildMenubar();
 buildDocks();
 applyLayout();
 syncPlayback();

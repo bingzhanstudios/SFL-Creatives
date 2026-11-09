@@ -5,6 +5,20 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.17', date: '2026-11-09',
+    notes: [
+      'Criamos a tradução de vídeo: a legenda automática agora traduz para mais de 30 idiomas (Traduzir para), e Traduzir legendas leva uma faixa de legendas para outro idioma, inclusive de volta ao original. Tudo roda no seu computador; o tradutor (cerca de 900 MB) baixa uma vez, no primeiro uso',
+      'Corrigimos o Detectar da legenda automática: ele ouvia tudo como inglês. Agora identifica de verdade o idioma da fala, entre os 99 que o modelo de voz conhece',
+      'Criamos os layouts de texto, na aba Títulos: o lugar e o estilo de cada texto que se repete, como o nome do entrevistado, a legenda e a tradução numa revista. Trazemos o Padrão e o Entrevista, e você salva o seu arrumando os textos no quadro, escolhendo todos e clicando em Salvar layout',
+      'O texto novo agora cai no lugar padrão do layout, e com a ferramenta texto (T) dá para clicar direto numa faixa da linha do tempo para criar o texto ali (ou botão direito → Inserir texto aqui)',
+      'Os layouts que você salva agora saem pelo × no próprio botão, ou pelo botão direito, que também renomeia e atualiza o layout com os textos escolhidos. Sempre pedimos confirmação antes de excluir',
+      'Redesenhamos as faixas no jeito do Premiere e do DaVinci: mais baixas, com os textos em faixas finas e reaproveitadas (cada lugar do layout fica sempre na mesma faixa, em vez de nascer uma faixa a cada texto), cabeçalho mais enxuto e Linha do tempo → Remover faixas vazias',
+      'Agora você monta a tela como quiser: biblioteca, visualizador e inspetor vão para a esquerda, para o meio, para a direita ou para uma janela solta (pelo pegador de cada painel). Decidimos deixar a linha do tempo sempre embaixo, para as faixas ficarem no mesmo lugar em qualquer layout',
+      'Melhoramos as interações da linha do tempo: uma linha com o tempo segue o mouse, arrastar e aparar mostram onde o clipe começa e quanto dura, e o Esc cancela o arrasto no meio e volta tudo como estava',
+      'O safelayer imagem e o safelayer motion ganharam a mesma moldura do safelayer vídeo: barra de menus (Arquivo, Editar, Efeito, Ferramentas, Janela, Ajuda) e a barra do arquivo com desfazer, efeito e exportar. Os efeitos e ajustes continuam como estavam; já estamos trabalhando para levar a linha do tempo do vídeo ao motion',
+    ],
+  },
+  {
     version: '1.0.16', date: '2026-10-25',
     notes: [
       "Atualizamos os textos do app para contar quem somos: o safelayer editor é uma ferramenta da Safelayer Inc., feita pela Bingzhan Studios (equipe Aurea Sub Studio), gratuita, sem assinatura, sem marca d'água e sem coletar seus dados",

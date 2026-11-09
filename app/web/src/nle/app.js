@@ -15,7 +15,8 @@ import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
 import { setLang, LANGS } from '../i18n.js';
 import { initMenubar, popupMenu } from '../menubar.js';
-import { MODELS, MODEL_MB, windowsOf, toCaptions, parseCaptions, writeSrt, writeVtt } from './legendas.js';
+import { MODELS, MODEL_MB, MT_MODEL, MT_MB, LANGS as SPEECH, langOf, rewrap, windowsOf, toCaptions, parseCaptions, writeSrt, writeVtt } from './legendas.js';
+import { BUILTIN, isBuiltin, layoutOf, slotNamed, slotFromClip, titleOf } from './layouts.js';
 import { hasModel } from './modelos.js';
 import { initLayout } from './janela.js';
 import { initWindowControls } from '../controles.js';
@@ -265,16 +266,106 @@ document.querySelectorAll('[data-gen]').forEach((b) => b.addEventListener('point
 function addGen(g, track, t) {
   const c = P.addGenerated(p, g.kind, track, t, g.o);
   if (g.y) c.y = g.y;
+  if (g.x) c.x = g.x;
+  if (g.scale) c.scale = g.scale;
   P.setImageDur(p, c, C.get().video.photo);
   return c;
+}
+
+function removeEmpty() { const n = P.removeEmptyTracks(p); if (n) { commit(); announce(`${n} faixa(s) vazia(s) removida(s)`); } }
+
+/* ---------- layouts de texto (layouts.js): o lugar e o estilo de cada texto que se repete ----------
+   O layout escolhido vale para todo projeto: o texto novo (Ctrl+T, ferramenta texto, clique na faixa) cai no 1º
+   lugar dele; a legenda automática e a tradução, nos lugares "Legenda" e "Tradução". Salvar um layout: arrumar os
+   textos no quadro, escolher (Ctrl+clique) e Salvar. */
+const myLayouts = () => C.get().layouts || [];
+const curLayout = () => layoutOf(C.get().video.layout, myLayouts());
+/* um lugar do layout como item da biblioteca (clicar põe no cursor, arrastar põe na faixa) */
+const slotGen = (s) => ({ id: 'slot', kind: 'title', label: s.name, o: titleOf(s, s.name === 'Texto' ? 'Seu texto' : s.name), x: s.x, y: s.y, scale: s.scale });
+const textGen = () => slotGen(curLayout().slots[0]);
+function renderLayouts() {
+  const l = curLayout();
+  const all = [...BUILTIN, ...myLayouts()];
+  $('layoutSeg').innerHTML = all.map((x) => `<button class="chip${isBuiltin(x.id) ? '' : ' chip--mine'}" type="button" data-layout="${x.id}" aria-pressed="${x.id === l.id}"${isBuiltin(x.id) ? '' : ' data-title="Seu layout · botão direito: renomear, atualizar ou excluir · Delete exclui"'}><span></span>${isBuiltin(x.id) ? '' : '<i class="chip__x" data-del aria-hidden="true">×</i>'}</button>`).join('');
+  $('layoutSeg').querySelectorAll('[data-layout]').forEach((b, i) => { b.firstChild.textContent = all[i].name; if (!isBuiltin(all[i].id)) b.setAttribute('aria-label', `${all[i].name} (seu layout; Delete exclui)`); });
+  $('layoutDel').hidden = isBuiltin(l.id);
+  $('slotList').innerHTML = l.slots.map((s, i) => `<button class="titlecard" type="button" data-slot="${i}"><i style="${s.o.box ? `background:${s.o.boxColor || '#0b0b0c'};color:${s.o.color || '#fff'}` : `color:${s.o.color || '#fff'}`};font-family:'${s.o.font || 'Inter'}'">Aa</i><b></b><span>${i === 0 ? 'Texto novo cai aqui' : ''}</span></button>`).join('');
+  $('slotList').querySelectorAll('[data-slot]').forEach((b) => {
+    const s = l.slots[b.dataset.slot]; b.querySelector('b').textContent = s.name;
+    b.addEventListener('pointerdown', (e) => dragFromPool(e, { gen: slotGen(s) }));
+  });
+}
+const layoutById = (id) => myLayouts().find((x) => x.id === id);
+$('layoutSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-layout]'); if (!b) return;
+  if (e.target.closest('[data-del]')) { delLayout(layoutById(b.dataset.layout)); return; }
+  C.set('video.layout', b.dataset.layout); renderLayouts();
+});
+$('layoutSeg').addEventListener('keydown', (e) => {
+  const l = layoutById(e.target.closest('[data-layout]')?.dataset.layout);
+  if (l && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); e.stopPropagation(); delLayout(l); }
+});
+$('layoutSeg').addEventListener('contextmenu', (e) => {
+  const l = layoutById(e.target.closest('[data-layout]')?.dataset.layout); if (!l) return;
+  e.preventDefault();
+  popupMenu(e.clientX, e.clientY, [
+    { label: 'Renomear…', run: async () => { const n = (await ask('Nome do layout', l.name))?.trim(); if (n) { C.set('layouts', myLayouts().map((x) => (x.id === l.id ? { ...x, name: n.slice(0, 40) } : x))); renderLayouts(); } } },
+    { label: 'Atualizar com os textos escolhidos', enabled: () => pickedTitles().length > 0, run: () => { const slots = slotsOf(pickedTitles()); C.set('layouts', myLayouts().map((x) => (x.id === l.id ? { ...x, slots } : x))); renderLayouts(); notice({ title: `Layout "${l.name}" atualizado`, text: slots.map((x) => x.name).join(', '), timeout: 4000 }); } },
+    { sep: true },
+    { label: 'Excluir', run: () => delLayout(l) },
+  ]);
+});
+/* excluir um layout salvo (os prontos não saem), com confirmação */
+function delLayout(l) {
+  if (!l) return;
+  notice({ title: `Excluir o layout "${l.name}"?`, text: 'Os textos que já estão nos vídeos continuam como estão', actions: [{ label: 'Excluir', primary: true, run: () => {
+    C.set('layouts', myLayouts().filter((x) => x.id !== l.id));
+    if (C.get().video.layout === l.id) C.set('video.layout', 'padrao');
+    renderLayouts(); announce(`Layout ${l.name} excluído`);
+  } }, { label: 'Cancelar' }] });
+}
+const pickedTitles = () => [st.sel, ...st.multi].map((id) => p.clips.find((c) => c.id === id)).filter((c) => c?.kind === 'title');
+const slotsOf = (cs) => cs.sort((a, b) => a.start - b.start || a.y - b.y).map(slotFromClip);
+$('layoutSave').addEventListener('click', async () => {
+  const picked = pickedTitles();
+  if (!picked.length) { notice({ title: 'Escolha os textos do layout', text: 'Arrume os textos no quadro, escolha todos com Ctrl+clique e salve. O nome de cada lugar vem do texto (Nome, Legenda, Tradução…)', timeout: 7000 }); return; }
+  const name = (await ask('Nome do layout', 'Meu layout'))?.trim(); if (!name) return;
+  const slots = slotsOf(picked);
+  const id = `l${Date.now().toString(36)}`;
+  C.set('layouts', [...myLayouts(), { id, name: name.slice(0, 40), slots }]); C.set('video.layout', id);
+  renderLayouts(); notice({ title: `Layout "${name}" salvo ✦`, text: `${slots.length} lugar(es): ${slots.map((s) => s.name).join(', ')}`, timeout: 5000 });
+});
+$('layoutDel').addEventListener('click', () => delLayout(layoutById(curLayout().id)));
+C.onChange(() => { if (!$('layoutSeg').querySelector(`[data-layout="${C.get().video.layout}"][aria-pressed="true"]`)) renderLayouts(); });
+renderLayouts();
+/* ferramenta texto ou botão direito numa faixa: o texto do layout entra naquela faixa, naquele tempo */
+function textOnTrack(track, t) {
+  if (!st.open) return;
+  const tr = P.trackOf(p, track); if (!tr || tr.kind !== 'video') return;
+  if (tr.locked) { locked(track); return; }
+  const d = C.get().video.photo; t = P.snapFrame(p, Math.max(0, t));
+  if (P.freeStart(p, track, t, d) !== t) { notice({ title: 'Esse ponto da faixa já está ocupado', text: 'Clique num espaço vazio da faixa, ou use outra faixa', timeout: 4000 }); return; }
+  const c = addGen(textGen(), track, t); st.sel = c.id; st.multi.clear(); commit(); setVTool('mover'); seek(t);
+  requestAnimationFrame(() => requestAnimationFrame(() => startEdit(c, true)));   /* espera o texto ser desenhado */
 }
 /* no cursor, na faixa de vídeo mais de cima que tiver espaço (ou numa nova) */
 function addGenAtPlayhead(g) {
   if (!st.open) return;
   const d = C.get().video.photo;
-  let tr = p.tracks.find((t) => t.kind === 'video' && !t.locked && P.freeStart(p, t.id, st.t, d) === st.t);
+  let tr = g.kind === 'title' ? textTrackFor(g.label, st.t, d) : p.tracks.find((t) => t.kind === 'video' && !t.locked && P.freeStart(p, t.id, st.t, d) === st.t);
   if (!tr) tr = P.addTrack(p, 'video');
   const c = addGen(g, tr.id, st.t); st.sel = c.id; commit(); announce(`${g.label} em ${tr.id}`);
+}
+/* a faixa de um texto novo, como nos editores profissionais (uma faixa por camada de texto, reaproveitada):
+   a faixa com o nome do lugar do layout (Nome, Cargo…), senão uma faixa de texto livre ali, senão uma nova, fina,
+   com esse nome. Assim cada lugar do layout fica sempre na mesma faixa, e não nasce uma faixa a cada texto */
+function textTrackFor(name, t, d) {
+  const free = (x) => x.kind === 'video' && !x.locked && P.freeStart(p, x.id, t, d) === t;
+  const tr = p.tracks.find((x) => free(x) && x.name === name) || p.tracks.find((x) => free(x) && P.isTextTrack(p, x) && !x.name);
+  if (tr) return tr;
+  const n = P.addTrack(p, 'video'); n.text = true;
+  if (name && !['Texto', 'Título'].includes(name)) n.name = name.slice(0, 16);
+  return n;
 }
 /* modo inserir: soltar no meio de um clipe corta ele ali e empurra o resto */
 function splitAt(track, t) {
@@ -552,14 +643,14 @@ function renderTimeline() {
   const dur = P.projectDur(p), sc = $('tlScroll'), width = Math.max(sc.clientWidth, (dur + 30) * st.pps);
   $('tlInner').style.width = `${width}px`;
   $('heads').replaceChildren(...p.tracks.map((tr) => {
-    const h = Object.assign(document.createElement('div'), { className: `tl__trackhead tl__trackhead--${tr.kind}` });
+    const txt = P.isTextTrack(p, tr), h = Object.assign(document.createElement('div'), { className: `tl__trackhead tl__trackhead--${tr.kind}${txt ? ' tl__trackhead--text' : ''}` });
     const eye = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
     const lock = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     h.innerHTML = `<span class="th__name" data-title="Duplo clique: renomear">${esc(tr.name || tr.id)}${tr.gain ? `<small>${tr.gain > 0 ? '+' : ''}${Math.round(tr.gain)} dB</small>` : tr.name ? `<small>${tr.id}</small>` : ''}</span>`
       + `<button class="iconbtn" type="button" data-l aria-pressed="${!!tr.locked}" aria-label="travar a faixa ${tr.id}" data-title="Travar: nada nesta faixa mexe">${lock}</button>`
       + (tr.kind === 'video' ? `<button class="iconbtn" type="button" data-h aria-pressed="${tr.hidden}" aria-label="esconder a imagem da faixa ${tr.id}" data-title="Esconder a imagem">${eye}</button>` : '')
-      + `<button class="iconbtn" type="button" data-m aria-pressed="${tr.muted}" aria-label="silenciar a faixa ${tr.id}" data-title="Mudo">M</button>`
-      + `<button class="iconbtn" type="button" data-s aria-pressed="${tr.solo}" aria-label="solo na faixa ${tr.id}" data-title="Solo: só esta faixa toca">S</button>`
+      + (txt ? '' : `<button class="iconbtn" type="button" data-m aria-pressed="${tr.muted}" aria-label="silenciar a faixa ${tr.id}" data-title="Mudo">M</button>`
+      + `<button class="iconbtn" type="button" data-s aria-pressed="${tr.solo}" aria-label="solo na faixa ${tr.id}" data-title="Solo: só esta faixa toca">S</button>`)
       + (P.canRemoveTrack(p, tr.id) && !['V1', 'A1'].includes(tr.id) ? `<button class="iconbtn" type="button" data-x aria-label="remover a faixa ${tr.id}" data-title="Remover a faixa (vazia)">×</button>` : '');
     h.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -581,7 +672,7 @@ function renderTimeline() {
     return h;
   }));
   $('rows').replaceChildren(...p.tracks.map((tr) => {
-    const row = Object.assign(document.createElement('div'), { className: `tl__row tl__row--${tr.kind}${tr.hidden ? ' is-hidden' : ''}${tr.muted ? ' is-muted' : ''}${tr.locked ? ' is-locked' : ''}` });
+    const row = Object.assign(document.createElement('div'), { className: `tl__row tl__row--${tr.kind}${P.isTextTrack(p, tr) ? ' tl__row--text' : ''}${tr.hidden ? ' is-hidden' : ''}${tr.muted ? ' is-muted' : ''}${tr.locked ? ' is-locked' : ''}` });
     row.dataset.track = tr.id; row.style.setProperty('--pps', st.pps);
     for (const c of P.onTrack(p, tr.id)) row.append(clipEl(c));
     return row;
@@ -744,6 +835,11 @@ $('ruler').addEventListener('pointerdown', scrub);
    clipes que ele toca (Ctrl ou Shift: soma à seleção que já existe), como nos editores profissionais */
 $('rows').addEventListener('pointerdown', (e) => {
   if (e.target.closest('.clip') || e.button !== 0) return;
+  if (VT.tool === 'texto') {   /* ferramenta texto: o clique na faixa cria o texto do layout ali */
+    const r = rowAt(e.clientX, e.clientY); if (!r) return;
+    e.preventDefault(); let t = timeAtX(e.clientX); if (st.snap && !e.shiftKey) t = P.snap(p, t, 8 / st.pps, { playhead: st.t });
+    textOnTrack(r.dataset.track, t); return;
+  }
   const add = e.ctrlKey || e.metaKey || e.shiftKey, x0 = e.clientX, y0 = e.clientY, inner = $('tlInner');
   const keep = add ? new Set([...(st.sel ? [st.sel] : []), ...st.multi]) : new Set();
   let box = null;
@@ -790,7 +886,8 @@ function clipDown(e, c, el) {
     if (nb && !P.trackOf(p, nb.track)?.locked) { pair = mode === 'right' ? [c, nb] : [nb, c]; mode = 'roll'; }
   }
   if (mode === 'move' && e.altKey && P.hasMedia(c) && !P.free(c)) mode = 'slip';
-  const tip = mode === 'roll' || mode === 'slip' ? Object.assign(document.createElement('div'), { className: 'voltip' }) : null;
+  const tip = mode !== 'fadein' && mode !== 'fadeout' ? Object.assign(document.createElement('div'), { className: 'voltip' }) : null;
+  let snap = null;   /* o estado antes do arrasto: Esc volta tudo (como no Premiere e no DaVinci) */
   const in0 = c.in;
   /* os outros escolhidos andam junto (os de faixa travada ficam) */
   const group = mode === 'move' ? selected().filter((o) => o.id !== c.id && !P.trackOf(p, o.track)?.locked).map((o) => ({ o, s0: o.start })) : [];
@@ -801,6 +898,7 @@ function clipDown(e, c, el) {
   const move = (ev) => {
     if (!moved && Math.abs(ev.clientX - sx) < 3 && mode !== 'move') return;
     if (!moved && Math.abs(ev.clientX - sx) < 4 && Math.abs(ev.clientY - e.clientY) < 4) return;
+    if (!moved) { snap = JSON.stringify(p.clips); addEventListener('keydown', esc, true); }
     moved = true; el.classList.add('is-drag');
     const tol = st.snap && !ev.shiftKey ? 8 / st.pps : 0;
     if (mode === 'fadein' || mode === 'fadeout') {
@@ -848,12 +946,25 @@ function clipDown(e, c, el) {
     }
     el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
     if (el.parentElement.dataset.track !== c.track) document.querySelector(`.tl__row[data-track="${c.track}"]`)?.append(el);
+    /* a dica ao lado do mouse: onde o clipe começa (mover) ou a ponta e a duração (aparar) */
+    if (!tip.isConnected) document.body.append(tip);
+    tip.style.left = `${ev.clientX + 14}px`; tip.style.top = `${ev.clientY - 30}px`;
+    const tn = P.trackOf(p, c.track), dur = `${P.clipDur(c).toFixed(2).replace('.', ',')} s`;
+    tip.textContent = mode === 'move' ? `${tn?.name || c.track} · ${P.timecode(c.start, p.fps)}${group.length ? ` · ${group.length + 1} clipes` : ''}`
+      : `${mode === 'left' ? 'Começo' : 'Fim'} ${P.timecode(mode === 'left' ? c.start : P.clipEnd(c), p.fps)} · ${dur}`;
     st.dirty = true; syncMedia(st.t);
   };
+  const end = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); removeEventListener('keydown', esc, true); tip?.remove(); };
+  function esc(ev) {
+    if (ev.key !== 'Escape') return;
+    ev.preventDefault(); ev.stopPropagation();
+    end(); if (snap) p.clips = JSON.parse(snap);
+    for (const x of p.clips) delete x.lastStart;
+    el.releasePointerCapture?.(e.pointerId); renderAll(); syncMedia(st.t); announce('Arrasto cancelado');
+  }
   const up = () => {
-    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
+    end();
     if (!moved) { renderAll(); return; }
-    tip?.remove();
     if (mode === 'fadein' || mode === 'fadeout' || mode === 'roll' || mode === 'slip') { commit(); return; }
     if (mode === 'move') {
       for (const g of group) g.o.start = P.freeStart(p, g.o.track, g.o.start, P.clipDur(g.o), g.o.id);
@@ -913,6 +1024,18 @@ function setZoom(z, anchorT = st.t) {
 $('zoom').addEventListener('input', () => setZoom(+$('zoom').value));
 $('tlScroll').addEventListener('scroll', () => { $('heads').style.transform = `translateY(${-$('tlScroll').scrollTop}px)`; });
 document.querySelectorAll('[data-addtrack]').forEach((b) => b.addEventListener('click', () => { const t = P.addTrack(p, b.dataset.addtrack); commit(); announce(`Faixa ${t.id} criada`); }));
+/* a linha que segue o mouse nas faixas, com o tempo na régua: mostra onde vai cair um corte, um texto ou um clipe */
+const hover = Object.assign(document.createElement('div'), { className: 'tl__hover', hidden: true });
+hover.append(Object.assign(document.createElement('span'), { className: 'tl__hovertc' }));
+$('tlInner').append(hover);
+$('tlScroll').addEventListener('pointermove', (e) => {
+  if (e.buttons || !st.open || e.target.closest('.clip__h, .tl__marker')) { hover.hidden = true; return; }
+  let t = timeAtX(e.clientX); if (st.snap && !e.shiftKey) t = P.snap(p, t, 6 / st.pps, { playhead: st.t });
+  t = P.snapFrame(p, t);
+  if (!hover.isConnected) $('tlInner').append(hover);   /* a linha do tempo redesenhada tira os filhos extras */
+  hover.hidden = false; hover.style.left = `${t * st.pps}px`; hover.firstChild.textContent = P.timecode(t, p.fps);
+});
+$('tlScroll').addEventListener('pointerleave', () => { hover.hidden = true; });
 $('tlScroll').addEventListener('wheel', (e) => {
   if (!e.ctrlKey) return;
   e.preventDefault(); setZoom(Math.max(0, Math.min(100, +$('zoom').value - Math.sign(e.deltaY) * 6)), timeAtX(e.clientX));
@@ -1227,30 +1350,46 @@ $('busyCancel').addEventListener('click', () => { if (st.rec) { st.rec.cancel = 
    e volume; faixas mudas e clipes desativados ficam de fora (solo vale). O modelo vem do Hugging Face só na
    primeira vez (fica no IndexedDB do app: modelos.js). As legendas entram numa faixa de vídeo nova, "Legendas", num passo só do
    histórico. */
-const cap = { worker: null, opts: { lang: 'portuguese', model: 'base', range: 'tudo', style: 'caixa' } };
+const cap = { worker: null, stop: null, opts: { lang: '', model: 'base', range: 'tudo', style: 'layout', to: '', keep: 'sim' }, tr: { track: null, from: 'pt', to: 'pt' } };
 const CAP_STYLE = {
   caixa: { size: 5, weight: 600, box: true, boxColor: '#0b0b0c', color: '#ffffff' },
   contorno: { size: 5.5, weight: 800, box: false, color: '#ffffff', stroke: 12, strokeColor: '#0b0b0c' },
   limao: { size: 5, weight: 700, box: true, boxColor: '#c6ff00', color: '#0b0b0c' },
 };
 const modelCached = (model) => hasModel(MODELS[model]);
+const langName = (id) => langOf(id)?.name || id.toUpperCase();
 function openCaptions() {
   if (!st.open || st.rec || cap.worker) return;
   if (!p.clips.some((c) => (c.kind === 'video' || c.kind === 'audio') && !c.off)) { notice({ title: 'Sem fala para ouvir', text: 'Ponha um vídeo ou um áudio na linha do tempo antes', timeout: 4000 }); return; }
   if (!p.range) cap.opts.range = 'tudo';
   renderCaptions(); $('capDlg').hidden = false; $('capDlg').querySelector('[type=submit]').focus();
 }
+/* os botões de escolha das caixas: o escolhido aceso; "Outro ▾" mostra o idioma escolhido na lista */
+function paintChoices(dlg, opts) {
+  for (const g of dlg.querySelectorAll('[data-c]')) {
+    const more = g.querySelector('[data-more]'), fixed = [...g.querySelectorAll('[data-v]')].some((b) => b.dataset.v === opts[g.dataset.c]);
+    g.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === opts[g.dataset.c])));
+    if (more) { more.setAttribute('aria-pressed', String(!fixed)); more.textContent = fixed ? 'Outro ▾' : `${langName(opts[g.dataset.c])} ▾`; }
+  }
+}
+/* a lista dos 39 idiomas, no menu do app */
+function pickLang(btn, opts, key, after) {
+  const r = btn.getBoundingClientRect();
+  popupMenu(r.left, r.bottom + 4, SPEECH.map((l) => ({ label: l.name, checked: () => opts[key] === l.id, run: () => { opts[key] = l.id; after(); } })));
+}
 async function renderCaptions() {
-  for (const g of $('capDlg').querySelectorAll('[data-c]')) g.querySelectorAll('[data-v]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(b.dataset.v === cap.opts[g.dataset.c]));
-    if (g.dataset.c === 'range' && b.dataset.v === 'io') b.disabled = !p.range;
-  });
-  const [a, b] = capRange(), m = cap.opts.model;
-  const ready = await modelCached(m);
-  $('capSum').textContent = `${P.timecode(b - a, p.fps)} de áudio · modelo ${m === 'base' ? 'normal' : 'de alta precisão'}: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MODEL_MB[m]} MB`}`;
+  paintChoices($('capDlg'), cap.opts);
+  $('capDlg').querySelector('[data-c="range"] [data-v="io"]').disabled = !p.range;
+  $('capKeep').hidden = !cap.opts.to;
+  const [a, b] = capRange(), m = cap.opts.model, o = cap.opts;
+  const ready = await modelCached(m), mtReady = o.to ? await hasModel(MT_MODEL) : true;
+  $('capSum').textContent = [`${P.timecode(b - a, p.fps)} de áudio`, `modelo de voz ${m === 'base' ? 'normal' : 'de alta precisão'}: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MODEL_MB[m]} MB`}`,
+    o.to && `tradutor: ${mtReady ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`].filter(Boolean).join(' · ');
 }
 const capRange = () => (cap.opts.range === 'io' && p.range ? [p.range.in, p.range.out] : [0, P.projectDur(p)]);
 $('capDlg').addEventListener('click', (e) => {
+  const more = e.target.closest('[data-more]');
+  if (more) { const k = more.closest('[data-c]').dataset.c; pickLang(more, cap.opts, k, renderCaptions); return; }
   const b = e.target.closest('[data-v]'), g = b?.closest('[data-c]');
   if (b && g && !b.disabled) { cap.opts[g.dataset.c] = b.dataset.v; renderCaptions(); }
   if (e.target === $('capDlg')) $('capDlg').hidden = true;
@@ -1291,15 +1430,29 @@ function setBusy(k, text, verb = '') {
   $('busyText').textContent = text;
 }
 const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0).replace('.', ',');
+/* o download de um modelo na caixa de progresso: soma os arquivos, usa o tamanho conhecido (o total cresce
+   conforme cada arquivo começa, e o número pularia) e mostra quanto falta. Já baixado: só a leitura do disco */
+function showDownload(dl, d, ready, totalMb, what) {
+  dl.files ??= new Map(); dl.files.set(d.file, [d.loaded || 0, d.total || 0]);
+  let l = 0, t = 0; for (const [x, y] of dl.files.values()) { l += x; t += y; }
+  if (ready) { $('busyTitle').textContent = `Carregando o ${what}…`; setBusy(null, ''); return; }
+  t = Math.max(t, totalMb * 1e6);
+  const now = performance.now(); dl.t0 ??= now; dl.l0 ??= l;
+  const rate = now - dl.t0 > 800 ? (l - dl.l0) / ((now - dl.t0) / 1000) : 0, left = rate > 0 ? (t - l) / rate : 0;
+  $('busyTitle').textContent = `Baixando o ${what}…`;
+  setBusy(l / t, [`${mb(l)} de ${mb(t)} MB`, left > 1 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Baixando');
+}
 function stopCaptions(cancel) {
   cap.worker?.terminate(); cap.worker = null;
+  const f = cap.stop; cap.stop = null; f?.();   /* a tradução esperando: termina sem resultado */
   $('busy').hidden = true; $('exportBtn').disabled = !p.clips.length;
-  if (cancel) announce('Legenda cancelada');
+  if (cancel) announce('Cancelado');
 }
 async function runCaptions() {
   const [a, b] = capRange(); if (b - a < 0.3) return;
-  const o = { ...cap.opts }, chunks = [], files = new Map();
-  const ready = await modelCached(o.model), dl = {};   /* já baixado: o progresso é só a leitura do disco; dl: velocidade */
+  const o = { ...cap.opts }, chunks = [];
+  const ready = await modelCached(o.model), dl = {};
+  let lang = o.lang;
   $('busyTitle').textContent = 'Preparando o áudio…'; setBusy(null, '');
   $('busy').hidden = false; $('exportBtn').disabled = true; play(false);
   cap.worker = new Worker(new URL('./ouvir.js', import.meta.url), { type: 'module' });
@@ -1309,25 +1462,29 @@ async function runCaptions() {
   if (cap.worker !== w) return;   /* cancelou enquanto misturava */
   const windows = windowsOf(audio, 16000);
   if (!windows.length) { stopCaptions(); notice({ title: 'Não ouvimos fala neste trecho', text: 'O áudio está em silêncio ou muito baixo', timeout: 5000 }); return; }
-  w.onmessage = ({ data: d }) => {
+  w.onmessage = async ({ data: d }) => {
     if (cap.worker !== w) return;
-    if (d.type === 'baixando') {
-      files.set(d.file, [d.loaded || 0, d.total || 0]);
-      let l = 0, t = 0; for (const [x, y] of files.values()) { l += x; t += y; }
-      if (ready) { $('busyTitle').textContent = 'Carregando o modelo de voz…'; setBusy(null, ''); return; }
-      /* o total cresce conforme cada arquivo do modelo começa: usamos o tamanho conhecido para o número não pular */
-      t = Math.max(t, MODEL_MB[o.model] * 1e6);
-      const now = performance.now(); dl.t0 ??= now; dl.l0 ??= l;
-      const rate = now - dl.t0 > 800 ? (l - dl.l0) / ((now - dl.t0) / 1000) : 0, left = rate > 0 ? (t - l) / rate : 0;
-      $('busyTitle').textContent = 'Baixando o modelo de voz…';
-      setBusy(l / t, [`${mb(l)} de ${mb(t)} MB`, left > 1 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Baixando');
-    } else if (d.type === 'ouvindo') {
+    if (d.type === 'baixando') showDownload(dl, d, ready, MODEL_MB[o.model], 'modelo de voz');
+    else if (d.type === 'idioma') { lang = d.lang; announce(`Fala em ${langName(lang)}`); }
+    else if (d.type === 'ouvindo') {
       chunks.push(...d.chunks);
-      $('busyTitle').textContent = 'Ouvindo a fala…';
+      $('busyTitle').textContent = lang && !o.lang ? `Ouvindo a fala (${langName(lang).toLowerCase()})…` : 'Ouvindo a fala…';
       setBusy(d.k, 'No seu computador', 'Ouvindo');
     } else if (d.type === 'pronto') {
       stopCaptions();
-      placeCaptions(toCaptions(chunks.map((c) => ({ ...c, s: c.s + a, e: Math.min(c.e, b - a) + a }))), o);
+      const said = chunks.map((c) => ({ ...c, s: c.s + a, e: Math.min(c.e, b - a) + a })), caps = toCaptions(said);
+      if (!caps.length || !o.to || o.to === lang) {
+        if (o.to && o.to === lang) notice({ title: `A fala já está em ${langName(lang).toLowerCase()}`, text: 'As legendas saíram sem tradução', timeout: 5000 });
+        placeCaptions(caps, o, '', lang); return;
+      }
+      if (!langOf(lang)) { placeCaptions(caps, o, '', lang); notice({ title: `Não traduzimos do idioma "${lang}"`, text: 'As legendas saíram no idioma da fala', timeout: 6000 }); return; }
+      /* traduz a frase inteira que o Whisper ouviu (com contexto) e só depois corta em legendas, no mesmo tempo */
+      const texts = await translate(said.map((c) => c.text), lang, o.to); if (!texts) return;
+      const out = toCaptions(said.map((c, i) => ({ ...c, text: texts[i] })));
+      if (o.keep === 'sim') putCaptionTrack(caps, o, 'Legenda', lang, lang);
+      putCaptionTrack(out, o, 'Tradução', o.to, lang);
+      st.sel = null; st.multi.clear(); commit();
+      notice({ title: `${out.length} legendas traduzidas ✦`, text: `De ${langName(lang).toLowerCase()} para ${langName(o.to).toLowerCase()}${o.keep === 'sim' ? ', com a original em outra faixa' : ''}`, timeout: 6000 });
     } else if (d.type === 'erro') {
       console.error('legenda automática:', d.msg); stopCaptions();
       notice({ title: 'Não deu para criar as legendas', text: /fetch|network|Failed to/i.test(d.msg) ? 'Sem internet para baixar o modelo de voz na primeira vez. Conecte e tente de novo' : d.msg, timeout: 7000 });
@@ -1337,18 +1494,87 @@ async function runCaptions() {
   $('busyTitle').textContent = 'Carregando o modelo de voz…'; setBusy(null, '');
   w.postMessage({ audio, model: o.model, lang: o.lang || null, windows }, [audio.buffer]);
 }
-function placeCaptions(caps, o, fromFile = '') {
-  if (!caps.length) { notice({ title: fromFile ? 'Nenhuma legenda no arquivo' : 'Não ouvimos fala neste trecho', text: fromFile ? 'Confira se é um SRT ou WebVTT' : 'Tente outro idioma ou a precisão alta', timeout: 5000 }); return; }
-  const tr = P.addTrack(p, 'video'); tr.name = 'Legendas';
-  const style = { ...CAP_STYLE[o.style], align: 'center', anim: 'nenhuma' };
+/* traduz as frases no computador (traduzir.js); devolve null se cancelar ou der erro */
+function translate(texts, from, to) {
+  return new Promise((done) => {
+    const w = new Worker(new URL('./traduzir.js', import.meta.url), { type: 'module' }), dl = {};
+    cap.worker = w; cap.stop = () => done(null);
+    $('busy').hidden = false; $('exportBtn').disabled = true; play(false);
+    $('busyTitle').textContent = 'Carregando o tradutor…'; setBusy(null, '');
+    let ready = false; hasModel(MT_MODEL).then((r) => { ready = r; });
+    const fail = (msg) => { console.error('tradução:', msg); cap.stop = null; stopCaptions(); done(null); notice({ title: 'Não deu para traduzir', text: /fetch|network|Failed to/i.test(msg) ? 'Sem internet para baixar o tradutor na primeira vez. Conecte e tente de novo' : msg, timeout: 7000 }); };
+    w.onmessage = ({ data: d }) => {
+      if (cap.worker !== w) return;
+      if (d.type === 'baixando') showDownload(dl, d, ready, MT_MB, 'tradutor');
+      else if (d.type === 'traduzindo') { $('busyTitle').textContent = `Traduzindo para ${langName(to).toLowerCase()}…`; setBusy(d.k, 'No seu computador', 'Traduzindo'); }
+      else if (d.type === 'pronto') { cap.stop = null; stopCaptions(); done(d.texts); }
+      else if (d.type === 'erro') fail(d.msg);
+    };
+    w.onerror = (e) => { if (cap.worker === w) fail(e.message || 'O tradutor não abriu'); };
+    w.postMessage({ texts: texts.map((t) => t.replace(/\s+/g, ' ').trim()), src: langOf(from).nllb, tgt: langOf(to).nllb });
+  });
+}
+/* uma faixa nova de legendas: no lugar "Legenda" ou "Tradução" do layout (estilo "Do layout"), ou no estilo escolhido */
+function putCaptionTrack(caps, o, as, lang, orig) {
+  const slot = o.style === 'layout' ? slotNamed(curLayout(), as) : null, trans = as === 'Tradução';
+  const tr = P.addTrack(p, 'video'); tr.name = trans ? `Legendas · ${langName(lang)}` : 'Legendas'; tr.text = true;
+  if (lang) tr.lang = lang;
+  if (orig) tr.orig = orig;
+  const style = slot ? { ...slot.o, anim: 'nenhuma' } : { ...CAP_STYLE[o.style] || CAP_STYLE.caixa, align: 'center', anim: 'nenhuma' };
   for (const k of caps) {
     const c = P.addGenerated(p, 'title', tr.id, k.s, { ...style, text: k.text });
-    c.start = P.snapFrame(p, k.s); c.y = 36; c.name = k.text.replace('\n', ' ');
+    c.start = P.snapFrame(p, k.s); c.x = slot?.x || 0; c.y = slot ? slot.y : trans ? 27 : 36; if (slot?.scale) c.scale = slot.scale;
+    c.name = k.text.replace('\n', ' ');
     P.setImageDur(p, c, Math.max(1 / p.fps, P.snapFrame(p, k.e) - c.start));
   }
+  return tr;
+}
+function placeCaptions(caps, o, fromFile = '', lang = '') {
+  if (!caps.length) { notice({ title: fromFile ? 'Nenhuma legenda no arquivo' : 'Não ouvimos fala neste trecho', text: fromFile ? 'Confira se é um SRT ou WebVTT' : 'Tente outro idioma ou a precisão alta', timeout: 5000 }); return; }
+  putCaptionTrack(caps, o, 'Legenda', lang, lang);
   st.sel = null; st.multi.clear(); commit();
   notice({ title: `${caps.length} legendas ${fromFile ? 'importadas' : 'criadas'} ✦`, text: fromFile ? `De ${fromFile}, na faixa Legendas` : 'Na faixa Legendas: clique numa para corrigir o texto', timeout: 5000 });
 }
+
+/* ---------- traduzir legendas que já estão numa faixa (também de volta ao idioma original) ---------- */
+function openTranslate() {
+  if (!st.open || st.rec || cap.worker) return;
+  const id = captionTrack();
+  if (!id) { notice({ title: 'Nenhuma legenda para traduzir', text: 'Crie com a legenda automática, importe um arquivo ou escolha um título da faixa', timeout: 5000 }); return; }
+  const tr = P.trackOf(p, id), from = tr.lang && langOf(tr.lang) ? tr.lang : 'pt';
+  cap.tr = { track: id, from, to: tr.orig && tr.orig !== from ? 'orig' : from === 'pt' ? 'en' : 'pt' };
+  renderTranslate(); $('trDlg').hidden = false; $('trDlg').querySelector('[type=submit]').focus();
+}
+async function renderTranslate() {
+  const t = cap.tr, tr = P.trackOf(p, t.track), orig = $('trDlg').querySelector('[data-v="orig"]');
+  orig.hidden = !tr?.orig || tr.orig === t.from; if (orig.hidden && t.to === 'orig') t.to = t.from === 'pt' ? 'en' : 'pt';
+  if (tr?.orig) orig.textContent = `Original (${langName(tr.orig).toLowerCase()})`;
+  paintChoices($('trDlg'), t);
+  const n = P.onTrack(p, t.track).filter((c) => c.kind === 'title' && c.title.text.trim()).length, ready = await hasModel(MT_MODEL);
+  $('trSum').textContent = `${n} legendas da faixa ${tr?.name || t.track} · tradutor: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`;
+}
+$('trDlg').addEventListener('click', (e) => {
+  const more = e.target.closest('[data-more]');
+  if (more) { pickLang(more, cap.tr, more.closest('[data-c]').dataset.c, renderTranslate); return; }
+  const b = e.target.closest('[data-v]'), g = b?.closest('[data-c]');
+  if (b && g) { cap.tr[g.dataset.c] = b.dataset.v; renderTranslate(); }
+  if (e.target === $('trDlg')) $('trDlg').hidden = true;
+});
+$('trDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); $('trDlg').hidden = true; } });
+$('trClose').addEventListener('click', () => { $('trDlg').hidden = true; });
+$('trCancel').addEventListener('click', () => { $('trDlg').hidden = true; });
+$('trOpen').addEventListener('click', openTranslate);
+$('trForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('trDlg').hidden = true;
+  const t = { ...cap.tr }, tr = P.trackOf(p, t.track), to = t.to === 'orig' ? tr.orig : t.to;
+  if (to === t.from) { notice({ title: `As legendas já estão em ${langName(to).toLowerCase()}`, timeout: 4000 }); return; }
+  const caps = P.onTrack(p, t.track).filter((c) => c.kind === 'title' && c.title.text.trim()).map((c) => ({ s: c.start, e: P.clipEnd(c), text: c.title.text }));
+  if (!caps.length) return;
+  const texts = await translate(caps.map((c) => c.text), t.from, to); if (!texts) return;
+  putCaptionTrack(caps.map((c, i) => ({ ...c, text: rewrap(texts[i]) })), { style: 'layout' }, 'Tradução', to, tr.orig || t.from);
+  st.sel = null; st.multi.clear(); commit();
+  notice({ title: `${caps.length} legendas traduzidas ✦`, text: `De ${langName(t.from).toLowerCase()} para ${langName(to).toLowerCase()}, numa faixa nova`, timeout: 6000 });
+});
 
 /* ---------- legendas em arquivo: importar e exportar SRT e WebVTT (legendas.js) ---------- */
 $('capFile').addEventListener('change', async () => {
@@ -1965,7 +2191,8 @@ $('projNameEdit').addEventListener('blur', () => endRename(true));
 /* ---------- janela: painéis que se movem, desgrudam e encaixam (janela.js) ---------- */
 const layout = initLayout({
   grid: document.querySelector('.nle__grid'),
-  panels: { lib: document.querySelector('.nle__pool'), insp: $('insp'), tl: document.querySelector('.nle__tl') },
+  panels: { lib: document.querySelector('.nle__pool'), view: document.querySelector('.nle__viewer'), insp: $('insp') },
+  tl: document.querySelector('.nle__tl'),
   minInsp: () => (st.side === 'mixer' ? 460 : 0),   /* o mixer pede mais largura */
   onChange: () => requestAnimationFrame(() => { renderTimeline(); placeStage(); }),
   announce,
@@ -2052,9 +2279,8 @@ $('screen').addEventListener('pointerdown', (e) => {
   if (VT.tool === 'texto') {
     e.preventDefault();
     const d = C.get().video.photo;
-    let tr = p.tracks.find((t) => t.kind === 'video' && !t.locked && P.freeStart(p, t.id, st.t, d) === st.t);
-    if (!tr) tr = P.addTrack(p, 'video');
-    const c = addGen({ kind: 'title', o: { text: 'Seu texto', anim: 'nenhuma' } }, tr.id, st.t);
+    const tr = textTrackFor(textGen().label, st.t, d);
+    const c = addGen({ ...textGen(), o: { ...textGen().o, text: 'Seu texto', anim: 'nenhuma' } }, tr.id, st.t);
     c.x = (fx - p.w / 2) / p.w * 100; c.y = (fy - p.h / 2) / p.h * 100; st.sel = c.id;
     commit(); setVTool('mover');
     requestAnimationFrame(() => requestAnimationFrame(() => startEdit(c, true)));   /* espera o texto ser desenhado */
@@ -2068,6 +2294,7 @@ function setVTool(t) {
   VT.tool = t;
   document.querySelectorAll('[data-vtool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vtool === t)));
   $('stage').classList.toggle('is-text', t === 'texto');
+  $('rows').classList.toggle('is-text', t === 'texto');
 }
 document.querySelectorAll('[data-vtool]').forEach((b) => b.addEventListener('click', () => setVTool(b.dataset.vtool)));
 /* escrever direto no texto, na tela */
@@ -2202,6 +2429,9 @@ const MENUS = [
     { label: 'Estender a ponta até o cursor', key: keyOf('extendEdit'), enabled: sel, run: extendEdit },
     { sep: true },
     { label: 'Legenda automática…', enabled: has, run: openCaptions },
+    { label: 'Traduzir legendas…', enabled: has, run: openTranslate },
+    { sep: true },
+    { label: 'Remover faixas vazias', enabled: () => has() && p.tracks.some((t) => P.canRemoveTrack(p, t.id)), run: removeEmpty },
     { sep: true },
     { label: 'Aproximar', key: keyOf('zin'), run: () => KEYS.zin() },
     { label: 'Afastar', key: keyOf('zout'), run: () => KEYS.zout() },
@@ -2250,11 +2480,10 @@ const MENUS = [
     { label: 'Inspetor e mixer', checked: () => layout.slot('insp') !== 'oculto', run: () => layout.toggle('insp') },
     { sep: true },
     { label: 'Trocar os lados', run: () => layout.swap() },
-    { label: 'Linha do tempo em cima', checked: () => layout.slot('tl') === 'cima', run: () => layout.set('tl', layout.slot('tl') === 'cima' ? 'baixo' : 'cima') },
     { sep: true },
     { label: 'Biblioteca em janela solta', checked: () => layout.slot('lib') === 'janela', run: () => layout.float('lib') },
     { label: 'Inspetor em janela solta', checked: () => layout.slot('insp') === 'janela', run: () => layout.float('insp') },
-    { label: 'Linha do tempo em janela solta', checked: () => layout.slot('tl') === 'janela', run: () => layout.float('tl') },
+    { label: 'Visualizador em janela solta', checked: () => layout.slot('view') === 'janela', run: () => layout.float('view') },
     { sep: true },
     { label: 'Restaurar o layout', run: () => layout.reset() },
   ] },
@@ -2328,6 +2557,7 @@ function clipMenu(x, y) {
     { label: c.off ? 'Ativar o clipe' : 'Desativar o clipe', key: keyOfV('toggleClip'), run: toggleOff },
     { label: 'Separar o áudio', enabled: () => !many && c.kind === 'video' && !c.detached, run: () => $('detachBtn').click() },
     { label: 'Escrever no texto', enabled: () => !many && c.kind === 'title' && onScreenNow(c), run: () => startEdit(c) },
+    { label: 'Traduzir legendas…', enabled: () => !many && c.kind === 'title', run: () => { st.sel = c.id; openTranslate(); } },
     vis && !many ? { sep: true } : null,
     vis && !many ? { label: 'Entrada com fade', checked: () => c.trans.in !== 'nenhuma', run: () => { c.trans.in = c.trans.in === 'nenhuma' ? 'preto' : 'nenhuma'; commit(); } } : null,
     vis && !many ? { label: 'Saída com fade', checked: () => c.trans.fadeOut > 0, run: () => { c.trans.fadeOut = c.trans.fadeOut > 0 ? 0 : 0.6; commit(); } } : null,
@@ -2360,7 +2590,9 @@ $('heads').addEventListener('contextmenu', (e) => {
 $('rows').addEventListener('contextmenu', (e) => {
   if (e.target.closest('.clip')) return;
   e.preventDefault();
+  const r = rowAt(e.clientX, e.clientY), rt = r && P.trackOf(p, r.dataset.track), at = timeAtX(e.clientX);
   popupMenu(e.clientX, e.clientY, [
+    { label: 'Inserir texto aqui', enabled: () => rt?.kind === 'video', run: () => textOnTrack(rt.id, at) },
     { label: 'Colar no cursor', key: keyOfV('paste'), enabled: () => !!st.clip?.length, run: paste },
     { label: 'Escolher todos os clipes', key: keyOfV('selectAll'), enabled: () => p.clips.length > 0, run: selectAll },
     { sep: true },
@@ -2389,7 +2621,7 @@ const KEYS = {
   saveAs, rippleCut, pasteAttrs, autoColor, playAgain, palette: openPalette, extendEdit, markClip,
   fadeInHere: () => fadeHere(true), fadeOutHere: () => fadeHere(false), clearIn: () => clearEnd(true), clearOut: () => clearEnd(false),
   marker, markerEdit, markerDel, prevMark: () => jumpMarker(-1), nextMark: () => jumpMarker(1), markIn, markOut, clearRange, loop: () => setLoop(!st.loop),
-  prevKey: () => jumpKey(-1), nextKey: () => jumpKey(1), title: () => addGenAtPlayhead(genOf('titulo')), linked: () => setLinked(!st.linked),
+  prevKey: () => jumpKey(-1), nextKey: () => jumpKey(1), title: () => addGenAtPlayhead(textGen()), linked: () => setLinked(!st.linked),
   textTool: () => setVTool(VT.tool === 'texto' ? 'mover' : 'texto'),
   copy: () => copySel(false), cut: () => copySel(true), paste, selectAll, toggleClip: toggleOff,
 };

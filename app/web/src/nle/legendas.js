@@ -4,6 +4,26 @@
 /* os modelos (Whisper em ONNX, versão quantizada q8): baixados uma vez, na primeira legenda */
 export const MODELS = { base: 'onnx-community/whisper-base_timestamped', small: 'onnx-community/whisper-small_timestamped' };   /* as versões "timestamped" dão o tempo de cada palavra (edição pelo texto) e também o das frases */
 export const MODEL_MB = { base: 77, small: 249 };
+/* a tradução: NLLB-200 da Meta (200 idiomas), versão quantizada q8; baixa uma vez, na primeira tradução */
+export const MT_MODEL = 'Xenova/nllb-200-distilled-600M', MT_MB = 912;
+
+/* os idiomas da legenda e da tradução: o código do Whisper (o que ele ouve) e o do NLLB (o que ele traduz) */
+export const LANGS = [
+  ['pt', 'por_Latn', 'Português'], ['en', 'eng_Latn', 'Inglês'], ['es', 'spa_Latn', 'Espanhol'], ['fr', 'fra_Latn', 'Francês'],
+  ['de', 'deu_Latn', 'Alemão'], ['it', 'ita_Latn', 'Italiano'], ['nl', 'nld_Latn', 'Holandês'], ['pl', 'pol_Latn', 'Polonês'],
+  ['ru', 'rus_Cyrl', 'Russo'], ['uk', 'ukr_Cyrl', 'Ucraniano'], ['tr', 'tur_Latn', 'Turco'], ['ar', 'arb_Arab', 'Árabe'],
+  ['he', 'heb_Hebr', 'Hebraico'], ['fa', 'pes_Arab', 'Persa'], ['hi', 'hin_Deva', 'Hindi'], ['bn', 'ben_Beng', 'Bengali'],
+  ['ur', 'urd_Arab', 'Urdu'], ['ta', 'tam_Taml', 'Tâmil'], ['id', 'ind_Latn', 'Indonésio'], ['ms', 'zsm_Latn', 'Malaio'],
+  ['tl', 'tgl_Latn', 'Filipino'], ['vi', 'vie_Latn', 'Vietnamita'], ['th', 'tha_Thai', 'Tailandês'], ['zh', 'zho_Hans', 'Chinês'],
+  ['ja', 'jpn_Jpan', 'Japonês'], ['ko', 'kor_Hang', 'Coreano'], ['sv', 'swe_Latn', 'Sueco'], ['no', 'nob_Latn', 'Norueguês'],
+  ['da', 'dan_Latn', 'Dinamarquês'], ['fi', 'fin_Latn', 'Finlandês'], ['cs', 'ces_Latn', 'Tcheco'], ['sk', 'slk_Latn', 'Eslovaco'],
+  ['hu', 'hun_Latn', 'Húngaro'], ['ro', 'ron_Latn', 'Romeno'], ['el', 'ell_Grek', 'Grego'], ['bg', 'bul_Cyrl', 'Búlgaro'],
+  ['hr', 'hrv_Latn', 'Croata'], ['ca', 'cat_Latn', 'Catalão'], ['sw', 'swh_Latn', 'Suaíli'],
+].map(([id, nllb, name]) => ({ id, nllb, name }));
+export const langOf = (id) => LANGS.find((l) => l.id === id);
+
+/* a legenda traduzida volta a caber em até duas linhas */
+export const rewrap = (s, line = 24) => twoLines(s.replace(/\s+/g, ' ').trim(), line);
 
 /* trechos de no máximo 30 s (o tamanho que o Whisper ouve de uma vez), cortados no ponto mais quieto entre 22 e
    29 s, para não partir palavras. Trechos em silêncio ficam de fora: o Whisper costuma inventar frases neles. */

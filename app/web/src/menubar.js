@@ -18,7 +18,7 @@ function buildList(items, close) {
     row.disabled = !on;
     const key = typeof it.key === 'function' ? it.key() : it.key;
     row.innerHTML = `<span class="menubar__check" aria-hidden="true">${chk ? '✓' : ''}</span><span></span>${key ? `<kbd>${key}</kbd>` : '<span></span>'}`;
-    row.children[1].textContent = it.label;
+    row.children[1].textContent = typeof it.label === 'function' ? it.label() : it.label;
     row.addEventListener('click', () => { close(); it.run?.(); });
     list.append(row);
   }
