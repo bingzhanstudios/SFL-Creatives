@@ -214,6 +214,14 @@ function withAudio(c) {
 
 /* ---------- arrastar da biblioteca (mídia, efeito ou look) até a linha do tempo ---------- */
 function rowAt(x, y) { return document.elementsFromPoint(x, y).find((e) => e.classList?.contains('tl__row')); }
+/* arrastando para cima de todas as faixas ou para baixo delas: onde nasce uma faixa nova ('cima' ou 'baixo'), ou null */
+function beyondRows(y) {
+  const rows = [...document.querySelectorAll('#rows .tl__row')]; if (!rows.length) return null;
+  const top = rows[0].getBoundingClientRect().top, bot = rows[rows.length - 1].getBoundingClientRect().bottom;
+  return y < top ? 'cima' : y > bot ? 'baixo' : null;
+}
+/* a faixa nova segue o arquivo: vídeo, foto, título e gerador ganham faixa de vídeo; áudio ganha faixa de áudio */
+const kindFor = (k) => (k === 'audio' ? 'audio' : 'video');
 const timeAtX = (x) => Math.max(0, (x - $('rows').getBoundingClientRect().left) / st.pps);
 function dragFromPool(e, item) {
   if (e.button !== 0) return;
@@ -242,7 +250,9 @@ function dragFromPool(e, item) {
       if (c) { st.sel = c.dataset.clip; applyFx(item.fx.make()); }
       return;
     }
-    const r = rowAt(ev.clientX, ev.clientY);
+    let r = rowAt(ev.clientX, ev.clientY);
+    const out = !r && ev.target.closest?.('#tlScroll') ? beyondRows(ev.clientY) : null;
+    if (out && (item.media || item.gen)) { const nt = P.addTrackAt(p, kindFor(item.media ? item.media.kind : 'image'), out); renderTimeline(); r = document.querySelector(`.tl__row[data-track="${nt.id}"]`); }
     if (r && P.fits(p, r.dataset.track, item.media || { kind: 'image' })) {
       let t = timeAtX(ev.clientX); if (st.snap) t = P.snap(p, t, 8 / st.pps, { playhead: st.t });
       if (P.trackOf(p, r.dataset.track).locked) { locked(r.dataset.track); return; }
@@ -891,6 +901,7 @@ $('rows').addEventListener('pointerdown', (e) => {
     e.preventDefault(); let t = timeAtX(e.clientX); if (st.snap && !e.shiftKey) t = P.snap(p, t, 8 / st.pps, { playhead: st.t });
     textOnTrack(r.dataset.track, t); return;
   }
+  document.querySelectorAll('.tl__marquee, .voltip').forEach((x) => x.remove());   /* restos de um arrasto que se perdeu */
   const add = e.ctrlKey || e.metaKey || e.shiftKey, x0 = e.clientX, y0 = e.clientY, inner = $('tlInner');
   const keep = add ? new Set([...(st.sel ? [st.sel] : []), ...st.multi]) : new Set();
   let box = null;
@@ -907,16 +918,17 @@ $('rows').addEventListener('pointerdown', (e) => {
     const ids = [...hit]; st.sel = ids[0] || null; st.multi = new Set(ids.slice(1)); markSel();
   };
   const up = () => {
-    removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (box) { box.remove(); renderInspector(); const n = (st.sel ? 1 : 0) + st.multi.size; announce(n ? `${n} clipe(s) escolhido(s)` : 'Nada escolhido'); return; }
     if (!add) { st.sel = null; st.multi.clear(); renderAll(); }
     scrubAt(x0);
   };
-  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 
 /* clipe: lâmina corta; seleção move (inclusive para outra faixa do mesmo tipo) ou apara pelas pontas */
-function clipDown(e, c, el) {
+function clipDown(e, c, el0) {
+  let el = el0;
   if (e.button !== 0) return;
   e.stopPropagation(); play(false);
   /* mídia sumida: dois cliques no clipe abrem a escolha do arquivo (no pointerdown o detail vem 0: contamos à mão) */
@@ -934,14 +946,17 @@ function clipDown(e, c, el) {
   st.sel = c.id; renderInspector(); markSel();
   const cl = e.target.classList;
   let mode = cl.contains('clip__fade--in') ? 'fadein' : cl.contains('clip__fade--out') ? 'fadeout' : cl.contains('clip__h--l') ? 'left' : cl.contains('clip__h--r') ? 'right' : 'move';
-  /* aparo inteligente: na junção com um clipe encostado, a ponta rola o corte (os dois mudam juntos, sem buraco;
-     Alt volta ao aparo normal); no meio do clipe, Alt+arrastar desliza o trecho da mídia */
+  /* aparo como no Premiere e no DaVinci: puxar a ponta só apara este clipe (para no vizinho, deixa vão). Alt na ponta
+     encostada em outro clipe rola o corte (os dois mudam juntos, sem buraco); Alt no meio desliza o trecho da mídia */
+  document.querySelectorAll('.voltip, .tl__marquee').forEach((x) => x.remove());   /* restos de um arrasto que se perdeu */
   let pair = null;
-  if ((mode === 'left' || mode === 'right') && !e.altKey) {
+  if ((mode === 'left' || mode === 'right') && e.altKey) {
     const nb = mode === 'right' ? P.onTrack(p, c.track, c.id).find((o) => Math.abs(o.start - P.clipEnd(c)) < 1e-3) : P.prevTouching(p, c);
     if (nb && !P.trackOf(p, nb.track)?.locked) { pair = mode === 'right' ? [c, nb] : [nb, c]; mode = 'roll'; }
   }
   if (mode === 'move' && e.altKey && P.hasMedia(c) && !P.free(c)) mode = 'slip';
+  const edge0 = mode === 'left' ? c.start : P.clipEnd(c);   /* a ponta anda o quanto o mouse andou (sem pular para baixo do cursor) */
+  let newTrack = null;   /* faixa criada neste arrasto (sai se o clipe voltar para outra) */
   const tip = mode !== 'fadein' && mode !== 'fadeout' ? Object.assign(document.createElement('div'), { className: 'voltip' }) : null;
   let snap = null;   /* o estado antes do arrasto: Esc volta tudo (como no Premiere e no DaVinci) */
   const in0 = c.in;
@@ -953,7 +968,6 @@ function clipDown(e, c, el) {
   const tpr = mode === 'left' || mode === 'right' ? partner(c) : null;
   const trimPair = tpr && Math.abs(mode === 'left' ? tpr.start - c.start : P.clipEnd(tpr) - P.clipEnd(c)) < 1.5 / p.fps ? tpr : null;
   let moved = false;
-  el.setPointerCapture(e.pointerId);
   const move = (ev) => {
     if (!moved && Math.abs(ev.clientX - sx) < 3 && mode !== 'move') return;
     if (!moved && Math.abs(ev.clientX - sx) < 4 && Math.abs(ev.clientY - e.clientY) < 4) return;
@@ -989,15 +1003,23 @@ function clipDown(e, c, el) {
       }
       st.dirty = true; syncMedia(st.t); return;
     }
-    if (mode === 'left') { P.trimLeft(p, c, P.snapFrame(p, P.snap(p, timeAtX(ev.clientX), tol, { playhead: st.t, ignore: c.id })), m?.duration); }
-    else if (mode === 'right') { P.trimRight(p, c, P.snapFrame(p, P.snap(p, timeAtX(ev.clientX), tol, { playhead: st.t, ignore: c.id })), m?.duration); }
-    if (trimPair) {
-      const pm = media.get(trimPair.media)?.duration;
-      if (mode === 'left') P.trimLeft(p, trimPair, c.start, pm); else P.trimRight(p, trimPair, P.clipEnd(c), pm);
-      const pe = document.querySelector(`.clip[data-clip="${trimPair.id}"]`); if (pe) { pe.style.left = `${trimPair.start * st.pps}px`; pe.style.width = `${Math.max(6, P.clipDur(trimPair) * st.pps)}px`; }
-    }
-    else {
-      const r = rowAt(ev.clientX, ev.clientY); if (r && P.fits(p, r.dataset.track, { kind: c.kind })) c.track = r.dataset.track;
+    if (mode === 'left' || mode === 'right') {   /* aparar: só a ponta muda; o clipe não sai do lugar */
+      const t = P.snapFrame(p, P.snap(p, edge0 + timeAtX(ev.clientX) - timeAtX(sx), tol, { playhead: st.t, ignore: c.id }));
+      if (mode === 'left') P.trimLeft(p, c, t, m?.duration); else P.trimRight(p, c, t, m?.duration);
+      if (trimPair) {
+        const pm = media.get(trimPair.media)?.duration;
+        if (mode === 'left') P.trimLeft(p, trimPair, c.start, pm); else P.trimRight(p, trimPair, P.clipEnd(c), pm);
+        const pe = document.querySelector(`.clip[data-clip="${trimPair.id}"]`); if (pe) { pe.style.left = `${trimPair.start * st.pps}px`; pe.style.width = `${Math.max(6, P.clipDur(trimPair) * st.pps)}px`; }
+      }
+    } else {
+      let r = rowAt(ev.clientX, ev.clientY);
+      /* passou de todas as faixas (para cima ou para baixo): nasce uma faixa nova do tipo do clipe */
+      const out = !r && !group.length ? beyondRows(ev.clientY) : null;
+      if (out && !newTrack && !(P.trackOf(p, c.track) && P.onTrack(p, c.track).length === 1 && p.tracks[out === 'cima' ? 0 : p.tracks.length - 1]?.id === c.track)) {
+        newTrack = P.addTrackAt(p, kindFor(c.kind), out); c.track = newTrack.id; renderTimeline();
+        el = document.querySelector(`.clip[data-clip="${c.id}"]`) || el; el.classList.add('is-drag');
+      }
+      if (r && P.fits(p, r.dataset.track, { kind: c.kind })) c.track = r.dataset.track;
       let s = timeAtX(ev.clientX) - grab;
       if (tol) { const a = P.snap(p, s, tol, { playhead: st.t, ignore: c.id }), b = P.snap(p, s + P.clipDur(c), tol, { playhead: st.t, ignore: c.id }) - P.clipDur(c); s = Math.abs(a - s) <= Math.abs(b - s) ? a : b; }
       c.start = P.snapFrame(p, Math.max(0, s));
@@ -1018,13 +1040,14 @@ function clipDown(e, c, el) {
       : `${mode === 'left' ? 'Começo' : 'Fim'} ${P.timecode(mode === 'left' ? c.start : P.clipEnd(c), p.fps)} · ${dur}`;
     st.dirty = true; syncMedia(st.t);
   };
-  const end = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); removeEventListener('keydown', esc, true); tip?.remove(); };
+  const end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', esc, true); tip?.remove(); };
   function esc(ev) {
     if (ev.key !== 'Escape') return;
     ev.preventDefault(); ev.stopPropagation();
     end(); if (snap) p.clips = JSON.parse(snap);
     for (const x of p.clips) delete x.lastStart;
-    el.releasePointerCapture?.(e.pointerId); renderAll(); syncMedia(st.t); announce('Arrasto cancelado');
+    if (newTrack) P.removeTrack(p, newTrack.id);
+    renderAll(); syncMedia(st.t); announce('Arrasto cancelado');
   }
   const up = () => {
     end();
@@ -1035,10 +1058,11 @@ function clipDown(e, c, el) {
       const before = c.start;
       c.start = P.freeStart(p, c.track, c.start, P.clipDur(c), c.id);   /* soltou em cima de outro: vai para o vão livre */
       const pr = partner(c); if (pr) { pr.start += c.start - before; delete pr.lastStart; pr.start = P.freeStart(p, pr.track, pr.start, P.clipDur(pr), pr.id); }
+      if (newTrack && c.track !== newTrack.id) P.removeTrack(p, newTrack.id);   /* criou e voltou para outra faixa: a nova sai */
     }
     commit();
   };
-  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 /* ---------- sinais no clipe: o que está desligando a imagem ou o som dele ----------
    Ícones pequenos no canto de cima, à direita: vermelhos quando algo tira o som ou a imagem (faixa muda, volume

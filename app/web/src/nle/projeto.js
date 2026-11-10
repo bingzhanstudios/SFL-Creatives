@@ -44,6 +44,15 @@ export function addTrack(p, kind) {
   if (kind === 'video') p.tracks.unshift(t); else p.tracks.push(t);
   return t;
 }
+/* faixa nova numa ponta do grupo do mesmo tipo: 'cima' (acima de todas as faixas desse tipo) ou 'baixo' */
+export function addTrackAt(p, kind, where) {
+  const t = addTrack(p, kind);
+  p.tracks = p.tracks.filter((x) => x !== t);
+  const same = p.tracks.map((x, i) => (x.kind === kind ? i : -1)).filter((i) => i >= 0);
+  const at = !same.length ? (kind === 'video' ? 0 : p.tracks.length) : where === 'cima' ? same[0] : same[same.length - 1] + 1;
+  p.tracks.splice(at, 0, t);
+  return t;
+}
 /* só sai faixa vazia, e sempre fica pelo menos uma de cada tipo */
 export const canRemoveTrack = (p, id) => { const t = trackOf(p, id); return !!t && !p.clips.some((c) => c.track === id) && p.tracks.filter((o) => o.kind === t.kind).length > 1; };
 export function removeTrack(p, id) { if (canRemoveTrack(p, id)) p.tracks = p.tracks.filter((t) => t.id !== id); }

@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.37', date: '2026-11-09',
+    notes: [
+      "Corrigimos o aparo pelas pontas do clipe: numa atualização anterior, puxar a ponta de uma foto, de um texto ou de um vídeo sem som também arrastava o clipe inteiro. Agora puxar a ponta só encurta ou alonga, como no Premiere e no DaVinci: o clipe fica no lugar e a ponta para no clipe vizinho. Para rolar o corte entre dois clipes encostados, segure Alt",
+      "Arrastar um clipe para cima ou para baixo de todas as faixas agora cria uma faixa nova do tipo do arquivo: vídeo, foto e texto ganham faixa de vídeo, e áudio ganha faixa de áudio. Também vale ao soltar direto da biblioteca",
+      "Corrigimos os retângulos de seleção e a etiqueta do arrasto que às vezes ficavam presos na linha do tempo depois de mudar um clipe de faixa",
+    ],
+  },
+  {
     version: '1.0.36', date: '2026-11-09',
     notes: [
       "Corrigimos o preview do editor de vídeo que ficava preto e sem som depois de avançar no vídeo e dar play. Em vídeos que demoram para pular de um ponto a outro (como os de celular) e em computadores mais simples, o editor pedia um pulo atrás do outro e o vídeo nunca voltava a tocar. Agora ele espera o vídeo ficar pronto e segura a imagem enquanto isso",
