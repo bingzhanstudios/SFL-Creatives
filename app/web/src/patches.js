@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.35', date: '2026-11-09',
+    notes: [
+      "Corrigimos o vídeo travado na exportação do safelayer marca: antes o vídeo era gravado em tempo real e perdia quadros quando a janela ficava atrás de outra ou minimizada. Agora cada quadro é gravado no tempo exato dele, então o vídeo sai liso mesmo sem você olhar o app, e em metade do tempo",
+      "O Letreiro infinito agora vem só com as fotos, em duas fileiras correndo em sentidos opostos. A faixa com o nome da marca virou opção no painel, para quem quiser",
+      "No editor de vídeo, a exportação também não desacelera mais com a janela fora de vista. Ainda estamos passando ela para a gravação quadro a quadro, junto com o som",
+    ],
+  },
+  {
     version: '1.0.34', date: '2026-11-09',
     notes: [
       "Criamos um mockup novo no safelayer marca: a carteirinha no protetor de plástico, em 3D. Você troca a frente e o verso do cartão, escolhe crachá com furo ou capa simples, plástico cristal ou fosco e a luz do lugar, e o reflexo muda com o ângulo. Tem a versão só imagem, para print, e a versão girando 360°, em vídeo",
