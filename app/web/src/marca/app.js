@@ -15,6 +15,7 @@ import { initWindowControls } from '../controles.js';
 import { initExit } from '../sair.js';
 import { initMotion } from '../movimento.js';
 import { saveBlob, showExported } from '../exportado.js';
+import { canEncodeMp4, encodeMp4 } from '../mp4.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'safelayer:marca';
@@ -320,7 +321,8 @@ function frame(now) {
   if (st.model === 'logo3d' && logo) { logo.len = dur; st.t = logo.t; }
   else {
     if (st.playing && !exporting) st.t = (st.t + dt) % dur;
-    const c = $('c2d'); cur().draw(c.getContext('2d'), c.width, c.height, st.t);
+    /* exportando, a prévia fica parada: o desenho do 3D é um só, e trocar de tamanho entre a prévia e o arquivo a cada quadro travava a gravação */
+    if (!exporting) { const c = $('c2d'); cur().draw(c.getContext('2d'), c.width, c.height, st.t); }
   }
   if (document.activeElement !== $('scrub')) { $('scrub').value = String(Math.round((st.t / dur) * 1000)); fill($('scrub')); }
   $('timeNow').textContent = sec(st.t); $('timeDur').textContent = sec(dur);
@@ -340,17 +342,28 @@ async function exportPNG() {
 /* grava quadro a quadro no tempo certo: o mesmo desenho da prévia, num canvas do tamanho do arquivo */
 async function record2d(w, h, secs, fps, onProgress) {
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
+  if (await canEncodeMp4(w, h, fps)) {   /* quadro a quadro, sem tempo real: não perde quadro nem com a janela minimizada */
+    const draw = cur().draw;
+    try {
+      const blob = await encodeMp4({ w, h, fps, frames: Math.round(secs * fps), draw: (i) => { draw(g, w, h, i / fps); return c; }, onProgress, cancelled: () => cancel });
+      return { blob, ext: 'mp4' };
+    } catch (e) { console.warn('codificador de vídeo falhou, gravando em tempo real:', e); }   /* segue para o gravador antigo */
+  }
   const track = c.captureStream(0).getVideoTracks()[0], stream = new MediaStream([track]);
   const mime = ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6 }), chunks = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const done = new Promise((ok) => { rec.onstop = ok; });
   rec.start();
-  const n = Math.round(secs * fps), draw = cur().draw;
+  const n = Math.round(secs * fps), draw = cur().draw, t0 = performance.now() + 50;
   for (let i = 0; i < n && !cancel; i++) {
-    draw(g, w, h, i / fps); track.requestFrame(); onProgress((i + 1) / n);
-    await new Promise((r) => setTimeout(r, 1000 / fps));
+    /* cada quadro sai na hora exata dele, contada do começo da gravação: o gravador usa o tempo do relógio, e
+       esperar 1/fps depois de desenhar somava os atrasos (o 3D pesa) e travava o vídeo */
+    draw(g, w, h, i / fps);
+    const wait = t0 + (i * 1000) / fps - performance.now(); if (wait > 1) await new Promise((r) => setTimeout(r, wait));
+    track.requestFrame(); onProgress((i + 1) / n);
   }
+  { const wait = t0 + (n * 1000) / fps - performance.now(); if (wait > 1) await new Promise((r) => setTimeout(r, wait)); }
   rec.stop(); await done;
   return { blob: new Blob(chunks, { type: mime.split(';')[0] }), ext: mime.includes('mp4') ? 'mp4' : 'webm' };
 }
@@ -364,7 +377,7 @@ async function exportVideo() {
   exporting = true; cancel = false; $('busy').hidden = false; $('busyTitle').textContent = 'Gravando o vídeo…'; bar(0);
   const out = st.model === 'logo3d' ? await logo.video({ secs, w, h, onProgress: bar }) : await record2d(w, h, secs, 30, bar);
   exporting = false; $('busy').hidden = true;
-  if (cancel || logo?.cancelled) { if (logo) logo.cancelled = false; cancel = false; announce('Exportação cancelada'); return; }
+  if (cancel || logo?.cancelled || !out.blob) { if (logo) logo.cancelled = false; cancel = false; announce('Exportação cancelada'); return; }
   const name = `${fileName()}.${out.ext}`;
   saveBlob(out.blob, name).then((s) => showExported({ title: 'Vídeo exportado', saved: s, fallback: name, meta: [`${sec(secs)} em laço`, `${w} × ${h}`, out.ext.toUpperCase()] }));
 }

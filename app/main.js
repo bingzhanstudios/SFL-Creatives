@@ -77,7 +77,9 @@ app.on('second-instance', () => {
   if (!launcher?.isVisible() && !editors.size) showLauncher();
 });
 
-const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') };
+/* backgroundThrottling desligado: com a janela atrás de outra ou minimizada, o Chromium segurava os cronômetros e
+   a exportação em tempo real (vídeo e marca) saía travada; a gravação tem que seguir igual sem ninguém olhando */
+const prefs = { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') };
 /* janela sem moldura nativa: o topo da página é a barra de título, e minimizar, maximizar e fechar são botões
    desenhados pelo app (controles.js), que pedem aqui pelo win:* */
 function frameless(opts) {

@@ -711,6 +711,9 @@ const D = [
   ['aparar o fim', 'Trim end', 'Recortar final'],
   ['tira o pedaço do começo do clipe até o cursor · q', 'Removes the start of the clip up to the playhead · Q', 'Quita el inicio del clip hasta el cursor · Q'],
   ['tira o pedaço do cursor até o fim do clipe · w', 'Removes from the playhead to the end of the clip · W', 'Quita desde el cursor hasta el final del clip · W'],
+  /* letreiro infinito sem a faixa */
+  ['faixa com o nome da marca', 'Band with the brand name', 'Franja con el nombre de la marca'],
+  ['fileiras de fotos correndo em laço, com a faixa da marca se quiser', 'Rows of photos running in a loop, with the brand band if you want', 'Filas de fotos corriendo en bucle, con la franja de la marca si quieres'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

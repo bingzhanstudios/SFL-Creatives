@@ -120,6 +120,10 @@ function letreiro(g, W, H, t, o, imgs) {
   };
   const n = Math.max(1, imgs.length), tileW = rowH * 0.8 + u * 0.02;
   const photoRow = (y, dir, shift) => strip(y, rowH, dir, (x, yy, i) => { const img = imgs[(i + shift) % n]; g.save(); rr(g, x, yy - rowH / 2, rowH * 0.8, rowH, u * 0.02); g.clip(); cover(g, img, x, yy - rowH / 2, rowH * 0.8, rowH); g.restore(); }, tileW, n);
+  if (!o.band) {   /* só as fotos: as duas fileiras juntas no meio, andando em sentidos opostos */
+    photoRow(-rowH / 2 - u * 0.02, -1, 0); photoRow(rowH / 2 + u * 0.02, 1, Math.floor(n / 2));
+    g.restore(); return;
+  }
   photoRow(-rowH * 0.62 - u * 0.11, -1, 0);
   font(g, 800, u * 0.11); g.textBaseline = 'middle'; g.textAlign = 'left';
   const word = `${o.brand} ✦ `, ww = g.measureText(word).width;
@@ -307,9 +311,9 @@ export const PECAS = {
   bento: { name: 'Grade bento', desc: 'As fotos se montam numa grade de tamanhos variados', icon: '<rect x="3" y="3" width="10" height="10" rx="1.5"/><rect x="15" y="3" width="6" height="5" rx="1.2"/><rect x="15" y="10" width="6" height="11" rx="1.2"/><rect x="3" y="15" width="10" height="6" rx="1.2"/>', photos: true, render: bento, duration: (o) => o.secs,
     defaults: { title: '', secs: 5, gap: 2, radius: 60, bg: '#0b0b0c' },
     items: [text('title', 'Título na foto grande', 'Ex.: Nova coleção'), range('secs', 'Duração', 3, 10, ' s', 0.5), range('gap', 'Espaço', 0, 6), range('radius', 'Cantos', 0, 100), BG] },
-  letreiro: { name: 'Letreiro infinito', desc: 'Faixas de fotos e o nome da marca correndo, em laço', icon: '<path d="M3 7h18M3 12h18M3 17h18"/><path d="M17 4l3 3-3 3"/>', photos: true, render: letreiro, duration: (o) => o.secs,
-    defaults: { brand: 'safelayer', secs: 8, tilt: -6, bg: '#0b0b0c', accent: '#c6ff00' },
-    items: [text('brand', 'Texto da faixa', 'Ex.: Nova coleção'), range('secs', 'Uma volta em', 4, 16, ' s', 0.5), range('tilt', 'Inclinação', -15, 15, '°'), ACC, BG] },
+  letreiro: { name: 'Letreiro infinito', desc: 'Fileiras de fotos correndo em laço, com a faixa da marca se quiser', icon: '<path d="M3 7h18M3 12h18M3 17h18"/><path d="M17 4l3 3-3 3"/>', photos: true, render: letreiro, duration: (o) => o.secs,
+    defaults: { band: false, brand: 'safelayer', secs: 8, tilt: -6, bg: '#0b0b0c', accent: '#c6ff00' },
+    items: [{ k: 'band', kind: 'toggle', label: 'Faixa com o nome da marca' }, { ...text('brand', 'Texto da faixa', 'Ex.: Nova coleção'), only: (g) => g('band') }, range('secs', 'Uma volta em', 4, 16, ' s', 0.5), range('tilt', 'Inclinação', -15, 15, '°'), { ...ACC, only: (g) => g('band') }, BG] },
   celular: { name: 'Mockup de celular', desc: 'Um celular flutuando, com as fotos trocando na tela', icon: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3"/>', photos: true, render: celular,
     duration: (o, n) => Math.max(1, n) * o.per,
     defaults: { per: 1.8, phone: 'preto', bg: '#f2f2f2', accent: '#c6ff00' },

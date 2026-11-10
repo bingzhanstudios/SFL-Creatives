@@ -5,6 +5,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { SVGLoader } from '../../vendor/three/SVGLoader.js';
 import { OrbitControls } from '../../vendor/three/OrbitControls.js';
+import { canEncodeMp4, encodeMp4 } from '../mp4.js';
 
 /* perfis da borda: arredondado (curva), chanfro (corte reto), almofada (face estufada) e degrau (uma camada menor
    por cima da base) */
@@ -220,18 +221,27 @@ export class Logo3D {
   async video({ secs = 6, fps = 30, w = 1920, h = 1080, onProgress } = {}) {
     const pr = this.r.getPixelRatio();
     this.recording = true; this.r.setPixelRatio(1); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
+    if (await canEncodeMp4(w, h, fps)) {   /* quadro a quadro, sem tempo real (mp4.js): não perde quadro nem com a janela minimizada */
+      let blob = null;
+      try { blob = await encodeMp4({ w, h, fps, frames: Math.round(secs * fps), draw: (i) => { this.pose(i / fps, secs); this.controls.update(); this.r.render(this.scene, this.cam); return this.canvas; }, onProgress, cancelled: () => this.cancel }); }
+      finally { this.recording = false; this.cancel = false; this.r.setPixelRatio(pr); this.resize(); }
+      return { blob, ext: 'mp4' };
+    }
     const stream = this.canvas.captureStream(0), track = stream.getVideoTracks()[0];
     const mime = ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 16e6 }), chunks = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const done = new Promise((ok) => { rec.onstop = ok; });
     rec.start();
-    const n = Math.round(secs * fps);
+    const n = Math.round(secs * fps), t0 = performance.now() + 50;
     for (let i = 0; i < n && !this.cancel; i++) {
       this.pose(i / fps, secs); this.controls.update(); this.r.render(this.scene, this.cam);
+      /* o gravador marca o tempo do relógio: cada quadro sai na hora exata dele, contada do começo (esperar 1/fps
+         depois de desenhar somava os atrasos e o vídeo saía travado) */
+      const wait = t0 + (i * 1000) / fps - performance.now(); if (wait > 1) await new Promise((r) => setTimeout(r, wait));
       track.requestFrame(); onProgress?.((i + 1) / n);
-      await new Promise((r) => setTimeout(r, 1000 / fps));   /* o gravador marca o tempo real: um quadro a cada 1/fps */
     }
+    { const wait = t0 + (n * 1000) / fps - performance.now(); if (wait > 1) await new Promise((r) => setTimeout(r, wait)); }   /* o último quadro também dura 1/fps */
     rec.stop(); await done;
     this.recording = false; this.cancel = false; this.r.setPixelRatio(pr); this.resize();
     return { blob: new Blob(chunks, { type: mime.split(';')[0] }), ext: mime.includes('mp4') ? 'mp4' : 'webm' };
