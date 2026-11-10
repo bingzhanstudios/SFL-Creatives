@@ -56,7 +56,7 @@ Depois de instalar, a primeira abertura mostra **o que mudou** (as notas de `web
 1. subir a versão em `package.json` (`"version": "0.4.1"`: correção no terceiro número, novidade no segundo);
 2. escrever o que mudou no topo de `web/src/patches.js` (frases curtas, para quem usa);
 3. `npm run dist` e, no Linux, `npm run dist:linux` (antes de gerar, `scripts/notas.js` põe as notas da versão no `latest.yml`, e o app mostra "o que vem na versão" antes de atualizar);
-4. `npm run publicar`: cria a release `v<versão>` no repositório público **[myangdae/effects-dae-atualizacoes](https://github.com/myangdae/effects-dae-atualizacoes/releases)** com o instalador, o `.blockmap`, o portátil e o `latest.yml` (e, se foram gerados, o AppImage, o `.deb` e o `latest-linux.yml`), e as notas de `patches.js`. Precisa do GitHub CLI (`gh`) logado numa conta com acesso a esse repositório.
+4. `npm run publicar`: cria a release `v<versão>` no repositório público **[myangdae/effects-dae-atualizacoes](https://github.com/myangdae/effects-dae-atualizacoes/releases)** com o instalador, o `.blockmap`, o portátil e o `latest.yml` (e, se foram gerados, o AppImage, o `.deb` e o `latest-linux.yml`), e as notas de `patches.js`. Sobe também uma cópia do instalador com nome fixo (`safelayer-editor-instalador.exe`), para o link que não muda: https://github.com/myangdae/effects-dae-atualizacoes/releases/latest/download/safelayer-editor-instalador.exe. Precisa do GitHub CLI (`gh`) logado numa conta com acesso a esse repositório.
 
 Em poucos minutos, quem tem o app instalado recebe o aviso e o patch baixa sozinho.
 

@@ -1,5 +1,8 @@
 // publicar.js — lança um patch: cria a release da versão atual no repositório público de atualizações
 // (myangdae/effects-dae-atualizacoes) com o instalador, o portátil, o .blockmap e o latest.yml.
+// Vai também uma cópia do instalador com nome fixo (safelayer-editor-instalador.exe): assim o link
+// …/releases/latest/download/safelayer-editor-instalador.exe sempre baixa a versão mais nova, para mandar a quem
+// ainda não tem o app sem passar pela página do GitHub.
 // O app instalado lê o latest.yml dali e se atualiza; as notas vêm de web/src/patches.js.
 // Uso: npm run dist && npm run publicar   (precisa do GitHub CLI, gh, logado numa conta com acesso ao repositório)
 const { execFileSync } = require('node:child_process');
@@ -25,10 +28,14 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
     if (!fs.readFileSync(linuxYml, 'utf8').includes(`version: ${version}`)) { console.error(`o latest-linux.yml não é da versão ${version}: rode npm run dist:linux de novo`); process.exit(1); }
     files.push(...linux.filter((f) => fs.existsSync(f)));
   }
+  /* a cópia de nome fixo do instalador (o link que não muda) */
+  const fixed = path.join(dist, 'safelayer-editor-instalador.exe');
+  fs.copyFileSync(files[0], fixed); files.push(fixed);
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
   const notes = `${p.notes.map((n) => `- ${n}`).join('\n')}\n\n**Instalador:** se atualiza sozinho. **Portátil:** baixe e troque o arquivo. **Linux (AppImage):** se atualiza sozinho.`;
   execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `safelayer editor ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
   console.log(`\npublicado: https://github.com/${REPO}/releases/tag/v${version}`);
+  console.log(`instalador (link fixo, sempre a versão mais nova): https://github.com/${REPO}/releases/latest/download/safelayer-editor-instalador.exe`);
 })();
