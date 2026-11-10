@@ -763,6 +763,9 @@ const D = [
   ['volta o preview para dentro do editor', 'Puts the preview back inside the editor', 'Devuelve la vista previa al editor'],
   ['preview numa janela solta', 'Preview in a separate window', 'Vista previa en una ventana aparte'],
   ['preview', 'Preview', 'Vista previa'],
+  /* zoom do preview solto */
+  ['caber', 'Fit', 'Ajustar'],
+  ['zoom · role o mouse na imagem para aproximar, arraste para mover, dois cliques para caber', 'Zoom · scroll on the image to zoom in, drag to move, double-click to fit', 'Zoom · gira la rueda sobre la imagen para acercar, arrastra para mover, doble clic para ajustar'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

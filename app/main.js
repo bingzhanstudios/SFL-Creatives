@@ -7,7 +7,7 @@
 //   · no desenvolvimento (npm start), lê de app/web;  · no .exe, o electron-builder copia app/web para resources/web.
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
-// safelayer editor, da Safelayer Inc.: software da Bingzhan Studios, feito pela equipe Aurea Sub Studio. Gratuito, sem assinatura e sem coletar dados.
+// safelayer editor, da SFL Creative (o nome criativo da Safelayer Inc.): software da Bingzhan Studios, feito pela equipe Aurea Sub Studio. Gratuito, sem assinatura e sem coletar dados.
 const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -71,12 +71,15 @@ ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close())
 /* janela que segue uma proporção (o preview solto do vídeo): r = largura/altura da imagem; extra = a barra de cima */
 ipcMain.on('win:aspect', (e, r, extra = 0) => {
   const w = BrowserWindow.fromWebContents(e.sender); if (!w || !(r > 0.1 && r < 10)) return;
-  /* trocou o formato: a mesma área de imagem na proporção nova (o 16:9 deitado vira o 9:16 em pé, sem encolher) */
+  /* trocou o formato: a mesma área de imagem na proporção nova (o 16:9 deitado vira o 9:16 em pé, sem encolher).
+     Sem travar a proporção: assim o encaixe do Windows e do Linux (arrastar para o lado ou para o canto) funciona,
+     e a imagem cabe dentro, centralizada. Maximizada ou em tela cheia, a janela fica como está */
+  if (w.isMaximized() || w.isFullScreen()) return;
   const [cw, ch] = w.getContentSize(), area = cw * Math.max(1, ch - extra), wa = screen.getDisplayMatching(w.getBounds()).workArea;
   let nh = Math.sqrt(area / r), nw = nh * r;
   const k = Math.min(1, (wa.height * 0.9 - extra) / nh, (wa.width * 0.9) / nw);   /* nunca maior que 90% do monitor em que está */
   nh = Math.round(nh * k); nw = Math.round(nw * k);
-  w.setAspectRatio(0); w.setContentSize(nw, nh + extra); w.setAspectRatio(r, { width: 0, height: extra });
+  w.setContentSize(nw, nh + extra);
 });
 
 /* exportações: vão direto para a pasta Downloads, sem a caixa "Salvar como" do Windows (nada de visual nativo);

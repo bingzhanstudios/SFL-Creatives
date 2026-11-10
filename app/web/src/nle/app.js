@@ -533,7 +533,11 @@ function elOf(c) {
   if (!el) {
     const m = media.get(c.media); if (!m) return null;
     el = document.createElement(c.kind); el.preload = 'auto'; el.playsInline = true; el.src = m.url; el.crossOrigin = 'anonymous';
-    el.addEventListener('seeked', () => { st.dirty = true; }); el.addEventListener('loadeddata', () => { st.dirty = true; });
+    el.addEventListener('seeked', () => { st.dirty = true; el.waiting = false; }); el.addEventListener('loadeddata', () => { st.dirty = true; });
+    /* "parei esperando dados": o aviso oficial do vídeo de que travou (o readyState sozinho oscila no meio da
+       reprodução normal num computador ocupado, e o relógio parava e voltava: a reprodução engasgava) */
+    el.addEventListener('waiting', () => { el.waiting = true; });
+    for (const ev of ['playing', 'canplay', 'pause']) el.addEventListener(ev, () => { el.waiting = false; });
     const node = actx.createMediaElementSource(el), gain = actx.createGain();
     node.connect(gain); el.gainNode = gain;
     els.set(key, el);
@@ -662,12 +666,15 @@ function popDraw() {
   if (!pop.win) return;
   if (pop.win.closed) { popGone(); return; }
   pop.cv ??= pop.win.document?.getElementById('pv'); const cv = pop.cv; if (!cv) return;
-  pop.win.aspect = p.w / p.h; pop.win.title = p.name;
+  pop.win.aspect = p.w / p.h; pop.win.title = p.name; pop.win.fmt = [p.w, p.h];
   if (pop.drawn === st.frameNo && !pop.win.dirty) return;
   pop.drawn = st.frameNo; pop.win.dirty = false;
-  const src = $('comp'), g = cv.getContext('2d', { alpha: false }), k = Math.min(cv.width / src.width, cv.height / src.height), w = src.width * k, h = src.height * k;
+  /* a imagem inteira cabe na janela (qualquer tamanho, também encaixada pelo sistema); o zoom e o arrasto vêm de
+     lá (window.view: z = zoom, x/y = deslocamento em pixels do canvas) */
+  const v = pop.win.view || { z: 1, x: 0, y: 0 };
+  const src = $('comp'), g = cv.getContext('2d', { alpha: false }), k = Math.min(cv.width / src.width, cv.height / src.height) * v.z, w = src.width * k, h = src.height * k;
   g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
-  g.imageSmoothingQuality = 'high'; g.drawImage(src, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+  g.imageSmoothingQuality = 'high'; g.drawImage(src, (cv.width - w) / 2 + v.x, (cv.height - h) / 2 + v.y, w, h);
 }
 $('popBtn').addEventListener('click', () => (pop.win && !pop.win.closed ? popClose() : popOpen()));
 $('popBack').addEventListener('click', popClose);
@@ -677,7 +684,7 @@ function stalledMedia() {
   return p.clips.some((c) => {
     if ((c.kind !== 'video' && c.kind !== 'audio') || c.off || !live(c, st.t)) return false;
     const el = els.get(`${c.id}:${c.media}`);
-    return !!el && !el.ended && (el.seeking || el.readyState < 3);
+    return !!el && !el.ended && (el.seeking || (!el.paused && el.waiting) || el.readyState < 2);
   });
 }
 function frame(now) {

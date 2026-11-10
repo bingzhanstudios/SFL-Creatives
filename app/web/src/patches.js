@@ -5,6 +5,15 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.40', date: '2026-11-10',
+    notes: [
+      "Corrigimos a janela solta do preview quando você encaixa ela pelo Windows (arrastando para o lado ou para o canto): antes ela ficava presa na proporção do vídeo e a imagem aparecia numa caixa estranha. Agora a janela aceita o tamanho do encaixe e a imagem cabe inteira, centralizada",
+      "Entrou o zoom no preview solto: role o mouse sobre a imagem para aproximar, arraste para mover e dê dois cliques (ou Caber) para ver a imagem inteira de novo",
+      "Ajustamos a forma como o editor de vídeo espera o vídeo carregar durante a reprodução, para ele não engasgar em computadores mais ocupados. Se um vídeo seu foi exportado do safelayer marca antes da versão 1.0.35, exporte de novo: o gravador antigo deixava travadas dentro do próprio arquivo",
+      "A nossa assinatura nas telas do app agora é SFL Creative",
+    ],
+  },
+  {
     version: '1.0.39', date: '2026-11-10',
     notes: [
       "O preview do editor de vídeo agora pode ir para uma janela própria: o botão novo no fim do transporte solta a imagem numa janela no tamanho do formato do projeto, deitada no 16:9 e em pé no 9:16. Dá para levar para outro monitor ou maximizar, e as teclas continuam funcionando nela",

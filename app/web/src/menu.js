@@ -273,7 +273,7 @@ function mapa(main) {
 }
 function sobre(main) {
   head(main, 'Sobre');
-  const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Uma ferramenta da <b>Safelayer Inc.</b> · feito pela Bingzhan Studios, equipe Aurea Sub Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Uma ferramenta da <b>SFL Creative</b> · feito pela Bingzhan Studios, equipe Aurea Sub Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
   /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
   const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>

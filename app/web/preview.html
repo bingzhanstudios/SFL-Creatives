@@ -9,20 +9,25 @@
 <link rel="stylesheet" href="src/styles.css">
 <style>
   /* o preview do safelayer vídeo numa janela própria do sistema: barra do app em cima, a imagem embaixo.
-     A janela segue a proporção do projeto (main.js), então a imagem enche tudo, sem faixa */
+     A janela abre na proporção do projeto e aceita qualquer tamanho (também encaixada pelo sistema): a imagem cabe dentro,
+     centralizada; rolar o mouse dá zoom e arrastar move */
   html, body{ height:100%; margin:0; background:#000; overflow:hidden }
   .pvbar{ display:flex; align-items:center; gap:8px; height:36px; padding-left:12px; background:var(--bg); border-bottom:1px solid var(--line);
     -webkit-app-region:drag; user-select:none; font-size:12px; color:var(--muted) }
   .pvbar b{ color:var(--ink); font-weight:600 }
   .pvbar button{ -webkit-app-region:no-drag }
-  .pvbar__back{ margin-left:auto; padding:4px 10px; border:0; border-radius:8px; background:var(--raise); color:var(--ink); font:inherit; font-weight:500; cursor:pointer }
+  .pvbar__zoom{ margin-left:auto; min-width:44px; padding:3px 8px; border-radius:7px; background:var(--well); color:var(--ink); font-variant-numeric:tabular-nums; text-align:right; -webkit-app-region:no-drag }
+  .pvbar__fit, .pvbar__back{ padding:4px 10px; border:0; border-radius:8px; background:var(--raise); color:var(--ink); font:inherit; font-weight:500; cursor:pointer }
+  .pvbar__fit:hover{ background:var(--raise-2) }
+  .pvbar__back{ padding:4px 10px; border:0; border-radius:8px; background:var(--raise); color:var(--ink); font:inherit; font-weight:500; cursor:pointer }
   .pvbar__back:hover{ background:var(--raise-2) }
   .pvbar .winctl{ margin-left:4px }
-  #pv{ display:block; width:100%; height:calc(100% - 37px); object-fit:contain; background:#000 }
+  #pv{ display:block; width:100%; height:calc(100% - 37px); background:#000; cursor:zoom-in }
+  #pv:active{ cursor:grabbing }
 </style>
 </head>
 <body>
-<div class="pvbar" id="bar"><b>Preview</b><span id="pvName">safelayer vídeo</span><button class="pvbar__back" type="button" id="pvBack" data-title="Volta o preview para dentro do editor">Trazer de volta</button></div>
+<div class="pvbar" id="bar"><b>Preview</b><span id="pvName">safelayer vídeo</span><output class="pvbar__zoom" id="pvZoom" data-title="Zoom · role o mouse na imagem para aproximar, arraste para mover, dois cliques para caber">100%</output><button class="pvbar__fit" type="button" id="pvFit" hidden>Caber</button><button class="pvbar__back" type="button" id="pvBack" data-title="Volta o preview para dentro do editor">Trazer de volta</button></div>
 <canvas id="pv" aria-label="Prévia da montagem"></canvas>
 <script type="module" src="src/nle/preview.js"></script>
 </body>
