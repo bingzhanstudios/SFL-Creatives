@@ -521,7 +521,6 @@ const D = [
   ['usar o logo de exemplo', 'use the sample logo', 'usar el logo de ejemplo'],
   ['centralizar a câmera', 'center the camera', 'centrar la cámara'],
   ['assets de marca: o logo em 3D com chanfro, cromo, ouro e brilho, girando em laço; exporta PNG e vídeo', 'Brand assets: your logo in 3D with bevel, chrome, gold and sparkle, spinning in a loop; exports PNG and video', 'Assets de marca: el logo en 3D con chaflán, cromo, oro y brillo, girando en bucle; exporta PNG y video'],
-  ["quatro softwares, o mesmo motor de efeitos · gratuito, sem assinatura e sem marca d'água", 'Four apps, one effects engine · free, no subscription and no watermark', 'Cuatro programas, el mismo motor de efectos · gratis, sin suscripción y sin marca de agua'],
   ['solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar', 'Drop an SVG anywhere or paste with Ctrl+V · drag to rotate, scroll to zoom', 'Suelta un SVG en cualquier lugar o pega con Ctrl+V · arrastra para girar, desplaza para acercar'],
   ['o vídeo fecha em laço: o fim emenda no começo. PNG e vídeo respeitam o fundo transparente (o vídeo com fundo só no WebM).', 'The video loops: the end joins the start. PNG and video respect the transparent background (transparent video only in WebM).', 'El video cierra en bucle: el final empalma con el inicio. PNG y video respetan el fondo transparente (el video sin fondo solo en WebM).'],
   /* safelayer marca: modelos e carrossel (1.0.28) */

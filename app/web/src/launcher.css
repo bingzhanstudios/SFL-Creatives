@@ -21,11 +21,21 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* cartões dos softwares: a arte (feita com os nossos efeitos) em cima, nome, descrição e o botão */
 .apps{ --n:4; flex:none; display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:10px }
 .appcard[hidden]{ display:none }
-.appcard{ display:flex; flex-direction:column; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
+.appcard{ position:relative; isolation:isolate; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
 .appcard:hover{ border-color:var(--line-2); transform:translateY(-2px) }
-.appcard__art{ position:relative; height:104px; overflow:hidden; isolation:isolate }
-.appcard__art::before{ content:''; position:absolute; inset:0; z-index:-1; background:var(--art) center 42% / cover no-repeat; transition:transform var(--slow) var(--ease) }
-.appcard:hover .appcard__art::before{ transform:scale(1.05) }
+/* a imagem é o fundo do cartão inteiro e desce em degraus até a cor do cartão, como as camadas do símbolo da
+   safelayer (material do Figma: faixas que vão escurecendo até o fundo). Nada de faixa de imagem separada do texto */
+.appcard__art{ position:relative; height:104px }
+.appcard::before{ content:''; position:absolute; inset:0 0 36% 0; z-index:-2; background:var(--art, none) center 35% / cover no-repeat; transition:transform var(--slow) var(--ease) }
+.appcard:hover::before{ transform:scale(1.05) }
+.appcard::after{ content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,
+    transparent 0 22%,
+    color-mix(in srgb, var(--card) 28%, transparent) 26% 32%,
+    color-mix(in srgb, var(--card) 52%, transparent) 36% 42%,
+    color-mix(in srgb, var(--card) 76%, transparent) 46% 52%,
+    var(--card) 60% 100%) }
+.appcard--add::before, .appcard--add::after{ content:none }
 .appcard__kind{ position:absolute; left:10px; top:10px; padding:2px 7px; border-radius:6px; background:rgba(11,11,12,.72); font-size:10.5px; font-weight:600; color:var(--ink) }
 .appcard__body{ flex:1; padding:10px 14px 0 }
 .appcard h2{ margin:0; font:700 16px var(--brand); letter-spacing:-.01em }

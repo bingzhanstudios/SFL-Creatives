@@ -473,7 +473,14 @@ body.texto-on .insp__head .panel__title{ display:none }
 /* visor estreito: as ferramentas Mover e Texto ficam só com o ícone (o nome segue na dica) */
 .nle__viewer{ container-type:inline-size }
 @container (max-width:620px){ .nle__vtools .chip span{ display:none } .nle__vtools .chip{ padding:0 8px } .nle__transport{ gap:4px; padding:8px 10px } .nle__clock{ flex-shrink:0 } .nle__clock b{ font-size:14px } .nle__transport .chip--play{ padding:0 12px } }
-@container (max-width:470px){ #stepBack, #stepFwd{ display:none } }
+/* preview estreito (painéis largos ou janela pequena): o transporte tira o que é menos usado primeiro, nesta ordem —
+   quadro a quadro, depois início/fim e a duração, depois Mover/Texto. Tocar, Parar, Laço, o relógio e o botão de
+   soltar a janela ficam sempre */
+.nle__transport{ min-width:0; overflow:hidden }
+.nle__transport > *{ flex-shrink:0 }
+@container (max-width:720px){ #stepBack, #stepFwd{ display:none } }
+@container (max-width:580px){ #toStart, #toEnd, .nle__clock span{ display:none } }
+@container (max-width:450px){ .nle__vtools{ display:none } .nle__transport .chip--play{ padding:0 10px } }
 /* topo: abaixo de 1280 px sai o botão Importar mídia (fica no menu Arquivo, na biblioteca e no Ctrl+I) */
 @media (max-width:1100px){ #importBtn{ display:none } }
 @media (max-width:1060px){ .menubar__btn{ padding:0 7px } }

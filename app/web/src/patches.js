@@ -5,9 +5,10 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
-    version: '1.0.41', date: '2026-11-10',
+    version: '1.0.42', date: '2026-11-10',
     notes: [
-      "Tiramos a estrela que aparecia em vários lugares do app, porque ela não faz parte da nossa identidade: na tela vazia dos editores, nos avisos, na capa dos projetos sem miniatura (agora com um ícone de vídeo) e nos modelos do safelayer marca, onde o separador do Letreiro virou um ponto",
+      "Renovamos os cartões do início: a imagem de cada software agora ocupa o cartão inteiro e se mistura com o texto",
+      "Corrigimos os controles do preview do vídeo, que ficavam cortados quando o preview estava estreito",
     ],
   },
   {
