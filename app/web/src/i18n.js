@@ -351,7 +351,7 @@ const D = [
   ['cor automática aplicada', 'auto color applied', 'color automático aplicado'],
   ['dois cliques para editar', 'double-click to edit', 'doble clic para editar'],
   ['encontrar o arquivo…', 'locate file…', 'buscar el archivo…'],
-  ['arquivo encontrado ✦', 'file found ✦', 'archivo encontrado ✦'],
+  ['arquivo encontrado', 'File found', 'Archivo encontrado'],
   ['esse arquivo é de outro tipo', 'that file is a different type', 'ese archivo es de otro tipo'],
   ['mídia não encontrada: o arquivo saiu do app · dois cliques para encontrar', 'media offline: the file left the app · double-click to locate', 'medio no encontrado: el archivo salió de la app · doble clic para buscar'],
   ['faltam mídias', 'missing media', 'faltan medios'],

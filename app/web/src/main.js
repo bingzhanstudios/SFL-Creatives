@@ -167,9 +167,9 @@ function motion(el, frames, opts) {
 }
 /* trilho do slider verde até o marcador */
 const fill = (r) => r.style.setProperty('--p', `${(r.value - r.min) / (r.max - r.min || 1) * 100}%`);
-/* botão de exportar: confirma "salvo ✦" e depois volta ao rótulo */
+/* botão de exportar: confirma "Salvo" e depois volta ao rótulo */
 function done(btn, label) {
-  btn.classList.remove('is-busy'); btn.classList.add('is-done'); btn.textContent = 'Salvo ✦'; btn.setAttribute('aria-label', 'Salvo');
+  btn.classList.remove('is-busy'); btn.classList.add('is-done'); btn.textContent = 'Salvo'; btn.setAttribute('aria-label', 'Salvo');
   announce('Arquivo salvo');
   clearTimeout(btn.doneTimer);
   btn.doneTimer = setTimeout(() => { btn.classList.remove('is-done'); setLabel(btn, label()); }, 1400);
@@ -1041,7 +1041,7 @@ ui.file.addEventListener('change', () => { load(ui.file.files[0]); ui.file.value
 ui.exp.addEventListener('click', () => (state.mode === 'motion' ? exportAnim() : isVideo() ? exportVideo() : exportPNG()));
 ui.svg.addEventListener('click', exportSVG);
 
-/* valor que muda dá um pulinho; zerar, inverter e "original" giram a ✦ da seção */
+/* valor que muda dá um pulinho */
 document.addEventListener('input', (e) => {
   if (!e.target.matches('.range')) return;
   const out = e.target.closest('.row')?.querySelector('.val') || e.target.closest('.sec')?.querySelector('.sec__head .val');

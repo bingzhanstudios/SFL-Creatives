@@ -207,9 +207,6 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .drop:hover, .stage.is-over .drop{ border-color:var(--lime); background:var(--card) }
 .stage.is-over .drop{ transform:scale(1.02) }
 .drop:active{ transform:scale(.98) }
-.drop__star{ margin:0 0 4px; font-size:26px; color:var(--lime); transition:transform .5s var(--ease) }
-.drop:hover .drop__star{ transform:rotate(90deg) }
-.stage.is-over .drop__star{ animation:spin 1.2s linear infinite }
 .drop__title{ margin:0; font-size:17px; font-weight:600; letter-spacing:-.01em }
 .drop__sub{ margin:0; font-size:12.5px; color:var(--muted) }
 .drop__actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px }

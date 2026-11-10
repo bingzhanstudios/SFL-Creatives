@@ -48,6 +48,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .recents{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); grid-template-rows:repeat(3, minmax(0, 1fr)); gap:8px }
 .reccard{ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto; align-content:center; column-gap:10px; row-gap:2px; padding:6px 10px 6px 6px; min-height:0; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
 .reccard:hover, .reccard:focus-visible{ border-color:var(--line-2); background:var(--raise); outline:none }
+.reccard__thumb .ico{ width:24px; height:24px; stroke-width:1.4 }   /* projeto sem miniatura */
 .reccard__thumb{ grid-row:1 / 3; display:grid; place-items:center; width:128px; height:72px; border-radius:6px; background:#000 center / contain no-repeat; color:var(--faint); font-size:12px }
 .reccard__name{ align-self:end; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .reccard__meta{ align-self:start; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }

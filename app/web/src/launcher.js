@@ -113,7 +113,7 @@ async function recents() {
     $('recents').querySelector('[data-new]').addEventListener('click', () => open('video'));
     return;
   }
-  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '✦'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)} · ${mmss(+pr.dur || 0)} · ${esc(pr.format)}</span></button>`).join('');
+  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)} · ${mmss(+pr.dur || 0)} · ${esc(pr.format)}</span></button>`).join('');
   $('recents').querySelectorAll('[data-pid]').forEach((b) => b.addEventListener('click', () => {
     try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ id: b.dataset.pid, at: Date.now() })); } catch (e) { /* sem armazenamento: abre o gerenciador */ }
     open('video');

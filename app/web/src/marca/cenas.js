@@ -78,7 +78,7 @@ function clique(g, W, H, t, o, imgs) {
     g.save(); g.globalAlpha = bOut; g.translate(bx + bw / 2, by); const s = bIn * (press ? 0.95 : 1); g.scale(s, s);
     g.fillStyle = o.accent; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
     g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `600 ${Math.round(bh * 0.4)}px Inter, sans-serif`; g.fillText(`✦ ${o.label}`, 0, 1);
+    g.font = `600 ${Math.round(bh * 0.4)}px Inter, sans-serif`; g.fillText(o.label, 0, 1);
     if (press) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.roundRect(-bw / 2 - 4, -bh / 2 - 4, bw + 8, bh + 8, bh / 2 + 4); g.stroke(); }
     g.restore();
   }

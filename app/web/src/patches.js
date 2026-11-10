@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.41', date: '2026-11-10',
+    notes: [
+      "Tiramos a estrela que aparecia em vários lugares do app, porque ela não faz parte da nossa identidade: na tela vazia dos editores, nos avisos, na capa dos projetos sem miniatura (agora com um ícone de vídeo) e nos modelos do safelayer marca, onde o separador do Letreiro virou um ponto",
+    ],
+  },
+  {
     version: '1.0.40', date: '2026-11-10',
     notes: [
       "Corrigimos a janela solta do preview quando você encaixa ela pelo Windows (arrastando para o lado ou para o canto): antes ela ficava presa na proporção do vídeo e a imagem aparecia numa caixa estranha. Agora a janela aceita o tamanho do encaixe e a imagem cabe inteira, centralizada",

@@ -130,7 +130,7 @@ function relink(mid, kind) {
     await B.putMedia(rec).catch(() => {});
     if (m.kind !== 'image') peaksOf(f, actx).then((pk) => { if (!pk) return; m.peaks = pk; rec.peaks = pk; B.putMedia(rec).catch(() => {}); renderTimeline(); });
     const n = p.clips.filter((c) => c.media === mid).length;
-    commit(); notice({ title: 'Arquivo encontrado ✦', text: `${f.name} voltou para ${n} clipe(s)`, timeout: 4000 });
+    commit(); notice({ title: 'Arquivo encontrado', text: `${f.name} voltou para ${n} clipe(s)`, timeout: 4000 });
   });
   inp.click();
 }
@@ -355,7 +355,7 @@ $('layoutSave').addEventListener('click', async () => {
   const slots = slotsOf(picked);
   const id = `l${Date.now().toString(36)}`;
   C.set('layouts', [...myLayouts(), { id, name: name.slice(0, 40), slots }]); C.set('video.layout', id);
-  renderLayouts(); notice({ title: `Layout "${name}" salvo ✦`, text: `${slots.length} lugar(es): ${slots.map((s) => s.name).join(', ')}`, timeout: 5000 });
+  renderLayouts(); notice({ title: `Layout "${name}" salvo`, text: `${slots.length} lugar(es): ${slots.map((s) => s.name).join(', ')}`, timeout: 5000 });
 });
 $('layoutDel').addEventListener('click', () => delLayout(layoutById(curLayout().id)));
 C.onChange(() => { if (!$('layoutSeg').querySelector(`[data-layout="${C.get().video.layout}"][aria-pressed="true"]`)) renderLayouts(); });
@@ -1688,7 +1688,7 @@ async function runCaptions() {
       if (o.keep === 'sim') putCaptionTrack(caps, o, 'Legenda', lang, lang);
       putCaptionTrack(out, o, 'Tradução', o.to, lang);
       st.sel = null; st.multi.clear(); commit();
-      notice({ title: `${out.length} legendas traduzidas ✦`, text: `De ${langName(lang).toLowerCase()} para ${langName(o.to).toLowerCase()}${o.keep === 'sim' ? ', com a original em outra faixa' : ''}`, timeout: 6000 });
+      notice({ title: `${out.length} legendas traduzidas`, text: `De ${langName(lang).toLowerCase()} para ${langName(o.to).toLowerCase()}${o.keep === 'sim' ? ', com a original em outra faixa' : ''}`, timeout: 6000 });
     } else if (d.type === 'erro') {
       console.error('legenda automática:', d.msg); stopCaptions();
       notice({ title: 'Não deu para criar as legendas', text: /fetch|network|Failed to/i.test(d.msg) ? 'Sem internet para baixar o modelo de voz na primeira vez. Conecte e tente de novo' : d.msg, timeout: 7000 });
@@ -1737,7 +1737,7 @@ function placeCaptions(caps, o, fromFile = '', lang = '') {
   if (!caps.length) { notice({ title: fromFile ? 'Nenhuma legenda no arquivo' : 'Não ouvimos fala neste trecho', text: fromFile ? 'Confira se é um SRT ou WebVTT' : 'Tente outro idioma ou a precisão alta', timeout: 5000 }); return; }
   putCaptionTrack(caps, o, 'Legenda', lang, lang);
   st.sel = null; st.multi.clear(); commit();
-  notice({ title: `${caps.length} legendas ${fromFile ? 'importadas' : 'criadas'} ✦`, text: fromFile ? `De ${fromFile}, na faixa Legendas` : 'Na faixa Legendas: clique numa para corrigir o texto', timeout: 5000 });
+  notice({ title: `${caps.length} legendas ${fromFile ? 'importadas' : 'criadas'}`, text: fromFile ? `De ${fromFile}, na faixa Legendas` : 'Na faixa Legendas: clique numa para corrigir o texto', timeout: 5000 });
 }
 
 /* ---------- traduzir legendas que já estão numa faixa (também de volta ao idioma original) ---------- */
@@ -1777,7 +1777,7 @@ $('trForm').addEventListener('submit', async (e) => {
   const texts = await translate(caps.map((c) => c.text), t.from, to); if (!texts) return;
   putCaptionTrack(caps.map((c, i) => ({ ...c, text: rewrap(texts[i]) })), { style: 'layout' }, 'Tradução', to, tr.orig || t.from);
   st.sel = null; st.multi.clear(); commit();
-  notice({ title: `${caps.length} legendas traduzidas ✦`, text: `De ${langName(t.from).toLowerCase()} para ${langName(to).toLowerCase()}, numa faixa nova`, timeout: 6000 });
+  notice({ title: `${caps.length} legendas traduzidas`, text: `De ${langName(t.from).toLowerCase()} para ${langName(to).toLowerCase()}, numa faixa nova`, timeout: 6000 });
 });
 
 /* ---------- legendas em arquivo: importar e exportar SRT e WebVTT (legendas.js) ---------- */
@@ -2046,7 +2046,7 @@ $('txPauses').addEventListener('click', () => {
   const gaps = tx.list.filter((it) => it.gap && it.b - it.a > 0.8).sort((x, y) => y.a - x.a);
   let total = 0; for (const g of gaps) total += P.rippleRange(p, g.a + 0.12, g.b - 0.12);
   if (!total) { announce('Não há pausas longas'); return; }
-  commit(); renderText(); notice({ title: `${gaps.length} pausas tiradas ✦`, text: `O vídeo ficou ${total.toFixed(1).replace('.', ',')} s mais curto. Ctrl+Z desfaz`, timeout: 5000 });
+  commit(); renderText(); notice({ title: `${gaps.length} pausas tiradas`, text: `O vídeo ficou ${total.toFixed(1).replace('.', ',')} s mais curto. Ctrl+Z desfaz`, timeout: 5000 });
 });
 /* a palavra que está tocando acende */
 let txLast = -1;
@@ -2258,7 +2258,7 @@ async function renderProjects() {
   const cards = list.map((pr) => {
     const el = Object.assign(document.createElement('div'), { className: 'pmcard', tabIndex: 0 });
     el.setAttribute('role', 'button'); el.setAttribute('aria-label', `abrir ${pr.name}`);
-    el.innerHTML = `<span class="pmcard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '✦'}</span><span class="pmcard__name">${esc(pr.name)}</span><span class="pmcard__meta"><span>${esc(pr.format)} · ${P.timecode(+pr.dur || 0, 30).slice(3, 8)}</span><span>${fmtWhen(pr.updated)}</span></span>`
+    el.innerHTML = `<span class="pmcard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="pmcard__name">${esc(pr.name)}</span><span class="pmcard__meta"><span>${esc(pr.format)} · ${P.timecode(+pr.dur || 0, 30).slice(3, 8)}</span><span>${fmtWhen(pr.updated)}</span></span>`
       + `<span class="pmcard__acts"><button class="chip" type="button" data-act="exp" data-title="Salvar o projeto num arquivo .effvideo (com as mídias), para levar a outro computador">Exportar</button><button class="chip" type="button" data-act="dup">Duplicar</button><button class="chip chip--danger" type="button" data-act="del">Excluir</button></span>`;
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
@@ -2313,7 +2313,7 @@ $('pmImportFile').addEventListener('change', async () => {
     const pr = head.project, exists = await B.getProject(pr.id);
     if (exists) { const data = JSON.parse(pr.data); pr.id = data.id = crypto.randomUUID(); pr.name = data.name = `${pr.name} (importado)`; pr.data = JSON.stringify(data); }
     pr.updated = Date.now(); await B.putProject(pr);
-    notice({ title: 'Projeto importado ✦', text: pr.name, timeout: 4000 }); renderProjects();
+    notice({ title: 'Projeto importado', text: pr.name, timeout: 4000 }); renderProjects();
   } catch (e) { notice({ title: 'Não deu para importar', text: 'O arquivo não é um projeto do safelayer vídeo (.effvideo)', timeout: 6000 }); }
 });
 function showProjects() {
