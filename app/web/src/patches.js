@@ -5,6 +5,15 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.34', date: '2026-11-09',
+    notes: [
+      "Criamos um mockup novo no safelayer marca: a carteirinha no protetor de plástico, em 3D. Você troca a frente e o verso do cartão, escolhe crachá com furo ou capa simples, plástico cristal ou fosco e a luz do lugar, e o reflexo muda com o ângulo. Tem a versão só imagem, para print, e a versão girando 360°, em vídeo",
+      "O cartão tem sempre o tamanho de cartão de identidade (85,6 × 54 mm, ex.: 1013 × 638 px) e a sua imagem entra inteira, nunca cortada. Arraste o cartão na prévia para girar",
+      "Corrigimos a piscada do preview do vídeo ao pausar: agora a imagem fica parada no quadro em que você pausou, sem apagar por um instante",
+      "Deixamos mais fácil encurtar o clipe pelas duas pontas: o começo e o fim agora aparecem como colchetes no clipe, e entraram os botões Aparar o começo e Aparar o fim no inspetor. Ao aparar um vídeo, o áudio vinculado apara junto",
+    ],
+  },
+  {
     version: '1.0.33', date: '2026-11-09',
     notes: [
       "Trocamos o fundo pontilhado em volta da imagem e do vídeo pelas mesmas listras da barra de progresso, paradas e mais escuras. Assim os softwares ficam com a mesma cara e o vazio em volta do quadro não disputa com o que você está editando",
