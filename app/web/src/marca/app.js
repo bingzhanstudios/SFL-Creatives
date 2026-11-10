@@ -3,12 +3,16 @@
 // (laço perfeito) ou PNG. Cada modelo diz o que tem no painel (GROUPS) e como desenha um instante (render);
 // a prévia e a exportação usam o mesmo desenho, então o vídeo sai igual ao que se vê.
 // Os ajustes ficam no localStorage; as fotos, no IndexedDB "safelayer-marca".
+// O kit da marca (kit.js: logo, cores, fontes, frase, site, @) preenche todos os modelos; fotos e imagens dos
+// mockups são de cada kit.
 import { Logo3D, PROFILES, MATERIALS, TEXTURES, MOTIONS, DEFAULTS as LOGO_DEFAULTS } from './logo3d.js';
 import { CARROSSEL, STYLES, CARDS, render as renderCarrossel } from './carrossel.js';
 import { CENAS_DEFAULTS, DURATION, renderCena } from './cenas.js';
 import { PECAS, renderPeca, setBrandLogo } from './pecas.js';
 import { MOCKUPS, renderMockup } from './mockups.js';
 import { setCardLogo } from './carteirinha.js';
+import { FONT, SAMPLE_KIT, kitsAll, kitPut, kitDel, registerKitFonts, editKit } from './kit.js';
+import { popupMenu } from '../menubar.js';
 import { initMenubar } from '../menubar.js';
 import { initMenu, openMenu } from '../menu.js';
 import { initWindowControls } from '../controles.js';
@@ -33,12 +37,12 @@ try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* co
 const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => { const ed = new Set(M.items.map((it) => it.k).filter(Boolean)); return [k, { ...M.defaults, ...Object.fromEntries(Object.entries(saved.mk?.[k] || {}).filter(([key]) => ed.has(key))) }]; })), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
 const photos = [];   /* { id, name, blob, img } na ordem do carrossel */
 let logo = null;     /* o 3D só nasce quando o modelo é aberto (economiza a placa de vídeo) */
-function store() { try { localStorage.setItem(KEY, JSON.stringify({ model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
+function store() { try { localStorage.setItem(KEY, JSON.stringify({ kit: kit.id, model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
 
 /* ---------- fotos: guardadas no IndexedDB para voltarem na próxima vez ---------- */
-const db = new Promise((ok) => {   /* v2: + "slots", as imagens próprias de cada mockup (capa, logo…) */
-  const r = indexedDB.open('safelayer-marca', 2);
-  r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('fotos')) d.createObjectStore('fotos', { keyPath: 'id' }); if (!d.objectStoreNames.contains('slots')) d.createObjectStore('slots', { keyPath: 'key' }); };
+const db = new Promise((ok) => {   /* v2: + "slots", as imagens próprias de cada mockup (capa, logo…); v3: + "kits", o kit da marca de cada cliente */
+  const r = indexedDB.open('safelayer-marca', 3);
+  r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('fotos')) d.createObjectStore('fotos', { keyPath: 'id' }); if (!d.objectStoreNames.contains('slots')) d.createObjectStore('slots', { keyPath: 'key' }); if (!d.objectStoreNames.contains('kits')) d.createObjectStore('kits', { keyPath: 'id' }); };
   r.onsuccess = () => ok(r.result); r.onerror = () => ok(null);
 });
 const slots = {};   /* "perfil:banner" → imagem */
@@ -49,23 +53,27 @@ async function setSlot(key, blob) {
   if (d) { const s = d.transaction('slots', 'readwrite').objectStore('slots'); if (blob) s.put({ key, blob }); else s.delete(key); }
   renderPanel();
 }
-const slotKey = (kind, key) => `${MOCKUPS[kind].slotsOf || kind}:${key}`;   /* os dois perfis (imagem e animado) dividem o logo e o banner */
+const slotKey = (kind, key) => `${kit.id === 'safelayer' ? '' : `${kit.id}|`}${MOCKUPS[kind].slotsOf || kind}:${key}`;   /* os dois perfis (imagem e animado) dividem o logo e o banner; cada kit tem as suas */
 /* a marca da safelayer por padrão: todo modelo abre com o nosso logo, o nosso banner e as nossas artes, nunca vazio */
-const BRAND = { logo: null, banner: null, photos: [] };
+const BRAND = { logo: null, banner: null, photos: [], ours: null };   /* ours: o logo da safelayer, quando o kit não tem logo */
 async function loadBrand() {
   const svg = document.querySelector('.brand__logo').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"').replace(/currentColor/g, '#c6ff00');
-  BRAND.logo = await imgOf(new Blob([svg], { type: 'image/svg+xml' }));
+  BRAND.logo = BRAND.ours = await imgOf(new Blob([svg], { type: 'image/svg+xml' }));
   BRAND.photos = await Promise.all(['imagem', 'video', 'motion', 'marca'].map(async (k) => { const im = new Image(); im.src = `assets/launcher/${k}.webp`; await im.decode().catch(() => {}); return im; }));
   BRAND.banner = BRAND.photos[0];
   setBrandLogo(BRAND.logo); setCardLogo(BRAND.logo);
 }
 const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.key, slots[slotKey(kind, s.key)] || (s.fallback === 'none' ? null : s.key === 'avatar' ? BRAND.logo : BRAND.banner)]));
 const imgsNow = () => (photos.length ? photos.map((p) => p.img) : BRAND.photos);   /* sem fotos: as artes da safelayer */
-async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
+async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).filter((r) => (r.kit || 'safelayer') === kit.id).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
 async function dbSync() {
   const d = await db; if (!d) return;
-  const tx = d.transaction('fotos', 'readwrite'), s = tx.objectStore('fotos');
-  s.clear(); photos.forEach((p, order) => s.put({ id: p.id, name: p.name, blob: p.blob, order }));
+  const tx = d.transaction('fotos', 'readwrite'), s = tx.objectStore('fotos'), id = kit.id;   /* só as fotos deste kit: as dos outros clientes ficam */
+  s.openCursor().onsuccess = (e) => {
+    const c = e.target.result;
+    if (c) { if ((c.value.kit || 'safelayer') === id) c.delete(); c.continue(); return; }
+    photos.forEach((p, order) => s.put({ id: p.id, name: p.name, blob: p.blob, order, kit: id }));
+  };
 }
 async function imgOf(blob) { const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode().catch(() => {}); return img; }
 async function addPhotos(files) {
@@ -74,6 +82,62 @@ async function addPhotos(files) {
   for (const f of list) photos.push({ id: crypto.randomUUID(), name: f.name, blob: f, img: await imgOf(f) });
   dbSync(); renderPanel(); announce(`${list.length} foto(s) no carrossel`);
 }
+
+/* ---------- kit da marca: um por cliente; o ativo preenche todos os modelos ---------- */
+let kits = [], kit = { ...SAMPLE_KIT };
+const kitColors = () => [...new Set([kit.main, kit.second, kit.bg, kit.ink].filter(Boolean))];
+/* o que cada campo do kit preenche nos modelos (só onde o modelo tem aquele ajuste) */
+function fillModels() {
+  const map = { brand: kit.name, tagline: kit.slogan, accent: kit.main, ink: kit.ink, bg: kit.bg };
+  const put = (o, defs, skip = []) => { for (const [key, v] of Object.entries(map)) if (key in defs && !skip.includes(key) && v) o[key] = v; };
+  put(st.car, CARROSSEL.defaults); put(st.cena, CENAS_DEFAULTS);
+  for (const [k, P] of Object.entries(PECAS)) put(st.pc[k], P.defaults);
+  for (const [k, M] of Object.entries(MOCKUPS)) {
+    if (M.slotsOf === 'perfil') {   /* o perfil: nome, @, descrição e site; o fundo da página e a rede ficam como estão */
+      Object.assign(st.mk[k], { name: kit.name || st.mk[k].name, handle: kit.handle || st.mk[k].handle, bio: kit.slogan || st.mk[k].bio, link: kit.site || st.mk[k].link, accent: kit.main, avatarBg: kit.bg });
+    }
+  }
+  if (logo) logo.set({ bg: kit.bg });
+  if (kit.logoSvg) { saved.svg = kit.logoSvg; saved.name = kit.name; if (logo) loadSVG(kit.logoSvg, kit.name); }
+}
+/* troca o kit ativo: fontes, logo, fotos e imagens dele; fill = preencher os modelos (ao escolher ou salvar) */
+async function useKit(k, fill) {
+  kit = k; FONT.title = k.title || SAMPLE_KIT.title; FONT.text = k.text || SAMPLE_KIT.text;
+  await registerKitFonts(k); await document.fonts.ready;
+  BRAND.logo = k.logo ? await imgOf(k.logo) : BRAND.ours;
+  setBrandLogo(BRAND.logo); setCardLogo(BRAND.logo);
+  for (const p of photos.splice(0)) URL.revokeObjectURL(p.img.src);
+  for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
+  if (fill) fillModels();
+  $('kitName').textContent = k.name; $('kitDots').innerHTML = kitColors().map((c) => `<i style="background:${c}"></i>`).join('');
+  store(); renderPanel();
+}
+async function loadKits() {
+  const d = await db; kits = await kitsAll(d);
+  if (!kits.length) { kits = [{ ...SAMPLE_KIT }]; await kitPut(d, kits[0]); }
+  await useKit(kits.find((k) => k.id === saved.kit) || kits[0], false);
+}
+function kitMenu() {
+  const r = $('kitBtn').getBoundingClientRect();
+  popupMenu(r.left, r.bottom + 4, [
+    ...kits.map((k) => ({ label: k.name, checked: () => k.id === kit.id, run: () => { if (k.id !== kit.id) useKit(k, true).then(() => notice(`Kit ${k.name}: os modelos usam a marca dele`)); } })),
+    { sep: true },
+    { label: 'Editar o kit…', run: () => openKit(kit) },
+    { label: 'Novo kit…', run: () => openKit({ ...SAMPLE_KIT, id: crypto.randomUUID(), name: '', slogan: '', site: '', handle: '', logo: null, logoSvg: '', fontFiles: {} }) },
+  ]);
+}
+function openKit(k) {
+  editKit(k, {
+    imgOf,
+    onSave: async (nk) => { const d = await db; await kitPut(d, nk); kits = await kitsAll(d); await useKit(nk, true); notice(`Kit ${nk.name} salvo: os modelos já usam a marca`); },
+    onDelete: kits.length > 1 && kits.some((x) => x.id === k.id) ? async () => {
+      const d = await db; await kitDel(d, k.id); kits = await kitsAll(d);
+      if (kit.id === k.id) await useKit(kits[0], true);
+      notice(`Kit ${k.name} excluído`);
+    } : null,
+  });
+}
+$('kitBtn').addEventListener('click', kitMenu);
 
 /* ---------- os modelos: o que cada um tem no painel e como desenha ---------- */
 const seg = (k, opts) => ({ k, kind: 'seg', opts });
@@ -172,7 +236,7 @@ const DEF = (k) => (st.model === 'carrossel' ? CARROSSEL.defaults[k] : st.model 
 function renderModels() {
   $('libTabs').querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === st.cat)));
   $('models').innerHTML = Object.entries(MODELS).filter(([, m]) => (m.cat || 'modelos') === st.cat).map(([id, m]) => `<button class="mk__model" type="button" role="listitem" data-model="${id}" aria-pressed="${id === st.model}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><b>${m.name}</b><span>${m.desc}</span></button>`).join('')
-    + (st.cat === 'mockups' ? '<p class="mk__soon">Em breve: mais mockups (post, story, site, celular)</p>' : '<p class="mk__soon">Em breve: kit da marca (cores, fontes e logos guardados por cliente) e mais modelos em 3D</p>');
+    + (st.cat === 'mockups' ? '<p class="mk__soon">Em breve: mais mockups (post, story, site, celular)</p>' : '<p class="mk__soon">Em breve: mais modelos em 3D</p>');
 }
 function setCat(c) { st.cat = c; store(); renderModels(); const first = Object.entries(MODELS).find(([, m]) => (m.cat || 'modelos') === c); if (first && (MODELS[st.model].cat || 'modelos') !== c) pick(first[0]);
 }
@@ -228,11 +292,13 @@ function notice(t) { announce(t); document.querySelector('.mk__toast')?.remove()
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (v, unit) => `${unit === ' s' ? (+v).toFixed(1).replace('.', ',') : v}${unit}`;
 const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min || 1)) * 100}%`);
+/* as cores do kit vêm primeiro em toda escolha de cor (o "Auto" do material continua na frente) */
+function swatchList(it) { const base = typeof it.list === 'string' ? LISTS[it.list] : it.list; return [...new Set([...(base.includes('') ? [''] : []), ...kitColors(), ...base])]; }
 function item(it, g) {
   if (it.only && !it.only(g)) return '';
   if (it.kind === 'seg') return `<div class="seg mk__seg${Object.keys(it.opts).length === 3 ? ' mk__seg--3' : ''}" data-k="${it.k}">${Object.entries(it.opts).map(([v, n]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${g(it.k) === v}">${n}</button>`).join('')}</div>`;
   if (it.kind === 'range') return `<label class="mk__row"><span>${it.label}</span><output>${fmt(g(it.k), it.unit)}</output><input class="range" type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${g(it.k)}" aria-label="${it.label}"></label>`;
-  if (it.kind === 'swatches') return `<div class="mk__row mk__row--sw"><span>${it.label}</span><div class="mk__sw" data-k="${it.k}">${(typeof it.list === 'string' ? LISTS[it.list] : it.list).map((c) => `<button type="button" data-v="${c}" aria-pressed="${g(it.k) === c}" aria-label="${c || 'Cor do material'}" style="${c ? `background:${c}` : ''}">${c ? '' : 'Auto'}</button>`).join('')}</div></div>`;
+  if (it.kind === 'swatches') return `<div class="mk__row mk__row--sw"><span>${it.label}</span><div class="mk__sw" data-k="${it.k}">${swatchList(it).map((c) => `<button type="button" data-v="${c}" aria-pressed="${g(it.k) === c}" aria-label="${c || 'Cor do material'}" style="${c ? `background:${c}` : ''}">${c ? '' : 'Auto'}</button>`).join('')}</div></div>`;
   if (it.kind === 'toggle') return `<button class="chip chip--lead mk__toggle" type="button" data-toggle="${it.k}" aria-pressed="${!!g(it.k)}">${it.label}</button>`;
   if (it.kind === 'text') return it.long ? `<label class="mk__row mk__row--txt"><span>${it.label}</span><textarea class="text mk__area" data-text="${it.k}" maxlength="200" rows="2" placeholder="${it.ph}">${esc(g(it.k))}</textarea></label>`
     : `<label class="mk__row mk__row--txt"><span>${it.label}</span><input class="text" type="text" data-text="${it.k}" maxlength="140" value="${esc(g(it.k))}" placeholder="${it.ph}"></label>`;
@@ -393,6 +459,7 @@ initMenubar($('menubar'), [
   { label: 'Arquivo', items: [
     { label: 'Abrir fotos…', run: () => { (st.model !== 'logo3d' ? Promise.resolve() : pick('carrossel')).then(() => $('photoInput').click()); } },
     { label: 'Abrir SVG do logo…', run: () => $('fileInput').click() },
+    { label: 'Kit da marca…', run: () => openKit(kit) },
     { sep: true },
     { label: 'Exportar PNG', run: exportPNG },
     { label: 'Exportar vídeo', key: 'Ctrl+E', run: exportVideo },
@@ -419,7 +486,7 @@ initExit({ app: 'safelayer marca', state: () => ({ dirty: false }), save: async 
 
 await loadBrand();
 await loadSlots();
-for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
+await loadKits();   /* o kit ativo traz as fontes, o logo e as fotos dele */
 await pick(MODELS[st.model] ? st.model : 'carrossel');
 requestAnimationFrame(frame);
 initMotion();

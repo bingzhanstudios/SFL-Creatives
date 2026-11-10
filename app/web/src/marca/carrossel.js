@@ -2,6 +2,7 @@
 // cada vez em destaque, com título e subtítulo. Puro: desenha o quadro do instante t num contexto 2D (a prévia e a
 // exportação usam a mesma função, então o vídeo sai igual ao que se vê). O tempo fecha em laço: depois da última
 // foto vem a primeira, sem emenda.
+import { FONT } from './kit.js';   /* as fontes do kit da marca */
 export const CARROSSEL = {
   id: 'carrossel', name: 'Carrossel de criativos', desc: 'As artes passando em fila, uma de cada vez em destaque',
   defaults: { style: 'passo', per: 1.6, size: 64, gap: 5, radius: 16, card: 'retrato', bg: '#0b0b0c', title: '', sub: '', ink: '#ffffff', dim: 45 },
@@ -64,7 +65,7 @@ export function render(g, W, H, t, o, imgs) {
   if (hasText) {   /* título e subtítulo embaixo, na fonte da marca */
     g.globalAlpha = 1; g.fillStyle = o.ink; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const ty = cy + ch / 2 + u * 0.11;
-    if (o.title) { g.font = `700 ${Math.round(u * 0.058)}px "Space Grotesk", Inter, sans-serif`; g.fillText(o.title, W / 2, ty, W * 0.9); }
-    if (o.sub) { g.globalAlpha = 0.72; g.font = `500 ${Math.round(u * 0.028)}px Inter, sans-serif`; g.fillText(o.sub, W / 2, ty + u * (o.title ? 0.055 : 0), W * 0.9); g.globalAlpha = 1; }
+    if (o.title) { g.font = `700 ${Math.round(u * 0.058)}px ${FONT.title}`; g.fillText(o.title, W / 2, ty, W * 0.9); }
+    if (o.sub) { g.globalAlpha = 0.72; g.font = `500 ${Math.round(u * 0.028)}px ${FONT.text}`; g.fillText(o.sub, W / 2, ty + u * (o.title ? 0.055 : 0), W * 0.9); g.globalAlpha = 1; }
   }
 }

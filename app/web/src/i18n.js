@@ -765,6 +765,29 @@ const D = [
   /* zoom do preview solto */
   ['caber', 'Fit', 'Ajustar'],
   ['zoom · role o mouse na imagem para aproximar, arraste para mover, dois cliques para caber', 'Zoom · scroll on the image to zoom in, drag to move, double-click to fit', 'Zoom · gira la rueda sobre la imagen para acercar, arrastra para mover, doble clic para ajustar'],
+  /* kit da marca */
+  ['kit', 'Kit', 'Kit'],
+  ['kit da marca', 'Brand kit', 'Kit de marca'],
+  ['kit da marca…', 'Brand kit…', 'Kit de marca…'],
+  ['kit da marca: o logo, as cores, as fontes e os textos do cliente, que preenchem todos os modelos. Troque de cliente ou edite aqui', 'Brand kit: the client logo, colors, fonts and texts, which fill every template. Switch client or edit here', 'Kit de marca: el logo, los colores, las fuentes y los textos del cliente, que rellenan todas las plantillas. Cambia de cliente o edita aquí'],
+  ['tudo o que você pôr aqui preenche sozinho todos os modelos e mockups', 'Everything you set here fills every template and mockup on its own', 'Todo lo que pongas aquí rellena solo todas las plantillas y mockups'],
+  ['logo', 'Logo', 'Logo'],
+  ['pNG sem fundo ou SVG. O SVG também vira o logo em 3D', 'PNG without background or SVG. The SVG also becomes the 3D logo', 'PNG sin fondo o SVG. El SVG también se vuelve el logo en 3D'],
+  ['tirar o logo', 'Remove logo', 'Quitar el logo'],
+  ['cor principal', 'Main color', 'Color principal'],
+  ['cor de apoio', 'Secondary color', 'Color de apoyo'],
+  ['do logo · clique para pôr na cor escolhida', 'From the logo · click to use in the selected color', 'Del logo · haz clic para usar en el color elegido'],
+  ['fonte do título', 'Title font', 'Fuente del título'],
+  ['fonte do texto', 'Text font', 'Fuente del texto'],
+  ['carregar fonte…', 'Load font…', 'Cargar fuente…'],
+  ['fonte carregada', 'Loaded font', 'Fuente cargada'],
+  ['frase', 'Tagline', 'Frase'],
+  ['excluir o kit', 'Delete kit', 'Eliminar el kit'],
+  ['excluir mesmo?', 'Delete for real?', '¿Eliminar de verdad?'],
+  ['salvar o kit', 'Save kit', 'Guardar el kit'],
+  ['editar o kit…', 'Edit kit…', 'Editar el kit…'],
+  ['novo kit…', 'New kit…', 'Nuevo kit…'],
+  ['em breve: mais modelos em 3D', 'Coming soon: more 3D templates', 'Próximamente: más plantillas en 3D'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

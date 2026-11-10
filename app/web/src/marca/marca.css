@@ -88,3 +88,44 @@ body.marca{ display:flex; flex-direction:column; height:100vh; overflow:hidden; 
 .mk__slotpic img{ width:100%; height:100%; object-fit:cover; display:block }
 .mk__slotpic b{ font-size:20px; font-weight:400 }
 .mk__row--txt input.text{ height:34px; padding:0 10px; font-size:12.5px }
+
+/* ---------- kit da marca: o botão no topo e a janela (kit.js) ---------- */
+.mk__kitbtn{ display:inline-flex; align-items:center; gap:8px; height:30px; margin-left:12px; padding:0 12px 0 10px; border:1px solid var(--line-2); border-radius:9px; background:var(--card); color:var(--muted); font:inherit; font-size:12px; cursor:pointer; transition:background var(--fast), border-color var(--fast) }
+.mk__kitbtn:hover{ background:var(--raise); border-color:var(--line-2) }
+.mk__kitbtn b{ color:var(--ink); font-weight:600; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.mk__kitdots{ display:flex }
+.mk__kitdots i{ width:12px; height:12px; margin-left:-3px; border-radius:50%; border:2px solid var(--card) }
+.mk__kitdots i:first-child{ margin-left:0 }
+.kitdlg{ position:fixed; inset:0; z-index:96; display:grid; place-items:center; background:rgba(11,11,12,.72); animation:fade-in var(--fast) var(--ease) }
+.kitdlg__box{ display:grid; gap:12px; width:min(620px, 94vw); max-height:92vh; overflow:auto; padding:18px 20px; border:1px solid var(--line-2); border-radius:14px; background:var(--panel); animation:dlg-in var(--mid) var(--spring) }
+.kitdlg__head{ display:flex; align-items:center; justify-content:space-between }
+.kitdlg__head h2{ margin:0; font-size:15px; font-weight:600 }
+.kitdlg__lead{ margin:-6px 0 4px; font-size:12px; color:var(--muted) }
+.kitdlg__row{ display:grid; grid-template-columns:130px minmax(0, 1fr); align-items:center; gap:14px; font-size:12.5px }
+.kitdlg__row > span{ color:var(--muted) }
+.kitdlg__row--top{ align-items:start }
+.kitdlg__row--top > span{ padding-top:8px }
+.kitdlg__logo{ display:flex; align-items:center; gap:12px }
+.kitdlg__logo p{ margin:0 0 4px; font-size:11.5px; color:var(--faint) }
+.kitdlg__logopic{ display:grid; place-items:center; width:72px; height:72px; padding:6px; border:1px dashed var(--line-2); border-radius:10px; background:var(--well); color:var(--muted); font-size:22px; cursor:pointer }
+.kitdlg__logopic img{ max-width:100%; max-height:100%; object-fit:contain }
+.kitdlg__logopic:hover{ border-color:var(--lime) }
+.kitdlg__colors{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px }
+.kitdlg__color{ display:grid; grid-template-columns:28px minmax(0, 1fr); grid-template-rows:auto auto; column-gap:8px; align-items:center; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--card); cursor:text }
+.kitdlg__color.is-on{ border-color:var(--lime) }
+.kitdlg__color i{ grid-row:1 / 3; width:28px; height:28px; border-radius:7px; border:1px solid var(--line-2) }
+.kitdlg__color b{ font-size:11px; font-weight:500; color:var(--muted) }
+.kitdlg__color .text{ height:24px; padding:0 6px; font-variant-numeric:tabular-nums; text-transform:lowercase }
+.kitdlg__sug{ grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.kitdlg__sug small{ width:100%; font-size:11px; color:var(--faint) }
+.kitdlg__sug button{ width:26px; height:26px; padding:0; border:1px solid var(--line-2); border-radius:7px; cursor:pointer }
+.kitdlg__sug button:hover{ outline:2px solid var(--lime); outline-offset:1px }
+.kitdlg__fonts{ display:flex; flex-wrap:wrap; gap:6px }
+.kitdlg__fonts .chip{ font-size:12.5px }
+.kitdlg__acts{ display:flex; align-items:center; gap:8px; margin-top:4px }
+.kitdlg__acts > span{ flex:1 }
+.kitdlg .btn--danger{ color:#ff6b5e }
+.kitdlg .text{ min-height:0; height:34px; padding:0 10px; resize:none }
+.kitdlg__color .text{ height:26px }
+.kitdlg__box{ gap:10px }
+body.has-kitdlg .mk__frame{ visibility:hidden }

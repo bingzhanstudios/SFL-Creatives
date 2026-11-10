@@ -3,6 +3,7 @@
 // sem ajuste no painel, para ninguém quebrar o mockup) e o CONTEÚDO todo editável (imagens, textos, números,
 // cores, tema). Puro: desenha o instante t num contexto 2D; `slots` são as imagens escolhidas (capa, logo…).
 import { renderCarteirinha, PLACES } from './carteirinha.js';
+import { FONT } from './kit.js';   /* a fonte de título do kit da marca (o resto do perfil é a letra da própria rede) */
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -72,7 +73,7 @@ function perfil(g, W, H, t, o, slots) {
   const bt = out(seg(t, 0.5, 1.2));
   if (o.bannerTitle || o.bannerText) {
     g.globalAlpha = tin * (1 - tout) * bt; g.fillStyle = o.bannerInk; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.font = `700 ${Math.round(F(0.05))}px "Space Grotesk", ${SANS}`; g.fillText(o.bannerTitle, cx + F(0.5), cy + F(0.125) + (1 - bt) * F(0.02), F(0.46));
+    g.font = `700 ${Math.round(F(0.05))}px ${FONT.title}`; g.fillText(o.bannerTitle, cx + F(0.5), cy + F(0.125) + (1 - bt) * F(0.02), F(0.46));
     g.font = `500 ${Math.round(F(0.03))}px Georgia, serif`;
     String(o.bannerText).split('\n').slice(0, 2).forEach((l, i) => g.fillText(l, cx + F(0.5), cy + F(0.19) + i * F(0.034) + (1 - bt) * F(0.02), F(0.46)));
     g.globalAlpha = tin * (1 - tout);
@@ -84,7 +85,7 @@ function perfil(g, W, H, t, o, slots) {
   rr(g, -s / 2, -s / 2, s, s, F(av.r)); g.fillStyle = bg; g.fill();
   const b = F(av.border); rr(g, -s / 2 + b, -s / 2 + b, s - b * 2, s - b * 2, F(av.r) - b); g.fillStyle = o.avatarBg; g.fill(); g.clip();
   if (slots.avatar) contain(g, slots.avatar, 0, 0, (s - b * 2) * 0.72, (s - b * 2) * 0.72);
-  else { g.fillStyle = o.accent; g.font = `700 ${Math.round(s * 0.42)}px "Space Grotesk", ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((o.name || '?').trim().charAt(0).toUpperCase(), 0, s * 0.02); }
+  else { g.fillStyle = o.accent; g.font = `700 ${Math.round(s * 0.42)}px ${FONT.title}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((o.name || '?').trim().charAt(0).toUpperCase(), 0, s * 0.02); }
   g.restore();
   /* botões, como na rede: "Seguir" é o botão cheio (na cor do texto do tema); depois do clique vira "Seguindo",
      vazado, só com a borda */

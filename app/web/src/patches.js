@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.43', date: '2026-11-10',
+    notes: [
+      "Criamos o kit da marca no safelayer marca: guarde o logo, as cores, as fontes (também a fonte da própria marca), a frase, o site e o @ de cada cliente, e todos os modelos e mockups se preenchem sozinhos. Trocar de cliente troca tudo de uma vez, e as fotos ficam separadas por kit",
+      "Tiramos os modelos Revelação de logo, Mockup de celular, Grade bento e Polaroides, porque não estavam no nível que queremos entregar. Estamos preparando modelos novos, mais elaborados, e mockups em 3D de verdade",
+    ],
+  },
+  {
     version: '1.0.42', date: '2026-11-10',
     notes: [
       "Renovamos os cartões do início: a imagem de cada software agora ocupa o cartão inteiro e se mistura com o texto",

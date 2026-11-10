@@ -377,6 +377,64 @@ Depois abra `http://localhost:5180`. Precisa de HTTP por causa dos módulos ES; 
 - o nome público e o domínio;
 - se o projeto continua 100% no navegador ou ganha conta e nuvem para guardar trabalhos.
 
+## 6b. Roteiro do safelayer marca: entregas de marca rápidas e coerentes (10/11/2026)
+
+**O produto:** o designer cria a marca; o safelayer marca é o meio rápido de **mostrar e entregar** essa marca com qualidade — mockups, aplicações e vídeos curtos, todos coerentes entre si. A estética é sempre do designer: os modelos dão a estrutura (forma, câmera, luz, movimento) e o conteúdo vem do kit da marca dele. Muita variedade (formatos, ângulos, variações) para a entrega não parecer repetida nem igual à de outro cliente.
+
+**Referências que o Renato separou** (inspiração de função e de qualidade, nunca cópia: os modelos 3D, as artes, os nomes e o visual dessas ferramentas são delas; os nossos são feitos do zero):
+- Morflax Studio (mockups 3D de roupa, embalagem e aparelho, com editor de câmera e animação): https://studio.morflax.com/clothing-mockups/create/oversized-sweatshirt e https://studio.morflax.com/devices-mockups/create/iphone-16
+- galerias de componentes animados (Ticker Delta, Round Carousel, Scroll Bulge, Spiral Images, Image Grid);
+- prévias de aplicação de uma marca de exemplo (story, post, celular na mão, slide de deck, topo de site, assinatura de e-mail).
+
+**Regra para aparelhos:** sem nome nem desenho de marca de terceiros (nada de "iPhone", "MacBook", "Pixel" no nome nem as câmeras e ilhas idênticas): "Celular", "Celular com câmera tripla", "Tablet", "Notebook", "Monitor", "Tela". Forma genérica e reconhecível, feita por nós.
+
+### Fase 1 — a fundação (o que todo o resto usa)
+1. **Kit da marca** (feito em 10/11/2026: `src/marca/kit.js`; falta logo claro/escuro/símbolo separados e fotos importadas direto no kit): logo (claro, escuro e símbolo), cores (principal, apoio, fundo, texto), fontes (título e texto, com as instaladas ou um arquivo), frase/slogan, site e @, fotos da marca. Guardado por cliente (vários kits), escolhido no topo do safelayer marca. **Todo modelo e mockup se preenche sozinho com o kit** — é isso que dá a coerência e a rapidez. Hoje cada modelo tem os seus campos soltos; eles passam a ler do kit, e o painel fica só para o que muda naquela peça.
+2. **Motor de mockup 3D** (sai do que a carteirinha já faz, `carteirinha.js`): cena Three.js com estúdio de luz (estúdio, janela, ao ar livre), câmera que se arrasta e se anima, chão com sombra de contato opcional, fundo da cor do kit, a arte do cliente aplicada como textura (decal) numa área marcada do modelo, e a mesma exportação de sempre (PNG e vídeo quadro a quadro). Abas **Design** (o que vai no objeto: arte, cor do material, acabamento) e **Efeitos** (luz, fundo, granulação, profundidade de campo).
+3. **Animação de câmera com quadros-chave:** uma linha do tempo curta embaixo do palco (como a dos mockups de referência), com pontos de câmera; entre eles a câmera desliza com curva suave. Presets de movimento: girar 360°, aproximar, órbita lenta, balançar, revelar de baixo.
+4. **Variações e "Embaralhar":** cada mockup com ângulos, luzes e composições prontas; um botão sorteia uma combinação nova (com semente, para voltar àquela). É o que evita a entrega repetida.
+5. **Pacote de entrega:** escolher várias peças e exportar tudo de uma vez numa pasta (PNG e MP4 nos formatos de rede: 1:1, 4:5, 9:16, 16:9), com o nome do cliente.
+
+### Fase 2 — embalagens e objetos (formas que dá para gerar por código, sem modelo pronto)
+Geometria procedural no Three.js, com a arte enrolada no rótulo ou na face:
+- **Lata longa** e **lata de cerveja** (cilindro com tampa e anel; rótulo enrolado; metal ou fosco);
+- **Spray** (lata alta com tampa e bico);
+- **Garrafa de vidro** (perfil girado, vidro com transmissão, rótulo) e **garrafa com etiqueta pendurada**;
+- **Garrafa térmica** (cilindro com tampa e alça);
+- **Barril** (cilindro com aros);
+- **Livro de capa dura** e **de capa mole** (caixa com lombada, páginas, capa e contracapa);
+- **Pulseira** (anel achatado com texto correndo em volta);
+- **Sacola larga** e **sacola padrão** (caixa aberta com alças em curva, papel ou plástico);
+- **Caixa de produto** e **caneca** (formas simples que completam o kit de embalagem).
+
+### Fase 3 — aparelhos genéricos (a arte ou o vídeo na tela)
+**Celular**, **celular com câmera tripla**, **tablet**, **notebook**, **monitor** e **tela plana** (um painel solto). A tela recebe imagem **ou vídeo** do cliente (o mesmo do safelayer vídeo, cortado na proporção da tela; o texto "solte o seu conteúdo" com a medida recomendada aparece quando está vazia). Vidro com reflexo, ângulos prontos e as mesmas animações de câmera.
+
+### Fase 4 — aplicações da marca (2D, montadas a partir do kit)
+Cada uma num quadro de fundo neutro, como nas prévias de referência, e todas preenchidas pelo kit ao mesmo tempo:
+- **Story** (barra de progresso, logo e @ em cima, frase sobre a foto);
+- **Post** (cabeçalho com logo e @, foto quadrada, frase, curtidas e legenda);
+- **Celular na mão** (a mão é uma imagem nossa, licenciada ou feita por nós; a tela recebe o story ou o post);
+- **Slide de abertura de apresentação** (logo, frase grande, rodapé com marca, "Brand deck" e data; foto ao lado);
+- **Topo de site** (foto de fundo, caixa com título, frase e botão);
+- **Assinatura de e-mail** (janela de mensagem com Para e Assunto, e a assinatura: símbolo, nome, frase, site e @).
+Junto com o **perfil de rede social** que já existe, isso forma a "folha de aplicações" da marca, exportada inteira de uma vez.
+
+### Fase 5 — animações de galeria (vídeos curtos para mostrar o trabalho)
+- **Carrossel 3D em cilindro** (cartões de duas faces girando num cilindro, com inclinação, raio, perspectiva e escurecer os de dentro; arrastar com inércia) — o 3D do carrossel que já existe em 2D;
+- **Espiral de imagens** (as fotos numa espiral que gira e encolhe para o centro; voltas, espaço, tamanho e queda de tamanho, entrada e saída);
+- **Grade magnética** (grade de fotos em preto e branco; perto do ponto de foco elas crescem, vêm para a frente e ganham cor; no vídeo, o foco passeia pela grade);
+- **Faixa curvada** (fotos passando numa faixa que se curva para quem olha, com a curva maior quanto mais rápido anda);
+- **Forma com texto correndo** (um triângulo impossível ou outra forma em tubo, com três faixas de texto da marca correndo pelas faces; espessura, arredondado, velocidade, sentido).
+
+### Fase 6 — roupas (precisam de modelos 3D próprios)
+**Moletom com capuz amplo**, **moletom careca amplo** e **camiseta**: modelos feitos por nós no Blender (o app já fala com o Blender pelo MCP), exportados em glTF, com a arte do cliente estampada na frente (e costas, manga), cor do tecido e caimento. Ficam por último porque cada peça é um trabalho de modelagem; depois vêm boné, ecobag e etiqueta.
+
+### Como medir que ficou bom
+- da escolha do kit à primeira entrega exportada em **menos de 2 minutos**;
+- uma entrega de 10 peças não deve ter duas com o mesmo ângulo, luz e composição sem querer;
+- tudo exporta em 1080p no mínimo e em vídeo liso (sem perder quadro), o que o gravador quadro a quadro (`mp4.js`) já garante.
+
 ## 7. Convenções do repositório
 
 Segue o guia de organização da dae (nota "Como organizo meus projetos no GitHub", em hellodae.com.br).

@@ -5,6 +5,7 @@
 //   · colagem: a foto principal encolhe e as outras voam de fora para formar uma colagem espalhada, que se afasta.
 // Puro: desenha o instante t num contexto 2D (prévia e exportação usam a mesma função). A primeira foto é a
 // principal (a que a pilha mostra por último, a que o cursor escolhe e o centro da colagem).
+import { FONT } from './kit.js';   /* a fonte de texto do kit da marca */
 export const CENAS_DEFAULTS = { bg: '#ffffff', accent: '#8b5cf6', label: 'Gerar vídeo', per: 0.16, size: 70, cursor: true };
 const CLICK = 2.4, COLLAGE = 2.6;
 export const pilhaDur = (o, n) => Math.max(1, n) * o.per + 0.35;
@@ -72,13 +73,13 @@ function clique(g, W, H, t, o, imgs) {
   /* o botão: aparece com mola, afunda no clique e some */
   const bIn = spring(seg(t, 0.65, 1.1)), bOut = 1 - seg(t, 1.5, 1.7), press = t > 1.3 && t < 1.45;
   const bh = u * 0.085, by = r.y + r.h * 0.55;
-  g.font = `600 ${Math.round(bh * 0.36)}px Inter, sans-serif`;
+  g.font = `600 ${Math.round(bh * 0.36)}px ${FONT.text}`;
   const tw = g.measureText(o.label).width, bw = tw + bh * 1.5, bx = r.x - bw * 0.12;
   if (bIn > 0 && bOut > 0) {
     g.save(); g.globalAlpha = bOut; g.translate(bx + bw / 2, by); const s = bIn * (press ? 0.95 : 1); g.scale(s, s);
     g.fillStyle = o.accent; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2); g.fill();
     g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `600 ${Math.round(bh * 0.4)}px Inter, sans-serif`; g.fillText(o.label, 0, 1);
+    g.font = `600 ${Math.round(bh * 0.4)}px ${FONT.text}`; g.fillText(o.label, 0, 1);
     if (press) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.beginPath(); g.roundRect(-bw / 2 - 4, -bh / 2 - 4, bw + 8, bh + 8, bh / 2 + 4); g.stroke(); }
     g.restore();
   }
