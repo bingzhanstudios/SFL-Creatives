@@ -735,6 +735,25 @@ const D = [
   ['fim do trecho (laço e exportação) · arraste', 'Range end (loop and export) · drag', 'Final del tramo (bucle y exportación) · arrastra'],
   ['laço ligado: arraste as alças na régua para escolher o trecho', 'Loop on: drag the handles on the ruler to choose the range', 'Bucle activado: arrastra las asas en la regla para elegir el tramo'],
   ['laço desligado', 'Loop off', 'Bucle desactivado'],
+  /* armazenamento e atalhos por software */
+  ['armazenamento', 'Storage', 'Almacenamiento'],
+  ['o que cada software guardou no computador', 'What each software stored on the computer', 'Lo que cada software guardó en la computadora'],
+  ['modelos de voz', 'Voice models', 'Modelos de voz'],
+  ['safelayer vídeo · legenda automática. Baixam de novo na próxima legenda', 'safelayer video · auto captions. They download again on the next caption', 'safelayer vídeo · subtítulos automáticos. Se descargan de nuevo en el próximo subtítulo'],
+  ['tradutor', 'Translator', 'Traductor'],
+  ['safelayer vídeo · tradução das legendas. Baixa de novo na próxima tradução', 'safelayer video · caption translation. It downloads again on the next translation', 'safelayer vídeo · traducción de subtítulos. Se descarga de nuevo en la próxima traducción'],
+  ['projetos e mídias importadas', 'Projects and imported media', 'Proyectos y medios importados'],
+  ['safelayer vídeo · para liberar, exclua projetos em Projetos', 'safelayer video · to free space, delete projects in Projects', 'safelayer vídeo · para liberar, elimina proyectos en Proyectos'],
+  ['fotos e imagens dos modelos', 'Photos and template images', 'Fotos e imágenes de las plantillas'],
+  ['safelayer marca · as fotos que você pôs nos modelos e mockups', 'safelayer brand · the photos you added to templates and mockups', 'safelayer marca · las fotos que pusiste en las plantillas y mockups'],
+  ['apagar', 'Delete', 'Borrar'],
+  ['apagar mesmo?', 'Delete for real?', '¿Borrar de verdad?'],
+  ['apagando…', 'Deleting…', 'Borrando…'],
+  ['nada', 'Nothing', 'Nada'],
+  ['total guardado pelo app', 'Total stored by the app', 'Total guardado por la app'],
+  ['o motor do app (o que mais pesa no instalador) é um só para os quatro softwares. Os softwares que você não abre não gastam memória nem processador: cada um só roda com a janela dele aberta.', 'The app engine (the heaviest part of the installer) is shared by the four softwares. The ones you do not open use no memory or processor: each one only runs with its window open.', 'El motor de la app (lo que más pesa en el instalador) es uno solo para los cuatro softwares. Los que no abres no gastan memoria ni procesador: cada uno solo funciona con su ventana abierta.'],
+  ['vale para o início e os quatro softwares', 'Applies to the home screen and the four softwares', 'Vale para el inicio y los cuatro softwares'],
+  ['vale para os quatro softwares', 'Applies to the four softwares', 'Vale para los cuatro softwares'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

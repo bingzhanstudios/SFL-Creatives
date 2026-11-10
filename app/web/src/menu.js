@@ -50,7 +50,7 @@ export function openMenu(sec) {
 }
 export function closeMenu() { if (root) root.hidden = true; capture = null; }
 
-const SECS = [['geral', 'Geral'], ['atualizacoes', 'Atualizações'], ['exportar', 'Exportações'], ['video', 'Padrões do vídeo'], ['imagem', 'Imagem e motion'], ['atalhos', 'Atalhos'], ['mapa', 'Mapa de teclas'], ['sobre', 'Sobre']];
+const SECS = [['geral', 'Geral'], ['atualizacoes', 'Atualizações'], ['exportar', 'Exportações'], ['armazenamento', 'Armazenamento'], ['video', 'Padrões do vídeo'], ['imagem', 'Imagem e motion'], ['atalhos', 'Atalhos'], ['mapa', 'Mapa de teclas'], ['sobre', 'Sobre']];
 function render() {
   const side = root.querySelector('.emenu__side');
   const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
@@ -61,7 +61,7 @@ function render() {
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
   side.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { section = b.dataset.sec; capture = null; render(); }));
   const main = root.querySelector('.emenu__main');
-  main.replaceChildren(); ({ geral, atualizacoes, exportar, video, imagem, atalhos, mapa, sobre })[section](main);
+  main.replaceChildren(); ({ geral, atualizacoes, exportar, armazenamento, video, imagem, atalhos, mapa, sobre })[section](main);
 }
 
 /* ---------- peças dos painéis ---------- */
@@ -90,11 +90,11 @@ function foot(main, section) {
 
 /* ---------- painéis ---------- */
 function geral(main) {
-  head(main, 'Geral', 'Vale para o launcher e os três softwares');
+  head(main, 'Geral', 'Vale para o início e os quatro softwares');
   choice(main, 'Idioma', 'lang', LANGS);
   choice(main, 'Tamanho da interface', 'zoom', [[90, '90%'], [100, '100%'], [110, '110%'], [125, '125%']]);
   choice(main, 'Animações', 'motion', [['normal', 'Normais'], ['reduzido', 'Reduzidas']]);
-  choice(main, 'Ao abrir o app', 'start', [['launcher', 'Início'], ['imagem', 'Imagem'], ['video', 'Vídeo'], ['motion', 'Motion']]);
+  choice(main, 'Ao abrir o app', 'start', [['launcher', 'Início'], ['imagem', 'Imagem'], ['video', 'Vídeo'], ['motion', 'Motion'], ['marca', 'Marca']]);
   choice(main, 'Tela de abertura', 'splash', [['true', 'Mostrar'], ['false', 'Pular']]);
   const all = h('<button class="btn emenu__resetall" type="button">Restaurar todas as configurações</button>');
   all.addEventListener('click', () => { C.reset(); flash(main, 'Configurações padrão restauradas'); });
@@ -111,12 +111,75 @@ function atualizacoes(main) {
   foot(main, 'updates');
 }
 function exportar(main) {
-  head(main, 'Exportações', 'Vale para os três softwares');
+  head(main, 'Exportações', 'Vale para os quatro softwares');
   choice(main, 'Salvar em', 'exportDir', [['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']]);
   choice(main, 'Depois de exportar', 'openAfter', [[false, 'Só avisar'], [true, 'Abrir a pasta']]);
   choice(main, 'Qualidade do vídeo', 'video.quality', [['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
   choice(main, 'Arquivo de vídeo', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
   main.append(h('<p class="emenu__note">Os arquivos vão direto para a pasta escolhida, sem perguntar. Nome repetido ganha (2), (3)…</p>'));
+}
+/* ---------- armazenamento: o que cada software guardou no computador, e o que dá para apagar ----------
+   O código dos quatro softwares é pequeno; o que pesa é o que se baixa ao usar (modelos de voz, o tradutor) e o
+   que a pessoa guarda (projetos e fotos). Tudo fica em bancos IndexedDB do app (mesmo endereço app://effects) */
+const STORES = {
+  voz: { db: 'safelayer-modelos', store: 'arquivos', of: (k) => /whisper/i.test(k) },
+  tradutor: { db: 'safelayer-modelos', store: 'arquivos', of: (k) => /nllb/i.test(k) },
+  projetos: { db: 'effects-video', store: ['projetos', 'midias'] },
+  marca: { db: 'safelayer-marca', store: ['fotos', 'slots'] },
+};
+/* abre só se o banco existir (abrir um que não existe criaria um vazio, sem as tabelas, e quebraria o software dele) */
+async function openIf(name) {
+  const list = await indexedDB.databases?.().catch(() => []) || [];
+  if (!list.some((d) => d.name === name)) return null;
+  return new Promise((ok) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null); });
+}
+const blobBytes = (v) => (v instanceof Blob ? v.size : v && typeof v === 'object' ? Object.values(v).reduce((a, x) => a + (x instanceof Blob ? x.size : 0), 0) : 0);
+async function measure(key) {
+  const s = STORES[key], d = await openIf(s.db); if (!d) return 0;
+  const names = [].concat(s.store).filter((n) => d.objectStoreNames.contains(n)); if (!names.length) { d.close(); return 0; }
+  return new Promise((ok) => {
+    let total = 0; const t = d.transaction(names, 'readonly');
+    for (const n of names) t.objectStore(n).openCursor().onsuccess = (e) => { const c = e.target.result; if (!c) return; if (!s.of || s.of(String(c.key))) total += blobBytes(c.value); c.continue(); };
+    t.oncomplete = () => { d.close(); ok(total); }; t.onerror = () => { d.close(); ok(total); };
+  });
+}
+async function wipe(key) {
+  const s = STORES[key], d = await openIf(s.db); if (!d) return;
+  const names = [].concat(s.store).filter((n) => d.objectStoreNames.contains(n));
+  await new Promise((ok) => {
+    const t = d.transaction(names, 'readwrite');
+    for (const n of names) {
+      if (!s.of) { t.objectStore(n).clear(); continue; }
+      t.objectStore(n).openCursor().onsuccess = (e) => { const c = e.target.result; if (!c) return; if (s.of(String(c.key))) c.delete(); c.continue(); };
+    }
+    t.oncomplete = ok; t.onerror = ok;
+  });
+  d.close();
+}
+const mb = (b) => (b < 1e6 ? (b ? '< 1 MB' : 'Nada') : `${(b / 1e6).toFixed(b < 1e8 ? 1 : 0).replace('.', ',')} MB`);
+function armazenamento(main) {
+  head(main, 'Armazenamento', 'O que cada software guardou no computador');
+  const rows = [
+    ['voz', 'Modelos de voz', 'safelayer vídeo · legenda automática. Baixam de novo na próxima legenda', true],
+    ['tradutor', 'Tradutor', 'safelayer vídeo · tradução das legendas. Baixa de novo na próxima tradução', true],
+    ['projetos', 'Projetos e mídias importadas', 'safelayer vídeo · para liberar, exclua projetos em Projetos', false],
+    ['marca', 'Fotos e imagens dos modelos', 'safelayer marca · as fotos que você pôs nos modelos e mockups', true],
+  ];
+  for (const [key, label, note, can] of rows) {
+    const row = h(`<div class="emenu__row"><span>${label}<small>${note}</small></span><div class="emenu__ver"><b>…</b>${can ? '<button class="btn" type="button" disabled>Apagar</button>' : ''}</div></div>`);
+    const b = row.querySelector('b'), btn = row.querySelector('button');
+    const show = () => measure(key).then((n) => { b.textContent = mb(n); if (btn) { btn.disabled = !n; btn.textContent = 'Apagar'; delete btn.dataset.sure; } });
+    btn?.addEventListener('click', async () => {
+      if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Apagar mesmo?'; return; }   /* dois cliques: nada some sem querer */
+      btn.disabled = true; btn.textContent = 'Apagando…'; await wipe(key); show(); total();
+      flash(main, `${label}: apagado`);
+    });
+    show(); main.append(row);
+  }
+  const sum = h('<div class="emenu__row"><span>Total guardado pelo app</span><div class="emenu__ver"><b>…</b></div></div>');
+  const total = () => navigator.storage?.estimate?.().then((e) => { sum.querySelector('b').textContent = mb(e.usage || 0); }).catch(() => {});
+  total(); main.append(sum);
+  main.append(h('<p class="emenu__note">O motor do app (o que mais pesa no instalador) é um só para os quatro softwares. Os softwares que você não abre não gastam memória nem processador: cada um só roda com a janela dele aberta.</p>'));
 }
 function video(main) {
   head(main, 'Padrões do vídeo', 'Para os projetos novos do safelayer vídeo');

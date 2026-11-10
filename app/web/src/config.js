@@ -48,10 +48,12 @@ export function reset(section) {
 }
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* sem armazenamento: vale só nesta janela */ }
-  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang, exportDir: cfg.exportDir, openAfter: cfg.openAfter });
+  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang, exportDir: cfg.exportDir, openAfter: cfg.openAfter, apps: cfg.apps });
   for (const fn of subs) fn(cfg);
 }
 export const onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };
+/* ao abrir, o app (main.js) fica sabendo quais softwares a pessoa usa: os atalhos por software seguem essa escolha */
+window.effectsApp?.saveConfig?.({ apps: cfg.apps });
 /* outra janela mudou: lê de novo */
 addEventListener('storage', (e) => { if (e.key === KEY) { cfg = load(); for (const fn of subs) fn(cfg); } });
 

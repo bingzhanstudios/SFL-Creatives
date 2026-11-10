@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.38', date: '2026-11-10',
+    notes: [
+      "Cada software agora tem o seu atalho: no menu Iniciar aparecem só os que você usa (os que você deixou no início), e cada um abre direto no software, sem passar pelo início. Se você escolheu só alguns, eles também ganham atalho na área de trabalho",
+      "Estudamos fazer um instalador para cada software, mas decidimos manter um só: o que pesa é o motor do app, igual para todos, e com instaladores separados quem usa dois softwares teria o motor duas vezes no computador. Os softwares que você não abre não gastam memória nem processador",
+      "Entrou a seção Armazenamento nas configurações: ela mostra o que cada software guardou no computador (modelos de voz, tradutor, projetos e fotos) e deixa apagar o que você não usa",
+    ],
+  },
+  {
     version: '1.0.37', date: '2026-11-09',
     notes: [
       "Corrigimos o aparo pelas pontas do clipe: numa atualização anterior, puxar a ponta de uma foto, de um texto ou de um vídeo sem som também arrastava o clipe inteiro. Agora puxar a ponta só encurta ou alonga, como no Premiere e no DaVinci: o clipe fica no lugar e a ponta para no clipe vizinho. Para rolar o corte entre dois clipes encostados, segure Alt",

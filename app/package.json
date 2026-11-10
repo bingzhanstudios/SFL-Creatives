@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.37",
+  "version": "1.0.38",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "homepage": "https://github.com/myangdae/effects-dae-atualizacoes",
   "desktopName": "safelayer-editor.desktop",
@@ -74,6 +74,7 @@
       "perMachine": false,
       "runAfterFinish": true,
       "shortcutName": "safelayer editor",
+      "include": "build/installer.nsh",
       "artifactName": "safelayer-editor-${version}-instalador.${ext}"
     },
     "portable": {

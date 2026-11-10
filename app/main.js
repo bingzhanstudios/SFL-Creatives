@@ -1,5 +1,5 @@
 // main.js — o app de computador (Electron). Ao abrir: a tela de abertura (splash.html), depois o launcher
-// (launcher.html), de onde se abrem os três softwares: safelayer imagem, safelayer vídeo e safelayer motion. Cada um é
+// (launcher.html), de onde se abrem os quatro softwares: safelayer imagem, vídeo, motion e marca. Cada um é
 // o editor numa janela própria (index.html?app=… para imagem e motion; video.html, a linha do tempo, para o vídeo); dá para ter os três abertos. Fechando
 // todos, o launcher volta; fechando o launcher, o app sai.
 // Os arquivos vêm de um protocolo próprio, app://effects/…, e não de file://: módulos ES (o editor é feito
@@ -20,6 +20,9 @@ const FEED = (process.env.EFFECTS_UPDATE_URL || pkg.atualizacoes?.url || '').rep
 const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
 const ICON = path.join(__dirname, 'build', 'icon.png');
 const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
+/* um atalho por software (menu Iniciar e área de trabalho) abre direto nele: --app=video. O motor é um só para os
+   quatro (é ele que pesa); assim cada software parece um app à parte sem quatro cópias do Chromium no computador */
+const appArg = (argv) => { const a = (argv || []).find((x) => x.startsWith('--app=')); const k = a && a.slice(6); return APPS[k] ? k : null; };
 
 /* app:// se comporta como https (módulos, localStorage, fetch) */
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -33,7 +36,33 @@ else app.setPath('userData', path.join(app.getPath('appData'), 'effects dae'));
 const CONFIG = () => path.join(app.getPath('userData'), 'config.json');
 let conf = { start: 'launcher', splash: true, updates: { auto: true } };
 try { conf = { ...conf, ...JSON.parse(require('node:fs').readFileSync(CONFIG(), 'utf8')) }; } catch (e) { /* primeira vez: padrão */ }
-ipcMain.on('config:save', (_e, c) => { conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); });
+ipcMain.on('config:save', (_e, c) => {
+  const before = JSON.stringify(conf.apps ?? null);
+  conf = { ...conf, ...c }; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {});
+  if (JSON.stringify(conf.apps ?? null) !== before) syncShortcuts(true);   /* mudou a escolha de softwares: os atalhos seguem */
+});
+/* ---------- atalhos por software ----------
+   Menu Iniciar: um atalho para cada software que a pessoa usa (os que ela marcou no início; sem escolha, todos).
+   Área de trabalho: só quando ela escolheu alguns (quem usa só o vídeo ganha o "safelayer vídeo" ali). Os que ela
+   tirou somem dos dois lugares. Só no app instalado do Windows (a versão portátil e o código não mexem em atalho).
+   No menu Iniciar sincroniza ao abrir; na área de trabalho só quando a escolha muda, para não recriar um atalho que a
+   pessoa apagou de propósito. A desinstalação apaga todos (build/installer.nsh) */
+function syncShortcuts(choiceChanged) {
+  const T = process.env.EFFECTS_ATALHOS;   /* testes: os atalhos vão para esta pasta, nunca para o computador de quem testa */
+  if (!T && (process.platform !== 'win32' || !app.isPackaged || PORTABLE || process.env.EFFECTS_PERFIL)) return;
+  const fs = require('node:fs');
+  const chosen = Array.isArray(conf.apps) && conf.apps.length ? conf.apps.filter((k) => APPS[k]) : Object.keys(APPS);
+  const some = chosen.length < Object.keys(APPS).length;
+  const menu = T ? path.join(T, 'menu') : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'), desk = T ? path.join(T, 'mesa') : app.getPath('desktop');
+  if (T) { fs.mkdirSync(menu, { recursive: true }); fs.mkdirSync(desk, { recursive: true }); }
+  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]} · safelayer editor`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
+  const drop = (file) => { try { fs.rmSync(file, { force: true }); } catch (e) { /* já não estava lá */ } };
+  for (const k of Object.keys(APPS)) {
+    const m = path.join(menu, `${APPS[k]}.lnk`), d = path.join(desk, `${APPS[k]}.lnk`);
+    if (chosen.includes(k)) link(m, k); else drop(m);
+    if (choiceChanged) { if (some && chosen.includes(k)) link(d, k); else drop(d); }
+  }
+}
 ipcMain.on('app:quit', () => app.quit());
 /* botões da janela desenhados pelo app (minimizar, maximizar ou restaurar, fechar): valem para a janela que pediu */
 ipcMain.on('win:min', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
@@ -69,7 +98,9 @@ ipcMain.on('download:show', (_e, file) => { if (typeof file === 'string' && save
    atualização, quando o instalador abre o app enquanto a versão antiga ainda está fechando */
 const firstInstance = app.requestSingleInstanceLock();
 if (!firstInstance) app.exit(0);
-app.on('second-instance', () => {
+app.on('second-instance', (_e, argv) => {
+  const want = appArg(argv);
+  if (want && launcher) { openEditor(want); return; }   /* o atalho de um software com o app já aberto: abre (ou traz) ele */
   const w = [...editors].find((e) => e.isVisible()) || (launcher?.isVisible() ? launcher : null) || [...editors][0] || launcher;
   if (!w) return;
   if (w.isMinimized()) w.restore();
@@ -144,7 +175,8 @@ function createLauncher() {
   launcher.once('ready-to-show', () => {
     /* a abertura fica pelo menos 1,6 s, para não piscar; nas configurações dá para abrir direto num software */
     setTimeout(() => {
-      if (APPS[conf.start]) openEditor(conf.start); else { showLauncher(); splash?.close(); }
+      const start = appArg(process.argv) || conf.start;   /* aberto pelo atalho de um software: vai direto nele */
+      if (APPS[start]) openEditor(start); else { showLauncher(); splash?.close(); }
     }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
   });
   /* fechar o início com editores abertos é sair do app: cada editor pergunta antes (guardExit) */
@@ -314,6 +346,8 @@ app.whenReady().then(() => {
       { label: 'atalhos', accelerator: 'F1', click: () => page('effects.keys()') }] },
   ]));
   handleDownloads();
+  syncShortcuts(conf.atalhos !== 1);   /* na primeira abertura desta versão, cria também os da área de trabalho */
+  if (conf.atalhos !== 1) { conf.atalhos = 1; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {}); }
   if (conf.splash !== false) createSplash();
   createLauncher();
   setupUpdates();
