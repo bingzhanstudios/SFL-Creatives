@@ -36,6 +36,7 @@ import { HALFTONE_GPU } from './halftone-gpu.js';
 import { openProgress } from './progresso.js';
 import { initWindowControls } from './controles.js';
 import { saveBlob, showExported, durText } from './exportado.js';
+import { initFolds, initValueEdit } from './paineis.js';
 
 /* VIDEO_LIMIT: o projeto inicial cortava o vídeo num trecho de 20 s; hoje ele vai inteiro (o seletor de trecho
    do index.html fica escondido) */
@@ -1148,28 +1149,8 @@ function placeGizmo() {
 syncGizmo();
 syncSpin();
 
-/* ---------- recolher: o título de cada bloco abre e fecha (guardado no navegador) ---------- */
-const FOLD = 'effects-dae:recolhidos';
-let folded = new Set(), fresh = true;   /* fresh: 1ª visita, valem os fechados de fábrica (data-fold-default) */
-try { const saved = localStorage.getItem(FOLD); fresh = saved == null; folded = new Set(JSON.parse(saved || '[]')); } catch (e) { /* sem armazenamento: padrão */ }
-const foldKey = (sec) => `${sec.dataset.only || sec.dataset.media || sec.dataset.source || ''}:${sec.querySelector(':scope > .sec__head h2').textContent.trim()}`;
-function fold(sec, closed) {
-  sec.classList.toggle('is-folded', closed);
-  sec.querySelector('.sec__fold').setAttribute('aria-expanded', String(!closed));
-  closed ? folded.add(sec.dataset.fold) : folded.delete(sec.dataset.fold);
-  try { localStorage.setItem(FOLD, JSON.stringify([...folded])); } catch (e) { /* tudo bem */ }
-}
-document.querySelectorAll('.sec').forEach((sec) => {
-  const h2 = sec.querySelector(':scope > .sec__head h2');
-  if (!h2) return;
-  sec.dataset.fold = foldKey(sec);
-  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'sec__fold', textContent: h2.textContent });
-  h2.textContent = ''; h2.append(b);
-  b.addEventListener('click', () => fold(sec, !sec.classList.contains('is-folded')));
-  fold(sec, fresh ? sec.dataset.foldDefault === 'closed' : folded.has(sec.dataset.fold));
-});
-$('foldAll').addEventListener('click', () => document.querySelectorAll('.sec[data-fold]').forEach((sec) => fold(sec, true)));
-$('unfoldAll').addEventListener('click', () => document.querySelectorAll('.sec[data-fold]').forEach((sec) => fold(sec, false)));
+/* ---------- recolher: o título de cada bloco abre e fecha (paineis.js, o mesmo do safelayer vídeo) ---------- */
+initFolds({ key: 'effects-dae:recolhidos', all: $('foldAll'), none: $('unfoldAll') });
 
 /* ---------- modos de edição ---------- */
 function setMode(m, quiet = false) {
@@ -1747,28 +1728,8 @@ $('toolText').addEventListener('click', () => document.querySelector(`[data-src=
 $('toolKeys').addEventListener('click', () => keysHelp(true));
 $('toolNews').addEventListener('click', () => showPatches(true));
 
-/* ---------- valores editáveis: clicar no número de um ajuste abre um campo para digitar ---------- */
-document.addEventListener('click', (e) => {
-  const out = e.target.closest('.row > output.val, .sec__head > output.val');
-  if (!out) return;
-  const range = out.closest('.row')?.querySelector('input.range') || out.closest('.sec')?.querySelector(':scope > input.range');
-  if (!range || range.disabled) return;
-  e.preventDefault();   /* o rótulo não leva o foco para o slider */
-  const box = Object.assign(document.createElement('input'), { type: 'number', className: 'val val--edit', min: range.min, max: range.max, step: range.step || 1, value: range.value });
-  box.setAttribute('aria-label', range.getAttribute('aria-label') || out.closest('.row')?.querySelector('span')?.textContent || 'valor');
-  out.hidden = true; out.after(box); box.focus(); box.select();
-  let closed = false;
-  const close = (keep) => {
-    if (closed) return; closed = true;
-    if (keep && box.value !== '' && Number.isFinite(+box.value)) {
-      range.value = Math.min(+range.max, Math.max(+range.min, +box.value));
-      range.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    box.remove(); out.hidden = false;
-  };
-  box.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') close(true); else if (ev.key === 'Escape') { ev.preventDefault(); close(false); } });
-  box.addEventListener('blur', () => close(true));
-});
+/* ---------- valores editáveis: clicar no número de um ajuste abre um campo para digitar (paineis.js) ---------- */
+initValueEdit();
 
 /* o menu do app (Electron) chama estas */
 initMenu({ app: APP_LOCK || 'imagem' });

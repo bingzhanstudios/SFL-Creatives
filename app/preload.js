@@ -9,7 +9,8 @@
 //   · quit(): fecha o safelayer editor (cada editor aberto pergunta antes);
 //   · onAskClose(fn) / closeReply(go): o aviso ao sair (sair.js); go = 'inicio', 'desktop' ou null (cancelou).
 //   · onDownload(fn): uma exportação terminou de salvar (pasta Downloads);  · showFile(file): mostra na pasta.
-//   · win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app) e onWin(fn) com { max }.
+//   · win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app), aspect (a janela segue uma
+//     proporção: o preview solto do vídeo) e onWin(fn) com { max }.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('effectsApp', {
@@ -28,6 +29,6 @@ contextBridge.exposeInMainWorld('effectsApp', {
   closeReply: (go) => ipcRenderer.send('app:close-reply', go),
   onDownload: (fn) => { ipcRenderer.on('download:done', (_e, d) => fn(d)); },
   showFile: (file) => ipcRenderer.send('download:show', file),
-  win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close') },
+  win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close'), aspect: (r, extra) => ipcRenderer.send('win:aspect', r, extra) },
   onWin: (fn) => { ipcRenderer.on('win:state', (_e, d) => fn(d)); },
 });

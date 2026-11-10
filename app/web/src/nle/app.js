@@ -11,6 +11,7 @@ import { EFFECTS, LOOKS, lookById, makeFx, fxLabel } from './efeitos.js';
 import * as B from './banco.js';
 import { checkFile } from '../arquivos.js';
 import { initTips } from '../dicas.js';
+import { initFolds, initValueEdit } from '../paineis.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -51,6 +52,9 @@ function notice({ title, text = '', actions = [], timeout = 0 }) {
 }
 const announce = (m) => { $('status').textContent = ''; requestAnimationFrame(() => { $('status').textContent = m; }); };
 const hideTip = initTips();   /* dicas e o "?" das funções difíceis (dicas.js) */
+/* o inspetor como o painel do safelayer imagem (paineis.js): setinha para recolher cada bloco e número que se digita */
+initFolds({ key: 'safelayer:video:recolhidos', root: $('inspBody'), all: $('foldAll'), none: $('unfoldAll') });
+initValueEdit();
 
 /* ---------- histórico ---------- */
 function commit() { queueMicrotask(() => { if (st.side === 'texto') renderText(); }); hist.push(p); $('undoBtn').disabled = !hist.canUndo; $('redoBtn').disabled = !hist.canRedo; st.dirty = true; mix.apply(p); renderAll(); scheduleSave(); }
@@ -633,6 +637,41 @@ $('toEnd').addEventListener('click', () => seek(P.projectDur(p)));
 $('stepBack').addEventListener('click', () => { play(false); seek(st.t - 1 / p.fps); });
 $('stepFwd').addEventListener('click', () => { play(false); seek(st.t + 1 / p.fps); });
 
+/* ---------- preview solto: a montagem numa janela própria do sistema (preview.html) ----------
+   A janela abre no tamanho do formato do projeto (deitada no 16:9, em pé no 9:16) e segue a proporção dele. Ela fica
+   no mesmo processo (window.open): a cada quadro novo, o editor copia o canvas da montagem para o dela. No lugar do
+   preview fica um aviso; fechar a janela (ou Trazer de volta) devolve o preview */
+const pop = { win: null, cv: null, drawn: -1 };
+function popOpen() {
+  if (pop.win && !pop.win.closed) { pop.win.focus(); return; }
+  const r = p.w / p.h, area = 960 * 540, ch = Math.round(Math.sqrt(area / r)), cw = Math.round(ch * r);   /* a mesma área para qualquer formato */
+  const w = window.open(`preview.html?w=${cw}&h=${ch + 37}`, 'safelayer-preview');
+  if (!w) return;
+  pop.win = w; pop.cv = null; pop.drawn = -1;
+  w.aspect = r; w.title = p.name;
+  $('popped').hidden = false; $('comp').style.visibility = 'hidden'; $('popBtn').setAttribute('aria-pressed', 'true');
+  announce('Preview numa janela solta');
+}
+function popClose() { if (pop.win && !pop.win.closed) pop.win.close(); popGone(); }
+function popGone() {
+  pop.win = null; pop.cv = null;
+  $('popped').hidden = true; $('comp').style.visibility = ''; $('popBtn').setAttribute('aria-pressed', 'false'); st.dirty = true;
+}
+/* copia o quadro para a janela solta (só quando mudou ou a janela mudou de tamanho) */
+function popDraw() {
+  if (!pop.win) return;
+  if (pop.win.closed) { popGone(); return; }
+  pop.cv ??= pop.win.document?.getElementById('pv'); const cv = pop.cv; if (!cv) return;
+  pop.win.aspect = p.w / p.h; pop.win.title = p.name;
+  if (pop.drawn === st.frameNo && !pop.win.dirty) return;
+  pop.drawn = st.frameNo; pop.win.dirty = false;
+  const src = $('comp'), g = cv.getContext('2d', { alpha: false }), k = Math.min(cv.width / src.width, cv.height / src.height), w = src.width * k, h = src.height * k;
+  g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+  g.imageSmoothingQuality = 'high'; g.drawImage(src, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+}
+$('popBtn').addEventListener('click', () => (pop.win && !pop.win.closed ? popClose() : popOpen()));
+$('popBack').addEventListener('click', popClose);
+addEventListener('pagehide', () => { if (pop.win && !pop.win.closed) pop.win.close(); });
 function stalledMedia() {
   if (st.rate < 0) return false;
   return p.clips.some((c) => {
@@ -664,8 +703,9 @@ function frame(now) {
      na tela em vez de desenhar sem ele, que deixava o preview preto por um instante (a piscada) */
   const waiting = p.clips.some((c) => c.kind === 'video' && !c.off && live(c, st.t) && (els.get(`${c.id}:${c.media}`)?.readyState ?? 4) < 2);
   if (st.dirty && waiting) st.held = (st.held || 0) + 1; else st.held = 0;
-  if (st.dirty && (!waiting || st.held > 180)) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
+  if (st.dirty && (!waiting || st.held > 180)) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.frameNo = (st.frameNo || 0) + 1; st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
   else if (waiting && !st.playing) st.dirty = true;   /* desenha assim que o quadro chegar */
+  popDraw();
   $('tc').textContent = P.timecode(st.t, p.fps); $('dur').textContent = P.timecode(dur, p.fps);
   $('playhead').style.left = `${st.t * st.pps}px`;
   if (st.side === 'mixer' && st.open) drawMeters(now);
@@ -1189,7 +1229,8 @@ $('tlScroll').addEventListener('wheel', (e) => {
 const fill = (r) => r.style.setProperty('--p', `${(r.value - r.min) / (r.max - r.min || 1) * 100}%`);
 /* id do slider → como ler e gravar no clipe, e como mostrar */
 const BIND = {
-  speed: { get: (c) => c.speed * 100, set: (c, v) => P.setSpeed(p, c, v / 100), show: (v) => `${Math.round(v)}%` },
+  /* a velocidade vale para o par vinculado (vídeo ↔ o áudio dele): os dois seguem juntos, sem perder a sincronia */
+  speed: { get: (c) => c.speed * 100, set: (c, v) => { P.setSpeed(p, c, v / 100); const pr = partner(c); if (pr) P.setSpeed(p, pr, v / 100); }, show: (v) => `${Math.round(v)}%` },
   vol: { get: (c) => kv(c, 'vol') * 100, set: (c, v) => kset(c, 'vol', v / 100), show: (v) => `${Math.round(v)}%` },
   scale: { get: (c) => kv(c, 'scale') * 100, set: (c, v) => kset(c, 'scale', v / 100), show: (v) => `${Math.round(v)}%` },
   px: { get: (c) => kv(c, 'x'), set: (c, v) => kset(c, 'x', v), show: (v) => `${Math.round(v)}`, out: 'xVal' },
@@ -1317,7 +1358,7 @@ $('detachBtn').addEventListener('click', () => { const c = selClip(); const a = 
 function renderInspector() {
   const c = selClip();
   const nt = selTitles().length;
-  $('inspIdle').hidden = !!c; $('inspBody').hidden = !c; $('inspName').textContent = !c ? 'Nenhum clipe' : nt > 1 ? `${nt} textos escolhidos` : c.name;
+  $('inspIdle').hidden = !!c; $('inspBody').hidden = !c; $('inspFold').hidden = !c; $('inspName').textContent = !c ? 'Nenhum clipe' : nt > 1 ? `${nt} textos escolhidos` : c.name;
   $('inspMulti').hidden = nt < 2;
   $('tText').disabled = nt > 1;   /* com vários textos, o que está escrito não muda: só a aparência */
   if (!c) return;

@@ -68,6 +68,16 @@ ipcMain.on('app:quit', () => app.quit());
 ipcMain.on('win:min', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
 ipcMain.on('win:max', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) (w.isMaximized() ? w.unmaximize() : w.maximize()); });
 ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
+/* janela que segue uma proporção (o preview solto do vídeo): r = largura/altura da imagem; extra = a barra de cima */
+ipcMain.on('win:aspect', (e, r, extra = 0) => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w || !(r > 0.1 && r < 10)) return;
+  /* trocou o formato: a mesma área de imagem na proporção nova (o 16:9 deitado vira o 9:16 em pé, sem encolher) */
+  const [cw, ch] = w.getContentSize(), area = cw * Math.max(1, ch - extra), wa = screen.getDisplayMatching(w.getBounds()).workArea;
+  let nh = Math.sqrt(area / r), nw = nh * r;
+  const k = Math.min(1, (wa.height * 0.9 - extra) / nh, (wa.width * 0.9) / nw);   /* nunca maior que 90% do monitor em que está */
+  nh = Math.round(nh * k); nw = Math.round(nw * k);
+  w.setAspectRatio(0); w.setContentSize(nw, nh + extra); w.setAspectRatio(r, { width: 0, height: extra });
+});
 
 /* exportações: vão direto para a pasta Downloads, sem a caixa "Salvar como" do Windows (nada de visual nativo);
    nome repetido ganha (2), (3)… A página fica sabendo onde salvou (download:done) e pode pedir para mostrar o
@@ -123,7 +133,24 @@ function frameless(opts) {
   const state = () => { if (!w.isDestroyed()) w.webContents.send('win:state', { max: w.isMaximized() }); };
   w.on('maximize', state); w.on('unmaximize', state); w.webContents.on('did-finish-load', state);
   /* links para fora do app: no navegador do sistema */
-  w.webContents.setWindowOpenHandler(({ url }) => { openWeb(url); return { action: 'deny' }; });
+  /* o preview solto do vídeo (preview.html): uma janela do sistema, sem moldura nativa, no tamanho do formato do
+     projeto; ela fecha junto com o editor. Qualquer outro link vai para o navegador */
+  w.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('app://effects/preview.html')) {
+      const q = new URL(url).searchParams, wa = screen.getDisplayMatching(w.getBounds()).workArea;
+      let cw = Math.max(240, Math.min(3000, +q.get('w') || 960)), ch = Math.max(180, Math.min(3000, +q.get('h') || 577));
+      const k = Math.min(1, (wa.height * 0.9) / ch, (wa.width * 0.9) / cw); cw = Math.round(cw * k); ch = Math.round(ch * k);   /* cabe no monitor do editor */
+      return { action: 'allow', overrideBrowserWindowOptions: { width: cw, height: ch, useContentSize: true, minWidth: 240, minHeight: 180, backgroundColor: '#000000', titleBarStyle: 'hidden', icon: ICON, title: 'Preview · safelayer vídeo', webPreferences: prefs } };
+    }
+    openWeb(url); return { action: 'deny' };
+  });
+  w.webContents.on('did-create-window', (child) => {
+    child.setMenuBarVisibility(false);
+    const st = () => { if (!child.isDestroyed()) child.webContents.send('win:state', { max: child.isMaximized() }); };
+    child.on('maximize', st); child.on('unmaximize', st);
+    child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    w.once('closed', () => { if (!child.isDestroyed()) child.close(); });
+  });
   w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); openWeb(url); } });
   return w;
 }

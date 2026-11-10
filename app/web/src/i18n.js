@@ -754,6 +754,15 @@ const D = [
   ['o motor do app (o que mais pesa no instalador) é um só para os quatro softwares. Os softwares que você não abre não gastam memória nem processador: cada um só roda com a janela dele aberta.', 'The app engine (the heaviest part of the installer) is shared by the four softwares. The ones you do not open use no memory or processor: each one only runs with its window open.', 'El motor de la app (lo que más pesa en el instalador) es uno solo para los cuatro softwares. Los que no abres no gastan memoria ni procesador: cada uno solo funciona con su ventana abierta.'],
   ['vale para o início e os quatro softwares', 'Applies to the home screen and the four softwares', 'Vale para el inicio y los cuatro softwares'],
   ['vale para os quatro softwares', 'Applies to the four softwares', 'Vale para los cuatro softwares'],
+  /* preview solto do vídeo */
+  ['soltar o preview numa janela', 'Pop the preview out into a window', 'Separar la vista previa en una ventana'],
+  ['soltar o preview numa janela própria, no tamanho do formato do projeto: dá para levar para outro monitor ou deixar maximizada', 'Pop the preview out into its own window, in the project format: move it to another monitor or keep it maximized', 'Separar la vista previa en su propia ventana, con el formato del proyecto: puedes llevarla a otro monitor o dejarla maximizada'],
+  ['o preview está numa janela solta', 'The preview is in a separate window', 'La vista previa está en una ventana aparte'],
+  ['feche a janela ou traga de volta para ver aqui', 'Close the window or bring it back to see it here', 'Cierra la ventana o tráela de vuelta para verla aquí'],
+  ['trazer de volta', 'Bring back', 'Traer de vuelta'],
+  ['volta o preview para dentro do editor', 'Puts the preview back inside the editor', 'Devuelve la vista previa al editor'],
+  ['preview numa janela solta', 'Preview in a separate window', 'Vista previa en una ventana aparte'],
+  ['preview', 'Preview', 'Vista previa'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

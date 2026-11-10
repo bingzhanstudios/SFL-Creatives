@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.39', date: '2026-11-10',
+    notes: [
+      "O preview do editor de vídeo agora pode ir para uma janela própria: o botão novo no fim do transporte solta a imagem numa janela no tamanho do formato do projeto, deitada no 16:9 e em pé no 9:16. Dá para levar para outro monitor ou maximizar, e as teclas continuam funcionando nela",
+      "Trouxemos do editor de imagem para o de vídeo a setinha que recolhe cada bloco do inspetor, com Recolher tudo e Abrir tudo, e o clique no número de um ajuste para digitar o valor. Agora os dois softwares usam o mesmo código para isso",
+      "Corrigimos a velocidade do clipe: mudar a velocidade de um vídeo deixava o áudio dele com o tamanho antigo, fora de sincronia. Agora os dois mudam juntos",
+    ],
+  },
+  {
     version: '1.0.38', date: '2026-11-10',
     notes: [
       "Cada software agora tem o seu atalho: no menu Iniciar aparecem só os que você usa (os que você deixou no início), e cada um abre direto no software, sem passar pelo início. Se você escolheu só alguns, eles também ganham atalho na área de trabalho",
