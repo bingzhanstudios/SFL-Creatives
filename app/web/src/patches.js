@@ -5,6 +5,14 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.36', date: '2026-11-09',
+    notes: [
+      "Corrigimos o preview do editor de vídeo que ficava preto e sem som depois de avançar no vídeo e dar play. Em vídeos que demoram para pular de um ponto a outro (como os de celular) e em computadores mais simples, o editor pedia um pulo atrás do outro e o vídeo nunca voltava a tocar. Agora ele espera o vídeo ficar pronto e segura a imagem enquanto isso",
+      "Entraram os botões Parar e Laço ao lado do Tocar. Parar volta ao começo; o Laço toca só o trecho que você marcar, e o trecho agora tem alças na régua para arrastar o começo e o fim. Ligado sem trecho, ele marca sozinho só a parte que tem vídeo. Tiramos o Laço da barra da linha do tempo para ele ficar num lugar só",
+      "Tiramos os textos de explicação que ficavam soltos no meio das ferramentas: agora as funções mais difíceis têm um ? ao lado do nome, e a explicação aparece quando você passa o mouse. No safelayer marca, as dicas dos botões também passaram a aparecer",
+    ],
+  },
+  {
     version: '1.0.35', date: '2026-11-09',
     notes: [
       "Corrigimos o vídeo travado na exportação do safelayer marca: antes o vídeo era gravado em tempo real e perdia quadros quando a janela ficava atrás de outra ou minimizada. Agora cada quadro é gravado no tempo exato dele, então o vídeo sai liso mesmo sem você olhar o app, e em metade do tempo",

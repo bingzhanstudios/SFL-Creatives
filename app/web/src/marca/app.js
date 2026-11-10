@@ -16,6 +16,8 @@ import { initExit } from '../sair.js';
 import { initMotion } from '../movimento.js';
 import { saveBlob, showExported } from '../exportado.js';
 import { canEncodeMp4, encodeMp4 } from '../mp4.js';
+import { initTips, helpBtn } from '../dicas.js';
+initTips();
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'safelayer:marca';
@@ -186,7 +188,7 @@ async function pick(id) {
   }
   if (logo) logo.paused = !is3d || !st.playing;
   $('videoBtn').disabled = !!cur().still; $('videoBtn').dataset.title = cur().still ? 'Este mockup é só imagem: use Exportar PNG' : 'Exportar o movimento em vídeo, em laço';
-  $('modelName').textContent = cur().name; $('hint').textContent = cur().hint; $('dropText').textContent = cur().drop;
+  $('modelName').textContent = cur().name; $('hint').dataset.title = cur().hint; $('dropText').textContent = cur().drop;
   renderModels(); renderPanel(); fit(); store();
 }
 
@@ -239,11 +241,12 @@ function item(it, g) {
   /* fotos: miniaturas na ordem do carrossel (arrastar muda a ordem, × tira) e o botão de pôr mais */
   return `<div class="mk__photos" id="photoList">${photos.map((p, i) => `<figure class="mk__photo" draggable="true" data-i="${i}"><img src="${p.img.src}" alt=""><figcaption>${i + 1}</figcaption><button type="button" data-del="${i}" aria-label="Tirar ${esc(p.name)}">×</button></figure>`).join('')}
     <button class="mk__add" type="button" id="addPhotos"><b>+</b><span>${photos.length ? 'Mais fotos' : 'Escolher fotos'}</span></button></div>
-    <p class="mk__note">${photos.length ? `${photos.length} foto(s) · arraste para mudar a ordem · também dá para soltar ou colar fotos na janela` : 'JPG, PNG, WebP ou GIF, até 40. Também dá para soltar ou colar na janela'}</p>`;
+`;
 }
+const PHOTO_HELP = 'JPG, PNG, WebP ou GIF, até 40. Arraste a miniatura para mudar a ordem; o × tira a foto. Também dá para soltar ou colar fotos em qualquer lugar da janela';
 function renderPanel() {
   const m = cur(), g = m.get;
-  $('panel').innerHTML = m.groups.map((gr, gi) => `<section class="mk__group"><div class="mk__ghead"><h3>${gr.title}</h3>${gr.reset ? `<button class="link" type="button" data-reset="${gi}">Zerar</button>` : ''}</div>${gr.items.map((it) => item(it, g)).join('')}</section>`).join('');
+  $('panel').innerHTML = m.groups.map((gr, gi) => `<section class="mk__group"><div class="mk__ghead"><h3>${gr.title}</h3>${gr.items.some((it) => it.kind === 'photos') ? helpBtn(PHOTO_HELP) : gr.help ? helpBtn(gr.help) : ''}${gr.reset ? `<button class="link" type="button" data-reset="${gi}">Zerar</button>` : ''}</div>${gr.items.map((it) => item(it, g)).join('')}</section>`).join('');
   $('panel').querySelectorAll('.range').forEach(fill);
   $('ratio').innerHTML = Object.keys(RATIOS).map((r) => `<button class="chip" type="button" data-r="${r}" aria-pressed="${ratio() === r}"${cur().fixed && cur().fixed !== r ? ' disabled data-title="Este modelo tem resolução fixa"' : ''}>${r}</button>`).join('');
 }

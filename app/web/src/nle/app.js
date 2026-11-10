@@ -10,6 +10,7 @@ import { Compositor } from './render.js';
 import { EFFECTS, LOOKS, lookById, makeFx, fxLabel } from './efeitos.js';
 import * as B from './banco.js';
 import { checkFile } from '../arquivos.js';
+import { initTips } from '../dicas.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -49,20 +50,7 @@ function notice({ title, text = '', actions = [], timeout = 0 }) {
   $('notices').append(el); if (timeout) setTimeout(close, timeout);
 }
 const announce = (m) => { $('status').textContent = ''; requestAnimationFrame(() => { $('status').textContent = m; }); };
-let tipFor = null, tipTimer = 0;
-const hideTip = () => { clearTimeout(tipTimer); tipFor = null; $('tip').hidden = true; };
-document.addEventListener('pointerover', (e) => {
-  const el = e.target.closest('[data-title]'); if (!el || el === tipFor) return;
-  hideTip(); tipFor = el;
-  tipTimer = setTimeout(() => {
-    const t = $('tip'); t.textContent = el.dataset.title; t.hidden = false;
-    const r = el.getBoundingClientRect(), b = t.getBoundingClientRect(), below = r.bottom + 8 + b.height < innerHeight;
-    t.style.left = `${Math.max(8, Math.min(innerWidth - b.width - 8, r.left + r.width / 2 - b.width / 2))}px`;
-    t.style.top = `${below ? r.bottom + 8 : r.top - b.height - 8}px`;
-  }, 450);
-});
-document.addEventListener('pointerout', (e) => { if (tipFor && !tipFor.contains(e.relatedTarget)) hideTip(); });
-addEventListener('pointerdown', hideTip, true);
+const hideTip = initTips();   /* dicas e o "?" das funções difíceis (dicas.js) */
 
 /* ---------- histórico ---------- */
 function commit() { queueMicrotask(() => { if (st.side === 'texto') renderText(); }); hist.push(p); $('undoBtn').disabled = !hist.canUndo; $('redoBtn').disabled = !hist.canRedo; st.dirty = true; mix.apply(p); renderAll(); scheduleSave(); }
@@ -598,8 +586,10 @@ function syncMedia(t) {
     el.gainNode.gain.value = Math.max(0, g);
     el.playbackRate = c.speed * Math.min(4, Math.abs(st.rate || 1));
     if (st.playing && !(st.rate < 0)) {   /* para trás o vídeo não toca: só salta de quadro em quadro */
-      if (el.paused) { el.currentTime = mt; el.play().catch(() => {}); }
-      else if (Math.abs(el.currentTime - mt) > 0.25) el.currentTime = mt;
+      /* nunca pula em cima de um pulo que ainda não terminou: com vídeo que demora para pular (quadros-chave
+         espaçados, máquina lenta), cada pulo atrasava e pedia outro, sem fim, e o preview ficava preto e mudo */
+      if (el.paused) { if (!el.seeking && Math.abs(el.currentTime - mt) > 0.5 / p.fps) el.currentTime = mt; el.play().catch(() => {}); }
+      else if (!el.seeking && Math.abs(el.currentTime - mt) > 0.25) el.currentTime = mt;
     } else {
       if (!el.paused) el.pause();
       if (Math.abs(el.currentTime - mt) > 0.5 / p.fps) el.currentTime = mt;
@@ -633,11 +623,24 @@ $('toEnd').addEventListener('click', () => seek(P.projectDur(p)));
 $('stepBack').addEventListener('click', () => { play(false); seek(st.t - 1 / p.fps); });
 $('stepFwd').addEventListener('click', () => { play(false); seek(st.t + 1 / p.fps); });
 
+function stalledMedia() {
+  if (st.rate < 0) return false;
+  return p.clips.some((c) => {
+    if ((c.kind !== 'video' && c.kind !== 'audio') || c.off || !live(c, st.t)) return false;
+    const el = els.get(`${c.id}:${c.media}`);
+    return !!el && !el.ended && (el.seeking || el.readyState < 3);
+  });
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const dur = P.projectDur(p), end = playEnd();
   if (st.playing) {
-    st.t += (now - st.last) / 1000 * (st.rate || 1); st.last = now;
+    /* o relógio espera a mídia: com um vídeo ou áudio da tela pulando ou carregando, o tempo não anda (como no
+       Premiere e no DaVinci); assim ele alcança em vez de ficar sempre atrasado. Mais de 3 s parado: segue mesmo assim */
+    const stalled = stalledMedia();
+    if (stalled) st.stall = (st.stall || 0) + (now - st.last); else st.stall = 0;
+    if (!stalled || st.stall > 3000) st.t += (now - st.last) / 1000 * (st.rate || 1);
+    st.last = now;
     if (st.rate < 0 && st.t <= playStart()) { st.t = playStart(); play(false); }   /* para trás: para no começo */
     if (st.t >= end) {
       if (st.rec) { st.t = end; finishRecording(); }
@@ -651,7 +654,7 @@ function frame(now) {
      na tela em vez de desenhar sem ele, que deixava o preview preto por um instante (a piscada) */
   const waiting = p.clips.some((c) => c.kind === 'video' && !c.off && live(c, st.t) && (els.get(`${c.id}:${c.media}`)?.readyState ?? 4) < 2);
   if (st.dirty && waiting) st.held = (st.held || 0) + 1; else st.held = 0;
-  if (st.dirty && (!waiting || st.held > 30)) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
+  if (st.dirty && (!waiting || st.held > 180)) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
   else if (waiting && !st.playing) st.dirty = true;   /* desenha assim que o quadro chegar */
   $('tc').textContent = P.timecode(st.t, p.fps); $('dur').textContent = P.timecode(dur, p.fps);
   $('playhead').style.left = `${st.t * st.pps}px`;
@@ -709,8 +712,25 @@ function renderTimeline() {
   }));
   drawRuler(width);
   /* marcadores (clique vai até ele; duplo clique troca a cor; botão direito apaga) e o trecho de entrada/saída */
-  $('tlInner').querySelectorAll('.tl__marker, .tl__range').forEach((x) => x.remove());
+  $('tlInner').querySelectorAll('.tl__marker, .tl__range, .tl__rh').forEach((x) => x.remove());
   if (p.range) { const r = Object.assign(document.createElement('div'), { className: 'tl__range' }); r.style.left = `${p.range.in * st.pps}px`; r.style.width = `${(p.range.out - p.range.in) * st.pps}px`; $('tlInner').append(r); }
+  if (p.range) for (const side of ['in', 'out']) {   /* alças do trecho na régua: arraste para escolher onde o laço começa e termina */
+    const h = Object.assign(document.createElement('div'), { className: `tl__rh tl__rh--${side}${st.loop ? ' is-loop' : ''}` });
+    h.style.left = `${p.range[side] * st.pps}px`; h.dataset.title = side === 'in' ? 'Começo do trecho (laço e exportação) · arraste' : 'Fim do trecho (laço e exportação) · arraste';
+    h.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
+      const band = $('tlInner').querySelector('.tl__range'), tol = st.snap ? 8 / st.pps : 0;
+      const mv = (ev) => {
+        let t = P.snapFrame(p, P.snap(p, Math.max(0, timeAtX(ev.clientX)), tol, { playhead: st.t }));
+        if (side === 'in') t = Math.min(t, p.range.out - 1 / p.fps); else t = Math.max(t, p.range.in + 1 / p.fps);
+        p.range[side] = t; h.style.left = `${t * st.pps}px`;
+        if (band) { band.style.left = `${p.range.in * st.pps}px`; band.style.width = `${(p.range.out - p.range.in) * st.pps}px`; }
+      };
+      const up = () => { h.removeEventListener('pointermove', mv); commit(); };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true });
+    });
+    $('tlInner').append(h);
+  }
   for (const m of p.markers) {
     const el = Object.assign(document.createElement('div'), { className: 'tl__marker' });
     el.style.left = `${m.t * st.pps}px`; el.style.background = m.color; el.style.color = m.color;
@@ -1074,10 +1094,20 @@ function marker() { P.toggleMarker(p, st.t); commit(); }
 function markIn() { P.setIn(p, st.t); commit(); announce(`Entrada em ${P.timecode(p.range.in, p.fps)}`); }
 function markOut() { P.setOut(p, st.t); commit(); announce(`Saída em ${P.timecode(p.range.out, p.fps)}`); }
 function clearRange() { p.range = null; commit(); }
-function setLoop(on) { st.loop = on; $('loopBtn').setAttribute('aria-pressed', String(on)); }
+/* laço ligado sem trecho: marca do começo ao fim do que tem na linha do tempo, para tocar só onde tem vídeo (e as
+   alças na régua mostram o trecho, para ajustar) */
+function setLoop(on) {
+  st.loop = on; $('loopBtn').setAttribute('aria-pressed', String(on));   /* o laço fica só no transporte do preview */
+  if (on && !p.range && p.clips.length) { const ends = p.clips.filter((c) => c.kind !== 'audio'), a = Math.min(...(ends.length ? ends : p.clips).map((c) => c.start)); p.range = { in: P.snapFrame(p, a), out: P.snapFrame(p, P.projectDur(p)) }; commit(); }
+  else renderTimeline();
+  announce(on ? 'Laço ligado: arraste as alças na régua para escolher o trecho' : 'Laço desligado');
+}
+/* parar: pausa e volta ao começo (do trecho do laço, se estiver ligado) */
+function stopBack() { play(false); seek(st.loop && p.range ? p.range.in : 0); }
 function jumpMarker(dir) { const m = P.nextMarker(p, st.t, dir); if (m) { play(false); seek(m.t); } }
 $('markBtn').addEventListener('click', marker); $('inBtn').addEventListener('click', markIn); $('outBtn').addEventListener('click', markOut);
 $('loopBtn').addEventListener('click', () => setLoop(!st.loop));
+$('stopBtn').addEventListener('click', stopBack);
 document.querySelectorAll('[data-th]').forEach((b) => b.addEventListener('click', () => {
   document.body.classList.remove('th-p', 'th-g'); if (b.dataset.th !== 'm') document.body.classList.add(`th-${b.dataset.th}`);
   document.querySelectorAll('[data-th]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderTimeline();
@@ -2732,7 +2762,7 @@ $('rows').addEventListener('contextmenu', (e) => {
 /* ---------- atalhos de editor ---------- */
 const typing = (el) => el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|number|search)$/.test(el.type));
 const KEYS = {
-  play: () => { st.rate = 1; play(!st.playing); }, pause: () => play(false),
+  play: () => { st.rate = 1; play(!st.playing); }, pause: () => play(false), stopBack,
   /* J K L: L toca e, de novo, acelera (2×, 4×); J faz o mesmo para trás; K para */
   fwd: () => shuttle(1), back: () => shuttle(-1),
   splitAll, trimStart: () => rippleTrim(true), trimEnd: () => rippleTrim(false),

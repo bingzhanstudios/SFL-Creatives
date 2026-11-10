@@ -31,6 +31,8 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 .nle__tabs .chip{ flex:1 1 auto; min-width:max-content; padding:0 7px; font-size:11.5px }
 .nle__pane{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:8px }
 .pane__hint{ margin:0 2px 4px; font-size:11.5px; line-height:1.45; color:var(--muted) }
+/* título curto do painel com o "?" ao lado: a explicação fica na dica, não solta no meio das ferramentas */
+.pane__head{ display:flex; align-items:center; gap:6px } .pane__head .help{ margin-right:0 }
 .pool{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px }
 .media{ position:relative; display:grid; gap:4px; padding:5px; border:1px solid transparent; border-radius:10px; background:var(--card); cursor:grab; user-select:none; touch-action:none; transition:background var(--fast), border-color var(--fast) }
 .media:hover{ background:var(--raise) }
@@ -311,6 +313,11 @@ body.nle.th-p{ --vh:34px; --ah:30px; --xh:22px } body.nle.th-g{ --vh:76px; --ah:
 .tl__row--video, .tl__trackhead--video{ height:var(--vh) } .tl__row--audio, .tl__trackhead--audio{ height:var(--ah) }
 .tl__row--text, .tl__trackhead--text{ height:var(--xh) }
 .tl__heights .chip{ width:28px; padding:0 }
+/* alças do trecho (entrada e saída) na régua: arrastar escolhe onde o laço começa e termina */
+.tl__rh{ position:absolute; z-index:4; top:0; width:12px; height:26px; margin-left:-6px; cursor:ew-resize; touch-action:none }
+.tl__rh::before{ content:""; position:absolute; left:4px; top:3px; width:4px; height:20px; border-radius:2px; background:rgba(198,255,0,.55) }
+.tl__rh:hover::before, .tl__rh.is-loop::before{ background:var(--lime) }
+.nle__loop[aria-pressed="true"]{ background:var(--lime); color:#0b0b0c }
 .tl__range{ position:absolute; z-index:1; top:0; bottom:0; background:rgba(198,255,0,.06); border-left:1px solid rgba(198,255,0,.5); border-right:1px solid rgba(198,255,0,.5); pointer-events:none }
 .tl__marker{ position:absolute; z-index:4; top:0; width:12px; height:14px; margin-left:-6px; border-radius:2px 2px 6px 6px; cursor:pointer }
 .tl__marker::after{ content:""; position:absolute; left:5.5px; top:14px; width:1px; height:9999px; background:currentColor; opacity:.35; pointer-events:none }
