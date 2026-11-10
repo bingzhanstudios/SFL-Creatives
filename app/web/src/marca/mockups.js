@@ -2,6 +2,7 @@
 // Cada mockup tem a ESTRUTURA travada (posições, proporções, raios: medidas tiradas da referência e guardadas aqui,
 // sem ajuste no painel, para ninguém quebrar o mockup) e o CONTEÚDO todo editável (imagens, textos, números,
 // cores, tema). Puro: desenha o instante t num contexto 2D; `slots` são as imagens escolhidas (capa, logo…).
+import { renderCarteirinha, PLACES } from './carteirinha.js';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
@@ -170,11 +171,32 @@ const PERFIL_ITEMS = [
 ];
 const PERFIL_SLOTS = [{ key: 'banner', label: 'Banner (capa)' }, { key: 'avatar', label: 'Logo' }];
 const ICON = '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><rect x="5.5" y="7.5" width="4.5" height="4.5" rx="1"/><path d="M6 15h8M6 17.5h5"/>';
+/* carteirinha no protetor de plástico (carteirinha.js, em 3D): o plástico é fixo, troca-se só a imagem do cartão */
+const CART_DEFAULTS = { sleeve: 'cracha', finish: 'cristal', place: 'estudio', light: 30, yaw: -24, pitch: 14, roll: -4, zoom: 100, secs: 8, bg: '#16161a' };
+const CART_ITEMS = [
+  { kind: 'slots' },
+  { k: 'sleeve', kind: 'seg', opts: { cracha: 'Crachá com furo', capa: 'Capa simples' } },
+  { k: 'finish', kind: 'seg', opts: { cristal: 'Plástico cristal', fosco: 'Plástico fosco' } },
+  { k: 'place', kind: 'seg', opts: PLACES },
+  { k: 'light', kind: 'range', label: 'Direção da luz', min: 0, max: 360, step: 1, unit: '°' },
+  { k: 'yaw', kind: 'range', label: 'Giro', min: -180, max: 180, step: 1, unit: '°' },
+  { k: 'pitch', kind: 'range', label: 'Inclinação', min: -60, max: 60, step: 1, unit: '°' },
+  { k: 'zoom', kind: 'range', label: 'Tamanho', min: 60, max: 130, step: 1, unit: '%' },
+  { k: 'bg', kind: 'swatches', label: 'Fundo', list: 'bg' },
+];
+const CART_SLOTS = [{ key: 'front', label: 'Frente do cartão', fallback: 'none' }, { key: 'back', label: 'Verso do cartão', fallback: 'none' }];
+const CART_ICON = '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M10 7.5h4"/><rect x="5.5" y="10" width="13" height="8" rx="1"/>';
+const CART_HINT = 'Arraste o cartão para girar · a imagem entra inteira no cartão (85,6 × 54 mm, ex.: 1013 × 638 px), sem cortar';
 export const MOCKUPS = {
   perfilImg: { name: 'Perfil de rede social', desc: 'Só imagem: a marca num perfil de rede social, pronto para PNG', icon: ICON, still: true, slotsOf: 'perfil',
     render: perfil, duration: () => 1, slots: PERFIL_SLOTS, defaults: { ...PERFIL_DEFAULTS, still: true }, items: PERFIL_ITEMS },
   perfil: { name: 'Perfil de rede social animado', desc: 'O mesmo perfil entrando animado, com os números contando e o clique em Seguir', icon: ICON, slotsOf: 'perfil',
     render: perfil, duration: (o) => o.secs, slots: PERFIL_SLOTS, defaults: PERFIL_DEFAULTS, items: PERFIL_ITEMS },
+  carteirinhaImg: { name: 'Carteirinha no plástico', desc: 'Só imagem: o seu cartão dentro do protetor transparente, no ângulo que você escolher', icon: CART_ICON, still: true, slotsOf: 'carteirinha', drag: true, hint: CART_HINT,
+    render: (g, W, H, t, o, s) => renderCarteirinha(g, W, H, o, s), duration: () => 1, slots: CART_SLOTS, defaults: { ...CART_DEFAULTS, still: true }, items: CART_ITEMS },
+  carteirinha: { name: 'Carteirinha girando', desc: 'O mesmo cartão no plástico dando uma volta de 360°, com o reflexo correndo pela capa', icon: CART_ICON, slotsOf: 'carteirinha', drag: true, hint: CART_HINT,
+    render: (g, W, H, t, o, s) => renderCarteirinha(g, W, H, o, s, t / o.secs), duration: (o) => o.secs, slots: CART_SLOTS, defaults: { ...CART_DEFAULTS, yaw: 0, pitch: 8, roll: 0 },
+    items: [...CART_ITEMS.filter((it) => it.k !== 'yaw'), { k: 'secs', kind: 'range', label: 'Tempo da volta', min: 4, max: 16, step: 1, unit: ' s' }] },
 };
 export function renderMockup(kind, g, W, H, t, o, slots) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none';

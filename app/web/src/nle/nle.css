@@ -139,9 +139,13 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 .clip.is-drag{ opacity:.85; z-index:5; cursor:grabbing }
 .clip__label{ position:absolute; z-index:1; left:8px; right:8px; bottom:4px; font-size:11px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none }
 .clip__fx{ position:absolute; z-index:1; top:4px; left:8px; padding:0 5px; border-radius:4px; background:rgba(11,11,12,.6); font-size:10px; color:var(--lime); pointer-events:none }
-.clip__h{ position:absolute; z-index:2; top:0; bottom:0; width:8px; cursor:ew-resize }
+.clip__h{ position:absolute; z-index:2; top:0; bottom:0; width:12px; cursor:ew-resize }
 .clip__h--l{ left:0 } .clip__h--r{ right:0 }
-.clip__h:hover, .clip.is-sel .clip__h{ background:rgba(198,255,0,.35) }
+/* as duas pontas sempre à vista no clipe: um colchete em cada lado, que acende ao passar o mouse */
+.clip__h::before{ content:""; position:absolute; top:6px; bottom:6px; width:3px; border-radius:2px; background:#fff; opacity:0; transition:opacity var(--fast) }
+.clip__h--l::before{ left:3px } .clip__h--r::before{ right:3px }
+.clip:hover .clip__h::before, .clip.is-sel .clip__h::before{ opacity:.6 }
+.clip__h:hover{ background:rgba(198,255,0,.22) } .clip__h:hover::before{ background:var(--lime); opacity:1 }
 .clip__tin, .clip__tout{ position:absolute; z-index:2; top:0; bottom:0; pointer-events:none }
 /* fade: curva em vetor (FADE_SVG em app.js), traço limão fino e liso, área do fade com um tom suave */
 .clip__tin{ left:0 } .clip__tout{ right:0 }

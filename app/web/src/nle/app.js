@@ -617,6 +617,11 @@ function play(on) {
   if (on && !st.playing) st.playFrom = st.t;   /* Tocar de novo e Parar e voltar */
   st.playing = on; st.last = performance.now(); actx.resume();
   if (!on) st.rate = 1;
+  if (!on) {   /* pausou: o cursor para no quadro que o vídeo está mostrando, sem saltar (o salto apagava a imagem por um instante: a piscada) */
+    const c = p.clips.find((x) => x.kind === 'video' && !x.off && st.t >= x.start && st.t < P.clipEnd(x) && els.get(`${x.id}:${x.media}`) && !els.get(`${x.id}:${x.media}`).paused);
+    const el = c && els.get(`${c.id}:${c.media}`);
+    if (el) { const t = c.start + (el.currentTime - c.in) / c.speed; if (Math.abs(t - st.t) < 0.3) st.t = t; }
+  }
   $('playBtn').setAttribute('aria-pressed', String(on)); $('playBtn').textContent = on ? 'Pausar' : 'Tocar';
   if (!on) syncMedia(st.t);
   st.dirty = true;
@@ -642,7 +647,12 @@ function frame(now) {
     syncMedia(st.t); st.dirty = true;
     followPlayhead(); textFollow();
   }
-  if (st.dirty) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
+  /* um vídeo da tela ainda sem o quadro pronto (logo depois de tocar, pausar ou saltar): segura a imagem que está
+     na tela em vez de desenhar sem ele, que deixava o preview preto por um instante (a piscada) */
+  const waiting = p.clips.some((c) => c.kind === 'video' && !c.off && live(c, st.t) && (els.get(`${c.id}:${c.media}`)?.readyState ?? 4) < 2);
+  if (st.dirty && waiting) st.held = (st.held || 0) + 1; else st.held = 0;
+  if (st.dirty && (!waiting || st.held > 30)) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
+  else if (waiting && !st.playing) st.dirty = true;   /* desenha assim que o quadro chegar */
   $('tc').textContent = P.timecode(st.t, p.fps); $('dur').textContent = P.timecode(dur, p.fps);
   $('playhead').style.left = `${st.t * st.pps}px`;
   if (st.side === 'mixer' && st.open) drawMeters(now);
@@ -748,7 +758,7 @@ function clipEl(c) {
   el.dataset.clip = c.id;
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
-  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${c.fx ? `<span class="clip__fx">${fxLabel(c.fx)}</span>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l"></span><span class="clip__h clip__h--r"></span>`
+  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${c.fx ? `<span class="clip__fx">${fxLabel(c.fx)}</span>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim"></span>`
     /* alças de fade: puxar o canto de cima faz a entrada e a saída */
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Puxe para a direita: entrada com fade"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Puxe para a esquerda: saída com fade"></span>`;
@@ -919,6 +929,9 @@ function clipDown(e, c, el) {
   const group = mode === 'move' ? selected().filter((o) => o.id !== c.id && !P.trackOf(p, o.track)?.locked).map((o) => ({ o, s0: o.start })) : [];
   const m = media.get(c.media), sx = e.clientX, o = { start: c.start, track: c.track, in: c.in, out: c.out };
   const grab = timeAtX(e.clientX) - c.start;
+  /* aparar um vídeo vinculado: o áudio dele apara junto, se a ponta dos dois estava no mesmo lugar */
+  const tpr = mode === 'left' || mode === 'right' ? partner(c) : null;
+  const trimPair = tpr && Math.abs(mode === 'left' ? tpr.start - c.start : P.clipEnd(tpr) - P.clipEnd(c)) < 1.5 / p.fps ? tpr : null;
   let moved = false;
   el.setPointerCapture(e.pointerId);
   const move = (ev) => {
@@ -958,6 +971,11 @@ function clipDown(e, c, el) {
     }
     if (mode === 'left') { P.trimLeft(p, c, P.snapFrame(p, P.snap(p, timeAtX(ev.clientX), tol, { playhead: st.t, ignore: c.id })), m?.duration); }
     else if (mode === 'right') { P.trimRight(p, c, P.snapFrame(p, P.snap(p, timeAtX(ev.clientX), tol, { playhead: st.t, ignore: c.id })), m?.duration); }
+    if (trimPair) {
+      const pm = media.get(trimPair.media)?.duration;
+      if (mode === 'left') P.trimLeft(p, trimPair, c.start, pm); else P.trimRight(p, trimPair, P.clipEnd(c), pm);
+      const pe = document.querySelector(`.clip[data-clip="${trimPair.id}"]`); if (pe) { pe.style.left = `${trimPair.start * st.pps}px`; pe.style.width = `${Math.max(6, P.clipDur(trimPair) * st.pps)}px`; }
+    }
     else {
       const r = rowAt(ev.clientX, ev.clientY); if (r && P.fits(p, r.dataset.track, { kind: c.kind })) c.track = r.dataset.track;
       let s = timeAtX(ev.clientX) - grab;
@@ -1344,6 +1362,8 @@ function duplicateSel() {
   p.clips.push(d); st.sel = d.id; commit();
 }
 $('splitBtn').addEventListener('click', splitAtPlayhead);
+$('trimInBtn').addEventListener('click', () => rippleTrim(true));
+$('trimOutBtn').addEventListener('click', () => rippleTrim(false));
 $('delBtn').addEventListener('click', (e) => removeSel(e.shiftKey));
 $('dupBtn').addEventListener('click', duplicateSel);
 

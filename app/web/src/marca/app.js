@@ -8,6 +8,7 @@ import { CARROSSEL, STYLES, CARDS, render as renderCarrossel } from './carrossel
 import { CENAS_DEFAULTS, DURATION, renderCena } from './cenas.js';
 import { PECAS, renderPeca, setBrandLogo } from './pecas.js';
 import { MOCKUPS, renderMockup } from './mockups.js';
+import { setCardLogo } from './carteirinha.js';
 import { initMenubar } from '../menubar.js';
 import { initMenu, openMenu } from '../menu.js';
 import { initWindowControls } from '../controles.js';
@@ -53,9 +54,9 @@ async function loadBrand() {
   BRAND.logo = await imgOf(new Blob([svg], { type: 'image/svg+xml' }));
   BRAND.photos = await Promise.all(['imagem', 'video', 'motion', 'marca'].map(async (k) => { const im = new Image(); im.src = `assets/launcher/${k}.webp`; await im.decode().catch(() => {}); return im; }));
   BRAND.banner = BRAND.photos[0];
-  setBrandLogo(BRAND.logo);
+  setBrandLogo(BRAND.logo); setCardLogo(BRAND.logo);
 }
-const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.key, slots[slotKey(kind, s.key)] || (s.key === 'avatar' ? BRAND.logo : BRAND.banner)]));
+const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.key, slots[slotKey(kind, s.key)] || (s.fallback === 'none' ? null : s.key === 'avatar' ? BRAND.logo : BRAND.banner)]));
 const imgsNow = () => (photos.length ? photos.map((p) => p.img) : BRAND.photos);   /* sem fotos: as artes da safelayer */
 async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
 async function dbSync() {
@@ -110,7 +111,7 @@ function peca(kind) {
 function mockup(kind) {
   const M = MOCKUPS[kind];
   return {
-    cat: 'mockups', still: !!M.still, name: M.name, desc: M.desc, icon: M.icon, hint: 'Troque o conteúdo no painel · a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
+    cat: 'mockups', still: !!M.still, name: M.name, desc: M.desc, icon: M.icon, hint: M.hint || 'Troque o conteúdo no painel · a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
     get: (k) => st.mk[kind][k], set: (o) => { Object.assign(st.mk[kind], o); },
     duration: () => M.duration(st.mk[kind]),
     draw: (g, W, H, t) => renderMockup(kind, g, W, H, t, st.mk[kind], slotsOf(kind)),
@@ -226,7 +227,7 @@ const fmt = (v, unit) => `${unit === ' s' ? (+v).toFixed(1).replace('.', ',') : 
 const fill = (r) => r.style.setProperty('--p', `${((r.value - r.min) / (r.max - r.min || 1)) * 100}%`);
 function item(it, g) {
   if (it.only && !it.only(g)) return '';
-  if (it.kind === 'seg') return `<div class="seg mk__seg" data-k="${it.k}">${Object.entries(it.opts).map(([v, n]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${g(it.k) === v}">${n}</button>`).join('')}</div>`;
+  if (it.kind === 'seg') return `<div class="seg mk__seg${Object.keys(it.opts).length === 3 ? ' mk__seg--3' : ''}" data-k="${it.k}">${Object.entries(it.opts).map(([v, n]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${g(it.k) === v}">${n}</button>`).join('')}</div>`;
   if (it.kind === 'range') return `<label class="mk__row"><span>${it.label}</span><output>${fmt(g(it.k), it.unit)}</output><input class="range" type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${g(it.k)}" aria-label="${it.label}"></label>`;
   if (it.kind === 'swatches') return `<div class="mk__row mk__row--sw"><span>${it.label}</span><div class="mk__sw" data-k="${it.k}">${(typeof it.list === 'string' ? LISTS[it.list] : it.list).map((c) => `<button type="button" data-v="${c}" aria-pressed="${g(it.k) === c}" aria-label="${c || 'Cor do material'}" style="${c ? `background:${c}` : ''}">${c ? '' : 'Auto'}</button>`).join('')}</div></div>`;
   if (it.kind === 'toggle') return `<button class="chip chip--lead mk__toggle" type="button" data-toggle="${it.k}" aria-pressed="${!!g(it.k)}">${it.label}</button>`;
@@ -288,6 +289,21 @@ function fit() {
   const c = $('c2d'), dpr = Math.min(2, devicePixelRatio); c.width = Math.round(fw * dpr); c.height = Math.round(fh * dpr);
 }
 new ResizeObserver(fit).observe($('stage'));
+/* mockups em 3D (carteirinha): arrastar na prévia gira o cartão; ao soltar, o painel mostra o ângulo novo */
+let spinDrag = null;
+const dragOn = () => !!MOCKUPS[st.model]?.drag;
+$('c2d').addEventListener('pointerdown', (e) => {
+  if (!dragOn() || e.button !== 0) return;
+  const o = st.mk[st.model]; spinDrag = { x: e.clientX, y: e.clientY, yaw: o.yaw, pitch: o.pitch };
+  $('c2d').setPointerCapture(e.pointerId); $('c2d').style.cursor = 'grabbing';
+});
+$('c2d').addEventListener('pointermove', (e) => {
+  if (!spinDrag) { $('c2d').style.cursor = dragOn() ? 'grab' : ''; return; }
+  const wrap = (v) => ((v + 540) % 360) - 180;
+  cur().set({ yaw: Math.round(wrap(spinDrag.yaw + (e.clientX - spinDrag.x) * 0.5)), pitch: Math.round(Math.max(-60, Math.min(60, spinDrag.pitch + (e.clientY - spinDrag.y) * 0.35))) });
+});
+const endSpin = () => { if (!spinDrag) return; spinDrag = null; $('c2d').style.cursor = 'grab'; store(); renderPanel(); };
+$('c2d').addEventListener('pointerup', endSpin); $('c2d').addEventListener('pointercancel', endSpin);
 
 /* ---------- tempo: tocar, pausar, arrastar; o modelo 2D é desenhado aqui, o 3D se desenha sozinho ---------- */
 const sec = (s) => `${s.toFixed(1).replace('.', ',')} s`;

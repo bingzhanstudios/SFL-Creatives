@@ -689,6 +689,28 @@ const D = [
   ['ex.: Ingressou em março de 2026', 'e.g.: Joined March 2026', 'ej.: Se unió en marzo de 2026'],
   ['ex.: 97', 'e.g.: 97', 'ej.: 97'],
   ['ex.: o que a marca faz · @menções e #tags ficam azuis', 'e.g.: what the brand does · @mentions and #tags turn blue', 'ej.: qué hace la marca · las @menciones y #etiquetas quedan azules'],
+  /* safelayer marca: mockup da carteirinha no plástico */
+  ['carteirinha no plástico', 'ID card in plastic sleeve', 'Credencial en funda de plástico'],
+  ['só imagem: o seu cartão dentro do protetor transparente, no ângulo que você escolher', 'Image only: your card inside the clear sleeve, at the angle you choose', 'Solo imagen: tu tarjeta dentro de la funda transparente, en el ángulo que elijas'],
+  ['carteirinha girando', 'Spinning ID card', 'Credencial girando'],
+  ['o mesmo cartão no plástico dando uma volta de 360°, com o reflexo correndo pela capa', 'The same card in the sleeve turning 360°, with the reflection running across the plastic', 'La misma tarjeta en la funda dando una vuelta de 360°, con el reflejo recorriendo el plástico'],
+  ['arraste o cartão para girar · a imagem entra inteira no cartão (85,6 × 54 mm, ex.: 1013 × 638 px), sem cortar', 'Drag the card to turn it · the image fits whole on the card (85.6 × 54 mm, e.g. 1013 × 638 px), never cropped', 'Arrastra la tarjeta para girarla · la imagen entra entera en la tarjeta (85,6 × 54 mm, ej.: 1013 × 638 px), sin recortar'],
+  ['frente do cartão', 'Card front', 'Frente de la tarjeta'],
+  ['verso do cartão', 'Card back', 'Reverso de la tarjeta'],
+  ['crachá com furo', 'Badge with slot', 'Credencial con ranura'],
+  ['capa simples', 'Plain sleeve', 'Funda simple'],
+  ['plástico cristal', 'Crystal plastic', 'Plástico cristal'],
+  ['plástico fosco', 'Frosted plastic', 'Plástico mate'],
+  ['estúdio', 'Studio', 'Estudio'],
+  ['ao ar livre', 'Outdoors', 'Al aire libre'],
+  ['tempo da volta', 'Turn duration', 'Duración de la vuelta'],
+  /* safelayer vídeo: aparar o começo e o fim */
+  ['puxe para aparar o começo', 'Drag to trim the start', 'Arrastra para recortar el inicio'],
+  ['puxe para aparar o fim', 'Drag to trim the end', 'Arrastra para recortar el final'],
+  ['aparar o começo', 'Trim start', 'Recortar inicio'],
+  ['aparar o fim', 'Trim end', 'Recortar final'],
+  ['tira o pedaço do começo do clipe até o cursor · q', 'Removes the start of the clip up to the playhead · Q', 'Quita el inicio del clip hasta el cursor · Q'],
+  ['tira o pedaço do cursor até o fim do clipe · w', 'Removes from the playhead to the end of the clip · W', 'Quita desde el cursor hasta el final del clip · W'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */
