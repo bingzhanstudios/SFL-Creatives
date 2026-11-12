@@ -1183,6 +1183,8 @@ document.querySelectorAll('[data-th]').forEach((b) => b.addEventListener('click'
   document.body.classList.remove('th-p', 'th-g'); if (b.dataset.th !== 'm') document.body.classList.add(`th-${b.dataset.th}`);
   document.querySelectorAll('[data-th]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderTimeline();
 }));
+/* o editor sempre abre com as faixas altas (G): miniaturas e ondas do som bem visíveis */
+document.body.classList.add('th-g'); document.querySelectorAll('[data-th]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.th === 'g')));
 
 /* ferramentas, ímã, zoom */
 /* U: desvincular. O próximo clique num clipe separa vídeo e áudio (se o som ainda estiver dentro do vídeo, separa

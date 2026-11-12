@@ -428,6 +428,7 @@ Junto com o **perfil de rede social** que já existe, isso forma a "folha de apl
 - **Forma com texto correndo** (um triângulo impossível ou outra forma em tubo, com três faixas de texto da marca correndo pelas faces; espessura, arredondado, velocidade, sentido).
 
 ### Fase 6 — roupas (precisam de modelos 3D próprios)
+> Tentativa de 10/11/2026 (pausada): camiseta modelada por código no Blender (molde em almofada, ribana em faixa, costuras) ficou plana demais. Próximo passo quando voltar: partir de um modelo de camiseta com licença livre (Poly Haven/Sketchfab, ligando as bibliotecas do MCP) ou simular o tecido com moldes de corte reais. Pedido do Renato: frente e costas, arte grande na frente ou logo no peito (esquerda/direita), arte nas costas, cor e textura do tecido, camiseta em movimento.
 **Moletom com capuz amplo**, **moletom careca amplo** e **camiseta**: modelos feitos por nós no Blender (o app já fala com o Blender pelo MCP), exportados em glTF, com a arte do cliente estampada na frente (e costas, manga), cor do tecido e caimento. Ficam por último porque cada peça é um trabalho de modelagem; depois vêm boné, ecobag e etiqueta.
 
 ### Como medir que ficou bom

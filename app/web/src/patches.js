@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.44', date: '2026-11-12',
+    notes: [
+      "Os botões principais e as barras de progresso ganharam o degradê da marca, do limão ao verde. A barra de download e de exportação ficou mais suave: avança sem pulos e mostra um brilho enquanto trabalha",
+      "O editor de vídeo agora abre com as faixas altas, para as miniaturas e as ondas do som ficarem bem visíveis",
+    ],
+  },
+  {
     version: '1.0.43', date: '2026-11-10',
     notes: [
       "Criamos o kit da marca no safelayer marca: guarde o logo, as cores, as fontes (também a fonte da própria marca), a frase, o site e o @ de cada cliente, e todos os modelos e mockups se preenchem sozinhos. Trocar de cliente troca tudo de uma vez, e as fotos ficam separadas por kit",

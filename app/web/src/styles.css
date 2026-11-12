@@ -16,6 +16,8 @@
   --faint:#5c5c63;
   --lime:#c6ff00;
   --lime-ink:#0b0b0c;
+  --green:#2fe07a;   /* o fim do degradê da marca: limão → verde */
+  --grad:linear-gradient(90deg, var(--lime) 0%, #8af23a 55%, var(--green) 100%);
   --violet:#8b5cf6;
   --radius:10px;
   --sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -185,8 +187,8 @@ button, input, select, textarea{ font:inherit; color:inherit }
 /* ---------- botões ---------- */
 .btn{ height:34px; padding:0 14px; border:0; border-radius:var(--radius); background:var(--raise); cursor:pointer; font-weight:500; transition:background var(--fast), color var(--fast), transform var(--fast) var(--ease) }
 .btn:hover{ background:var(--raise-2) }
-.btn--lime{ background:var(--lime); color:var(--lime-ink); font-weight:600 }
-.btn--lime:hover{ background:#d4ff3d }
+.btn--lime{ background:var(--lime) var(--grad); background-size:200% 100%; background-position:0 0; color:var(--lime-ink); font-weight:600 }
+.btn--lime:hover{ background:var(--lime) var(--grad); background-size:200% 100%; background-position:100% 0 }   /* ao passar o mouse, o botão escorrega do limão para o verde */
 .btn--wide{ width:100%; margin-top:12px }
 .btn:disabled{ opacity:.35; cursor:default; pointer-events:none }
 /* exportando: respira; depois de salvar, confirma por um instante */
@@ -444,7 +446,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .notice__text{ margin:0; font-size:12px; line-height:1.5; color:var(--muted) }
 .notice ul{ margin:8px 0 0; padding-left:16px; font-size:12px; line-height:1.55; color:var(--ink) }
 .notice__bar{ height:4px; margin-top:10px; background:var(--well); border-radius:4px; overflow:hidden }
-.notice__bar i{ display:block; height:100%; width:0; background:var(--lime); transition:width var(--mid) var(--ease) }
+.notice__bar i{ display:block; height:100%; width:0; background:var(--grad); transition:width .7s cubic-bezier(.22, 1, .36, 1) }
 .notice__actions{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px }
 .notice__actions .btn{ height:30px; padding:0 12px; font-size:12px }
 .notice__close{ position:absolute; top:8px; right:8px; width:26px; height:26px; font-size:13px; color:var(--muted) }
@@ -513,9 +515,14 @@ button, input, select, textarea{ font:inherit; color:inherit }
    está acontecendo com o percentual grande, à direita os números. As listras são um fundo só no trilho inteiro,
    então o padrão nunca quebra onde o verde termina */
 .pbar{ --k:0%; position:relative; height:44px; border-radius:10px; overflow:hidden;
-  background:repeating-linear-gradient(-45deg, var(--raise) 0 12px, var(--well) 12px 24px); background-size:33.941px 33.941px; animation:pbar-run 1.2s linear infinite }
-.pbar i{ position:absolute; inset:0 auto 0 0; width:var(--k); background:var(--lime); border-radius:10px 6px 6px 10px; transition:width var(--mid) var(--ease) }
-.pbar.is-wait i{ width:0 }
+  background:repeating-linear-gradient(-45deg, var(--raise) 0 12px, var(--well) 12px 24px); background-size:33.941px 33.941px; animation:pbar-run 2.4s linear infinite }
+.pbar i{ position:absolute; inset:0; background:var(--grad); border-radius:10px;
+  /* o degradê ocupa a barra inteira e é revelado da esquerda: a cor muda de limão para verde conforme avança */
+  clip-path:inset(0 calc(100% - var(--k)) 0 0 round 10px); transition:clip-path .7s cubic-bezier(.22, 1, .36, 1) }
+/* um brilho suave atravessa o que já carregou, para mostrar que está trabalhando mesmo quando o número para */
+.pbar i::after{ content:""; position:absolute; inset:0; background:linear-gradient(100deg, transparent 0 35%, rgba(255,255,255,.32) 50%, transparent 65% 100%); background-size:220% 100%; animation:pbar-sheen 1.8s cubic-bezier(.45, 0, .55, 1) infinite }
+.pbar.is-wait i{ clip-path:inset(0 100% 0 0 round 10px) }
+@keyframes pbar-sheen{ from{ background-position:120% 0 } to{ background-position:-120% 0 } }
 @keyframes pbar-run{ to{ background-position:33.941px 0 } }   /* 24 px de listra × √2: o ladrilho fecha sem emenda */
 .pbar__info{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; min-height:26px; font-variant-numeric:tabular-nums }
 .pbar__lbl{ font-size:14px; color:var(--muted); white-space:nowrap }
@@ -524,7 +531,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .pbar__info:has(b:empty):has(.busy__text:empty){ display:none }
 .busy__text{ font-size:13px; color:var(--muted); text-align:right }
 .pbar__lbl:has(b:empty) + .busy__text{ text-align:left }
-@media (prefers-reduced-motion: reduce){ .pbar{ animation:none } .pbar i{ transition:none } }
+@media (prefers-reduced-motion: reduce){ .pbar{ animation:none } .pbar i{ transition:none } .pbar i::after{ animation:none; opacity:0 } }
 
 /* ---------- aviso de exportado (exportado.js): ícone de concluído, arquivo, etiquetas e Mostrar na pasta ---------- */
 .notice--ok{ display:grid; grid-template-columns:36px minmax(0, 1fr); gap:12px; padding:14px 14px 14px 14px }
@@ -603,7 +610,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .sair__box{ animation:dlg-in var(--mid) var(--spring) }
 .dd__list:not([hidden]), .fxmenu__list:not([hidden]){ animation:pop var(--fast) var(--ease) }
 .chip--lead[aria-pressed="true"]::before{ animation:flag-in var(--mid) var(--spring) }
-.btn--lime{ transition:background var(--fast), color var(--fast), transform var(--fast) var(--ease), filter var(--fast) }
+.btn--lime{ transition:background-position .45s cubic-bezier(.22, 1, .36, 1), color var(--fast), transform var(--fast) var(--ease), filter var(--fast) }
 .btn--lime:hover{ filter:brightness(1.06) }
 /* "Salvar e sair": o check de que salvou antes de fechar */
 .sair__done{ display:grid; justify-items:center; gap:10px; padding:18px 0 14px; font-size:15px; color:var(--ink) }
