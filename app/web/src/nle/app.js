@@ -262,7 +262,7 @@ function dragFromPool(e, item) {
       if (P.trackOf(p, r.dataset.track).locked) { locked(r.dataset.track); return; }
       if (st.insert) { const dur = item.gen ? C.get().video.photo : item.media.kind === 'image' ? C.get().video.photo : item.media.duration; P.pushFrom(p, r.dataset.track, splitAt(r.dataset.track, t), dur); }
       const c = item.gen ? addGen(item.gen, r.dataset.track, t) : P.addClip(p, item.media, r.dataset.track, t);
-      if (!item.gen) { photoDur(c); withAudio(c); } st.sel = c.id; commit();
+      if (!item.gen) { photoDur(c); withAudio(c); } st.sel = c.id; commit(); if (item.gen) showNew(c);
     } else if (ev.target.closest('#screen')) { if (item.gen) addGenAtPlayhead(item.gen); else appendMedia(item.media); }
   };
   addEventListener('pointermove', move); addEventListener('pointerup', up);
@@ -377,6 +377,13 @@ function addGenAtPlayhead(g) {
   let tr = g.kind === 'title' ? textTrackFor(g.label, st.t, d) : p.tracks.find((t) => t.kind === 'video' && !t.locked && P.freeStart(p, t.id, st.t, d) === st.t);
   if (!tr) tr = P.addTrack(p, 'video');
   const c = addGen(g, tr.id, st.t); st.sel = c.id; commit(); announce(`${g.label} em ${tr.id}`);
+  showNew(c);
+}
+/* um título novo com entrada (surgir, subir, zoom) é invisível no primeiro quadro: o cursor vai para o fim da entrada,
+   para a pessoa ver o texto e a caixa dele na hora, como nos editores profissionais */
+function showNew(c) {
+  if (c.kind !== 'title' || !c.title || ['nenhuma', 'digitar'].includes(c.title.anim)) return;
+  seek(c.start + Math.min(0.6, P.clipDur(c) / 3) + 1 / p.fps);
 }
 /* a faixa de um texto novo, como nos editores profissionais (uma faixa por camada de texto, reaproveitada):
    a faixa com o nome do lugar do layout (Nome, Cargo…), senão uma faixa de texto livre ali, senão uma nova, fina,
@@ -710,7 +717,7 @@ function frame(now) {
      na tela em vez de desenhar sem ele, que deixava o preview preto por um instante (a piscada) */
   const waiting = p.clips.some((c) => c.kind === 'video' && !c.off && live(c, st.t) && (els.get(`${c.id}:${c.media}`)?.readyState ?? 4) < 2);
   if (st.dirty && waiting) st.held = (st.held || 0) + 1; else st.held = 0;
-  if (st.dirty && (!waiting || st.held > 180)) { queueMicrotask(() => drawScope(false)); comp.draw(st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.frameNo = (st.frameNo || 0) + 1; st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
+  if (st.dirty && (!waiting || st.held > 180)) { queueMicrotask(() => drawScope(false)); comp.draw(VT.editing ? { ...p, ...st.out, clips: p.clips.filter((c) => c.id !== VT.editing) } : st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.frameNo = (st.frameNo || 0) + 1; st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
   else if (waiting && !st.playing) st.dirty = true;   /* desenha assim que o quadro chegar */
   popDraw();
   $('tc').textContent = P.timecode(st.t, p.fps); $('dur').textContent = P.timecode(dur, p.fps);
@@ -2249,7 +2256,9 @@ function drawMeters(now) {
 const fmtWhen = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 let newFmt = C.get().video.format;
-$('pmFmt').innerHTML = Object.keys(P.FORMATS).map((k) => `<button class="chip" type="button" data-nf="${k}" aria-pressed="${k === newFmt}">${k}</button>`).join('');
+/* cada formato com a forma do quadro, a proporção e onde se usa (como os presets de sequência dos editores grandes) */
+const fmtShape = (k) => { const f = P.FORMATS[k], s = 18 / Math.max(f.w, f.h); return `<i class="fmtshape" style="width:${Math.round(f.w * s)}px;height:${Math.round(f.h * s)}px"></i>`; };
+$('pmFmt').innerHTML = Object.keys(P.FORMATS).map((k) => `<button class="chip pmfmt" type="button" data-nf="${k}" aria-pressed="${k === newFmt}" data-title="${P.FORMATS[k].w} × ${P.FORMATS[k].h}">${fmtShape(k)}<b>${k}</b><small>${P.FORMATS[k].use.split(" · ")[0]}</small></button>`).join('');
 $('pmFmt').addEventListener('click', (e) => { const b = e.target.closest('[data-nf]'); if (!b) return; newFmt = b.dataset.nf; $('pmFmt').querySelectorAll('[data-nf]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
 const pm = { q: '', sort: 'recentes', list: false };
 async function renderProjects() {
@@ -2325,13 +2334,14 @@ function showProjects() {
   renderProjects(); setTimeout(() => $('pmName').focus(), 50);
 }
 $('projectsBtn').addEventListener('click', showProjects);
+function createProject(name, format) {
+  const np = P.newProject({ name: name || `projeto ${new Date().toLocaleDateString('pt-BR')}`, format }); np.fps = C.get().video.fps;
+  st.created = Date.now(); st.allMedia = new Set();
+  enterProject(np); saveNow();
+}
 $('pmNew').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = $('pmName').value.trim() || `projeto ${new Date().toLocaleDateString('pt-BR')}`;
-  const np = P.newProject({ name, format: newFmt }); np.fps = C.get().video.fps;
-  st.created = Date.now(); st.allMedia = new Set();
-  $('pmName').value = '';
-  enterProject(np); saveNow();
+  createProject($('pmName').value.trim(), newFmt); $('pmName').value = '';
 });
 async function openProject(id) {
   const pr = await B.getProject(id); if (!pr) return;
@@ -2466,10 +2476,11 @@ function visualAt(fx, fy) {
   }
   return null;
 }
-$('tbox').addEventListener('pointerdown', (e) => {
+$('tbox').addEventListener('pointerdown', (e) => xformDown(e, e.target.dataset.h || 'move'));
+function xformDown(e, mode) {
   const c = selClip(); if (!c || e.button !== 0) return;
   e.preventDefault(); e.stopPropagation(); play(false);
-  const mode = e.target.dataset.h || 'move', r = compRect(), b = clipBox(c); if (!b) return;
+  const r = compRect(), b = clipBox(c); if (!b) return;
   const cxs = r.left + b.cx * r.k, cys = r.top + b.cy * r.k;
   const x0 = kv(c, 'x'), y0 = kv(c, 'y'), s0 = kv(c, 'scale'), rot0 = kv(c, 'rot');
   const d0 = Math.hypot(e.clientX - cxs, e.clientY - cys) || 1, a0 = Math.atan2(e.clientY - cys, e.clientX - cxs), px0 = e.clientX, py0 = e.clientY;
@@ -2492,13 +2503,16 @@ $('tbox').addEventListener('pointerdown', (e) => {
     }
     st.dirty = true; kfRefresh();
   };
-  const up = () => { $('tbox').removeEventListener('pointermove', mv); $('tbox').removeEventListener('pointerup', up); commit(); };
-  $('tbox').addEventListener('pointermove', mv); $('tbox').addEventListener('pointerup', up);
-});
+  let moved = false;
+  const mv2 = (ev) => { if (!moved && Math.hypot(ev.clientX - px0, ev.clientY - py0) < 3) return; moved = true; mv(ev); };
+  const up = () => { removeEventListener('pointermove', mv2); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (moved) commit(); };
+  addEventListener('pointermove', mv2); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 $('tbox').addEventListener('dblclick', () => { const c = selClip(); if (c?.kind === 'title') startEdit(c); });
+$('screen').addEventListener('dblclick', (e) => { if (e.target.closest('.tbox, .vstage__edit')) return; const c = selClip(); if (c?.kind === 'title') startEdit(c); });
 /* clicar no quadro: ferramenta Texto escreve ali; ferramenta Mover escolhe o que está por cima */
 $('screen').addEventListener('pointerdown', (e) => {
-  if (!st.open || e.button !== 0 || e.target.closest('.tbox, .vstage__edit, .nle__empty')) return;
+  if (!st.open || e.button !== 0 || e.target.closest('.tbox, .vstage__edit') || (e.target.closest('.nle__empty') && (VT.tool !== 'texto' || e.target.closest('button')))) return;
   const r = compRect(), fx = (e.clientX - r.left) / r.k, fy = (e.clientY - r.top) / r.k;
   if (fx < 0 || fy < 0 || fx > p.w || fy > p.h) return;
   if (VT.tool === 'texto') {
@@ -2508,11 +2522,11 @@ $('screen').addEventListener('pointerdown', (e) => {
     const c = addGen({ ...textGen(), o: { ...textGen().o, text: 'Seu texto', anim: 'nenhuma' } }, tr.id, st.t);
     c.x = (fx - p.w / 2) / p.w * 100; c.y = (fy - p.h / 2) / p.h * 100; st.sel = c.id;
     commit(); setVTool('mover');
-    requestAnimationFrame(() => requestAnimationFrame(() => startEdit(c, true)));   /* espera o texto ser desenhado */
+    requestAnimationFrame(() => requestAnimationFrame(() => { keepInside(c); requestAnimationFrame(() => requestAnimationFrame(() => startEdit(c, true))); }));   /* espera o texto ser desenhado */
     return;
   }
   const hit = visualAt(fx, fy);
-  if (hit && hit.id !== st.sel) { st.sel = hit.id; renderAll(); }
+  if (hit && hit.id !== st.sel) { st.sel = hit.id; st.multi.clear(); renderAll(); placeStage(); xformDown(e, 'move'); }   /* escolhe e já arrasta */
   else if (!hit && st.sel) { st.sel = null; renderAll(); }
 });
 function setVTool(t) {
@@ -2534,9 +2548,33 @@ function startEdit(c, fresh) {
     left: `${r.x + (b.cx - b.w / 2) * r.k}px`, top: `${r.y + (b.cy - b.h / 2) * r.k}px`, width: `${Math.max(120, b.w * r.k)}px`, height: `${Math.max(fs * 1.5, b.h * r.k)}px`,
     fontSize: `${fs}px`, fontFamily: `"${t.font}", Inter, sans-serif`, fontWeight: t.weight, fontStyle: t.italic ? 'italic' : 'normal', lineHeight: t.line,
     letterSpacing: `${(t.spacing || 0) / 100 * fs}px`, textAlign: { esquerda: 'left', direita: 'right' }[t.align] || 'center', textTransform: t.upper ? 'uppercase' : 'none',
-    transform: `rotate(${b.rot}deg)`,
+    transform: `rotate(${b.rot}deg)`, color: t.color || '#fff',
   });
+  VT.cx = r.x + b.cx * r.k; VT.cy = r.y + b.cy * r.k; fitEdit();
   ta.focus(); if (fresh) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+/* a caixa de escrever cresce com o texto e fica centrada no lugar do texto (antes cortava o começo da palavra) */
+function fitEdit() {
+  const ta = $('stageEdit'), c = p.clips.find((x) => x.id === VT.editing), r = compRect();
+  /* quebra as linhas na mesma largura do texto no vídeo (a largura do título), como o desenho final */
+  const maxW = c?.title ? Math.max(80, (c.title.wrap ?? 86) / 100 * p.w * kv(c, 'scale') * r.k + 8) : 9999;
+  ta.style.whiteSpace = 'pre'; ta.style.width = '0px'; ta.style.height = '0px';
+  const w = Math.min(maxW, Math.max(80, ta.scrollWidth + 8));
+  ta.style.whiteSpace = 'pre-wrap'; ta.style.width = `${w}px`;
+  const h = ta.scrollHeight + 2;
+  /* centrada no lugar do texto, sem sair do quadro */
+  const fl = r.x, fr = r.x + p.w * r.k, left = Math.max(fl, Math.min(fr - w, VT.cx - w / 2));
+  Object.assign(ta.style, { height: `${h}px`, left: `${left}px`, top: `${VT.cy - h / 2}px` });
+}
+/* o texto inteiro dentro do quadro: se a caixa passa de uma borda, ele anda para dentro (a ferramenta Texto perto da
+   borda deixava metade do texto fora do vídeo) */
+function keepInside(c) {
+  const b = clipBox(c); if (!b) return;
+  const half = b.w / 2, hh = b.h / 2, m = p.w * 0.03;
+  const cx = Math.max(half + m, Math.min(p.w - half - m, b.cx)), cy = Math.max(hh + m, Math.min(p.h - hh - m, b.cy));
+  if (cx !== b.cx) kset(c, 'x', kv(c, 'x') + (cx - b.cx) / p.w * 100);
+  if (cy !== b.cy) kset(c, 'y', kv(c, 'y') + (cy - b.cy) / p.h * 100);
+  st.dirty = true;
 }
 function endEdit(keep) {
   const ta = $('stageEdit'); if (!VT.editing) return;
@@ -2544,10 +2582,11 @@ function endEdit(keep) {
   VT.editing = null; ta.hidden = true;
   if (c && !keep) { c.title.text = VT.before; c.name = VT.before.split('\n')[0]; }
   commit();
+  if (c) requestAnimationFrame(() => requestAnimationFrame(() => { keepInside(c); placeStage(); }));
 }
 $('stageEdit').addEventListener('input', () => {
   const c = p.clips.find((x) => x.id === VT.editing); if (!c) return;
-  c.title.text = $('stageEdit').value; c.name = c.title.text.split('\n')[0] || 'Título'; st.dirty = true;
+  c.title.text = $('stageEdit').value; c.name = c.title.text.split('\n')[0] || 'Título'; st.dirty = true; fitEdit();
 });
 $('stageEdit').addEventListener('keydown', (e) => {
   e.stopPropagation();
@@ -2884,7 +2923,12 @@ showProjects();   /* abre no gerenciador de projetos */
 function openFromHome() {
   let req = null;
   try { req = JSON.parse(localStorage.getItem('safelayer:abrir-projeto') || 'null'); localStorage.removeItem('safelayer:abrir-projeto'); } catch (e) { return; }
-  if (!req?.id || Date.now() - req.at > 30000) return;
+  if (!req || Date.now() - req.at > 30000) return;
+  if (req.novo && P.FORMATS[req.novo]) {   /* "Novo vídeo" no início, já no formato: entra direto no projeto vazio */
+    if (st.open) { play(false); saveNow(); closeProject(); }
+    createProject(`${P.FORMATS[req.novo].use} · ${new Date().toLocaleDateString('pt-BR')}`, req.novo); return;
+  }
+  if (!req.id) return;
   if (st.open && p.id === req.id) return;
   if (st.open) { play(false); saveNow(); closeProject(); }
   openProject(req.id);

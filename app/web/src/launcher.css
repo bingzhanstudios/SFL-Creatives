@@ -55,7 +55,14 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hubsec__more{ margin-left:auto; font-size:12px }
 
 /* recentes: cartões deitados (miniatura à esquerda), 2 colunas × 3 linhas */
-.recents{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); grid-template-rows:repeat(3, minmax(0, 1fr)); gap:8px }
+.quick{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:6px }
+.quickcard{ display:grid; grid-template-columns:30px minmax(0, 1fr); grid-template-rows:auto auto; align-items:center; column-gap:10px; height:54px; padding:0 12px; border:1px solid var(--line); border-radius:11px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
+.quickcard:hover, .quickcard:focus-visible{ border-color:var(--lime); background:var(--raise); outline:none }
+.quickcard__shape{ grid-row:1 / 3; justify-self:center; border:1.5px solid var(--muted); border-radius:3px; transition:border-color var(--fast) }
+.quickcard:hover .quickcard__shape{ border-color:var(--lime) }
+.quickcard b{ align-self:end; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.quickcard span{ align-self:start; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums }
+.recents{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); grid-template-rows:repeat(2, minmax(0, 1fr)); gap:8px }
 .reccard{ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto; align-content:center; column-gap:10px; row-gap:2px; padding:6px 10px 6px 6px; min-height:0; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
 .reccard:hover, .reccard:focus-visible{ border-color:var(--line-2); background:var(--raise); outline:none }
 .reccard__thumb .ico{ width:24px; height:24px; stroke-width:1.4 }   /* projeto sem miniatura */

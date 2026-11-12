@@ -788,6 +788,14 @@ const D = [
   ['editar o kit…', 'Edit kit…', 'Editar el kit…'],
   ['novo kit…', 'New kit…', 'Nuevo kit…'],
   ['em breve: mais modelos em 3D', 'Coming soon: more 3D templates', 'Próximamente: más plantillas en 3D'],
+  /* começar um vídeo pelo início */
+  ['começar um vídeo', 'Start a video', 'Empezar un vídeo'],
+  ['já no formato certo', 'already in the right format', 'ya en el formato correcto'],
+  ['reels · TikTok', 'Reels · TikTok', 'Reels · TikTok'],
+  ['youTube', 'YouTube', 'YouTube'],
+  ['post', 'Post', 'Post'],
+  ['feed', 'Feed', 'Feed'],
+  ['os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique', 'safelayer video projects show up here, so you can come back to them in one click', 'Los proyectos de safelayer vídeo aparecen aquí, para volver a ellos con un clic'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

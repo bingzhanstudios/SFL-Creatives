@@ -182,7 +182,12 @@ body.nle:not(.pm-on) .pm{ display:none }
 .pmnew b{ font-size:13.5px; font-weight:600 }
 .pmnew .text{ min-height:0; height:36px; padding:0 12px; resize:none }
 .pmnew .text:focus{ outline:none; border-color:var(--lime) }
-.pmnew__fmt .chip{ flex:1; padding:0 6px }
+.pmnew__fmt{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px }
+.pmnew__fmt .chip.pmfmt{ display:grid; justify-items:center; align-content:center; gap:3px; height:auto; min-height:64px; padding:8px 4px }
+.pmfmt b{ font-size:12px; font-weight:600 } .pmfmt small{ font-size:10px; color:var(--faint); white-space:nowrap }
+.pmfmt[aria-pressed="true"] small{ color:var(--muted) }
+.fmtshape{ display:block; border:1.5px solid currentColor; border-radius:3px; opacity:.7 }
+.pmfmt[aria-pressed="true"] .fmtshape{ border-color:var(--lime); opacity:1 }
 .pmcard{ position:relative; display:grid; gap:8px; padding:8px 8px 12px; border:1px solid transparent; border-radius:14px; background:var(--card); text-align:left; color:var(--ink); cursor:pointer; transition:background var(--fast), border-color var(--fast) }
 .pmcard:hover{ background:var(--raise) }
 .pmcard:focus-visible{ outline:2px solid var(--lime); outline-offset:2px }
@@ -451,7 +456,7 @@ body.texto-on .insp__head .panel__title{ display:none }
 .tbox:not(.is-title) .tbox__h--w{ display:none }
 .tbox__rot{ position:absolute; left:50%; top:-30px; width:13px; height:13px; margin-left:-7px; border-radius:50%; background:var(--lime); cursor:grab }
 .tbox__rot::after{ content:""; position:absolute; left:6px; top:13px; width:1.5px; height:17px; background:var(--lime) }
-.vstage__edit{ position:absolute; pointer-events:auto; resize:none; overflow:hidden; padding:0; border:1px dashed var(--lime); border-radius:2px; background:rgba(11,11,12,.55); color:#fff; outline:none; line-height:1.18; white-space:pre; transform-origin:center }
+.vstage__edit{ position:absolute; pointer-events:auto; resize:none; overflow:hidden; padding:0; border:1px dashed var(--lime); border-radius:2px; background:transparent; color:#fff; caret-color:var(--lime); outline:none; line-height:1.18; white-space:pre; transform-origin:center }
 
 /* ---------- barra de menus ---------- */
 .nle__insp .row{ grid-template-columns:108px 56px minmax(0, 1fr) }

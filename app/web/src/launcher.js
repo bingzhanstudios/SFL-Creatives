@@ -106,11 +106,18 @@ $('navConfig').addEventListener('click', () => openMenu());
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/* começar um vídeo já no formato (como os presets de sequência dos editores grandes): abre o vídeo direto no projeto novo */
+const QUICK = [['9:16', 'Reels · TikTok', 9, 16], ['16:9', 'YouTube', 16, 9], ['1:1', 'Post', 1, 1], ['4:5', 'Feed', 4, 5]];
+$('quick').innerHTML = QUICK.map(([k, use, w, h]) => { const s = 22 / Math.max(w, h); return `<button class="quickcard" type="button" role="listitem" data-fmt="${k}"><i class="quickcard__shape" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"></i><b>${use}</b><span>${k}</span></button>`; }).join('');
+$('quick').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fmt]'); if (!b) return;
+  try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ novo: b.dataset.fmt, at: Date.now() })); } catch (err) { /* sem armazenamento: abre o gerenciador */ }
+  open('video');
+});
 async function recents() {
-  const list = (await listProjects().catch(() => [])).slice(0, 6);
+  const list = (await listProjects().catch(() => [])).slice(0, 4);
   if (!list.length) {
-    $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique.</span><button class="btn" type="button" data-new>Novo projeto</button></div>';
-    $('recents').querySelector('[data-new]').addEventListener('click', () => open('video'));
+    $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique</span></div>';
     return;
   }
   $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)} · ${mmss(+pr.dur || 0)} · ${esc(pr.format)}</span></button>`).join('');

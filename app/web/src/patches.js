@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.45', date: '2026-11-12',
+    notes: [
+      "Agora dá para começar um vídeo direto do início, já no formato certo: Reels e TikTok, YouTube, Post ou Feed. Um clique e o projeto novo abre",
+      "Corrigimos o texto na tela do editor de vídeo: ele não some mais ao ser criado, não aparece duplicado enquanto você escreve, não sai do quadro perto da borda e dá para escolher e arrastar num gesto só. A ferramenta Texto também funciona no projeto vazio",
+    ],
+  },
+  {
     version: '1.0.44', date: '2026-11-12',
     notes: [
       "Os botões principais e as barras de progresso ganharam o degradê da marca, do limão ao verde. A barra de download e de exportação ficou mais suave: avança sem pulos e mostra um brilho enquanto trabalha",

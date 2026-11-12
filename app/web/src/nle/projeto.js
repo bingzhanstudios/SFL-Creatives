@@ -12,10 +12,10 @@
 // Tempo sempre em segundos; a grade de quadros vem de `fps`.
 
 export const FORMATS = {
-  '16:9': { w: 1920, h: 1080, name: '16:9 · 1920 × 1080' },
-  '9:16': { w: 1080, h: 1920, name: '9:16 · vertical (reels, tiktok)' },
-  '1:1': { w: 1080, h: 1080, name: '1:1 · quadrado' },
-  '4:5': { w: 1080, h: 1350, name: '4:5 · feed' },
+  '16:9': { w: 1920, h: 1080, name: '16:9 · 1920 × 1080', use: 'YouTube' },
+  '9:16': { w: 1080, h: 1920, name: '9:16 · vertical (reels, tiktok)', use: 'Reels · TikTok' },
+  '1:1': { w: 1080, h: 1080, name: '1:1 · quadrado', use: 'Post' },
+  '4:5': { w: 1080, h: 1350, name: '4:5 · feed', use: 'Feed' },
 };
 export const IMAGE_SECONDS = 5;   /* foto entra com 5 s */
 
