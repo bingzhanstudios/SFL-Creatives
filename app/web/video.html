@@ -274,6 +274,18 @@
         <div class="wheels" id="wheels" data-title="Arraste o ponto para dar cor · dois cliques zeram"></div>
         <div class="scope"><div class="scope__head"><span>Forma de onda</span><button class="chip" type="button" id="scopeBtn" aria-pressed="false">Mostrar</button></div><canvas class="scope__cv" id="scope" width="300" height="110" hidden></canvas></div>
       </section>
+      <section class="sec" data-visual data-notitle data-keyable>
+        <div class="sec__head"><h2>Fundo verde</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Tira o fundo de cor lisa (pano verde ou azul) e deixa ver o que está nas faixas de baixo. Ligue, e o app acha a cor do fundo sozinho pela borda do quadro; se precisar, use o conta-gotas e clique no fundo, na tela. Tolerância tira mais ou menos fundo; Suavidade deixa a borda macia; Tirar o reflexo apaga o verde que o pano joga no cabelo e na pele; Encolher a borda come o contorno. Ver a máscara mostra o recorte em preto e branco: branco fica, preto sai">?</button><button class="link" type="button" id="keyReset">Zerar</button></div>
+        <div class="fxrow"><span>Tirar o fundo</span><div class="seg"><button class="chip" type="button" id="keyOn" aria-pressed="false">Desligado</button></div></div>
+        <div class="keyctl" id="keyCtl" hidden>
+          <div class="fxrow"><span>Cor do fundo</span><div class="keycolor"><i id="keySw"></i><button class="chip" type="button" data-keyc="#00b140">Verde</button><button class="chip" type="button" data-keyc="#0047bb">Azul</button><button class="chip" type="button" id="keyPick" aria-pressed="false" data-title="Conta-gotas: clique no fundo, na tela">Conta-gotas</button></div></div>
+          <label class="row"><span>Tolerância</span><output class="val" id="keySimVal">30</output><input class="range" type="range" id="keySim" min="0" max="100" value="30" aria-label="Tolerância do fundo"></label>
+          <label class="row"><span>Suavidade</span><output class="val" id="keySmoothVal">30</output><input class="range" type="range" id="keySmooth" min="0" max="100" value="30" aria-label="Suavidade da borda"></label>
+          <label class="row"><span>Tirar o reflexo</span><output class="val" id="keySpillVal">70</output><input class="range" type="range" id="keySpill" min="0" max="100" value="70" aria-label="Tirar o reflexo verde das bordas"></label>
+          <label class="row"><span>Encolher a borda</span><output class="val" id="keyChokeVal">20</output><input class="range" type="range" id="keyChoke" min="0" max="100" value="20" aria-label="Encolher a borda"></label>
+          <div class="fxrow"><span>Máscara</span><div class="seg"><button class="chip" type="button" id="keyView" aria-pressed="false">Ver a máscara</button></div></div>
+        </div>
+      </section>
       <section class="sec" data-visual data-notitle>
         <div class="sec__head"><h2>Efeito</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Um efeito do safelayer neste clipe, com os mesmos ajustes do safelayer imagem. Os looks são combinações prontas">?</button><output class="val" id="lookVal">Sem efeito</output></div>
         <div class="seg fxpick" id="fxPick" role="group" aria-label="Efeito do clipe"></div>

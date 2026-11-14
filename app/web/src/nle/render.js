@@ -22,6 +22,7 @@ function shapePath(g, shape, cx, cy, r) {
 /* número pseudoaleatório estável (tremor e glitch repetem igual a cada vez que tocam) */
 const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 import { EFFECTS, settings } from './efeitos.js';
+import { Keyer } from './chave.js';
 
 export class Compositor {
   constructor(canvas) {
@@ -194,6 +195,9 @@ export class Compositor {
     if (!s || alpha <= 0.001) return;
     const sw = s.videoWidth || s.width, sh = s.videoHeight || s.height;
     if (!sw || !sh) return;
+    if (c.key?.on && c.kind !== 'title') {   /* fundo verde: tira o fundo da fonte antes do efeito e da cor (chave.js) */
+      try { this.keyer ??= new Keyer(); s = this.keyer.render(s, sw, sh, c.key); } catch (e) { /* sem WebGL2: segue sem tirar o fundo */ }
+    }
     const frame = this.look(c, s, sw, sh, now);
     const { x } = this, mode = c.fit || 'encaixar';
     /* movimento (ken burns): u vai de 0 a 1 ao longo do clipe */

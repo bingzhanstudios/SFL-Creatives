@@ -12,6 +12,7 @@ import * as B from './banco.js';
 import { checkFile } from '../arquivos.js';
 import { initTips } from '../dicas.js';
 import { initFolds, initValueEdit } from '../paineis.js';
+import { KEY_DEFAULT, guessKey } from './chave.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -1388,7 +1389,7 @@ function renderInspector() {
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
   document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
-  renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c);
+  renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c);
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
   if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave · ligado' : 'Suave'; }
   document.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === (c.fit || 'encaixar'))));
@@ -2623,6 +2624,58 @@ function renderTextExtras(c) {
   for (const [id, k, show] of TXT_RANGES) { $(id).value = t[k]; $(`${id}Val`).textContent = show(+t[k]); fill($(id)); }
   $('tShadow').querySelectorAll('[data-sw]').forEach((b) => b.setAttribute('aria-pressed', String(!t.shadow ? b.dataset.sw === '' : b.dataset.sw === t.shadowColor)));
 }
+
+/* ---------- fundo verde (chave.js): ligar, cor (automática, verde, azul, conta-gotas), ajustes e a máscara ---------- */
+const KEY_RANGES = [['keySim', 'sim'], ['keySmooth', 'smooth'], ['keySpill', 'spill'], ['keyChoke', 'choke']];
+const keyOf2 = (c) => (c.key ??= { ...KEY_DEFAULT });
+const keyable = (c) => !!c && (c.kind === 'video' || c.kind === 'image');
+function renderKey(c) {
+  document.querySelectorAll('[data-keyable]').forEach((s) => { s.hidden = !keyable(c); });
+  if (!keyable(c)) return;
+  const k = c.key || KEY_DEFAULT;
+  $('keyOn').setAttribute('aria-pressed', String(!!k.on)); $('keyOn').textContent = k.on ? 'Ligado' : 'Desligado';
+  $('keyCtl').hidden = !k.on; $('keySw').style.background = k.color;
+  document.querySelectorAll('[data-keyc]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.keyc === k.color)));
+  for (const [id, f] of KEY_RANGES) { $(id).value = k[f] ?? KEY_DEFAULT[f]; $(`${id}Val`).textContent = String($(id).value); fill($(id)); }
+  $('keyView').setAttribute('aria-pressed', String(!!k.view));
+}
+$('keyOn').addEventListener('click', () => {
+  const c = selClip(); if (!keyable(c)) return;
+  const k = keyOf2(c); k.on = !k.on;
+  if (k.on && !k.picked) {   /* ligou pela primeira vez: acha a cor do fundo pela borda do quadro */
+    const src = srcOf(c, st.t); const m = media.get(c.media);
+    const g = src && m ? guessKey(src, m.w, m.h) : null;
+    if (g) { k.color = g; announce('Cor do fundo encontrada pela borda do quadro'); }
+  }
+  commit();
+});
+document.querySelectorAll('[data-keyc]').forEach((b) => b.addEventListener('click', () => { const c = selClip(); if (!keyable(c)) return; const k = keyOf2(c); k.color = b.dataset.keyc; k.picked = true; commit(); }));
+for (const [id, f] of KEY_RANGES) $(id).addEventListener('input', () => {
+  const c = selClip(); if (!keyable(c)) return;
+  keyOf2(c)[f] = +$(id).value; $(`${id}Val`).textContent = $(id).value; fill($(id)); st.dirty = true;
+  clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
+});
+$('keyView').addEventListener('click', () => { const c = selClip(); if (!keyable(c)) return; const k = keyOf2(c); k.view = !k.view; commit(); });
+$('keyReset').addEventListener('click', () => { const c = selClip(); if (!keyable(c) || !c.key) return; Object.assign(c.key, { sim: 30, smooth: 30, spill: 70, choke: 20, view: false }); commit(); });
+/* conta-gotas: o próximo clique na tela lê a cor da imagem original (com o fundo de volta, por um instante) */
+$('keyPick').addEventListener('click', () => {
+  const on = $('keyPick').getAttribute('aria-pressed') !== 'true';
+  $('keyPick').setAttribute('aria-pressed', String(on)); $('screen').classList.toggle('is-picking', on);
+  if (on) announce('Clique no fundo, na tela, para pegar a cor');
+});
+$('screen').addEventListener('pointerdown', (e) => {
+  if ($('keyPick').getAttribute('aria-pressed') !== 'true') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  $('keyPick').setAttribute('aria-pressed', 'false'); $('screen').classList.remove('is-picking');
+  const c = selClip(); if (!keyable(c)) return;
+  const k = keyOf2(c), was = k.on; k.on = false;
+  comp.draw(p, st.t, srcOf, performance.now() / 1000);   /* um quadro sem tirar o fundo, para ler a cor de verdade */
+  const r = $('comp').getBoundingClientRect(), x = Math.round((e.clientX - r.left) / r.width * $('comp').width), y = Math.round((e.clientY - r.top) / r.height * $('comp').height);
+  const d = $('comp').getContext('2d').getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data;
+  const avg = [0, 1, 2].map((j) => { let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i + j]; return Math.round(s / (d.length / 4)); });
+  k.color = '#' + avg.map((v) => v.toString(16).padStart(2, '0')).join(''); k.picked = true; k.on = was || true;
+  commit(); announce('Cor do fundo escolhida');
+}, true);
 
 /* ---------- barra de menus (Arquivo, Editar…) ---------- */
 const keyOf = (id) => () => C.keymap('video')[id]?.[0] || '';

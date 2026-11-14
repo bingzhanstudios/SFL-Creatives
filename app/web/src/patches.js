@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.46', date: '2026-11-14',
+    notes: [
+      "Chegou o fundo verde no editor de vídeo, um pedido de quem usa a ferramenta: escolha o clipe gravado no pano verde (ou azul) e ligue Tirar o fundo no inspetor. O app acha a cor do fundo sozinho e mostra no lugar o que estiver na faixa de baixo. Fizemos ele separar pela cor, e não pelo brilho, para a sombra no pano sair junto, com borda macia e sem o reflexo verde no cabelo e na pele. Tem conta-gotas, ajustes de tolerância e borda e o botão Ver a máscara, para conferir o recorte",
+    ],
+  },
+  {
     version: '1.0.45', date: '2026-11-12',
     notes: [
       "Agora dá para começar um vídeo direto do início, já no formato certo: Reels e TikTok, YouTube, Post ou Feed. Um clique e o projeto novo abre",

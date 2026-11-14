@@ -796,6 +796,19 @@ const D = [
   ['post', 'Post', 'Post'],
   ['feed', 'Feed', 'Feed'],
   ['os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique', 'safelayer video projects show up here, so you can come back to them in one click', 'Los proyectos de safelayer vídeo aparecen aquí, para volver a ellos con un clic'],
+  /* fundo verde */
+  ['fundo verde', 'Green screen', 'Pantalla verde'],
+  ['tirar o fundo', 'Remove background', 'Quitar el fondo'],
+  ['conta-gotas: clique no fundo, na tela', 'Eyedropper: click the background on screen', 'Cuentagotas: haz clic en el fondo, en la pantalla'],
+  ['suavidade', 'Softness', 'Suavidad'],
+  ['tirar o reflexo', 'Remove spill', 'Quitar el reflejo'],
+  ['encolher a borda', 'Shrink edge', 'Encoger el borde'],
+  ['máscara', 'Matte', 'Máscara'],
+  ['ver a máscara', 'View matte', 'Ver la máscara'],
+  ['tira o fundo de cor lisa (pano verde ou azul) e deixa ver o que está nas faixas de baixo. Ligue, e o app acha a cor do fundo sozinho pela borda do quadro; se precisar, use o conta-gotas e clique no fundo, na tela. Tolerância tira mais ou menos fundo; Suavidade deixa a borda macia; Tirar o reflexo apaga o verde que o pano joga no cabelo e na pele; Encolher a borda come o contorno. Ver a máscara mostra o recorte em preto e branco: branco fica, preto sai', 'Removes a solid-color background (green or blue screen) and shows what is on the tracks below. Turn it on and the app finds the background color from the frame edge; if needed, use the eyedropper and click the background on screen. Tolerance removes more or less background; Softness softens the edge; Remove spill clears the green the screen casts on hair and skin; Shrink edge eats into the outline. View matte shows the cut in black and white: white stays, black goes', 'Quita un fondo de color liso (tela verde o azul) y deja ver lo que está en las pistas de abajo. Enciéndelo y la app encuentra el color del fondo por el borde del cuadro; si hace falta, usa el cuentagotas y haz clic en el fondo, en la pantalla. Tolerancia quita más o menos fondo; Suavidad suaviza el borde; Quitar el reflejo borra el verde que la tela proyecta en el pelo y la piel; Encoger el borde come el contorno. Ver la máscara muestra el recorte en blanco y negro: lo blanco queda, lo negro se va'],
+  ['cor do fundo encontrada pela borda do quadro', 'Background color found from the frame edge', 'Color del fondo encontrado por el borde del cuadro'],
+  ['clique no fundo, na tela, para pegar a cor', 'Click the background on screen to pick the color', 'Haz clic en el fondo, en la pantalla, para tomar el color'],
+  ['cor do fundo escolhida', 'Background color picked', 'Color del fondo elegido'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */
