@@ -12,7 +12,7 @@ import * as B from './banco.js';
 import { checkFile } from '../arquivos.js';
 import { initTips } from '../dicas.js';
 import { initFolds, initValueEdit } from '../paineis.js';
-import { KEY_DEFAULT, guessKey } from './chave.js';
+import { KEY_DEFAULT, CUT_DEFAULT, guessKey } from './chave.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -1389,7 +1389,7 @@ function renderInspector() {
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
   document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
-  renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c);
+  renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c);
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
   if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave · ligado' : 'Suave'; }
   document.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === (c.fit || 'encaixar'))));
@@ -2642,6 +2642,7 @@ function renderKey(c) {
 $('keyOn').addEventListener('click', () => {
   const c = selClip(); if (!keyable(c)) return;
   const k = keyOf2(c); k.on = !k.on;
+  if (k.on && c.cut) c.cut.on = false;   /* um recorte de cada vez */
   if (k.on && !k.picked) {   /* ligou pela primeira vez: acha a cor do fundo pela borda do quadro */
     const src = srcOf(c, st.t); const m = media.get(c.media);
     const g = src && m ? guessKey(src, m.w, m.h) : null;
@@ -2676,6 +2677,121 @@ $('screen').addEventListener('pointerdown', (e) => {
   k.color = '#' + avg.map((v) => v.toString(16).padStart(2, '0')).join(''); k.picked = true; k.on = was || true;
   commit(); announce('Cor do fundo escolhida');
 }, true);
+
+/* ---------- Remover fundo (IA): recorte.js analisa a mídia (vários Workers em paralelo) e guarda as máscaras ----------
+   Uma máscara a cada 1/10 s do trecho usado do clipe; no meio, a do instante é a mistura das duas vizinhas. Ficam no
+   IndexedDB "safelayer-recortes" (por mídia), para não analisar de novo ao reabrir o projeto */
+const CUT_FPS = 10;
+const cuts = new Map();   /* mídia → { fps, t0, w, h, frames: Uint8Array[] } */
+const cutDb = new Promise((ok) => { const r = indexedDB.open('safelayer-recortes', 1); r.onupgradeneeded = () => r.result.createObjectStore('mascaras'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+async function cutLoad(id) {
+  if (cuts.has(id)) return cuts.get(id);
+  const d = await cutDb; if (!d) return null;
+  const v = await new Promise((ok) => { const q = d.transaction('mascaras').objectStore('mascaras').get(id); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); });
+  if (v) { cuts.set(id, v); st.dirty = true; }
+  return v;
+}
+async function cutSave(id, v) { cuts.set(id, v); const d = await cutDb; if (d) d.transaction('mascaras', 'readwrite').objectStore('mascaras').put(v, id); }
+const cutMix = { buf: null };
+comp.cutOf = (c, t) => {
+  const v = cuts.get(c.media); if (!v) { if (c.cut?.on) cutLoad(c.media); return null; }
+  const mt = c.kind === 'image' ? 0 : mediaTime(c, t), x = Math.max(0, Math.min(v.frames.length - 1, (mt - v.t0) * v.fps));
+  const i0 = Math.floor(x), i1 = Math.min(v.frames.length - 1, i0 + 1), f = x - i0, a = v.frames[i0], b = v.frames[i1];
+  if (!a) return null;
+  if (!b || f < 0.02 || a === b) return { w: v.w, h: v.h, data: a };
+  if (cutMix.buf?.length !== a.length) cutMix.buf = new Uint8Array(a.length);
+  const o = cutMix.buf; for (let i = 0; i < o.length; i++) o[i] = a[i] + (b[i] - a[i]) * f;
+  return { w: v.w, h: v.h, data: o };
+};
+let cutJob = null;
+async function analyzeCut(c) {
+  const m = media.get(c.media); if (!m) return false;
+  const isImg = c.kind === 'image', t0 = isImg ? 0 : Math.max(0, c.in - 0.2), t1 = isImg ? 0 : Math.min(m.duration, c.out + 0.2);
+  const n = isImg ? 1 : Math.max(1, Math.ceil((t1 - t0) * CUT_FPS) + 1);
+  const job = cutJob = { cancel: false, workers: [] };
+  $('busy').hidden = false; $('busyTitle').textContent = 'Preparando a IA…'; setBusy(null, 'No seu computador · baixa uma vez, cerca de 25 MB', '');
+  /* vários Workers ao mesmo tempo (cada um num núcleo do processador) */
+  const N = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+  const mk = () => new Worker(new URL('./recorte.js', import.meta.url), { type: 'module' });
+  const call = (wk, msg, tr) => new Promise((ok) => { wk.onmessage = ({ data }) => { if (data.type === 'baixando') { const pct = data.total ? data.loaded / data.total : null; setBusy(pct, 'Baixando o modelo de recorte, uma vez só', 'Baixando'); return; } ok(data); }; wk.postMessage(msg, tr || []); });
+  try {
+    const first = mk(); job.workers.push(first);
+    const r0 = await call(first, { type: 'carregar' }); if (r0.type === 'erro') throw new Error(r0.msg);
+    for (let i = 1; i < N; i++) job.workers.push(mk());
+    await Promise.all(job.workers.slice(1).map((wk) => call(wk, { type: 'carregar' })));
+    /* os quadros: um vídeo à parte, pulando de 1/10 em 1/10 s */
+    let el = null;
+    if (!isImg) { el = document.createElement('video'); el.muted = true; el.src = m.url; await new Promise((ok, no) => { el.onloadeddata = ok; el.onerror = no; }); }
+    const sc = Math.min(1, 512 / Math.min(m.w, m.h)), bw = Math.round(m.w * sc), bh = Math.round(m.h * sc);
+    const grab = async (i) => {
+      if (isImg) return createImageBitmap(m.bmp, { resizeWidth: bw, resizeHeight: bh });
+      el.currentTime = Math.min(t1, t0 + i / CUT_FPS); await new Promise((ok) => { el.onseeked = ok; });
+      return createImageBitmap(el, { resizeWidth: bw, resizeHeight: bh });
+    };
+    const frames = new Array(n); let done = 0, next = 0, w = 0, h = 0;
+    $('busyTitle').textContent = 'Removendo o fundo…';
+    const run = async (wk) => {
+      while (next < n && !job.cancel) {
+        const i = next++, bm = await grab(i);
+        const r = await call(wk, { type: 'quadro', id: i, bitmap: bm }, [bm]);
+        if (r.type === 'erro') throw new Error(r.msg);
+        frames[i] = r.data; w = r.w; h = r.h; done++;
+        setBusy(done / n, `${done} de ${n} quadros · no seu computador`, 'Analisando');
+      }
+    };
+    /* a leitura dos quadros do vídeo é uma só (um elemento de vídeo): o pulo é em fila, a IA em paralelo */
+    let lock = Promise.resolve(); const grab0 = grab;
+    const grabSeq = (i) => { const p2 = lock.then(() => grab0(i)); lock = p2.catch(() => {}); return p2; };
+    const runSeq = async (wk) => {
+      while (next < n && !job.cancel) {
+        const i = next++, bm = await grabSeq(i);
+        const r = await call(wk, { type: 'quadro', id: i, bitmap: bm }, [bm]);
+        if (r.type === 'erro') throw new Error(r.msg);
+        frames[i] = r.data; w = r.w; h = r.h; done++;
+        setBusy(done / n, `${done} de ${n} quadros · no seu computador`, 'Analisando');
+      }
+    };
+    await Promise.all(job.workers.map(isImg ? run : runSeq));
+    if (job.cancel) return false;
+    await cutSave(c.media, { fps: CUT_FPS, t0, w, h, frames });
+    return true;
+  } catch (e) {
+    console.error('remover fundo:', e);
+    notice({ title: 'Não deu para remover o fundo', text: /fetch|network|Failed to/i.test(String(e)) ? 'Sem internet para baixar o modelo na primeira vez. Conecte e tente de novo' : String(e.message || e), timeout: 7000 });
+    return false;
+  } finally {
+    for (const wk of job.workers) wk.terminate();
+    if (cutJob === job) cutJob = null;
+    $('busy').hidden = true;
+  }
+}
+$('busyCancel').addEventListener('click', () => { if (cutJob) cutJob.cancel = true; });
+function renderCut(c) {
+  if (!keyable(c)) return;
+  const k = c.cut || CUT_DEFAULT;
+  $('cutOn').setAttribute('aria-pressed', String(!!k.on)); $('cutOn').textContent = k.on ? 'Ligado' : 'Desligado';
+  $('cutCtl').hidden = !k.on;
+  for (const [id, f] of [['cutChoke', 'choke'], ['cutSoft', 'soft']]) { $(id).value = k[f] ?? CUT_DEFAULT[f]; $(`${id}Val`).textContent = String($(id).value); fill($(id)); }
+  $('cutView').setAttribute('aria-pressed', String(!!k.view));
+}
+const cutOf2 = (c) => (c.cut ??= { ...CUT_DEFAULT });
+/* a máscara cobre o trecho do clipe? (aparou para mais longe depois de analisar: analisa de novo) */
+const cutCovers = (c, v) => !!v && (c.kind === 'image' || (v.t0 <= c.in + 0.05 && v.t0 + (v.frames.length - 1) / v.fps >= c.out - 0.15));
+$('cutOn').addEventListener('click', async () => {
+  const c = selClip(); if (!keyable(c) || cutJob) return;
+  const k = cutOf2(c);
+  if (k.on) { k.on = false; commit(); return; }
+  if (!cutCovers(c, await cutLoad(c.media)) && !(await analyzeCut(c))) return;
+  if (c.key) c.key.on = false;   /* um recorte de cada vez */
+  k.on = true; commit(); announce('Fundo removido');
+});
+$('cutRedo').addEventListener('click', async () => { const c = selClip(); if (!keyable(c) || cutJob) return; cuts.delete(c.media); if (await analyzeCut(c)) { cutOf2(c).on = true; commit(); } });
+for (const [id, f] of [['cutChoke', 'choke'], ['cutSoft', 'soft']]) $(id).addEventListener('input', () => {
+  const c = selClip(); if (!keyable(c)) return;
+  cutOf2(c)[f] = +$(id).value; $(`${id}Val`).textContent = $(id).value; fill($(id)); st.dirty = true;
+  clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
+});
+$('cutView').addEventListener('click', () => { const c = selClip(); if (!keyable(c)) return; const k = cutOf2(c); k.view = !k.view; commit(); });
 
 /* ---------- barra de menus (Arquivo, Editar…) ---------- */
 const keyOf = (id) => () => C.keymap('video')[id]?.[0] || '';

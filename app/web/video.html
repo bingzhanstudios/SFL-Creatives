@@ -286,6 +286,15 @@
           <div class="fxrow"><span>Máscara</span><div class="seg"><button class="chip" type="button" id="keyView" aria-pressed="false">Ver a máscara</button></div></div>
         </div>
       </section>
+      <section class="sec" data-visual data-notitle data-keyable>
+        <div class="sec__head"><h2>Remover fundo (IA)</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Tira o fundo de qualquer vídeo de pessoa, sem pano verde: uma inteligência artificial acha a pessoa em cada quadro. Roda no seu computador e nada vai para a internet; o modelo (cerca de 25 MB) baixa uma vez, no primeiro uso. A análise leva alguns segundos por segundo de vídeo e fica guardada. Encolher a borda e Suavidade ajustam o contorno; Ver a máscara mostra o recorte. Com pano verde, prefira o Fundo verde: é instantâneo e mais preciso no cabelo">?</button></div>
+        <div class="fxrow"><span>Remover fundo</span><div class="seg"><button class="chip" type="button" id="cutOn" aria-pressed="false">Desligado</button></div></div>
+        <div class="keyctl" id="cutCtl" hidden>
+          <label class="row"><span>Encolher a borda</span><output class="val" id="cutChokeVal">30</output><input class="range" type="range" id="cutChoke" min="0" max="100" value="30" aria-label="Encolher a borda do recorte"></label>
+          <label class="row"><span>Suavidade</span><output class="val" id="cutSoftVal">30</output><input class="range" type="range" id="cutSoft" min="0" max="100" value="30" aria-label="Suavidade do recorte"></label>
+          <div class="fxrow"><span>Máscara</span><div class="seg"><button class="chip" type="button" id="cutView" aria-pressed="false">Ver a máscara</button><button class="chip" type="button" id="cutRedo">Analisar de novo</button></div></div>
+        </div>
+      </section>
       <section class="sec" data-visual data-notitle>
         <div class="sec__head"><h2>Efeito</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Um efeito do safelayer neste clipe, com os mesmos ajustes do safelayer imagem. Os looks são combinações prontas">?</button><output class="val" id="lookVal">Sem efeito</output></div>
         <div class="seg fxpick" id="fxPick" role="group" aria-label="Efeito do clipe"></div>

@@ -43,6 +43,19 @@ void main(){
   o = vec4(c * a, a);
 }`;
 
+/* recorte por máscara (Remover fundo com IA): a máscara (0 a 255) vem pronta; aqui ela vira o alfa, com a borda
+   ajustável (encolher e suavidade) */
+const MATTE = `#version 300 es
+precision highp float;
+uniform sampler2D uSrc, uMatte; uniform float uLo, uHi, uView;
+in vec2 vUv; out vec4 o;
+void main(){
+  vec3 c = texture(uSrc, vUv).rgb;
+  float a = smoothstep(uLo, uHi, texture(uMatte, vUv).r);
+  if (uView > 0.5) { o = vec4(vec3(a), 1.0); return; }
+  o = vec4(c * a, a);
+}`;
+export const CUT_DEFAULT = { on: false, choke: 30, soft: 30, view: false };
 export const KEY_DEFAULT = { on: false, color: '#00b140', sim: 30, smooth: 30, spill: 70, choke: 20, view: false };
 
 export class Keyer {
@@ -60,6 +73,13 @@ export class Keyer {
     this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    /* o segundo programa (máscara pronta) e a textura dela */
+    const q = this.mprog = gl.createProgram();
+    gl.attachShader(q, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(q, sh(gl.FRAGMENT_SHADER, MATTE)); gl.linkProgram(q);
+    this.mloc = Object.fromEntries(['uSrc', 'uMatte', 'uLo', 'uHi', 'uView'].map((n) => [n, gl.getUniformLocation(q, n)]));
+    this.mtex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.mtex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
     this.loc = Object.fromEntries(['uSrc', 'uPx', 'uKey', 'uMask', 'uSim', 'uSmooth', 'uSpill', 'uChoke', 'uView', 'uEdge'].map((n) => [n, gl.getUniformLocation(p, n)]));
   }
   /* devolve um canvas com o fundo tirado, do tamanho da fonte (até 1920 no lado maior) */
@@ -87,6 +107,23 @@ export class Keyer {
     return cv;
   }
 }
+
+/* recorte pela máscara da IA: m = { w, h, data: Uint8Array } */
+Keyer.prototype.matte = function matte(src, sw, sh, m, k) {
+  const { gl, cv } = this, long = Math.max(sw, sh), s = Math.min(1, 1920 / long), w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  gl.viewport(0, 0, w, h); gl.useProgram(this.mprog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.mtex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, m.w, m.h, 0, gl.RED, gl.UNSIGNED_BYTE, m.data);
+  gl.activeTexture(gl.TEXTURE0);
+  const lo = (k.choke ?? 30) / 100 * 0.6, hi = Math.min(1, lo + 0.04 + (k.soft ?? 30) / 100 * 0.4);
+  gl.uniform1i(this.mloc.uSrc, 0); gl.uniform1i(this.mloc.uMatte, 1);
+  gl.uniform1f(this.mloc.uLo, lo); gl.uniform1f(this.mloc.uHi, hi); gl.uniform1f(this.mloc.uView, k.view ? 1 : 0);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  return cv;
+};
 
 /* a cor do fundo, adivinhada pela borda do quadro (onde quase sempre está o pano): média dos pixels mais saturados */
 export function guessKey(src, sw, sh) {

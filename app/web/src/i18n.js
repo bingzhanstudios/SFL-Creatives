@@ -809,6 +809,18 @@ const D = [
   ['cor do fundo encontrada pela borda do quadro', 'Background color found from the frame edge', 'Color del fondo encontrado por el borde del cuadro'],
   ['clique no fundo, na tela, para pegar a cor', 'Click the background on screen to pick the color', 'Haz clic en el fondo, en la pantalla, para tomar el color'],
   ['cor do fundo escolhida', 'Background color picked', 'Color del fondo elegido'],
+  /* remover fundo com IA */
+  ['remover fundo (IA)', 'Remove background (AI)', 'Quitar fondo (IA)'],
+  ['remover fundo', 'Remove background', 'Quitar fondo'],
+  ['analisar de novo', 'Analyze again', 'Analizar de nuevo'],
+  ['tira o fundo de qualquer vídeo de pessoa, sem pano verde: uma inteligência artificial acha a pessoa em cada quadro. Roda no seu computador e nada vai para a internet; o modelo (cerca de 25 MB) baixa uma vez, no primeiro uso. A análise leva alguns segundos por segundo de vídeo e fica guardada. Encolher a borda e Suavidade ajustam o contorno; Ver a máscara mostra o recorte. Com pano verde, prefira o Fundo verde: é instantâneo e mais preciso no cabelo', 'Removes the background from any video of a person, no green screen: an AI finds the person in each frame. It runs on your computer and nothing goes to the internet; the model (about 25 MB) downloads once, on first use. Analysis takes a few seconds per second of video and is saved. Shrink edge and Softness adjust the outline; View matte shows the cut. With a green screen, prefer Green screen: it is instant and more precise on hair', 'Quita el fondo de cualquier vídeo de una persona, sin tela verde: una inteligencia artificial encuentra a la persona en cada cuadro. Funciona en tu computadora y nada va a internet; el modelo (unos 25 MB) se descarga una vez, en el primer uso. El análisis tarda unos segundos por segundo de vídeo y queda guardado. Encoger el borde y Suavidad ajustan el contorno; Ver la máscara muestra el recorte. Con tela verde, prefiere Pantalla verde: es instantánea y más precisa en el pelo'],
+  ['preparando a IA…', 'Preparing the AI…', 'Preparando la IA…'],
+  ['removendo o fundo…', 'Removing the background…', 'Quitando el fondo…'],
+  ['analisando', 'Analyzing', 'Analizando'],
+  ['baixando o modelo de recorte, uma vez só', 'Downloading the cutout model, just once', 'Descargando el modelo de recorte, una sola vez'],
+  ['não deu para remover o fundo', 'Could not remove the background', 'No se pudo quitar el fondo'],
+  ['fundo removido', 'Background removed', 'Fondo quitado'],
+  ['no seu computador · baixa uma vez, cerca de 25 MB', 'On your computer · downloads once, about 25 MB', 'En tu computadora · se descarga una vez, unos 25 MB'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

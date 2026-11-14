@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.47', date: '2026-11-14',
+    notes: [
+      "Chegou o Remover fundo (IA) no editor de vídeo: tira o fundo de qualquer vídeo de pessoa, mesmo sem pano verde. Uma inteligência artificial acha a pessoa em cada quadro, no seu computador, sem mandar nada para a internet. Na primeira vez o modelo baixa (cerca de 25 MB); a análise leva alguns segundos por segundo de vídeo e fica guardada no projeto. Com pano verde, o Fundo verde continua sendo o mais rápido e o mais preciso no cabelo",
+    ],
+  },
+  {
     version: '1.0.46', date: '2026-11-14',
     notes: [
       "Chegou o fundo verde no editor de vídeo, um pedido de quem usa a ferramenta: escolha o clipe gravado no pano verde (ou azul) e ligue Tirar o fundo no inspetor. O app acha a cor do fundo sozinho e mostra no lugar o que estiver na faixa de baixo. Fizemos ele separar pela cor, e não pelo brilho, para a sombra no pano sair junto, com borda macia e sem o reflexo verde no cabelo e na pele. Tem conta-gotas, ajustes de tolerância e borda e o botão Ver a máscara, para conferir o recorte",

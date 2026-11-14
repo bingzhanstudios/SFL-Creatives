@@ -195,7 +195,10 @@ export class Compositor {
     if (!s || alpha <= 0.001) return;
     const sw = s.videoWidth || s.width, sh = s.videoHeight || s.height;
     if (!sw || !sh) return;
-    if (c.key?.on && c.kind !== 'title') {   /* fundo verde: tira o fundo da fonte antes do efeito e da cor (chave.js) */
+    if (c.cut?.on && this.cutOf) {   /* Remover fundo (IA): a máscara analisada daquele instante da mídia */
+      const m = this.cutOf(c, t);
+      if (m) try { this.keyer ??= new Keyer(); s = this.keyer.matte(s, sw, sh, m, c.cut); } catch (e) { /* sem WebGL2 */ }
+    } else if (c.key?.on && c.kind !== 'title') {   /* fundo verde: tira o fundo da fonte antes do efeito e da cor (chave.js) */
       try { this.keyer ??= new Keyer(); s = this.keyer.render(s, sw, sh, c.key); } catch (e) { /* sem WebGL2: segue sem tirar o fundo */ }
     }
     const frame = this.look(c, s, sw, sh, now);
