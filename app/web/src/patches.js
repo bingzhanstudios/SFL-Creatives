@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.51', date: '2026-11-22',
+    notes: [
+      "A exportação ganhou a escolha do codec no MP4: H.264, que abre em tudo, H.265, com o mesmo visual num arquivo bem menor, e AV1, o mais leve para a internet. O app só mostra os que o seu computador consegue gravar",
+      "Criamos a exportação em sequência de imagens: escolha PNG no formato e cada quadro vira uma imagem, todas num ZIP com o som em WAV junto. Com o fundo transparente, o que estiver vazio nas faixas sai sem fundo, pronto para usar títulos e sobreposições em outro programa",
+    ],
+  },
+  {
     version: '1.0.50', date: '2026-11-22',
     notes: [
       "Refizemos a exportação do editor de vídeo: agora ela grava quadro a quadro, com cada quadro no tempo exato e o som montado junto, em vez de gravar a montagem tocando. Não perde mais quadro quando o computador engasga, o som não escorrega e sai bem mais rápido que o tempo real (12 segundos em 1080p ficam prontos em uns 5 segundos). A janela pode até ficar minimizada",

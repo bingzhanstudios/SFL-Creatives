@@ -29,6 +29,7 @@ import { initWindowControls } from '../controles.js';
 import { saveBlob, showExported, durText } from '../exportado.js';
 import { canEncodeMp4, canEncodeAac, encodeMp4, encodeWav } from '../mp4.js';
 import { FrameReader } from './quadros.js';
+import { Zip } from '../zip.js';
 import { initExit } from '../sair.js';
 import { initMotion } from '../movimento.js';
 
@@ -1510,10 +1511,15 @@ function renderAll() { renderTimeline(); renderInspector(); renderPool(); if (st
 const OUT_SR = 48000;
 function exportVideo(o = xopts) {
   if (!p.clips.length || st.rec) return;
-  if (o.what === 'a') { exportFrames(o); return; }
+  if (o.what === 'a' || o.container === 'png') { exportFrames(o); return; }
   if (o.container === 'webm') { exportRealtime(o); return; }
-  const { w, h } = outSize(o);
-  Promise.all([canEncodeMp4(w, h, p.fps), canEncodeAac(OUT_SR, 2)]).then(([v, a]) => { if (st.rec) return; if (v && a) exportFrames(o); else exportRealtime(o); });
+  const { w, h } = outSize(o), codec = o.codec || 'h264';
+  Promise.all([canEncodeMp4(w, h, p.fps, codec), canEncodeAac(OUT_SR, 2)]).then(([v, a]) => {
+    if (st.rec) return;
+    if (v && a) exportFrames(o);
+    else if (codec === 'h264') exportRealtime(o);
+    else notice({ title: 'Este computador não grava nesse codec', text: 'Escolha H.264 na exportação', timeout: 6000 });
+  });
 }
 /* resolução: o lado menor vira o escolhido (720, 1080…), mantendo a proporção do projeto */
 function outSize(o) {
@@ -1534,14 +1540,36 @@ async function exportFrames(o) {
     if (r.cancel) return;
     const audio = mixed ? { sampleRate: mixed.sampleRate, data: [0, 1].map((i) => mixed.getChannelData(Math.min(i, mixed.numberOfChannels - 1))) } : null;
     let blob, ext;
+    const at = { started: performance.now() };
+    const progress = (k, what) => {
+      const i = Math.round(k * frames), el = (performance.now() - at.started) / 1000, left = k > 0.02 ? el / k - el : 0;
+      setBusy(k, [`${P.timecode(i / fps, fps)} de ${P.timecode(len, fps)}`, what, left > 2 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Gravando');
+    };
     if (audioOnly) {
       blob = encodeWav(audio || { sampleRate: OUT_SR, data: [new Float32Array(Math.ceil(len * OUT_SR)), new Float32Array(Math.ceil(len * OUT_SR))] }); ext = 'wav';
+    } else if (o.container === 'png') {
+      /* sequência de imagens: um PNG por quadro (nome_00001.png…), numa pasta dentro do ZIP, com o som em WAV */
+      st.out = W !== p.w || H !== p.h ? { w: W, h: H } : null;
+      $('busyTitle').textContent = 'Gravando as imagens…';
+      const zip = new Zip(), digits = Math.max(5, String(frames).length);
+      const tc = o.bg === 'transparente' ? new Compositor(new OffscreenCanvas(W, H), { alpha: true }) : null;
+      if (tc) { tc.cutOf = comp.cutOf; tc.lutOf = comp.lutOf; }
+      for (let i = 0; i < frames && !r.cancel; i++) {
+        const t = a0 + i / fps; st.t = t;
+        await exactMedia(t);
+        (tc || comp).draw({ ...p, w: W, h: H }, t, exportSrc, t); st.frameNo = (st.frameNo || 0) + 1;
+        const png = tc ? await tc.cv.convertToBlob({ type: 'image/png' }) : await new Promise((ok) => $('comp').toBlob(ok, 'image/png'));
+        await zip.add(`${name0}/${name0}_${String(i + 1).padStart(digits, '0')}.png`, png);
+        progress((i + 1) / frames, `imagem ${i + 1} de ${frames}`);
+      }
+      if (r.cancel) return;
+      if (audio) await zip.add(`${name0}/${name0}.wav`, encodeWav(audio));
+      blob = zip.blob(); ext = 'zip';
     } else {
       st.out = W !== p.w || H !== p.h ? { w: W, h: H } : null;
       $('busyTitle').textContent = 'Gravando o vídeo…';
-      const at = { started: performance.now() };
       blob = await encodeMp4({
-        w: W, h: H, fps, frames, audio, cancelled: () => r.cancel,
+        w: W, h: H, fps, frames, audio, kind: o.codec || 'h264', cancelled: () => r.cancel,
         bitrate: (W * H > 2e6 ? (W * H > 4e6 ? 28e6 : 16e6) : 10e6) * (BITRATE[o.quality] || 1),
         draw: async (i) => {
           const t = a0 + i / fps; st.t = t;
@@ -1549,18 +1577,15 @@ async function exportFrames(o) {
           comp.draw({ ...p, w: W, h: H }, t, exportSrc, t); st.frameNo = (st.frameNo || 0) + 1;
           return $('comp');
         },
-        onProgress: (k) => {
-          const i = Math.round(k * frames), el = (performance.now() - at.started) / 1000, left = k > 0.02 ? el / k - el : 0;
-          setBusy(k, [`${P.timecode(i / fps, fps)} de ${P.timecode(len, fps)}`, 'quadro a quadro, com som', left > 2 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Gravando');
-        },
+        onProgress: (k) => progress(k, 'quadro a quadro, com som'),
       });
       ext = 'mp4';
     }
     if (!blob || r.cancel) return;
     const name = `${name0}.${ext}`;
     saveBlob(blob, name).then((saved) => showExported({
-      title: audioOnly ? 'Áudio exportado' : 'Vídeo exportado', saved, fallback: name,
-      meta: [durText(len), audioOnly ? null : `${W} × ${H}`, ext.toUpperCase()],
+      title: audioOnly ? 'Áudio exportado' : ext === 'zip' ? 'Imagens exportadas' : 'Vídeo exportado', saved, fallback: name,
+      meta: [durText(len), audioOnly ? null : `${W} × ${H}`, ext === 'zip' ? `${frames} PNG` : ext === 'mp4' ? `MP4 ${CODEC_NAME[o.codec] || 'H.264'}` : ext.toUpperCase()],
     }));
   } catch (e) {
     console.error(e);
@@ -1717,21 +1742,35 @@ function exportRealtime(o = xopts, skip = 0) {
   setTimeout(() => { if (st.rec === r && !r.err) play(true); }, 150);   /* deixa as mídias saltarem para o começo */
 }
 /* janela de exportação (como o Quick Export / Deliver): nome, trecho, conteúdo, resolução, qualidade, formato */
-let xopts = { name: '', range: 'tudo', what: 'av', res: '0', quality: 'alta', container: 'mp4' };
+let xopts = { name: '', range: 'tudo', what: 'av', res: '0', quality: 'alta', container: 'mp4', codec: 'h264', bg: 'preto' };
+const CODEC_NAME = { h264: 'H.264', h265: 'H.265', av1: 'AV1' };
+/* que codecs este computador grava (H.265 pede a placa de vídeo; o AV1 é pelo processador) */
+let xsup = { h264: true, h265: false, av1: false };
 function openExport() {
   if (!st.open || !p.clips.length || st.rec) return;
   const v = C.get().video;
   xopts = { ...xopts, name: p.name, quality: v.quality, container: v.container, range: p.range ? xopts.range : 'tudo' };
   $('xName').value = xopts.name; renderExport(); $('exportDlg').hidden = false; $('xName').focus(); $('xName').select();
+  const { w, h } = outSize(xopts);
+  Promise.all(['h265', 'av1'].map((k) => canEncodeMp4(w, h, p.fps, k))).then(([a, b]) => {
+    xsup = { h264: true, h265: a, av1: b };
+    if (!xsup[xopts.codec]) xopts.codec = 'h264';
+    renderExport();
+  });
 }
 function renderExport() {
   for (const g of $('exportDlg').querySelectorAll('[data-x]')) g.querySelectorAll('[data-v]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.v === xopts[g.dataset.x]));
     if (g.dataset.x === 'range' && b.dataset.v === 'io') b.disabled = !p.range;
+    if (g.dataset.x === 'codec') b.disabled = !xsup[b.dataset.v];
   });
-  $('exportDlg').querySelectorAll('[data-xvideo]').forEach((x) => { x.hidden = xopts.what === 'a'; });
+  const av = xopts.what !== 'a', dlg = $('exportDlg');
+  dlg.querySelectorAll('[data-xvideo]').forEach((x) => { x.hidden = !av; });
+  dlg.querySelectorAll('[data-xcodec]').forEach((x) => { x.hidden = !av || xopts.container !== 'mp4'; });
+  dlg.querySelectorAll('[data-xpng]').forEach((x) => { x.hidden = !av || xopts.container !== 'png'; });
+  dlg.querySelectorAll('[data-xenc]').forEach((x) => { x.hidden = !av || xopts.container === 'png'; });
   const d = xopts.range === 'io' && p.range ? p.range.out - p.range.in : P.projectDur(p), k = +xopts.res ? +xopts.res / Math.min(p.w, p.h) : 1;
-  $('xSum').textContent = `${P.timecode(d, p.fps)} · ${xopts.what === 'a' ? 'WAV · 48 kHz estéreo' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2} · ${p.fps} q/s · ${xopts.container === 'mp4' ? 'MP4' : 'WebM'}`}${xopts.what === 'a' ? '' : xopts.container === 'webm' ? ' · grava em tempo real' : ' · quadro a quadro, com som'}`;
+  $('xSum').textContent = `${P.timecode(d, p.fps)} · ${xopts.what === 'a' ? 'WAV · 48 kHz estéreo' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2} · ${p.fps} q/s · ${xopts.container === 'mp4' ? `MP4 ${CODEC_NAME[xopts.codec]}` : xopts.container === 'png' ? `${Math.max(1, Math.round(d * p.fps))} PNG num ZIP${xopts.bg === 'transparente' ? ', fundo transparente' : ''}` : 'WebM'}`}${xopts.what === 'a' ? '' : xopts.container === 'webm' ? ' · grava em tempo real' : xopts.container === 'png' ? ' · som em WAV junto' : ' · quadro a quadro, com som'}`;
 }
 $('exportDlg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'), g = b?.closest('[data-x]');

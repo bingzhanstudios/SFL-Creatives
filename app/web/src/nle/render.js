@@ -27,8 +27,9 @@ import { Keyer } from './chave.js';
 export const BLEND = { normal: 'source-over', multiplicar: 'multiply', tela: 'screen', sobrepor: 'overlay', luzsuave: 'soft-light', luzforte: 'hard-light', clarear: 'lighten', escurecer: 'darken', somar: 'lighter', diferenca: 'difference', cor: 'color', luminosidade: 'luminosity' };
 
 export class Compositor {
-  constructor(canvas) {
-    this.cv = canvas; this.x = canvas.getContext('2d', { alpha: false });
+  /* alpha: o fundo fica transparente onde não há nada nas faixas (a sequência PNG com transparência) */
+  constructor(canvas, { alpha = false } = {}) {
+    this.alpha = alpha; this.cv = canvas; this.x = canvas.getContext('2d', { alpha });
     this.fxCv = new OffscreenCanvas(16, 16);
     try { this.gpu = new Gpu(this.fxCv); } catch (e) { this.gpu = null; }   /* sem WebGL2: só cor e transformação */
   }
@@ -38,7 +39,7 @@ export class Compositor {
     const { x, cv } = this;
     if (cv.width !== p.w || cv.height !== p.h) { cv.width = p.w; cv.height = p.h; }
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none';
-    x.fillStyle = '#000'; x.fillRect(0, 0, p.w, p.h);
+    if (this.alpha) x.clearRect(0, 0, p.w, p.h); else { x.fillStyle = '#000'; x.fillRect(0, 0, p.w, p.h); }
     const video = p.tracks.filter((tr) => tr.kind === 'video' && !tr.hidden).reverse();   /* a de baixo primeiro, as de cima por cima */
     for (const tr of video) {
       const c = clipAt(p, tr.id, t);

@@ -867,6 +867,17 @@ const D = [
   ['o som sai junto com cada quadro', 'The sound goes out with every frame', 'El sonido sale junto con cada fotograma'],
   ['quadro a quadro, com som', 'Frame by frame, with sound', 'Fotograma a fotograma, con sonido'],
   ['wAV · 48 kHz estéreo', 'WAV · 48 kHz stereo', 'WAV · 48 kHz estéreo'],
+  /* exportação: H.265, AV1 e sequência PNG */
+  ['codec', 'Codec', 'Códec'],
+  ['sequência de imagens: um PNG por quadro, todos num ZIP (com o som em WAV junto)', 'Image sequence: one PNG per frame, all in a ZIP (with the sound as WAV)', 'Secuencia de imágenes: un PNG por fotograma, todos en un ZIP (con el sonido en WAV)'],
+  ['h.264: abre em qualquer computador, celular e rede social', 'H.264: opens on any computer, phone and social network', 'H.264: se abre en cualquier computadora, celular y red social'],
+  ['h.265: o mesmo visual num arquivo bem menor. Alguns computadores precisam de uma extensão para abrir', 'H.265: the same look in a much smaller file. Some computers need an extension to open it', 'H.265: el mismo aspecto en un archivo mucho más pequeño. Algunas computadoras necesitan una extensión para abrirlo'],
+  ['aV1: o arquivo mais leve, bom para a internet. Grava mais devagar', 'AV1: the lightest file, good for the web. Slower to export', 'AV1: el archivo más liviano, bueno para internet. Exporta más despacio'],
+  ['onde não há nada nas faixas, a imagem fica transparente (para títulos e sobreposições)', 'Where the tracks are empty, the image is transparent (for titles and overlays)', 'Donde no hay nada en las pistas, la imagen queda transparente (para títulos y superposiciones)'],
+  ['gravando as imagens…', 'Exporting the images…', 'Exportando las imágenes…'],
+  ['imagens exportadas', 'Images exported', 'Imágenes exportadas'],
+  ['este computador não grava nesse codec', 'This computer cannot export with this codec', 'Esta computadora no exporta con este códec'],
+  ['escolha H.264 na exportação', 'Choose H.264 when exporting', 'Elige H.264 al exportar'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

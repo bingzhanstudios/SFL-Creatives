@@ -451,8 +451,8 @@ O OpenReel Video (github.com/Augani/openreel-video, **licença MIT**, © 2024-20
 | **Modos de mesclagem** (multiplicar, tela, sobrepor…) | feito: 12 modos no Transformar | 1 |
 | **LUT .cube** (Resolve, Premiere, câmera) | feito: na Cor, com força; parser adaptado de `cube-lut.ts` | 1 |
 | **Detecção de batida → marcadores** | feito: Marcar → batidas da música (BPM, tempo forte); adaptado de `beat-detection-engine.ts`; o ímã agora gruda nos marcadores | 1 |
-| Exportar quadro a quadro (WebCodecs) com som, H.265, AV1, ProRes | feito: H.264 + AAC no MP4, cada quadro exato, 12 s de 1080p em ~5 s; H.265, AV1 e ProRes a fazer | 2 |
-| Exportar só o áudio (WAV) e sequência de imagens (PNG) | WAV feito (Só áudio, 48 kHz estéreo); sequência de PNG a fazer | 2 |
+| Exportar quadro a quadro (WebCodecs) com som, H.265, AV1, ProRes | feito: H.264, H.265 (placa de vídeo) e AV1 (processador) + AAC no MP4, cada quadro exato, 12 s de 1080p em ~5 s; ProRes fora (o navegador não codifica) | 2 |
+| Exportar só o áudio (WAV) e sequência de imagens (PNG) | feito: Só áudio em WAV 48 kHz estéreo; Formato PNG: um PNG por quadro num ZIP com o som em WAV, fundo preto ou transparente | 2 |
 | **Ducking**: a música baixa sozinha quando alguém fala | feito: Clipe → Abaixar a música quando alguém fala (quadros-chave de volume nas falas) | 2 |
 | Efeitos de áudio: reverb, delay | feito: Sala e Eco em cada faixa do mixer | 2 |
 | Legenda karaokê (palavra por palavra acendendo) | feito: animação Karaokê no texto e estilo Karaokê na legenda automática | 2 |

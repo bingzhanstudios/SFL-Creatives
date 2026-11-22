@@ -3,6 +3,7 @@
 // importa se a janela está visível, minimizada ou atrás de outra, e sai mais rápido que o tempo real.
 // (O MediaRecorder grava no tempo do relógio e descarta quadros quando o codificador engasga: o vídeo travava.)
 // Com som: a mistura (já pronta, em amostras) é codificada em AAC (AudioEncoder) e vai numa segunda faixa do MP4.
+// Três codecs de vídeo: H.264 (abre em tudo), H.265 (arquivo menor, pela placa de vídeo) e AV1 (o menor, pelo processador).
 
 /* H.264 High; o nível sai do tamanho e dos quadros por segundo (4.0 cobre 1080p a 30, 4.2 a 60, 5.1 o 4K a 30…) */
 function codecFor(w, h, fps) {
@@ -12,9 +13,21 @@ function codecFor(w, h, fps) {
   return `avc1.6400${l[2].toString(16)}`;
 }
 
-export async function canEncodeMp4(w, h, fps = 30) {
-  if (typeof VideoEncoder === 'undefined') return false;
-  try { return !!(await VideoEncoder.isConfigSupported({ codec: codecFor(w, h, fps), width: w, height: h, framerate: fps, bitrate: 16e6, avc: { format: 'avc' } })).supported; } catch (e) { return false; }
+/* H.265 Main: nível 4.1 até 1080p a 60, 5.1 até 4K a 60, 6.1 acima */
+const hevcFor = (w, h, fps) => { const r = w * h * fps; return `hvc1.1.6.L${r <= 133693440 && w * h <= 2228224 ? 123 : r <= 534773760 && w * h <= 8912896 ? 153 : 183}.B0`; };
+/* AV1 Main 8 bits: nível 4.0, 4.1, 5.0 ou 5.1 pelo tamanho e quadros por segundo */
+function av1Level(w, h, fps) { const a = w * h, r = a * fps; return a <= 2359296 ? (r <= 66846720 ? 8 : 9) : r <= 267386880 ? 12 : 13; }
+const av1For = (w, h, fps) => `av01.0.${String(av1Level(w, h, fps)).padStart(2, '0')}M.08`;
+/* entry: o tipo do quadro no MP4; cfg: a caixa com a configuração; rate: o bitrate perto do H.264 com a mesma qualidade */
+const KINDS = {
+  h264: { codec: codecFor, entry: 'avc1', cfg: 'avcC', extra: { avc: { format: 'avc' } }, rate: 1 },
+  h265: { codec: hevcFor, entry: 'hvc1', cfg: 'hvcC', extra: { hevc: { format: 'hevc' } }, rate: 0.6 },
+  av1: { codec: av1For, entry: 'av01', cfg: 'av1C', extra: {}, rate: 0.5 },
+};
+export async function canEncodeMp4(w, h, fps = 30, kind = 'h264') {
+  const k = KINDS[kind];
+  if (typeof VideoEncoder === 'undefined' || !k) return false;
+  try { return !!(await VideoEncoder.isConfigSupported({ codec: k.codec(w, h, fps), width: w, height: h, framerate: fps, bitrate: 16e6, ...k.extra })).supported; } catch (e) { return false; }
 }
 const AAC = 'mp4a.40.2';
 export async function canEncodeAac(sampleRate = 48000, channels = 2) {
@@ -24,19 +37,21 @@ export async function canEncodeAac(sampleRate = 48000, channels = 2) {
 
 /* frames: quantos quadros; draw(i) desenha o quadro i e devolve o canvas com ele (pode ser assíncrono: espera
    os vídeos saltarem para o quadro certo). audio: { sampleRate, data: [Float32Array por canal] } ou nada */
-export async function encodeMp4({ w, h, fps = 30, frames, draw, bitrate = 16e6, audio = null, onProgress, cancelled = () => false }) {
+export async function encodeMp4({ w, h, fps = 30, frames, draw, bitrate = 16e6, kind = 'h264', audio = null, onProgress, cancelled = () => false }) {
+  const K = KINDS[kind] || KINDS.h264;
   const snd = audio ? await encodeAac(audio, cancelled) : null;
   if (cancelled()) return null;
   const chunks = []; let desc = null, fail = null;
   const enc = new VideoEncoder({
     output: (chunk, meta) => {
       const d = meta?.decoderConfig?.description; if (d && !desc) desc = bytes(d);
-      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      let data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      if (K.entry === 'av01') { if (!desc) desc = av1C(data, av1Level(w, h, fps)); data = noTd(data); }
       chunks.push({ data, key: chunk.type === 'key' });
     },
     error: (e) => { fail = e; },
   });
-  enc.configure({ codec: codecFor(w, h, fps), width: w, height: h, framerate: fps, bitrate, latencyMode: 'quality', avc: { format: 'avc' } });
+  enc.configure({ codec: K.codec(w, h, fps), width: w, height: h, framerate: fps, bitrate: Math.round(bitrate * K.rate), latencyMode: 'quality', ...K.extra });
   const us = 1e6 / fps;
   for (let i = 0; i < frames; i++) {
     if (cancelled() || fail) break;
@@ -53,7 +68,25 @@ export async function encodeMp4({ w, h, fps = 30, frames, draw, bitrate = 16e6, 
   enc.close();
   if (fail) throw fail;
   if (cancelled() || !chunks.length) return null;
-  return new Blob([mux({ chunks, desc, w, h, fps }, snd)], { type: 'video/mp4' });
+  return new Blob([mux({ chunks, desc, w, h, fps, entry: K.entry, cfg: K.cfg }, snd)], { type: 'video/mp4' });
+}
+/* AV1 no MP4: os pedaços (OBUs) de cada quadro; o delimitador de tempo sai (o MP4 já marca os quadros) e a
+   configuração (av1C) leva o cabeçalho da sequência do primeiro quadro */
+function obus(d) {
+  const out = [];
+  for (let o = 0; o < d.length;) {
+    const h = d[o], type = (h >> 3) & 15, ext = (h >> 2) & 1, has = (h >> 1) & 1;
+    let p = o + 1 + ext, size = 0, sh = 0;
+    if (has) { for (;;) { const b = d[p++]; size |= (b & 127) << sh; sh += 7; if (!(b & 128)) break; } } else size = d.length - p;
+    out.push({ type, start: o, end: p + size }); o = p + size;
+  }
+  return out;
+}
+function noTd(d) { const keep = obus(d).filter((x) => x.type !== 2); if (keep.length === obus(d).length) return d; const parts = keep.map((x) => d.subarray(x.start, x.end)), out = new Uint8Array(parts.reduce((a, x) => a + x.length, 0)); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; } return out; }
+function av1C(d, level) {
+  const seq = obus(d).find((x) => x.type === 1);
+  /* perfil Main, 8 bits, 4:2:0 (o que pedimos ao codificador) */
+  return Uint8Array.from([0x81, level & 31, 0x0c, 0, ...(seq ? d.subarray(seq.start, seq.end) : [])]);
 }
 const bytes = (d) => (ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice() : new Uint8Array(d).slice());
 
@@ -105,14 +138,14 @@ const desc = (tag, ...parts) => { const body = parts.flatMap((p) => [...p]); ret
 function runs(ds) { const r = []; for (const d of ds) { const l = r.at(-1); if (l && l[1] === d) l[0]++; else r.push([1, d]); } return r; }
 
 function mux(v, a) {
-  const { chunks, desc: avcC, w, h, fps } = v;
+  const { chunks, desc: cfgData, w, h, fps, entry = 'avc1', cfg = 'avcC' } = v;
   const n = chunks.length, ts = fps * 1000, delta = 1000, dur = n * delta, durMs = Math.round((n / fps) * 1000);
   const ftyp = box('ftyp', str('isom'), u32(0x200), str('isom'), str('iso2'), str('avc1'), str('mp41'));
   const vLen = chunks.reduce((s, c) => s + c.data.length, 0), aLen = a ? a.chunks.reduce((s, c) => s + c.data.length, 0) : 0;
   const base = ftyp.length + 8;
   /* faixa de vídeo */
-  const avc1 = box('avc1', [0, 0, 0, 0, 0, 0], u16(1), u16(0), u16(0), u32(0), u32(0), u32(0), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1),
-    new Uint8Array(32), u16(0x18), u16(0xffff), box('avcC', avcC || new Uint8Array()));
+  const avc1 = box(entry, [0, 0, 0, 0, 0, 0], u16(1), u16(0), u16(0), u32(0), u32(0), u32(0), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1),
+    new Uint8Array(32), u16(0x18), u16(0xffff), box(cfg, cfgData || new Uint8Array()));
   const keys = chunks.map((c, i) => (c.key ? i + 1 : 0)).filter(Boolean);
   const vstbl = box('stbl',
     full('stsd', 0, 0, u32(1), avc1),
