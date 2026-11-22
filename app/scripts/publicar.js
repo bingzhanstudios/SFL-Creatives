@@ -44,7 +44,7 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
-  /* o modelo das releases (o da v1.0.45): título "SFL Softwares", uma nota por parágrafo, Instalador, Portátil e
+  /* o modelo das releases (o da v1.0.45, sem as linhas de Instalador e Portátil): título "SFL Softwares", uma nota por parágrafo,
      Linux (só quando o AppImage vai junto) em linhas próprias e o Full Changelog contra a versão anterior */
   /* a versão anterior do app (as releases do pacote de IA ficam de fora) */
   /* pelo número da versão (a maior abaixo desta), não pela data: uma release refeita depois não confunde */
@@ -54,8 +54,6 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
   const hasLinux = files.some((f) => f.endsWith('.AppImage'));
   const notes = [
     ...p.notes.map((n) => `- ${n}`),
-    '**Instalador:** os softwares se atualizam sozinhos.',
-    '**Portátil:** baixe e troque o arquivo.',
     ...(hasLinux ? ['**Linux (AppImage):** se atualiza sozinho.'] : []),
     ...(prev && prev !== `v${version}` ? [`**Full Changelog**: https://github.com/${REPO}/compare/${prev}...v${version}`] : []),
   ].join('\n\n');
