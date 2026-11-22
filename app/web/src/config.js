@@ -19,6 +19,7 @@ export const DEFAULTS = {
   layouts: [],                /* layouts de texto salvos pelo usuário (nle/layouts.js) */
   apps: null,                 /* softwares no início (launcher.js): lista de ids; null = todos */
   image: { remember: true },  /* lembrar os últimos ajustes ao abrir */
+  guia: true,                 /* Modo guia: o tour aparece sozinho uma vez (e se desliga); ligar de novo mostra outra vez */
   keys: {},
 };
 

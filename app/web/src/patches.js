@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.55', date: '2026-11-22',
+    notes: [
+      "Corrigimos o tour guiado, que abria em cima da lista de Projetos. Agora ele aparece uma vez só, quando você abre o seu primeiro projeto, e para ver de novo é só ligar o Modo guia em Configurações → Geral",
+    ],
+  },
+  {
     version: '1.0.54', date: '2026-11-22',
     notes: [
       "O safelayer imagem, o motion e o marca agora têm projetos, como o editor de vídeo: ao abrir aparece a tela de Projetos, e cada trabalho se salva sozinho, com a imagem, os ajustes, os quadros-chave e as fotos. No marca, o que você já tinha virou o seu primeiro projeto",

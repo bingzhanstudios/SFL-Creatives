@@ -495,7 +495,6 @@ initMenubar($('menubar'), [
   { label: 'Modelo', items: Object.entries(MODELS).map(([id, m]) => ({ label: m.name, checked: () => st.model === id, run: () => pick(id) })) },
   { label: 'Reprodução', items: [{ label: 'Tocar / pausar', key: 'Espaço', run: () => setPlaying(!st.playing) }, { label: 'Voltar ao começo', key: 'Home', run: () => { st.t = 0; if (logo) logo.t = 0; } }] },
   { label: 'Ver', items: [{ label: 'Centralizar a câmera do 3D', enabled: () => !!logo && st.model === 'logo3d', run: () => logo.controls.reset() }] },
-  { label: 'Ajuda', items: [{ label: 'Fazer o tour', run: () => marcaTour(true) }] },
 ]);
 /* o tour guiado da primeira vez (tour.js) */
 function marcaTour(force = false) {

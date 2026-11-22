@@ -1,11 +1,18 @@
-// tour.js — o tour guiado da primeira abertura de cada software (imagem, motion, vídeo, marca).
+// tour.js — o tour guiado (imagem, motion, vídeo, marca).
 // Cada passo é um cartão ao lado da parte da tela que ele explica: a parte fica acesa, com um contorno limão, e o
 // resto escurece (uma máscara em SVG, sem sombra). O primeiro passo, de boas-vindas, fica no canto. Pular, Voltar e
-// Próximo; Esc pula, ← e → andam. Visto uma vez (até o fim ou pulado), não aparece de novo sozinho; Ajuda → Fazer o
-// tour abre outra vez. Passo cuja parte não está na tela (painel fechado, modo sem ela) fica de fora.
-const KEY = (id) => `effects:tour:${id}`;
-const seen = (id) => { try { return localStorage.getItem(KEY(id)) === '1'; } catch (e) { return false; } };
-const markSeen = (id) => { try { localStorage.setItem(KEY(id), '1'); } catch (e) { /* sem armazenamento: aparece de novo na próxima vez */ } };
+// Próximo; Esc pula, ← e → andam. Passo cuja parte não está na tela (painel fechado, modo sem ela) fica de fora.
+// Quando aparece: uma vez só no computador, sozinho, na primeira vez que alguém abre um projeto (em qualquer
+// software); no fim (ou pulando), o Modo guia se desliga. Para ver de novo: Configurações → Geral → Modo guia.
+// Nunca começa sobre a lista de Projetos: só com o editor na tela.
+import * as C from './config.js';
+/* quem já tinha visto um tour (versões de antes do Modo guia) não vê de novo */
+try {
+  const raw = JSON.parse(localStorage.getItem('effects-dae:config') || '{}');
+  if (!('guia' in raw) && Object.keys(localStorage).some((k) => k.startsWith('effects:tour:'))) C.set('guia', false);
+} catch (e) { /* sem armazenamento */ }
+const seen = () => !C.get().guia;
+const markSeen = () => { C.set('guia', false); };
 
 /* ícones de linha, 24 × 24 */
 const ICONS = {
@@ -32,6 +39,7 @@ const targetOf = (s) => { if (!s.target) return null; const el = typeof s.target
 /* id: o software (guarda que já viu); steps: [{ target, title, text, tip, icon, start, done }]; force: abre mesmo já visto */
 export function startTour(id, steps, { force = false } = {}) {
   if (cur || (!force && seen(id))) return;
+  if (document.body.classList.contains('pm-on')) return;   /* a lista de Projetos na tela: começa quando abrir um projeto */
   /* espera as janelas do app (notas da versão, avisos de projeto) fecharem antes de começar */
   const busy = () => [...document.querySelectorAll('#patchDlg, .dlg, [role="dialog"]')].some((d) => !d.hidden && d.getBoundingClientRect().width > 0 && !d.closest('.tour'));
   if (busy()) { setTimeout(() => startTour(id, steps, { force }), 600); return; }

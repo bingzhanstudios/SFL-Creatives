@@ -949,6 +949,9 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* Modo guia */
+  ['modo guia', 'Guide mode', 'Modo guía'],
+  ['o tour guiado aparece na próxima vez que você abrir um projeto; no fim, ele se desliga sozinho', 'The guided tour shows the next time you open a project; when it ends, it turns itself off', 'El tour guiado aparece la próxima vez que abras un proyecto; al terminar, se apaga solo'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

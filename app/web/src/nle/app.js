@@ -3325,7 +3325,6 @@ const MENUS = [
   { label: 'Ajuda', items: [
     { label: 'Buscar comando…', key: keyOf('palette'), run: openPalette },
     { sep: true },
-    { label: 'Fazer o tour', enabled: () => st.open, run: () => videoTour(true) },
     { label: 'Atalhos', key: 'F1', run: () => openMenu('atalhos') },
     { label: 'Mapa de teclas', run: () => openMenu('mapa') },
     { label: 'Procurar atualização', enabled: () => !!app, run: () => app.check() },

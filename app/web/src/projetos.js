@@ -134,7 +134,7 @@ export function initProjects({ app, appName, top, snapshot, apply, blank, thumb,
 
   /* ---------- salvar ---------- */
   function snap() { const s = snapshot(); return { s, key: JSON.stringify(s.data) }; }
-  async function saveNow() {
+  async function saveNow(quiet = false) {
     if (!P.open || P.discard) return false;
     clearTimeout(P.timer);
     const { s, key } = snap();
@@ -143,7 +143,8 @@ export function initProjects({ app, appName, top, snapshot, apply, blank, thumb,
     try { const cv = thumb(); if (cv && cv.width) { const k = 320 / Math.max(cv.width, cv.height), t = document.createElement('canvas'); t.width = Math.max(1, Math.round(cv.width * k)); t.height = Math.max(1, Math.round(cv.height * k)); t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height); th = t.toDataURL('image/jpeg', 0.7); } } catch (e) { /* sem miniatura */ }
     try {
       await putP({ id: P.open.id, app, name: P.open.name, created: P.created || Date.now(), updated: Date.now(), thumb: th, data: key, files: [...P.files] });
-      onState(api.state()); return true;
+      if (!quiet) onState(api.state());
+      return true;
     } catch (e) { notice({ title: 'Não deu para salvar o projeto', text: 'Falta espaço no disco?', timeout: 6000 }); return false; }
   }
   function mark() { if (!P.open) return; P.checkpoint = snap().key; P.checkpointName = P.open.name; onState(api.state()); }
@@ -173,7 +174,7 @@ export function initProjects({ app, appName, top, snapshot, apply, blank, thumb,
       try { if (localStorage.getItem(`effects:projetos:${app}`)) return false; localStorage.setItem(`effects:projetos:${app}`, '1'); } catch (e) { return false; }
       if ((await list(app).catch(() => [])).length) return false;
       P.open = { id: crypto.randomUUID(), name }; P.created = Date.now(); P.files = new Set(); P.discard = false;
-      await saveNow(); P.open = null; return true;
+      await saveNow(true); P.open = null; return true;   /* quieto: não é um projeto aberto na tela */
     },
   };
   /* a barra: Projetos volta à lista; clique no nome renomeia */

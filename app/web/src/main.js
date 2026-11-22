@@ -1462,7 +1462,6 @@ function buildMenubar() {
     { label: 'Ajuda', items: [
       { label: 'Atalhos', key: '?', run: press('toolKeys') },
       { label: 'Atualizações e novidades', run: press('toolNews') },
-      { label: 'Fazer o tour', run: () => editorTour(true) },
     ] },
   ]);
 }

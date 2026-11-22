@@ -96,6 +96,7 @@ function geral(main) {
   choice(main, 'Animações', 'motion', [['normal', 'Normais'], ['reduzido', 'Reduzidas']]);
   choice(main, 'Ao abrir o app', 'start', [['launcher', 'Início'], ['imagem', 'Imagem'], ['video', 'Vídeo'], ['motion', 'Motion'], ['marca', 'Marca']]);
   choice(main, 'Tela de abertura', 'splash', [['true', 'Mostrar'], ['false', 'Pular']]);
+  choice(main, 'Modo guia', 'guia', onOff, 'O tour guiado aparece na próxima vez que você abrir um projeto; no fim, ele se desliga sozinho');
   const all = h('<button class="btn emenu__resetall" type="button">Restaurar todas as configurações</button>');
   all.addEventListener('click', () => { C.reset(); flash(main, 'Configurações padrão restauradas'); });
   foot(main, null); main.lastChild.replaceWith(all);
