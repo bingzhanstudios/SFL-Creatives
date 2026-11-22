@@ -942,6 +942,13 @@ const D = [
   ['tempo parado em cada peça', 'Hold on each piece', 'Tiempo detenido en cada pieza'],
   ['cortar', 'Crop', 'Recortar'],
   ['em breve: mais vitrines', 'Coming soon: more showcases', 'Próximamente: más vitrinas'],
+  /* projetos no imagem, motion e marca */
+  ['excluir de vez?', 'Delete for good?', '¿Eliminar definitivamente?'],
+  ['meu primeiro projeto', 'My first project', 'Mi primer proyecto'],
+  ['projeto salvo', 'Project saved', 'Proyecto guardado'],
+  ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
+  ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
+  ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

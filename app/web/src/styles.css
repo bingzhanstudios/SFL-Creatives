@@ -654,3 +654,59 @@ button, input, select, textarea{ font:inherit; color:inherit }
 @keyframes tourIn{ from{ opacity:0 } }
 @keyframes tourStep{ from{ opacity:0; transform:translateY(4px) } }
 @media (prefers-reduced-motion:reduce){ .tour, .tour__card.is-in .tour__body{ animation:none } .tour__hole, .tour__ring, .tour__card, .tour__bar i{ transition:none } }
+
+/* ---------- tela de Projetos (o vídeo e projetos.js: imagem, motion e marca) ---------- */
+.pm{ flex:1; min-height:0; overflow:auto; padding:28px 32px 40px; background:var(--bg) }
+.pm__head{ display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:20px }
+.pm__head h1{ margin:0; font-size:22px; font-weight:600; letter-spacing:-.01em }
+.pm__head p{ margin:4px 0 0; font-size:12.5px; color:var(--muted) }
+.pm__grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px }
+.pmnew{ display:grid; align-content:start; gap:10px; padding:14px; border:1px dashed var(--line-2); border-radius:14px; background:var(--panel) }
+.pmnew b{ font-size:13.5px; font-weight:600 }
+.pmnew .text{ min-height:0; height:36px; padding:0 12px; resize:none }
+.pmnew .text:focus{ outline:none; border-color:var(--lime) }
+.pmnew__fmt{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px }
+.pmnew__fmt .chip.pmfmt{ display:grid; justify-items:center; align-content:center; gap:3px; height:auto; min-height:64px; padding:8px 4px }
+.pmfmt b{ font-size:12px; font-weight:600 } .pmfmt small{ font-size:10px; color:var(--faint); white-space:nowrap }
+.pmfmt[aria-pressed="true"] small{ color:var(--muted) }
+.pmfmt[aria-pressed="true"] .fmtshape{ border-color:var(--lime); opacity:1 }
+.pmcard{ position:relative; display:grid; grid-template-columns:minmax(0, 1fr); min-width:0; gap:8px; padding:8px 8px 12px; border:1px solid transparent; border-radius:14px; background:var(--card); text-align:left; color:var(--ink); cursor:pointer; transition:background var(--fast), border-color var(--fast) }
+.pmcard:hover{ background:var(--raise) }
+.pmcard:focus-visible{ outline:2px solid var(--lime); outline-offset:2px }
+.pmcard__thumb{ display:grid; place-items:center; aspect-ratio:16 / 9; border-radius:9px; background:#000 center / contain no-repeat; color:var(--faint); font-size:22px }
+.pmcard__name{ padding:0 4px; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.pmcard__meta{ display:flex; justify-content:space-between; gap:8px; min-width:0; padding:0 4px; white-space:nowrap; overflow:hidden; font-size:11.5px; color:var(--muted) }
+.pmcard__acts{ position:absolute; top:14px; right:14px; display:flex; gap:4px; opacity:0; transition:opacity var(--fast) }
+.pmcard:hover .pmcard__acts, .pmcard:focus-within .pmcard__acts{ opacity:1 }
+.pmcard__acts .chip{ height:26px; padding:0 9px; background:rgba(11,11,12,.82); color:var(--ink) }
+.pmcard__acts .chip:hover{ background:var(--raise-2) }
+.pmcard__acts .chip--danger:hover{ color:#ff6b5e }
+.pm__empty{ grid-column:1 / -1; margin:6px 2px; font-size:12.5px; color:var(--faint) }
+.pm__tools{ display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.pm__search{ height:32px; width:200px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:var(--well); color:var(--ink); font:inherit; font-size:12.5px; outline:none }
+.pm__search:focus{ border-color:var(--lime) }
+.pm__search::-webkit-search-cancel-button{ display:none }
+.pm__size{ width:110px }
+.pm__grid{ grid-template-columns:repeat(auto-fill, minmax(var(--card-w, 230px), 1fr)) }
+.pm__grid.is-list{ grid-template-columns:1fr; gap:6px }
+.pm__grid.is-list .pmnew{ grid-template-columns:auto minmax(160px, 1fr) auto auto; align-items:center }
+.pm__grid.is-list .pmcard{ grid-template-columns:96px minmax(0, 1fr) auto; align-items:center; padding:6px 10px 6px 6px }
+.pm__grid.is-list .pmcard__thumb{ width:96px }
+.pmcard__thumb .ico{ width:30px; height:30px; stroke-width:1.4 }   /* projeto sem miniatura: o ícone de vídeo */
+.pm__grid.is-list .pmcard__thumb .ico{ width:20px; height:20px }
+.pm__grid.is-list .pmcard__acts{ position:static; opacity:1 }
+.pm__grid.is-list .pmcard__meta{ grid-column:2; grid-row:2 }
+.pmcard__acts .chip[data-act="exp"]:hover{ color:var(--lime) }
+.pm--over{ position:fixed; left:0; right:0; bottom:0; z-index:40 }
+.pm[hidden]{ display:none }
+.pmcard.is-asking .pmcard__acts{ opacity:1 }
+.pmcard__ask{ align-self:center; padding:0 8px; border-radius:8px; background:rgba(11,11,12,.82); font-size:12px; line-height:26px; color:var(--ink) }
+/* a barra do projeto (vídeo, imagem, motion e marca): Projetos, o nome que se renomeia e Salvo/Não salvo */
+.projbtn{ background:var(--panel) }
+body.pm-on .projbtn{ color:var(--lime) }
+.crumb__name{ max-width:240px; padding:3px 6px; margin:0 -6px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:text }
+.crumb__name:hover{ background:var(--panel) }
+body.pm-on .crumb__name{ cursor:default; background:transparent }
+.crumb__edit{ width:200px; height:26px; padding:0 8px; border:1px solid var(--lime); border-radius:6px; background:var(--well); color:var(--ink); font:inherit; outline:none }
+.savestate{ font-size:11.5px; color:var(--faint); white-space:nowrap }
+.savestate.is-saving, .savestate.is-unsaved{ color:var(--muted) }

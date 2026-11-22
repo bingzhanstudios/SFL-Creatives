@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('effectsApp', {
   quit: () => ipcRenderer.send('app:quit'),
   onAskClose: (fn) => { ipcRenderer.on('app:ask-close', (_e, d) => fn(d)); },
   closeReply: (go) => ipcRenderer.send('app:close-reply', go),
+  closeAck: () => ipcRenderer.send('app:close-ack'),
   onDownload: (fn) => { ipcRenderer.on('download:done', (_e, d) => fn(d)); },
   showFile: (file) => ipcRenderer.send('download:show', file),
   win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close'), aspect: (r, extra) => ipcRenderer.send('win:aspect', r, extra) },

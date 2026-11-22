@@ -88,7 +88,7 @@ export const ACTIONS = {
     ['import', 'Importar mídia', ['Ctrl+I'], 'Projeto'], ['export', 'Exportar vídeo', ['Ctrl+E'], 'Projeto'], ['save', 'Salvar', ['Ctrl+S'], 'Projeto'], ['projects', 'Projetos', ['Ctrl+O'], 'Projeto'], ['mixer', 'Mixer de áudio', ['Ctrl+M'], 'Projeto'],
   ],
   imagem: [
-    ['undo', 'Desfazer', ['Ctrl+Z'], 'Edição'], ['redo', 'Refazer', ['Ctrl+Shift+Z', 'Ctrl+Y'], 'Edição'], ['open', 'Abrir arquivo', ['Ctrl+O'], 'Arquivo'], ['export', 'Exportar', ['Ctrl+E'], 'Arquivo'],
+    ['undo', 'Desfazer', ['Ctrl+Z'], 'Edição'], ['redo', 'Refazer', ['Ctrl+Shift+Z', 'Ctrl+Y'], 'Edição'], ['open', 'Abrir arquivo', ['Ctrl+O'], 'Arquivo'], ['save', 'Salvar o projeto', ['Ctrl+S'], 'Arquivo'], ['export', 'Exportar', ['Ctrl+E'], 'Arquivo'],
     ['play', 'Tocar / pausar (motion)', ['Space'], 'Reprodução'], ['panel', 'Mostrar / esconder os ajustes', ['\\'], 'Tela'],
     ['move', 'Ferramenta mover', ['V'], 'Ferramentas'], ['brush', 'Pincel de desmanchar', ['P'], 'Ferramentas'], ['pick', 'Conta-gotas', ['I'], 'Ferramentas'], ['text', 'Texto', ['T'], 'Ferramentas'],
     ['help', 'Lista de atalhos', ['?'], 'Tela'],

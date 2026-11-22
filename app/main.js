@@ -302,21 +302,29 @@ function openEditor(kind) {
 /* ---------- proteção ao sair ----------
    Fechar um editor (o × do app, Alt+F4, sair pelo menu ou pelo início) não fecha na hora: a página mostra o aviso
    "Sair do …?" (sair.js) com Salvar, Não salvar, Cancelar e para onde ir (voltar ao início ou sair para a área de
-   trabalho) e responde aqui. Página que não carregou ou caiu fecha direto, para nunca prender a janela. Sair do
-   app pergunta em cada editor aberto, um de cada vez; Cancelar em qualquer um para tudo. */
+   trabalho) e responde aqui. A página confirma na hora que recebeu o pedido (app:close-ack); se não confirmar em 2 s
+   (caiu, travou ou ainda está abrindo), a janela fecha direto, para nunca prender. Antes, "ainda carregando"
+   (isLoading) fechava sem perguntar, e no app instalado isso valia enquanto um vídeo ou uma imagem carregava: a
+   janela saía sem o aviso. Sair do app pergunta em cada editor aberto, um de cada vez; Cancelar em qualquer um para tudo. */
 let quitting = false, quitOk = false;
 function guardExit(w) {
   w.on('close', (e) => {
     const wc = w.webContents;
-    if (w.okClose || wc.isDestroyed() || wc.isCrashed?.() || wc.isLoading()) return;
+    if (w.okClose || wc.isDestroyed() || wc.isCrashed?.()) return;
     e.preventDefault();
+    if (w.asking) return;   /* o aviso já está na tela */
     if (w.isMinimized()) w.restore();
     w.show(); w.focus();
+    w.asking = true; w.acked = false;
     wc.send('app:ask-close', { to: quitting ? 'desktop' : 'inicio' });
+    clearTimeout(w.askTimer);
+    w.askTimer = setTimeout(() => { if (!w.acked && !w.isDestroyed()) { w.okClose = true; w.close(); } }, 2000);
   });
 }
+ipcMain.on('app:close-ack', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) { w.acked = true; clearTimeout(w.askTimer); } });
 ipcMain.on('app:close-reply', (e, go) => {
   const w = BrowserWindow.fromWebContents(e.sender); if (!w || !editors.has(w)) return;
+  w.asking = false;
   if (go !== 'inicio' && go !== 'desktop') { quitting = false; return; }   /* cancelou: nada fecha */
   if (go === 'desktop') quitting = true;
   w.okClose = true; w.close();

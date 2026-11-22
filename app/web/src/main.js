@@ -38,6 +38,7 @@ import { initWindowControls } from './controles.js';
 import { saveBlob, showExported, durText } from './exportado.js';
 import { initFolds, initValueEdit } from './paineis.js';
 import { startTour } from './tour.js';
+import { initProjects } from './projetos.js';
 
 /* VIDEO_LIMIT: o projeto inicial cortava o vídeo num trecho de 20 s; hoje ele vai inteiro (o seletor de trecho
    do index.html fica escondido) */
@@ -86,6 +87,7 @@ const PAL_NAMES = { rosa: 'Rosa', acido: 'Ácido', gelo: 'Gelo', fogo: 'Fogo' };
 /* réguas medem impressão (mm, ppi): no vídeo, que é um pack de efeitos, ficam de fora */
 const rulersOn = () => state.rulers && state.mode !== 'video';
 const $ = (id) => document.getElementById(id);
+let projects = null;   /* projetos.js (criado no fim, com o editor pronto) */
 const ui = {
   app: $('app'), stage: $('stage'), drop: $('drop'), dropTitle: $('dropTitle'), dropSub: $('dropSub'), view: $('view'), bar: $('stageBar'), size: $('sizeInfo'), before: $('beforeBtn'),
   open: $('openBtn'), file: $('fileInput'), exp: $('exportBtn'),
@@ -193,7 +195,7 @@ async function load(file) {
   if (!chk.ok) { notice({ id: 'arquivo', title: `Não abrimos ${file.name || 'o arquivo'}`, text: chk.reason, timeout: 7000 }); return; }
   /* vídeo leva ao modo vídeo; imagem fica no modo imagem ou motion (do vídeo, volta para imagem) */
   if (chk.kind === 'video') { if (wrongApp('video')) return; setMode('video', true); loadVideo(file); }
-  else { if (wrongApp('imagem')) return; if (state.mode === 'video') setMode('imagem', true); loadImage(file); }
+  else { if (wrongApp('imagem')) return; if (state.mode === 'video') setMode('imagem', true); state.src = { id: crypto.randomUUID(), blob: file, name: file.name }; loadImage(file); }
 }
 /* arquivo do outro software (vídeo no safelayer imagem, imagem no safelayer vídeo): avisa e oferece abrir lá */
 function wrongApp(kind) {
@@ -385,7 +387,7 @@ function draw() {
   ui.trimVal.textContent = `${state.vid.start.toFixed(1).replace('.', ',')} s`;
   editor.setThreshold(s.fx === 'threshold' ? s.threshold : null);
   drawThumbs(s);
-  if (!state.anim.playing) { save(s); noteHistory(s); }   /* tocando a animação: nem guarda nem entra no histórico */
+  if (!state.anim.playing) { save(s); noteHistory(s); projects?.changed(); }   /* tocando a animação: nem guarda nem entra no histórico */
   if (!video) updateSource(s);
 
   /* o que aparece no palco */
@@ -1036,6 +1038,7 @@ $('sampleBtn').addEventListener('click', (e) => {
   x.beginPath(); x.ellipse(430, 548, 22, 27, 0, 0, 7); x.fill();
   x.beginPath(); x.roundRect(398, 578, 64, 120, 22); x.fill(); x.fillRect(404, 680, 22, 110); x.fillRect(434, 680, 22, 110);
   if (state.mode === 'video') setMode('imagem', true);
+  state.src = { sample: true, name: 'exemplo' };
   loadImage(c);
 });
 ui.file.addEventListener('change', () => { load(ui.file.files[0]); ui.file.value = ''; });
@@ -1413,12 +1416,9 @@ function noteOpened(ready) {
 function markSaved() { savedKey = workKey(); savedWait?.(true); savedWait = null; }
 initExit({
   app: APP_NAMES[APP_LOCK] || 'safelayer editor',
-  state: () => ({ dirty: !!lastOpened && workKey() !== savedKey, what: `O arquivo "${$('fileName').textContent}"` }),
-  save: () => new Promise((done) => {
-    if (ui.exp.disabled && !state.vid.recording) { done(false); return; }
-    savedWait = done;
-    if (!state.vid.recording) ui.exp.click();   /* exporta como o botão Exportar; a gravação em andamento só é esperada */
-  }),
+  state: () => ({ dirty: projects.dirty(), what: `O projeto "${projects.name}"` }),
+  save: () => projects.saveMark(),
+  discard: () => projects.discard(),
 });
 /* barra de menus do app, a mesma do safelayer vídeo (menubar.js): cada item aciona o botão que já existe na tela,
    então os menus e os botões fazem sempre a mesma coisa */
@@ -1510,6 +1510,7 @@ addEventListener('keydown', (e) => {
   if (id === 'undo') { e.preventDefault(); travel(-1); }
   else if (id === 'redo') { e.preventDefault(); travel(1); }
   else if (id === 'open') { e.preventDefault(); ui.file.click(); }
+  else if (id === 'save') { e.preventDefault(); projects.saveMark().then((ok) => ok && notice({ title: 'Projeto salvo', timeout: 2500 })); }
   else if (id === 'export') { e.preventDefault(); if (!ui.exp.disabled) ui.exp.click(); }
   else if (id === 'help') openEscMenu('atalhos');
   else if (tool) { if (!$(tool).disabled) $(tool).click(); }
@@ -1532,7 +1533,7 @@ function editorTour(force = false) {
     { target: '#exportBtn', icon: 'exportar', title: 'Exporte quando ficar pronto', text: motion ? 'O movimento sai em vídeo, quadro a quadro.' : 'Em PNG ou SVG, na medida certa para tela ou impressão.' },
   ], { force });
 }
-setTimeout(() => editorTour(), 900);
+/* o tour da primeira vez começa ao entrar num projeto (projetos, lá embaixo) */
 
 /* ---------- patches: notificações de atualização e novidades da versão ---------- */
 /* notificação no canto: título, texto, lista, barra de progresso e botões; com id, atualiza a que já existe */
@@ -1837,6 +1838,7 @@ new ResizeObserver(scheduleRulers).observe(ui.stage);
 Promise.all(['700 100px "Space Grotesk"', '700 100px "Space Mono"'].map((f) => document.fonts.load(f)))
   .then(() => { state.textKey = ''; resetAtlas(); schedule(); }, () => {});
 
+const FACTORY = JSON.stringify(settings());   /* os ajustes de fábrica (projeto novo começa deles) */
 restore();
 if (APP_LOCK) {   /* software do launcher: o modo dele, sem abas; o logo volta ao início */
   setMode(APP_LOCK, true);
@@ -1853,3 +1855,51 @@ applyLayout();
 syncPlayback();
 sync();
 initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
+
+/* ---------- projetos (projetos.js): cada trabalho num projeto, como no safelayer vídeo ----------
+   O projeto guarda a imagem aberta (ou o exemplo, ou o texto), todos os ajustes, os quadros-chave do motion e o que
+   foi desmanchado com o pincel. Exportar continua sendo só exportar: o "salvo" agora é o do projeto. */
+function clearSource() {
+  state.photo = null; state.src = null; state.imgName = ''; useSource(null);
+  state.warp.field = newField(1); state.file.sx = state.file.sy = 1;
+}
+projects = initProjects({
+  app: APP_LOCK || 'imagem', appName: APP_NAMES[APP_LOCK] || 'safelayer imagem', notice: ({ title, text }) => notice({ title, text, timeout: 6000 }),
+  top: () => document.querySelector('.top').getBoundingClientRect().bottom,
+  bar: { btn: $('projectsBtn'), name: $('projName'), edit: $('projNameEdit'), save: $('saveState') },
+  snapshot: () => {
+    const f = state.warp.field;
+    return {
+      data: {
+        mode: state.mode, s: settings(), file: { sx: state.file.sx, sy: state.file.sy },
+        anim: { start: anim.start, end: anim.end, ease: anim.ease, loop: anim.loop, fps: anim.fps, dur: +moDur.value },
+        warp: f.used ? { w: f.w, h: f.h, aspect: f.aspect, data: Array.from(f.data) } : null,
+        src: state.src ? { id: state.src.id || null, name: state.src.name, sample: !!state.src.sample } : null,
+      },
+      files: state.src?.blob ? [{ id: state.src.id, blob: state.src.blob, name: state.src.name }] : [],
+    };
+  },
+  async apply(d, getFile) {
+    clearSource();
+    if (d.src?.sample) { $('sampleBtn').click(); for (let i = 0; i < 100 && !state.photo; i++) await new Promise((r) => setTimeout(r, 10)); }
+    else if (d.src?.id) { const blob = await getFile(d.src.id); if (blob) { state.src = { id: d.src.id, blob, name: d.src.name }; await loadImage(new File([blob], d.src.name || 'imagem', { type: blob.type })); } }
+    state.autoPending = false;   /* os tons guardados valem, não os automáticos da abertura */
+    applySettings(d.s);
+    if (MODES.includes(d.mode) && !APP_LOCK) setMode(d.mode, true);
+    Object.assign(state.file, d.file || {});
+    Object.assign(anim, { start: d.anim?.start || null, end: d.anim?.end || null, ease: d.anim?.ease || anim.ease, loop: d.anim?.loop || anim.loop, fps: d.anim?.fps || anim.fps });
+    if (d.anim?.dur) moDur.value = d.anim.dur;
+    if (d.warp) state.warp.field = { w: d.warp.w, h: d.warp.h, aspect: d.warp.aspect, data: Float32Array.from(d.warp.data), ver: Date.now(), used: true };
+    hist.list = []; hist.i = -1;
+    syncAnim(); syncGizmo(); syncSpin(); sync();
+  },
+  async blank() {   /* projeto novo: sem arquivo, ajustes de fábrica */
+    clearSource(); applySettings(JSON.parse(FACTORY));
+    Object.assign(anim, { start: null, end: null });
+    hist.list = []; hist.i = -1;
+    syncAnim(); syncGizmo(); syncSpin(); sync();
+  },
+  thumb: () => (ui.tv.hidden ? ui.view : ui.tv),
+  onState: (s) => { if (s.open && !s.list) setTimeout(() => editorTour(), 700); },
+});
+projects.show();

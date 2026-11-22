@@ -23,10 +23,12 @@ import { saveBlob, showExported } from '../exportado.js';
 import { canEncodeMp4, encodeMp4 } from '../mp4.js';
 import { initTips, helpBtn } from '../dicas.js';
 import { startTour } from '../tour.js';
+import { initProjects } from '../projetos.js';
 initTips();
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'safelayer:marca';
+let projects = null;   /* projetos.js (criado lá embaixo, depois de tudo pronto) */
 const announce = (t) => { $('status').textContent = t; };
 const PALETTE = ['', '#ffffff', '#0b0b0c', '#c6ff00', '#8b5cf6', '#ff3d9a', '#4fd8ff', '#ffb000', '#ff6b5e', '#3fd17a', '#e8c547'];
 const BGS = ['#0b0b0c', '#000000', '#16161a', '#f2f2f2', '#c6ff00', '#8b5cf6', '#ff3d9a', '#1d3b8a'];
@@ -39,7 +41,7 @@ try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* co
 const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => { const ed = new Set(M.items.map((it) => it.k).filter(Boolean)); return [k, { ...M.defaults, ...Object.fromEntries(Object.entries(saved.mk?.[k] || {}).filter(([key]) => ed.has(key))) }]; })), vt: Object.fromEntries(Object.entries(VITRINES_DEFAULTS).map(([k, d]) => [k, { ...d, ...saved.vt?.[k] }])), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
 const photos = [];   /* { id, name, blob, img } na ordem do carrossel */
 let logo = null;     /* o 3D só nasce quando o modelo é aberto (economiza a placa de vídeo) */
-function store() { try { localStorage.setItem(KEY, JSON.stringify({ kit: kit.id, model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, vt: st.vt, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
+function store() { projects?.changed(); try { localStorage.setItem(KEY, JSON.stringify({ kit: kit.id, model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, vt: st.vt, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
 
 /* ---------- fotos: guardadas no IndexedDB para voltarem na próxima vez ---------- */
 const db = new Promise((ok) => {   /* v2: + "slots", as imagens próprias de cada mockup (capa, logo…); v3: + "kits", o kit da marca de cada cliente */
@@ -69,6 +71,7 @@ const slotsOf = (kind) => Object.fromEntries(MOCKUPS[kind].slots.map((s) => [s.k
 const imgsNow = () => (photos.length ? photos.map((p) => p.img) : BRAND.photos);   /* sem fotos: as artes da safelayer */
 async function dbAll() { const d = await db; if (!d) return []; return new Promise((ok) => { const q = d.transaction('fotos').objectStore('fotos').getAll(); q.onsuccess = () => ok((q.result || []).filter((r) => (r.kit || 'safelayer') === kit.id).sort((a, b) => a.order - b.order)); q.onerror = () => ok([]); }); }
 async function dbSync() {
+  projects?.changed();   /* as fotos são do projeto */
   const d = await db; if (!d) return;
   const tx = d.transaction('fotos', 'readwrite'), s = tx.objectStore('fotos'), id = kit.id;   /* só as fotos deste kit: as dos outros clientes ficam */
   s.openCursor().onsuccess = (e) => {
@@ -108,8 +111,10 @@ async function useKit(k, fill) {
   await registerKitFonts(k); await document.fonts.ready;
   BRAND.logo = k.logo ? await imgOf(k.logo) : BRAND.ours;
   setBrandLogo(BRAND.logo); setCardLogo(BRAND.logo);
-  for (const p of photos.splice(0)) URL.revokeObjectURL(p.img.src);
-  for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
+  if (!projects?.open) {   /* dentro de um projeto as fotos são dele: trocar de kit não troca as fotos */
+    for (const p of photos.splice(0)) URL.revokeObjectURL(p.img.src);
+    for (const r of await dbAll()) photos.push({ id: r.id, name: r.name, blob: r.blob, img: await imgOf(r.blob) });
+  }
   if (fill) fillModels();
   $('kitName').textContent = k.name; $('kitDots').innerHTML = kitColors().map((c) => `<i style="background:${c}"></i>`).join('');
   store(); renderPanel();
@@ -503,7 +508,7 @@ function marcaTour(force = false) {
     { target: '#videoBtn', icon: 'exportar', title: 'Exporte quando ficar pronto', text: 'Em PNG o quadro atual, em vídeo o movimento em laço.' },
   ], { force });
 }
-setTimeout(() => marcaTour(), 900);
+/* o tour da primeira vez começa ao entrar num projeto (com o editor na tela, não sobre a lista) */
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea')) return;
   const k = e.key.toLowerCase();
@@ -511,15 +516,60 @@ addEventListener('keydown', (e) => {
   else if ((e.ctrlKey || e.metaKey) && k === 'e') { e.preventDefault(); exportVideo(); }
   else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); setPlaying(!st.playing); }
   else if (e.key === 'Home') { st.t = 0; if (logo) logo.t = 0; }
+  else if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); projects.saveMark().then((ok) => ok && notice('Projeto salvo')); }
 });
 document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
 initMenu({ app: 'marca' });
 initWindowControls(document.querySelector('.top'));
-initExit({ app: 'safelayer marca', state: () => ({ dirty: false }), save: async () => true });   /* os ajustes e as fotos se guardam sozinhos */
+/* ---------- projetos (projetos.js): cada trabalho num projeto, como no safelayer vídeo ----------
+   O projeto guarda o modelo, o formato, os ajustes de todos os modelos, o logo do 3D, o kit e as fotos dele. */
+const STATE_KEYS = ['model', 'ratio', 'car', 'cena', 'pc', 'mk', 'vt', 'cat', 'secs3d'];
+const fresh = () => ({ model: 'carrossel', ratio: '16:9', car: { ...CARROSSEL.defaults }, cena: { ...CENAS_DEFAULTS }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => [k, { ...M.defaults }])), vt: Object.fromEntries(Object.entries(VITRINES_DEFAULTS).map(([k, d]) => [k, { ...d }])), cat: 'modelos', secs3d: 6 });
+async function setPhotos(list) {
+  for (const p of photos.splice(0)) URL.revokeObjectURL(p.img.src);
+  for (const p of list) photos.push({ ...p, img: await imgOf(p.blob) });
+}
+async function applyState(d) {
+  const f = fresh();
+  for (const k of STATE_KEYS) st[k] = d[k] && typeof f[k] === 'object' ? Object.fromEntries(Object.entries(f[k]).map(([m, def]) => [m, typeof def === 'object' ? { ...def, ...d[k][m] } : d[k][m] ?? def])) : d[k] ?? f[k];
+  saved.o = d.o; saved.svg = d.svg; saved.name = d.name;
+  if (logo) { logo.set({ ...LOGO_DEFAULTS, ...d.o }); if (!(d.svg && loadSVG(d.svg, d.name || 'Logo'))) loadSVG(SAMPLE(), 'Logo safelayer'); }
+}
+projects = initProjects({
+  app: 'marca', appName: 'safelayer marca', notice: ({ title, text }) => notice(`${title}. ${text}`),
+  top: () => document.querySelector('.top').getBoundingClientRect().bottom,
+  bar: { btn: $('projectsBtn'), name: $('projName'), edit: $('projNameEdit'), save: $('saveState') },
+  snapshot: () => ({
+    data: { ...Object.fromEntries(STATE_KEYS.map((k) => [k, st[k]])), kit: kit.id, o: logo?.o || saved.o, svg: saved.svg, name: saved.name, photos: photos.map((p) => ({ id: p.id, name: p.name })) },
+    files: photos.map((p) => ({ id: p.id, blob: p.blob, name: p.name })),
+  }),
+  async apply(d, getFile) {
+    await applyState(d);
+    const k = kits.find((x) => x.id === d.kit); if (k && k.id !== kit.id) await useKit(k, false);
+    const list = []; for (const p of d.photos || []) { const blob = await getFile(p.id); if (blob) list.push({ id: p.id, name: p.name, blob }); }
+    await setPhotos(list);
+    await pick(MODELS[st.model] ? st.model : 'carrossel');
+  },
+  async blank() {   /* projeto novo: tudo do padrão, preenchido com o kit ativo, sem fotos */
+    await applyState({ ...fresh(), svg: kit.logoSvg || undefined, name: kit.name });
+    fillModels(); await setPhotos([]);
+    await pick('carrossel');
+  },
+  thumb: () => (st.model === 'logo3d' ? $('c3d') : $('c2d')),
+  onState: (s) => { if (s.open && !s.list) setTimeout(() => marcaTour(), 700); },
+});
+initExit({
+  app: 'safelayer marca',
+  state: () => ({ dirty: projects.dirty(), what: `O projeto "${projects.name}"` }),
+  save: projects.saveMark,
+  discard: projects.discard,
+});
 
 await loadBrand();
 await loadSlots();
 await loadKits();   /* o kit ativo traz as fontes, o logo e as fotos dele */
 await pick(MODELS[st.model] ? st.model : 'carrossel');
+await projects.adopt('Meu primeiro projeto');   /* o trabalho de antes dos projetos vira o primeiro */
+projects.show();
 requestAnimationFrame(frame);
 initMotion();

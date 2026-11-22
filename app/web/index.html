@@ -25,8 +25,10 @@
     </a>
     <nav class="menubar" id="menubar" aria-label="Menu principal"></nav>
   </header>
-  <div class="projbar" role="toolbar" aria-label="Arquivo">
-    <p class="crumb"><b id="fileName">Sem arquivo</b></p>
+  <div class="projbar" role="toolbar" aria-label="Projeto">
+    <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+    <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden><span aria-hidden="true">·</span><b id="fileName">Sem arquivo</b></p>
+    <span class="savestate" id="saveState" aria-live="polite"></span>
     <div class="histbar" role="group" aria-label="Histórico">
       <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" data-title="Desfazer · Ctrl+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 4 13"/></svg></button>
       <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" data-title="Refazer · Ctrl+Shift+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4.5V2.5"/><path d="M19.2 7A8 8 0 1 0 20 13"/></svg></button>

@@ -33,6 +33,7 @@ export function initExit({ app, state, save, discard = async () => {} }) {
   }
 
   fx.onAskClose(async (d) => {
+    fx.closeAck?.();   /* o app espera esta confirmação: sem ela, entende que a página travou e fecha direto */
     if (dlg) return;
     to = d?.to === 'desktop' ? 'desktop' : 'inicio';
     back = document.activeElement;
