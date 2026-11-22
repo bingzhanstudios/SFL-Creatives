@@ -355,7 +355,7 @@ Depois abra `http://localhost:5180`. Precisa de HTTP por causa dos módulos ES; 
 
 1. **Publicar:**
    - ~~criar o repositório `effects-dae` no GitHub~~ (feito em 23/10/2026, privado);
-   - publicar na Vercel como site estático, sem build.
+   - ~~publicar na Vercel como site estático~~ (cancelado: não há mais versão web; o site da Vercel saiu do ar e foi apagado em 22/11/2026).
 2. **Testes das funções puras:** `levelsLUT`, `curveLUT` (monotonia, pontas) e `render`, com `node --test`.
 3. **Desfazer e refazer** os ajustes (Ctrl+Z / Ctrl+Shift+Z).
 4. **Predefinições:** salvar e reabrir combinações de ajustes com um nome.

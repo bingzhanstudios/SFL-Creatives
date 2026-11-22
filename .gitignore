@@ -6,7 +6,6 @@ node_modules/
 dist/
 build/
 .next/
-.vercel/
 
 # ícone e recursos do app de computador (app/README.md)
 !app/build/
