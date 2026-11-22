@@ -56,7 +56,24 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
     ...(hasLinux ? ['**Linux (AppImage):** se atualiza sozinho.'] : []),
     ...(prev && prev !== `v${version}` ? [`**Full Changelog**: https://github.com/${REPO}/compare/${prev}...v${version}`] : []),
   ].join('\n\n');
-  execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `SFL Softwares ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
+  /* em três passos, para um envio que trava não estragar nada: (1) a release nasce em rascunho, vazia (o gh apaga
+     sozinho a release que ele mesmo criou com arquivos se um envio falhar: em 22/11/2026 isso apagou a 1.0.55 já
+     publicada); (2) cada arquivo sobe sozinho, com até 3 tentativas de 15 min, e o tamanho no GitHub é conferido;
+     (3) só com tudo conferido o rascunho vira a release mais nova. Até lá o app instalado continua na anterior */
+  const tag = `v${version}`;
+  let exists = true;
+  try { execFileSync('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'tagName'], { stdio: 'ignore' }); } catch (e) { exists = false; }
+  if (!exists) execFileSync('gh', ['release', 'create', tag, '--repo', REPO, '--draft', '--title', `SFL Softwares ${version}`, '--notes', notes], { stdio: 'inherit' });
+  const remote = () => Object.fromEntries(JSON.parse(execFileSync('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'assets'], { encoding: 'utf8' })).assets.map((x) => [x.name, x.size]));
+  for (const f of files) {
+    const name = path.basename(f), size = fs.statSync(f).size;
+    for (let tent = 1; remote()[name] !== size; tent++) {
+      if (tent > 3) { console.error(`não deu para enviar ${name} (3 tentativas): a release ${tag} ficou em rascunho; rode npm run publicar de novo`); process.exit(1); }
+      console.log(`enviando ${name} (${(size / 1e6).toFixed(1)} MB), tentativa ${tent}…`);
+      try { execFileSync('gh', ['release', 'upload', tag, f, '--repo', REPO, '--clobber'], { stdio: 'inherit', timeout: 15 * 60 * 1000 }); } catch (e) { console.error(`  falhou: ${e.message.split('\n')[0]}`); }
+    }
+  }
+  execFileSync('gh', ['release', 'edit', tag, '--repo', REPO, '--draft=false', '--latest'], { stdio: 'inherit' });
   console.log(`\npublicado: https://github.com/${REPO}/releases/tag/v${version}`);
   console.log(`instalador (link fixo, sempre a versão mais nova): https://github.com/${REPO}/releases/latest/download/safelayer-editor-instalador.exe`);
 })();
