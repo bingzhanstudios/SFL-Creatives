@@ -31,12 +31,23 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
   /* a cópia de nome fixo do instalador (o link que não muda) */
   const fixed = path.join(dist, 'safelayer-editor-instalador.exe');
   fs.copyFileSync(files[0], fixed); files.push(fixed);
+  /* o pacote de IA (não vai no instalador): sobe uma vez por versão do transformers.js, numa release própria que
+     nunca é a "mais nova" (o app procura atualização em releases/latest) */
+  const IA = JSON.parse(fs.readFileSync(path.join(root, 'ia.json'), 'utf8'));
+  let iaExists = true;
+  try { execFileSync('gh', ['release', 'view', IA.tag, '--repo', REPO, '--json', 'tagName'], { stdio: 'ignore' }); } catch (e) { iaExists = false; }
+  if (!iaExists) {
+    const iaFiles = IA.files.map((f) => path.join(root, 'web', 'vendor', 'transformers', f.name));
+    execFileSync('gh', ['release', 'create', IA.tag, ...iaFiles, '--repo', REPO, '--title', `Pacote de IA ${IA.version}`, '--latest=false',
+      '--notes', `O pacote de IA do safelayer editor (transformers.js ${IA.version} e o motor WebAssembly do ONNX Runtime, licença MIT e Apache 2.0). O app baixa sozinho na primeira vez que alguém usa a legenda automática, a tradução ou o Remover fundo, e confere cada arquivo antes de usar. Não é para baixar à mão.`], { stdio: 'inherit' });
+  }
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
   /* o modelo das releases (o da v1.0.45): título "SFL Softwares", uma nota por parágrafo, Instalador, Portátil e
      Linux (só quando o AppImage vai junto) em linhas próprias e o Full Changelog contra a versão anterior */
-  const prev = execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '1', '--json', 'tagName', '--jq', '.[0].tagName'], { encoding: 'utf8' }).trim();
+  /* a versão anterior do app (as releases do pacote de IA ficam de fora) */
+  const prev = execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '30', '--json', 'tagName', '--jq', '[.[].tagName | select(test("^v[0-9]"))][0] // ""'], { encoding: 'utf8' }).trim();
   const hasLinux = files.some((f) => f.endsWith('.AppImage'));
   const notes = [
     ...p.notes.map((n) => `- ${n}`),

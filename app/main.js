@@ -24,6 +24,60 @@ const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 's
    quatro (é ele que pesa); assim cada software parece um app à parte sem quatro cópias do Chromium no computador */
 const appArg = (argv) => { const a = (argv || []).find((x) => x.startsWith('--app=')); const k = a && a.slice(6); return APPS[k] ? k : null; };
 
+/* ---------- o pacote de IA (transformers.js e o motor WebAssembly, 27,5 MB) ----------
+   Não vem no instalador: baixa na primeira vez que alguém usa legenda, tradução ou Remover fundo, da release
+   "pacote-ia-<versão>" do repositório de atualizações, para a pasta de dados. ia.json (no asar) diz o sha256 de cada
+   arquivo: o que não bater é apagado e não é usado. No desenvolvimento (npm start) os arquivos estão em web/vendor */
+let IA = null; try { IA = require('./ia.json'); } catch (e) { /* sem a lista: o pacote só vale se estiver em web/vendor */ }
+const IA_REPO = 'myangdae/effects-dae-atualizacoes';
+const iaDir = () => path.join(app.getPath('userData'), 'pacotes', 'ia', IA?.version || '0');
+const iaLocal = (name) => path.join(WEB, 'vendor', 'transformers', name);
+function iaReady() {
+  const fs = require('node:fs');
+  if (!IA) return fs.existsSync(iaLocal('transformers.min.js'));
+  return IA.files.every((f) => fs.existsSync(iaLocal(f.name)) || (fs.existsSync(path.join(iaDir(), f.name)) && fs.statSync(path.join(iaDir(), f.name)).size === f.size));
+}
+let iaJob = null;
+async function iaDownload(wc) {
+  if (iaReady()) return { ok: true };
+  if (!IA) return { ok: false, error: 'O pacote de IA não está disponível nesta versão' };
+  if (iaJob) return iaJob.promise;
+  const fs = require('node:fs'), crypto = require('node:crypto');
+  const job = iaJob = { abort: new AbortController() };
+  job.promise = (async () => {
+    const dir = iaDir(); fs.mkdirSync(dir, { recursive: true });
+    const total = IA.files.reduce((a, f) => a + f.size, 0); let done = 0;
+    try {
+      for (const f of IA.files) {
+        const dst = path.join(dir, f.name);
+        if (fs.existsSync(iaLocal(f.name)) || (fs.existsSync(dst) && fs.statSync(dst).size === f.size)) { done += f.size; continue; }
+        const base = process.env.EFFECTS_IA_URL || `https://github.com/${IA_REPO}/releases/download/${IA.tag}`;   /* a variável é só para os testes */
+        const res = await net.fetch(`${base}/${f.name}`, { signal: job.abort.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const hash = crypto.createHash('sha256'), tmp = `${dst}.baixando`, out = fs.createWriteStream(tmp), rd = res.body.getReader();
+        let last = 0;
+        for (;;) {
+          const { done: end, value } = await rd.read(); if (end) break;
+          hash.update(value); done += value.length;
+          if (!out.write(value)) await new Promise((r) => out.once('drain', r));
+          const now = Date.now(); if (now - last > 120) { last = now; if (!wc.isDestroyed()) wc.send('ia:progresso', { loaded: done, total }); }
+        }
+        await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
+        if (hash.digest('hex') !== f.sha256) { fs.rmSync(tmp, { force: true }); throw new Error('o arquivo baixado não confere (sha256)'); }
+        fs.renameSync(tmp, dst);
+      }
+      if (!wc.isDestroyed()) wc.send('ia:progresso', { loaded: total, total });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, cancelled: job.abort.signal.aborted, error: String(e?.message || e) };
+    } finally { iaJob = null; }
+  })();
+  return job.promise;
+}
+ipcMain.handle('ia:status', () => ({ ready: iaReady(), size: IA ? IA.files.reduce((a, f) => a + f.size, 0) : 0 }));
+ipcMain.handle('ia:baixar', (e) => iaDownload(e.sender));
+ipcMain.on('ia:cancelar', () => { iaJob?.abort.abort(); });
+
 /* app:// se comporta como https (módulos, localStorage, fetch) */
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
@@ -354,6 +408,12 @@ app.whenReady().then(() => {
     const rel = decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '') || 'index.html';
     const file = path.normalize(path.join(WEB, rel));
     if (file !== WEB && !file.startsWith(WEB + path.sep)) return new Response('fora da pasta', { status: 403 });
+    /* o pacote de IA: do instalador (desenvolvimento) ou da pasta de dados, se já foi baixado e conferido */
+    if (rel.startsWith('vendor/transformers/') && IA && !require('node:fs').existsSync(file)) {
+      const f = IA.files.find((x) => x.name === rel.slice('vendor/transformers/'.length));
+      if (!f) return new Response('não encontrado', { status: 404 });
+      return net.fetch(pathToFileURL(path.join(iaDir(), f.name)).toString());
+    }
     return net.fetch(pathToFileURL(file).toString());
   });
   /* menu invisível: só atalhos (a barra de menu nativa nunca aparece) */

@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.53', date: '2026-11-22',
+    notes: [
+      "Deixamos o instalador mais leve: o app instalado ocupa uns 70 MB a menos. A inteligência artificial da legenda automática, da tradução e do Remover fundo agora baixa só na primeira vez que você usar, com a barra de progresso, e o app confere cada arquivo antes de usar",
+    ],
+  },
+  {
     version: '1.0.52', date: '2026-11-22',
     notes: [
       "Criamos um tour guiado para a primeira vez em cada software: um cartão de cada vez mostra onde fica cada parte da ferramenta, com o resto da tela escurecido. Dá para pular quando quiser e refazer em Ajuda → Fazer o tour",

@@ -514,6 +514,47 @@ Quase todos os loops são o **mesmo motor**: N cartões (as fotos do cliente, co
 4. Várias cenas, livro e globo; finais na linha da marca; som (música nas batidas, efeitos nas trocas).
 5. Os que pedem motor próprio: lupa de vidro, anel líquido, braços robóticos.
 
+## 6e. Ideia guardada: escolher no launcher quais softwares baixar (22/11/2026, não implementar ainda)
+
+Ideia do Renato: quem baixou o launcher pelo site escolhe quais softwares (imagem, vídeo, motion, marca) quer instalar, para não pesar tudo.
+
+### O que pesa hoje (medido na 1.0.52)
+| Parte | Instalado | De quem é |
+|---|---|---|
+| Motor Electron (Chromium, DLLs) | ~320 MB | de todos: não se divide |
+| Idiomas do Chromium (`locales/`) | 49 MB | usamos 3 de ~55 |
+| transformers.js (IA no computador) | 27 MB | só o vídeo (legenda automática, remover fundo) |
+| Three.js | 2 MB | marca (e o motion, se usar) |
+| Código dos quatro softwares | ~1,4 MB no total | cada um |
+| Modelos de IA (Whisper, MODNet, tradutor) | já baixam sob demanda, no IndexedDB | vídeo |
+Instalador: 127 MB comprimido, 402 MB instalado. **Separar só o código dos softwares economiza quase nada (~1,4 MB)**: o peso é o motor, que todos usam. A ideia vale pela **organização** (o usuário vê só o que usa, atalhos só do que instalou) e pelo **futuro**: o que vai pesar de verdade são os acervos de cada software (vitrines com fundos e músicas, packs de LUT, sons, modelos 3D, fontes), e esses sim devem ser por software e sob demanda.
+
+### Ganhos rápidos, independentes da ideia
+1. **Idiomas do Chromium**: `electronLanguages: ["pt-BR", "en-US", "es", "es-419"]` no `build` do `package.json` → −45 MB instalado, uma linha.
+2. **Pacote de IA sob demanda**: o transformers.js (27 MB) sai do instalador e baixa na primeira vez que alguém usa legenda automática ou remover fundo, como os modelos já fazem.
+Com os dois, o instalador cai perto de 30% e o instalado perde ~70 MB, sem mudar nada para o usuário.
+
+### Como seria (quando for a hora)
+- **Base + módulos.** A base é o launcher, o motor e o que é de todos (estilos, i18n, menus, tour, exportação). Cada software vira um módulo (`modulo-video-1.0.60.zip`: as páginas, o `src/` dele e os acervos), e acervos grandes viram pacotes à parte (IA, músicas, fundos) que mais de um software pode pedir.
+- **Onde ficam.** Na mesma release do GitHub, ao lado do instalador, mais um `modulos.json` (id, versão, tamanho, sha256, versão mínima da base, de quais pacotes depende). Instalados em `dados/modulos/<id>/<versão>`; o protocolo `app://effects` serve o arquivo do módulo instalado.
+- **Segurança.** O módulo é código que roda no app: o `modulos.json` vai assinado (chave ed25519 com a pública embutida na base) e cada zip é conferido pelo sha256 antes de abrir. Sem assinatura válida, não instala.
+- **Launcher.** Cada software num cartão: Instalado · versão, Baixar (tamanho), Atualizar, Remover (os projetos ficam, perguntando antes). Barra de progresso desenhada pelo app, retomar se cair a internet, avisar quando não houver espaço. Na primeira abertura, junto com o tour: "Quais softwares você vai usar?" (dá para mudar depois).
+- **Atualizações menores.** Hoje cada patch baixa o instalador inteiro (o blockmap ajuda, mas ainda é pesado). Com módulos, um patch só do vídeo baixa só o módulo do vídeo (centenas de KB); a base só atualiza quando o motor ou o compartilhado mudam.
+- **Atalhos.** Os atalhos do menu Iniciar (`--app=…`) só existem para o que está instalado.
+- **O site** continua com um instalador só (a base, já com o launcher), e o launcher baixa o resto.
+
+### Cuidados
+- Compatibilidade base ↔ módulo: cada módulo declara a base mínima; se a base estiver velha, o launcher atualiza a base primeiro.
+- Sem internet na primeira abertura: a base sem módulo nenhum não faz nada. Ou o instalador do site já leva um software escolhido, ou o launcher explica e tenta de novo.
+- Os testes passam a cobrir instalar, atualizar e remover módulos, e o app com só parte deles.
+- O identificador `effects` (appId, pasta de dados, repositório de atualizações) não muda.
+
+### Fases sugeridas
+0. Ganhos rápidos (idiomas e pacote de IA sob demanda). **Feito em 22/11/2026**: instalado de 402 para 330 MB, instalador de 127 para 114 MB.
+1. `modulos.json` assinado + carregar módulo do disco + launcher com os cartões.
+2. Atualização por módulo.
+3. Acervos pesados (vitrines, músicas, LUTs) como pacotes sob demanda.
+
 ## 7. Convenções do repositório
 
 Segue o guia de organização da dae (nota "Como organizo meus projetos no GitHub", em hellodae.com.br).

@@ -9,6 +9,7 @@
 //   · quit(): fecha o safelayer editor (cada editor aberto pergunta antes);
 //   · onAskClose(fn) / closeReply(go): o aviso ao sair (sair.js); go = 'inicio', 'desktop' ou null (cancelou).
 //   · onDownload(fn): uma exportação terminou de salvar (pasta Downloads);  · showFile(file): mostra na pasta.
+//   · ia: o pacote de IA (status, baixar, cancelar, onProgresso), que não vem no instalador.
 //   · win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app), aspect (a janela segue uma
 //     proporção: o preview solto do vídeo) e onWin(fn) com { max }.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
@@ -31,4 +32,11 @@ contextBridge.exposeInMainWorld('effectsApp', {
   showFile: (file) => ipcRenderer.send('download:show', file),
   win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close'), aspect: (r, extra) => ipcRenderer.send('win:aspect', r, extra) },
   onWin: (fn) => { ipcRenderer.on('win:state', (_e, d) => fn(d)); },
+  /* o pacote de IA (baixa na primeira vez que alguém usa legenda, tradução ou Remover fundo) */
+  ia: {
+    status: () => ipcRenderer.invoke('ia:status'),
+    baixar: () => ipcRenderer.invoke('ia:baixar'),
+    cancelar: () => ipcRenderer.send('ia:cancelar'),
+    onProgresso: (fn) => { const h = (_e, d) => fn(d); ipcRenderer.on('ia:progresso', h); return () => ipcRenderer.removeListener('ia:progresso', h); },
+  },
 });

@@ -49,6 +49,23 @@ const ort = require(path.join(NM, 'onnxruntime-web', 'package.json')).version;
 const js = fs.readFileSync(path.join(OUT, 'transformers.min.js'), 'utf8');
 if (!js.includes(`"${ort}"`)) { console.error(`vendor: o onnxruntime-web ${ort} não é o que o transformers.js espera`); process.exit(1); }
 
+/* ---------- o pacote de IA ----------
+   Os três arquivos acima (27,5 MB) não vão no instalador: baixam na primeira vez que alguém usa legenda, tradução ou
+   Remover fundo, da release "pacote-ia-<versão>" do repositório de atualizações (npm run publicar sobe se faltar).
+   ia.json (dentro do app, no asar, que tem a integridade conferida) guarda a versão e o sha256 de cada arquivo: o app
+   só usa o que bater. */
+{
+  const crypto = require('node:crypto');
+  const tv = require(path.join(NM, '@huggingface', 'transformers', 'package.json')).version;
+  const files = ['transformers.min.js', 'ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm'].map((name) => {
+    const b = fs.readFileSync(path.join(OUT, name));
+    return { name, size: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex') };
+  });
+  const ia = { version: tv, tag: `pacote-ia-${tv}`, files };
+  const iaFile = path.join(__dirname, '..', 'ia.json'), txt = `${JSON.stringify(ia, null, 2)}\n`;
+  if (!fs.existsSync(iaFile) || fs.readFileSync(iaFile, 'utf8') !== txt) fs.writeFileSync(iaFile, txt);
+}
+
 /* ---------- Three.js (MIT), o 3D do safelayer marca ----------
    O núcleo vai como está; os complementos (ler SVG, girar com o mouse, luz de estúdio) importam "three" pelo
    nome do pacote, o que só funciona com um empacotador: aqui trocamos pelo arquivo local, e o app segue sem build */

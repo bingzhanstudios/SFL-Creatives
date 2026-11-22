@@ -1866,6 +1866,25 @@ async function mixdown(a, b) {
   }
   return (await ctx.startRendering()).getChannelData(0);
 }
+/* ---------- o pacote de IA ----------
+   A IA (legenda, tradução, Remover fundo) roda num pacote de 27 MB que não vem no instalador: na primeira vez,
+   baixamos aqui, com a barra de progresso; o app confere cada arquivo antes de usar. true: pronto para usar */
+let iaWait = false;
+async function ensureIa() {
+  const ia = window.effectsApp?.ia; if (!ia) return true;   /* fora do app (navegador): os arquivos estão junto */
+  const s = await ia.status().catch(() => ({ ready: false, size: 0 }));
+  if (s.ready) return true;
+  const total = s.size || 27.5e6;
+  iaWait = true; $('busy').hidden = false; $('busyTitle').textContent = 'Baixando o pacote de IA…';
+  setBusy(0, `0 de ${mb(total)} MB · só na primeira vez`, 'Baixando');
+  const off = ia.onProgresso(({ loaded, total: t }) => setBusy(loaded / t, `${mb(loaded)} de ${mb(t)} MB · só na primeira vez`, 'Baixando'));
+  try {
+    const r = await ia.baixar();
+    if (!r.ok && !r.cancelled) notice({ title: 'Não deu para baixar o pacote de IA', text: /fetch|net::|HTTP|ENOTFOUND|network/i.test(r.error || '') ? 'Sem internet. Conecte e tente de novo' : r.error, timeout: 7000 });
+    return !!r.ok;
+  } finally { off(); iaWait = false; $('busy').hidden = true; }
+}
+$('busyCancel').addEventListener('click', () => { if (iaWait) window.effectsApp?.ia?.cancelar(); });
 /* a caixa de progresso (gravar, baixar, ouvir): k de 0 a 1, ou null quando ainda não dá para medir (listras) */
 /* verb: o que está acontecendo, ao lado do percentual ("Baixando 12%") */
 function setBusy(k, text, verb = '') {
@@ -1897,6 +1916,7 @@ function stopCaptions(cancel) {
 }
 async function runCaptions() {
   const [a, b] = capRange(); if (b - a < 0.3) return;
+  if (!(await ensureIa())) return;
   const o = { ...cap.opts }, chunks = [];
   const ready = await modelCached(o.model), dl = {};
   let lang = o.lang;
@@ -1942,7 +1962,8 @@ async function runCaptions() {
   w.postMessage({ audio, model: o.model, lang: o.lang || null, windows }, [audio.buffer]);
 }
 /* traduz as frases no computador (traduzir.js); devolve null se cancelar ou der erro */
-function translate(texts, from, to) {
+async function translate(texts, from, to) {
+  if (!(await ensureIa())) return null;
   return new Promise((done) => {
     const w = new Worker(new URL('./traduzir.js', import.meta.url), { type: 'module' }), dl = {};
     cap.worker = w; cap.stop = () => done(null);
@@ -2305,6 +2326,7 @@ function textFollow() {
 /* transcrever: cada mídia que fala, uma vez (fica guardado no projeto) */
 async function transcribe(force = false) {
   if (tx.busy || st.rec || cap.worker) return;
+  if (!(await ensureIa())) return;
   const ids = [...new Set(speakingClips().map((c) => c.media))].filter((id) => force || !p.transcripts[id]);
   if (!ids.length) { renderText(); return; }
   tx.busy = true; play(false);
@@ -2940,6 +2962,7 @@ comp.cutOf = (c, t) => {
 let cutJob = null;
 async function analyzeCut(c) {
   const m = media.get(c.media); if (!m) return false;
+  if (!(await ensureIa())) return false;
   const isImg = c.kind === 'image', t0 = isImg ? 0 : Math.max(0, c.in - 0.2), t1 = isImg ? 0 : Math.min(m.duration, c.out + 0.2);
   const n = isImg ? 1 : Math.max(1, Math.ceil((t1 - t0) * CUT_FPS) + 1);
   const job = cutJob = { cancel: false, workers: [] };

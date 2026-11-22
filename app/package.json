@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.52",
+  "version": "1.0.53",
   "description": "Editor de imagens, vídeos e motion feito de efeitos.",
   "homepage": "https://github.com/myangdae/effects-dae-atualizacoes",
   "desktopName": "safelayer-editor.desktop",
@@ -52,12 +52,19 @@
     "files": [
       "main.js",
       "preload.js",
-      "package.json"
+      "package.json",
+      "ia.json"
     ],
     "extraResources": [
       {
         "from": "web",
-        "to": "web"
+        "to": "web",
+        "filter": [
+          "**/*",
+          "!vendor/transformers/*.js",
+          "!vendor/transformers/*.mjs",
+          "!vendor/transformers/*.wasm"
+        ]
       }
     ],
     "win": {
@@ -106,6 +113,12 @@
     ],
     "releaseInfo": {
       "releaseNotesFile": "build/notas.md"
-    }
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US",
+      "es",
+      "es-419"
+    ]
   }
 }
