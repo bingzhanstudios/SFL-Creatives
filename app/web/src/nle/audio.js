@@ -3,6 +3,8 @@
 //   clipe (elemento de vídeo/áudio) → ganho do clipe (volume, fades) → canal da faixa (fader, EQ de 3 bandas,
 //   compressor, pan, mudo/solo, medidor) → master (fader, medidor L/R) → caixa de som e gravação da exportação.
 // Limpar voz (por faixa): passa-alta 85 Hz, passa-baixa 13 kHz, presença +3 dB em 3,2 kHz e portão de ruído (portao.js).
+// Sala e Eco (por faixa, em paralelo, depois do compressor): reverb de sala (resposta gerada) e eco (atraso com
+// retorno), como os efeitos de áudio do OpenReel.
 // Fader em dB (−60 a +12; −60 = desligado). O vídeo das faixas V também tem som: cada faixa tem o seu canal.
 export const DB_MIN = -60, DB_MAX = 12;
 export const dbToGain = (db) => (db <= DB_MIN ? 0 : Math.pow(10, db / 20));
@@ -30,6 +32,13 @@ export class Mixer {
       if (s.voz) s.gate.parameters.get('on').value = 1;
     } catch (e) { s.gate = null; }
   }
+  /* a resposta de uma sala média (1,6 s), gerada uma vez: ruído que cai, mais escuro no fim */
+  room() {
+    if (this._room) return this._room;
+    const a = this.actx, sr = a.sampleRate, n = Math.floor(sr * 1.6), b = a.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n, x = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.6); lp += (x - lp) * (0.55 - 0.4 * t); d[i] = lp; } }
+    return (this._room = b);
+  }
   /* canal da faixa (criado na primeira vez) */
   strip(id) {
     let s = this.strips.get(id);
@@ -43,7 +52,12 @@ export class Mixer {
       const hp = a.createBiquadFilter(), lp = a.createBiquadFilter(), pres = a.createBiquadFilter();
       hp.type = 'highpass'; hp.frequency.value = 10; hp.Q.value = 0.7; lp.type = 'lowpass'; lp.frequency.value = 22000; lp.Q.value = 0.7; pres.type = 'peaking'; pres.frequency.value = 3200; pres.Q.value = 1; pres.gain.value = 0;
       input.connect(fader).connect(hp).connect(lp).connect(pres).connect(lo).connect(mid).connect(hi).connect(comp).connect(pan).connect(meter); pan.connect(this.master);
-      s = { input, fader, hp, lp, pres, gate: null, voz: false, lo, mid, hi, comp, pan, meter, hold: -Infinity, holdAt: 0 };
+      /* Sala (reverb) e Eco (delay): ramos em paralelo, mudos até a faixa ligar */
+      const rev = a.createConvolver(), revWet = a.createGain(), dly = a.createDelay(2), fb = a.createGain(), dlyWet = a.createGain();
+      rev.buffer = this.room(); revWet.gain.value = 0; dlyWet.gain.value = 0; dly.delayTime.value = 0.32; fb.gain.value = 0.32;
+      comp.connect(rev).connect(revWet).connect(pan);
+      comp.connect(dly); dly.connect(fb).connect(dly); dly.connect(dlyWet).connect(pan);
+      s = { input, fader, hp, lp, pres, gate: null, voz: false, lo, mid, hi, comp, pan, meter, revWet, dlyWet, hold: -Infinity, holdAt: 0 };
       this.strips.set(id, s);
       this.addGate(s);
     }
@@ -63,6 +77,7 @@ export class Mixer {
       s.voz = !!t.voz;
       s.hp.frequency.setTargetAtTime(t.voz ? 85 : 10, now, 0.02); s.lp.frequency.setTargetAtTime(t.voz ? 13000 : 22000, now, 0.02); s.pres.gain.setTargetAtTime(t.voz ? 3 : 0, now, 0.02);
       if (s.gate) s.gate.parameters.get('on').value = t.voz ? 1 : 0;
+      s.revWet.gain.setTargetAtTime(t.sala ? 0.32 : 0, now, 0.03); s.dlyWet.gain.setTargetAtTime(t.eco ? 0.22 : 0, now, 0.03);
     }
     this.master.gain.setTargetAtTime(dbToGain(p.master?.gain ?? 0), this.actx.currentTime, 0.015);
   }

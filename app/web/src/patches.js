@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.49', date: '2026-11-21',
+    notes: [
+      "A música agora abaixa sozinha quando alguém fala: escolha a música e use Clipe → Abaixar a música quando alguém fala. Ela desce na fala e volta logo depois, e dá para ajustar pelos quadros-chave de volume",
+      "Entraram a legenda karaokê, com as palavras acendendo no ritmo da fala, e os efeitos Sala e Eco em cada faixa do mixer",
+    ],
+  },
+  {
     version: '1.0.48', date: '2026-11-21',
     notes: [
       "Trouxemos para o editor de vídeo três funções do OpenReel, um editor de código aberto: modos de mesclagem no clipe (Multiplicar, Tela, Sobrepor, Luz suave e outros), LUTs .cube na Cor, com controle de força, para usar o look do DaVinci, do Premiere ou da sua câmera, e marcadores nas batidas da música, para cortar no ritmo. Com o ímã ligado, os cortes agora grudam nos marcadores. Já estamos trabalhando no próximo lote",

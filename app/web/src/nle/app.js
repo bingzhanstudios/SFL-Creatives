@@ -16,7 +16,7 @@ import { KEY_DEFAULT, CUT_DEFAULT, guessKey } from './chave.js';
 import { BLEND } from './render.js';
 import { parseCube } from './lut.js';
 import { findBeats } from './batidas.js';
-import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
+import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave, PEAKS_PER_SEC } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
 import { setLang, LANGS } from '../i18n.js';
@@ -1337,9 +1337,10 @@ function renderGenControls(c) {
     for (const [id, v] of [['tFont', t.font], ['tWeight', t.weight], ['tAlign', t.align], ['tAnim', t.anim]]) $(id).querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     $('tSize').value = t.size; $('tSizeVal').textContent = t.size; fill($('tSize'));
     $('tStroke').value = t.stroke; $('tStrokeVal').textContent = t.stroke; fill($('tStroke'));
-    for (const box of ['tColor', 'tBox', 'tStrokeC']) $(box).querySelectorAll('[data-sw]').forEach((b) => {
+    $('tKRow').hidden = t.anim !== 'karaoke';
+    for (const box of ['tColor', 'tBox', 'tStrokeC', 'tKColor']) $(box).querySelectorAll('[data-sw]').forEach((b) => {
       const k = $(box).dataset.k, off = $(box).dataset.off;
-      b.setAttribute('aria-pressed', String(off && !t[off] ? b.dataset.sw === '' : b.dataset.sw === t[k] && (!off || t[off])));
+      b.setAttribute('aria-pressed', String(off && !t[off] ? b.dataset.sw === '' : b.dataset.sw === (t[k] ?? (k === 'kColor' ? '#c6ff00' : t[k])) && (!off || t[off])));
     });
   }
   if (c.solid) {
@@ -1574,6 +1575,7 @@ const CAP_STYLE = {
   caixa: { size: 5, weight: 600, box: true, boxColor: '#0b0b0c', color: '#ffffff' },
   contorno: { size: 5.5, weight: 800, box: false, color: '#ffffff', stroke: 12, strokeColor: '#0b0b0c' },
   limao: { size: 5, weight: 700, box: true, boxColor: '#c6ff00', color: '#0b0b0c' },
+  karaoke: { size: 5.5, weight: 800, box: false, color: '#ffffff', stroke: 10, strokeColor: '#0b0b0c', anim: 'karaoke', kColor: '#c6ff00' },
 };
 const modelCached = (model) => hasModel(MODELS[model]);
 const langName = (id) => langOf(id)?.name || id.toUpperCase();
@@ -1739,7 +1741,7 @@ function putCaptionTrack(caps, o, as, lang, orig) {
   const tr = P.addTrack(p, 'video'); tr.name = trans ? `Legendas · ${langName(lang)}` : 'Legendas'; tr.text = true;
   if (lang) tr.lang = lang;
   if (orig) tr.orig = orig;
-  const style = slot ? { ...slot.o, anim: 'nenhuma' } : { ...CAP_STYLE[o.style] || CAP_STYLE.caixa, align: 'center', anim: 'nenhuma' };
+  const style = slot ? { ...slot.o, anim: 'nenhuma' } : { anim: 'nenhuma', ...CAP_STYLE[o.style] || CAP_STYLE.caixa, align: 'center' };
   for (const k of caps) {
     const c = P.addGenerated(p, 'title', tr.id, k.s, { ...style, text: k.text });
     c.start = P.snapFrame(p, k.s); c.x = slot?.x || 0; c.y = slot ? slot.y : trans ? 27 : 36; if (slot?.scale) c.scale = slot.scale;
@@ -2210,7 +2212,7 @@ function stripEl(id, name, sub, obj, isMaster) {
     + (!st.eqOpen ? '' : isMaster ? '<span class="strip__ph strip__ph--eq"></span>' : `<div class="strip__eq">${[['lo', 'G', 'Graves'], ['mid', 'M', 'Médios'], ['hi', 'A', 'Agudos']].map(([k, l, n]) => `<label data-title="${n} (±12 dB) · duplo clique zera"><span>${l}</span><input class="range" type="range" min="-12" max="12" step="0.5" value="${obj.eq?.[k] || 0}" data-eqk="${k}" aria-label="${n} da faixa ${name}"></label>`).join('')}</div>`)
     + `<div class="strip__body">${isMaster ? '<span class="meter" data-meter="L"><i></i><b></b></span><span class="meter" data-meter="R"><i></i><b></b></span>' : `<span class="meter" data-meter="${id}"><i></i><b></b></span>`}</div>`
     + `<output class="val strip__db">${fmtDb(obj.gain || 0)}</output>`
-    + (isMaster ? '<span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span>' : `<div class="strip__btns"><button class="chip" type="button" data-m aria-pressed="${!!obj.muted}" aria-label="mudo ${name}">M</button><button class="chip" type="button" data-s aria-pressed="${!!obj.solo}" aria-label="solo ${name}">S</button></div><div class="strip__btns"><button class="chip" type="button" data-eq aria-pressed="${!!st.eqOpen}" aria-label="Equalizador" data-title="EQ: graves, médios e agudos">EQ</button><button class="chip" type="button" data-dy aria-pressed="${!!obj.comp}" aria-label="compressor ${name}" data-title="Compressor: deixa o volume por igual (voz)">DY</button></div><button class="chip strip__voz" type="button" data-voz aria-pressed="${!!obj.voz}" aria-label="Limpar a voz da faixa ${name}" data-title="Limpar voz: tira ronco, chiado e o fundo nas pausas, e deixa a voz mais clara">Voz</button>`);
+    + (isMaster ? '<span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span>' : `<div class="strip__btns"><button class="chip" type="button" data-m aria-pressed="${!!obj.muted}" aria-label="mudo ${name}">M</button><button class="chip" type="button" data-s aria-pressed="${!!obj.solo}" aria-label="solo ${name}">S</button></div><div class="strip__btns"><button class="chip" type="button" data-eq aria-pressed="${!!st.eqOpen}" aria-label="Equalizador" data-title="EQ: graves, médios e agudos">EQ</button><button class="chip" type="button" data-dy aria-pressed="${!!obj.comp}" aria-label="compressor ${name}" data-title="Compressor: deixa o volume por igual (voz)">DY</button></div><div class="strip__btns"><button class="chip" type="button" data-sala aria-pressed="${!!obj.sala}" aria-label="Sala na faixa ${name}" data-title="Sala: reverb de um ambiente médio, para a voz não soar seca">Sala</button><button class="chip" type="button" data-eco aria-pressed="${!!obj.eco}" aria-label="Eco na faixa ${name}" data-title="Eco: o som se repete baixinho, um terço de segundo depois">Eco</button></div><button class="chip strip__voz" type="button" data-voz aria-pressed="${!!obj.voz}" aria-label="Limpar a voz da faixa ${name}" data-title="Limpar voz: tira ronco, chiado e o fundo nas pausas, e deixa a voz mais clara">Voz</button>`);
   s.querySelector('.strip__name b').textContent = name; s.querySelector('.strip__name').dataset.title = name;
   const f = fader(() => obj.gain || 0, (v) => { obj.gain = v; mix.apply(p); }, () => commit(), `volume ${name}`);
   f.addEventListener('fader', () => { s.querySelector('.strip__db').textContent = fmtDb(obj.gain || 0); });
@@ -2227,7 +2229,7 @@ function stripEl(id, name, sub, obj, isMaster) {
   s.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-m')) obj.muted = !obj.muted; else if (b.hasAttribute('data-s')) obj.solo = !obj.solo;
-    else if (b.hasAttribute('data-dy')) obj.comp = !obj.comp; else if (b.hasAttribute('data-voz')) obj.voz = !obj.voz; else if (b.hasAttribute('data-eq')) { st.eqOpen = !st.eqOpen; renderMixer(); return; } else return;
+    else if (b.hasAttribute('data-dy')) obj.comp = !obj.comp; else if (b.hasAttribute('data-voz')) obj.voz = !obj.voz; else if (b.hasAttribute('data-sala')) obj.sala = !obj.sala; else if (b.hasAttribute('data-eco')) obj.eco = !obj.eco; else if (b.hasAttribute('data-eq')) { st.eqOpen = !st.eqOpen; renderMixer(); return; } else return;
     commit();
   });
   s.querySelectorAll('[data-eqk]').forEach((r) => {
@@ -2868,6 +2870,46 @@ async function beatMarkers() {
 }
 function clearBeatMarkers() { const n0 = p.markers.length; p.markers = p.markers.filter((m) => !m.beat); if (p.markers.length !== n0) { commit(); announce('Marcadores de batida tirados'); } }
 
+/* ---------- abaixar a música quando alguém fala (ducking, como o live-ducking do OpenReel) ----------
+   A música são os clipes de áudio escolhidos (ou, sem escolha, os da faixa de áudio com mais música); a voz é o som
+   de todos os outros clipes. A fala sai da forma de onda (100 picos por segundo, sem decodificar de novo): acima do
+   limiar é fala, com 0,35 s de folga e pausas menores que 0,6 s emendadas. Em cada fala, quadros-chave de volume
+   na música: desce em 0,25 s até 30% e volta em 0,5 s depois. Ctrl+Z desfaz */
+function duckMusic() {
+  if (!st.open) return;
+  let music = selected().filter((c) => c.kind === 'audio');
+  if (!music.length) { const sc = selClip(); if (sc?.kind === 'audio') music = [sc]; }
+  if (!music.length) { notice({ title: 'Escolha a música', text: 'Escolha o clipe de áudio da música na linha do tempo e tente de novo', timeout: 5000 }); return; }
+  const ids = new Set(music.map((c) => c.id)), R = PEAKS_PER_SEC, dur = P.projectDur(p), act = new Uint8Array(Math.ceil(dur * R) + 1);
+  for (const c of p.clips) {
+    if (ids.has(c.id) || c.off || !(c.kind === 'audio' || c.kind === 'video') || !clipSound(c)) continue;
+    const pk = media.get(c.media)?.peaks; if (!pk) continue;
+    const a = Math.floor(c.start * R), b = Math.floor(P.clipEnd(c) * R);
+    for (let i = a; i < b && i < act.length; i++) { const v = pk[Math.floor((c.in + (i / R - c.start) * c.speed) * R)] || 0; if (v > 62) act[i] = 1; }
+  }
+  /* folga e emenda */
+  const regs = []; let s0 = -1;
+  for (let i = 0; i <= act.length; i++) { const on = act[i]; if (on && s0 < 0) s0 = i; if (!on && s0 >= 0) { regs.push([s0 / R, i / R]); s0 = -1; } }
+  const merged = [];
+  for (const [a, b] of regs) { if (b - a < 0.12) continue; const l = merged.at(-1); if (l && a - l[1] < 0.6) l[1] = b; else merged.push([a, b]); }
+  if (!merged.length) { notice({ title: 'Não achamos fala', text: 'Nenhum outro clipe com voz toca junto com a música', timeout: 5000 }); return; }
+  /* só mexe se alguma fala cair no trecho da música */
+  if (!music.some((c) => merged.some(([a, b]) => b > c.start && a < P.clipEnd(c)))) { notice({ title: 'Não achamos fala junto da música', text: 'Nenhuma fala toca no mesmo trecho que a música escolhida', timeout: 5000 }); return; }
+  let n = 0;
+  for (const c of music) {
+    const base = P.valAt(c, 'vol', 0) ?? 1, low = base * 0.3, d = P.clipDur(c);
+    c.kf ??= {}; c.kf.vol = [];
+    const key = (t, v) => { if (t >= 0 && t <= d) P.setKey(p, c, 'vol', t, v); };
+    for (const [a, b] of merged) {
+      const ta = a - c.start, tb = b - c.start; if (tb < 0 || ta > d) continue;
+      key(Math.max(0, ta - 0.25), base); key(Math.max(0, ta), low); key(Math.min(d, tb + 0.35), low); key(Math.min(d, tb + 0.85), base); n++;
+    }
+    if (!c.kf.vol.length) delete c.kf.vol;
+  }
+  commit();
+  notice({ title: `A música abaixa em ${n} fala${n === 1 ? '' : 's'}`, text: 'Para 30% enquanto alguém fala, e volta logo depois. Ctrl+Z desfaz', timeout: 6000 });
+}
+
 /* ---------- barra de menus (Arquivo, Editar…) ---------- */
 const keyOf = (id) => () => C.keymap('video')[id]?.[0] || '';
 const has = () => st.open;
@@ -2916,6 +2958,7 @@ const MENUS = [
     { label: 'Título no cursor', key: keyOf('title'), enabled: has, run: () => KEYS.title() },
     { label: 'Escrever no texto', enabled: () => sel() && selClip().kind === 'title' && onScreenNow(selClip()), run: () => startEdit(selClip()) },
     { label: 'Separar o áudio', enabled: () => sel() && selClip().kind === 'video' && !selClip().detached, run: () => $('detachBtn').click() },
+    { label: 'Abaixar a música quando alguém fala', enabled: () => sel() && selClip().kind === 'audio', run: duckMusic },
     { label: 'Desvincular áudio e vídeo', key: keyOf('unlink'), enabled: () => sel() && canUnlink(selClip()), run: () => unlinkClip(selClip()) },
     { label: 'Áudio do vídeo em faixa separada', checked: () => C.get().video.splitAudio !== false, run: () => C.set('video.splitAudio', C.get().video.splitAudio === false) },
     { sep: true },

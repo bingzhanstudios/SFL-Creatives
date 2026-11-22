@@ -846,6 +846,21 @@ const D = [
   ['escolha a música', 'Choose the music', 'Elige la música'],
   ['não deu para ouvir a música', 'Could not read the music', 'No se pudo escuchar la música'],
   ['marcadores de batida tirados', 'Beat markers removed', 'Marcadores de golpe quitados'],
+  /* do OpenReel, lote 2: ducking, sala e eco, karaokê */
+  ['sala', 'Room', 'Sala'],
+  ['eco', 'Echo', 'Eco'],
+  ['sala: reverb de um ambiente médio, para a voz não soar seca', 'Room: reverb of a medium space, so the voice does not sound dry', 'Sala: reverb de un ambiente mediano, para que la voz no suene seca'],
+  ['eco: o som se repete baixinho, um terço de segundo depois', 'Echo: the sound repeats softly a third of a second later', 'Eco: el sonido se repite suave, un tercio de segundo después'],
+  ['abaixar a música quando alguém fala', 'Duck the music when someone speaks', 'Bajar la música cuando alguien habla'],
+  ['não achamos fala', 'No speech found', 'No encontramos habla'],
+  ['não achamos fala junto da música', 'No speech found with the music', 'No encontramos habla junto a la música'],
+  ['nenhuma fala toca no mesmo trecho que a música escolhida', 'No speech plays in the same stretch as the chosen music', 'Ningún habla suena en el mismo tramo que la música elegida'],
+  ['nenhum outro clipe com voz toca junto com a música', 'No other clip with voice plays with the music', 'Ningún otro clip con voz suena junto a la música'],
+  ['escolha o clipe de áudio da música na linha do tempo e tente de novo', 'Choose the music audio clip on the timeline and try again', 'Elige el clip de audio de la música en la línea de tiempo y vuelve a intentarlo'],
+  ['para 30% enquanto alguém fala, e volta logo depois. Ctrl+Z desfaz', 'To 30% while someone speaks, then back right after. Ctrl+Z undoes', 'Al 30% mientras alguien habla, y vuelve enseguida. Ctrl+Z deshace'],
+  ['karaokê', 'Karaoke', 'Karaoke'],
+  ['cor do karaokê', 'Karaoke color', 'Color del karaoke'],
+  ['as palavras acendem em ordem, no ritmo da fala (legenda karaokê)', 'Words light up in order, at the pace of speech (karaoke captions)', 'Las palabras se encienden en orden, al ritmo del habla (subtítulos karaoke)'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

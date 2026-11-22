@@ -453,9 +453,9 @@ O OpenReel Video (github.com/Augani/openreel-video, **licença MIT**, © 2024-20
 | **Detecção de batida → marcadores** | feito: Marcar → batidas da música (BPM, tempo forte); adaptado de `beat-detection-engine.ts`; o ímã agora gruda nos marcadores | 1 |
 | Exportar quadro a quadro (WebCodecs) com som, H.265, AV1, ProRes | a fazer: vídeo + som (AAC) montados no MP4 | 2 |
 | Exportar só o áudio (WAV) e sequência de imagens (PNG) | a fazer | 2 |
-| **Ducking**: a música baixa sozinha quando alguém fala (`live-ducking.ts`) | a fazer | 2 |
-| Efeitos de áudio: reverb, delay, chorus | a fazer | 2 |
-| Legenda karaokê (palavra por palavra acendendo) | a fazer: já temos o tempo de cada palavra do Whisper | 2 |
+| **Ducking**: a música baixa sozinha quando alguém fala | feito: Clipe → Abaixar a música quando alguém fala (quadros-chave de volume nas falas) | 2 |
+| Efeitos de áudio: reverb, delay | feito: Sala e Eco em cada faixa do mixer | 2 |
+| Legenda karaokê (palavra por palavra acendendo) | feito: animação Karaokê no texto e estilo Karaokê na legenda automática | 2 |
 | Mais animações de texto (máquina de escrever, deslizar, surgir por palavra…) | a fazer, no nível profissional (sem mola exagerada) | 3 |
 | Formas (retângulo, círculo, seta, estrela) e fundos (degradê em malha, padrões) | a fazer | 3 |
 | HSL por cor e curvas por canal | a fazer | 3 |

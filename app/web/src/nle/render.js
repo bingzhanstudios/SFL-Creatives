@@ -126,7 +126,7 @@ export class Compositor {
   anim(e, k, d) {
     const an = e.title.anim, inn = Math.min(0.6, d / 3), u = Math.min(1, k / inn), o = Math.min(1, (d - k) / inn);
     const s = (x) => x * x * (3 - 2 * x);
-    if (an === 'nenhuma' || an === 'digitar') return 1;
+    if (an === 'nenhuma' || an === 'digitar' || an === 'karaoke') return 1;
     if (an === 'subir') e.y += (1 - s(u)) * 6;
     if (an === 'zoom') e.scale *= 0.85 + 0.15 * s(u);
     return s(Math.min(u, o));
@@ -138,7 +138,14 @@ export class Compositor {
       const k = t - c.start, span = Math.min(2.5, (clipEnd(c) - c.start) * 0.6);
       chars = Math.floor(c.title.text.length * Math.min(1, k / span));
     }
-    const key = JSON.stringify([c.kind, c.title || c.solid, p.w, p.h, chars]);
+    /* karaokê: as palavras acendem em ordem ao longo do clipe (o tempo de cada uma pelo tamanho dela, como a fala) */
+    let lit = -1;
+    if (c.kind === 'title' && c.title.anim === 'karaoke') {
+      const words = c.title.text.split(/\s+/).filter(Boolean), tot = words.reduce((a, w) => a + w.length + 1, 0), k = (t - c.start) / Math.max(0.2, (clipEnd(c) - c.start) * 0.92);
+      let acc = 0; lit = 0; for (const w of words) { acc += w.length + 1; if (acc / tot <= k + 1e-6) lit++; else break; }
+      if (k > 0) lit = Math.max(lit, 1);
+    }
+    const key = JSON.stringify([c.kind, c.title || c.solid, p.w, p.h, chars, lit]);
     this.genCache ??= new Map();
     let cv = this.genCache.get(c.id);
     if (cv && cv.key === key) return cv;
@@ -180,11 +187,25 @@ export class Compositor {
     if (tt.box && text.trim()) {   /* caixa atrás do texto */
       x.fillStyle = tt.boxColor; x.beginPath(); x.roundRect(bx, by, wmax + pad * 2, total + pad * 1.2, (tt.boxRad ?? 18) / 100 * size); x.fill();
     }
+    let wi = 0;   /* karaokê: o número da palavra, contando pelas linhas */
     lines.forEach((l, i) => {
       const y = p.h / 2 - total / 2 + lh * (i + 0.5);
       if (tt.shadow) { x.shadowColor = tt.shadowColor; x.shadowBlur = (tt.shadowBlur ?? 30) / 100 * size; x.shadowOffsetY = size * 0.06; }
-      if (tt.stroke > 0) { x.lineJoin = 'round'; x.lineWidth = tt.stroke / 100 * size; x.strokeStyle = tt.strokeColor; x.strokeText(l, ax, y); }
-      x.fillStyle = tt.color; x.fillText(l, ax, y);
+      if (lit < 0) {
+        if (tt.stroke > 0) { x.lineJoin = 'round'; x.lineWidth = tt.stroke / 100 * size; x.strokeStyle = tt.strokeColor; x.strokeText(l, ax, y); }
+        x.fillStyle = tt.color; x.fillText(l, ax, y);
+      } else {   /* cada palavra na sua cor: as já faladas na cor do destaque */
+        const ws = l.split(' '), sp = x.measureText(' ').width, lw = x.measureText(l).width;
+        let px = tt.align === 'esquerda' ? ax : tt.align === 'direita' ? ax - lw : ax - lw / 2; const al = x.textAlign; x.textAlign = 'left';
+        for (const w of ws) {
+          if (w) {
+            if (tt.stroke > 0) { x.lineJoin = 'round'; x.lineWidth = tt.stroke / 100 * size; x.strokeStyle = tt.strokeColor; x.strokeText(w, px, y); }
+            x.fillStyle = wi < lit ? (tt.kColor || '#c6ff00') : tt.color; x.fillText(w, px, y); wi++;
+          }
+          px += x.measureText(w).width + sp;
+        }
+        x.textAlign = al;
+      }
       x.shadowColor = 'transparent';
     });
     return cv;
