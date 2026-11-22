@@ -34,8 +34,18 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
-  const notes = `${p.notes.map((n) => `- ${n}`).join('\n')}\n\n**Instalador:** se atualiza sozinho. **Portátil:** baixe e troque o arquivo. **Linux (AppImage):** se atualiza sozinho.`;
-  execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `safelayer editor ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
+  /* o modelo das releases (o da v1.0.45): título "SFL Softwares", uma nota por parágrafo, Instalador, Portátil e
+     Linux (só quando o AppImage vai junto) em linhas próprias e o Full Changelog contra a versão anterior */
+  const prev = execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '1', '--json', 'tagName', '--jq', '.[0].tagName'], { encoding: 'utf8' }).trim();
+  const hasLinux = files.some((f) => f.endsWith('.AppImage'));
+  const notes = [
+    ...p.notes.map((n) => `- ${n}`),
+    '**Instalador:** os softwares se atualizam sozinhos.',
+    '**Portátil:** baixe e troque o arquivo.',
+    ...(hasLinux ? ['**Linux (AppImage):** se atualiza sozinho.'] : []),
+    ...(prev && prev !== `v${version}` ? [`**Full Changelog**: https://github.com/${REPO}/compare/${prev}...v${version}`] : []),
+  ].join('\n\n');
+  execFileSync('gh', ['release', 'create', `v${version}`, ...files, '--repo', REPO, '--title', `SFL Softwares ${version}`, '--notes', notes, '--latest'], { stdio: 'inherit' });
   console.log(`\npublicado: https://github.com/${REPO}/releases/tag/v${version}`);
   console.log(`instalador (link fixo, sempre a versão mais nova): https://github.com/${REPO}/releases/latest/download/safelayer-editor-instalador.exe`);
 })();

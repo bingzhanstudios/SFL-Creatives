@@ -18,8 +18,9 @@ export class Mixer {
     this.mL = actx.createAnalyser(); this.mR = actx.createAnalyser();
     for (const a of [this.mL, this.mR]) a.fftSize = 1024;
     this.master.connect(this.split); this.split.connect(this.mL, 0); this.split.connect(this.mR, 1);
-    this.dest = actx.createMediaStreamDestination();
-    this.master.connect(actx.destination); this.master.connect(this.dest);
+    /* na exportação o mixer roda fora do tempo real (OfflineAudioContext), sem a saída para a gravação */
+    this.dest = actx.createMediaStreamDestination ? actx.createMediaStreamDestination() : null;
+    this.master.connect(actx.destination); if (this.dest) this.master.connect(this.dest);
     this.buf = new Float32Array(1024);
     /* o portão de ruído roda num AudioWorklet; enquanto não carrega, o Limpar voz usa só os filtros */
     this.voiceReady = actx.audioWorklet?.addModule(new URL('./portao.js', import.meta.url)).then(() => { this.hasGate = true; for (const s of this.strips.values()) this.addGate(s); }).catch(() => {});
@@ -63,23 +64,24 @@ export class Mixer {
     }
     return s;
   }
-  /* aplica faders, pan, mudo e solo do projeto */
-  apply(p) {
-    const solo = p.tracks.some((t) => t.solo);
+  /* aplica faders, pan, mudo e solo do projeto (instant: sem a rampa curta, para a mistura da exportação) */
+  apply(p, instant = false) {
+    const solo = p.tracks.some((t) => t.solo), now = this.actx.currentTime;
+    const set = (prm, v, tc) => { if (instant) prm.value = v; else prm.setTargetAtTime(v, now, tc); };
     for (const t of p.tracks) {
       const s = this.strip(t.id), on = !t.muted && (!solo || t.solo);
-      s.fader.gain.setTargetAtTime(on ? dbToGain(t.gain ?? 0) : 0, this.actx.currentTime, 0.015);
-      s.pan.pan.setTargetAtTime((t.pan ?? 0) / 100, this.actx.currentTime, 0.015);
-      const eq = t.eq || {}, now = this.actx.currentTime;
-      s.lo.gain.setTargetAtTime(eq.lo || 0, now, 0.02); s.mid.gain.setTargetAtTime(eq.mid || 0, now, 0.02); s.hi.gain.setTargetAtTime(eq.hi || 0, now, 0.02);
+      set(s.fader.gain, on ? dbToGain(t.gain ?? 0) : 0, 0.015);
+      set(s.pan.pan, (t.pan ?? 0) / 100, 0.015);
+      const eq = t.eq || {};
+      set(s.lo.gain, eq.lo || 0, 0.02); set(s.mid.gain, eq.mid || 0, 0.02); set(s.hi.gain, eq.hi || 0, 0.02);
       /* compressor desligado = razão 1 (passa reto) */
       s.comp.threshold.value = t.comp ? -24 : 0; s.comp.ratio.value = t.comp ? 4 : 1; s.comp.knee.value = t.comp ? 12 : 0;
       s.voz = !!t.voz;
-      s.hp.frequency.setTargetAtTime(t.voz ? 85 : 10, now, 0.02); s.lp.frequency.setTargetAtTime(t.voz ? 13000 : 22000, now, 0.02); s.pres.gain.setTargetAtTime(t.voz ? 3 : 0, now, 0.02);
+      set(s.hp.frequency, t.voz ? 85 : 10, 0.02); set(s.lp.frequency, t.voz ? 13000 : 22000, 0.02); set(s.pres.gain, t.voz ? 3 : 0, 0.02);
       if (s.gate) s.gate.parameters.get('on').value = t.voz ? 1 : 0;
-      s.revWet.gain.setTargetAtTime(t.sala ? 0.32 : 0, now, 0.03); s.dlyWet.gain.setTargetAtTime(t.eco ? 0.22 : 0, now, 0.03);
+      set(s.revWet.gain, t.sala ? 0.32 : 0, 0.03); set(s.dlyWet.gain, t.eco ? 0.22 : 0, 0.03);
     }
-    this.master.gain.setTargetAtTime(dbToGain(p.master?.gain ?? 0), this.actx.currentTime, 0.015);
+    set(this.master.gain, dbToGain(p.master?.gain ?? 0), 0.015);
   }
   /* pico em dB de um analisador (para os medidores) */
   peak(an) {

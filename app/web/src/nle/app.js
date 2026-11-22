@@ -3,7 +3,7 @@
 // biblioteca de mídia (vídeo, foto, áudio) → linha do tempo com faixas (V…, A…; dá para criar mais): arrastar, mover, aparar,
 // cortar com a lâmina, excluir (com ou sem fechar o buraco), ímã e zoom → visualizador que toca a montagem
 // com o áudio mixado (mixer por faixa, audio.js) → inspetor do clipe (velocidade, volume, transformar, cor, efeito com todos os ajustes e looks, acabamento,
-// transições) → exportar em tempo real (canvas + áudio → MP4 ou WebM).
+// transições) → exportar quadro a quadro (H.264 + AAC num MP4, ou só o som num WAV; WebM ainda em tempo real).
 // O modelo e as operações ficam em projeto.js (puro); o desenho do quadro em render.js.
 import * as P from './projeto.js';
 import { Compositor } from './render.js';
@@ -27,6 +27,8 @@ import { hasModel } from './modelos.js';
 import { initLayout } from './janela.js';
 import { initWindowControls } from '../controles.js';
 import { saveBlob, showExported, durText } from '../exportado.js';
+import { canEncodeMp4, canEncodeAac, encodeMp4, encodeWav } from '../mp4.js';
+import { FrameReader } from './quadros.js';
 import { initExit } from '../sair.js';
 import { initMotion } from '../movimento.js';
 
@@ -600,6 +602,19 @@ function live(c, t) {
   const next = P.onTrack(p, c.track).find((o) => Math.abs(o.start - P.clipEnd(c)) < 1e-3);
   return !!next && !!P.TRANS_IN[next.trans.in]?.two && t >= next.start && t < next.start + next.trans.inDur;
 }
+/* até quando o clipe toca (passa do fim quando o próximo entra dissolvendo por cima dele) */
+function liveEnd(c) {
+  const e = P.clipEnd(c), next = P.onTrack(p, c.track).find((o) => Math.abs(o.start - e) < 1e-3);
+  return next && P.TRANS_IN[next.trans.in]?.two ? next.start + next.trans.inDur : e;
+}
+/* o volume do clipe k segundos depois do começo: quadros-chave, entrada e saída (o mesmo no preview e na exportação) */
+function clipGain(c, k) {
+  const d = P.clipDur(c);
+  let g = P.valAt(c, 'vol', k);
+  if (c.trans.in !== 'nenhuma' && k >= 0 && k < c.trans.inDur) g *= k / c.trans.inDur;
+  if (c.trans.fadeOut > 0 && d - k < c.trans.fadeOut) g *= Math.max(0, (d - k) / c.trans.fadeOut);
+  return Math.max(0, g);
+}
 /* sincroniza cada mídia com o tempo da montagem: toca, pausa, salta, volume (com fades) */
 function syncMedia(t) {
   const keep = new Set(p.clips.map((c) => `${c.id}:${c.media}`));
@@ -608,11 +623,8 @@ function syncMedia(t) {
     if (c.kind !== 'video' && c.kind !== 'audio') continue;
     const el = elOf(c); if (!el) continue;
     if (!live(c, t) || c.off) { if (!el.paused) el.pause(); el.gainNode.gain.value = 0; continue; }   /* mudo e solo ficam no mixer; clipe desativado fica quieto */
-    const mt = mediaTime(c, t), k = t - c.start, d = P.clipDur(c);
-    let g = P.valAt(c, 'vol', k);   /* volume com quadros-chave */
-    if (c.trans.in !== 'nenhuma' && k >= 0 && k < c.trans.inDur) g *= k / c.trans.inDur;
-    if (c.trans.fadeOut > 0 && d - k < c.trans.fadeOut) g *= Math.max(0, (d - k) / c.trans.fadeOut);
-    el.gainNode.gain.value = Math.max(0, g);
+    const mt = mediaTime(c, t);
+    el.gainNode.gain.value = clipGain(c, t - c.start);
     el.playbackRate = c.speed * Math.min(4, Math.abs(st.rate || 1));
     if (st.playing && !(st.rate < 0)) {   /* para trás o vídeo não toca: só salta de quadro em quadro */
       /* nunca pula em cima de um pulo que ainda não terminou: com vídeo que demora para pular (quadros-chave
@@ -721,6 +733,7 @@ function frame(now) {
      na tela em vez de desenhar sem ele, que deixava o preview preto por um instante (a piscada) */
   const waiting = p.clips.some((c) => c.kind === 'video' && !c.off && live(c, st.t) && (els.get(`${c.id}:${c.media}`)?.readyState ?? 4) < 2);
   if (st.dirty && waiting) st.held = (st.held || 0) + 1; else st.held = 0;
+  if (st.rec?.frames) st.dirty = false;   /* a exportação quadro a quadro é quem desenha agora */
   if (st.dirty && (!waiting || st.held > 180)) { queueMicrotask(() => drawScope(false)); comp.draw(VT.editing ? { ...p, ...st.out, clips: p.clips.filter((c) => c.id !== VT.editing) } : st.out ? { ...p, ...st.out } : p, st.t, srcOf, now / 1000); st.frameNo = (st.frameNo || 0) + 1; st.dirty = !st.playing && [...els.values()].some((e) => e.seeking); }
   else if (waiting && !st.playing) st.dirty = true;   /* desenha assim que o quadro chegar */
   popDraw();
@@ -729,7 +742,7 @@ function frame(now) {
   if (st.side === 'mixer' && st.open) drawMeters(now);
   if (st.open) placeStage();
   if (st.playing && selClip()?.kf && Object.keys(selClip().kf).length && (now | 0) % 6 === 0) kfRefresh();   /* valores animados no inspetor */
-  if (st.rec) { const a = playStart(), k = end > a ? (st.t - a) / (end - a) : 0; setBusy(k, `${P.timecode(st.t - a, p.fps)} de ${P.timecode(end - a, p.fps)} · tempo real${st.rec.audioOnly ? ', só áudio' : ', com som'}`, 'Gravando'); }
+  if (st.rec && !st.rec.frames) { const a = playStart(), k = end > a ? (st.t - a) / (end - a) : 0; setBusy(k, `${P.timecode(st.t - a, p.fps)} de ${P.timecode(end - a, p.fps)} · tempo real${st.rec.audioOnly ? ', só áudio' : ', com som'}`, 'Gravando'); }
 }
 requestAnimationFrame(frame);
 /* tocando: a linha do tempo acompanha o cursor */
@@ -1487,12 +1500,185 @@ $('dupBtn').addEventListener('click', duplicateSel);
 
 function renderAll() { renderTimeline(); renderInspector(); renderPool(); if (st.side === 'mixer') renderMixer(); $('exportBtn').disabled = !p.clips.length || !!st.rec; st.dirty = true; }
 
-/* ---------- exportar: grava a montagem em tempo real (canvas + mistura de áudio) ---------- */
+/* ---------- exportar ----------
+   Quadro a quadro (como o OpenReel e os editores profissionais): cada quadro da montagem é desenhado no tempo exato
+   dele, com cada vídeo saltado para o quadro certo, e codificado em H.264 (WebCodecs); o som é misturado fora do tempo
+   real (OfflineAudioContext a 48 kHz estéreo, com o mixer inteiro: volume e fades dos clipes, faders, EQ, compressor,
+   Limpar voz, Sala e Eco) e codificado em AAC; os dois vão juntos no MP4 (mp4.js). Nenhum quadro se perde, o som
+   não escorrega e a janela pode ficar minimizada. Só o áudio: a mistura sai num WAV. WebM (ou um computador sem
+   o codificador): grava em tempo real, como antes */
+const OUT_SR = 48000;
+function exportVideo(o = xopts) {
+  if (!p.clips.length || st.rec) return;
+  if (o.what === 'a') { exportFrames(o); return; }
+  if (o.container === 'webm') { exportRealtime(o); return; }
+  const { w, h } = outSize(o);
+  Promise.all([canEncodeMp4(w, h, p.fps), canEncodeAac(OUT_SR, 2)]).then(([v, a]) => { if (st.rec) return; if (v && a) exportFrames(o); else exportRealtime(o); });
+}
+/* resolução: o lado menor vira o escolhido (720, 1080…), mantendo a proporção do projeto */
+function outSize(o) {
+  const k = +o.res ? +o.res / Math.min(p.w, p.h) : 1;
+  return k !== 1 ? { w: Math.round(p.w * k / 2) * 2, h: Math.round(p.h * k / 2) * 2 } : { w: p.w, h: p.h };
+}
+async function exportFrames(o) {
+  const audioOnly = o.what === 'a', range = o.range === 'io' && p.range ? { ...p.range } : null;
+  const a0 = range ? range.in : 0, b0 = range ? range.out : P.projectDur(p), fps = p.fps;
+  const frames = Math.max(1, Math.round((b0 - a0) * fps)), len = frames / fps, { w: W, h: H } = outSize(o);
+  const r = st.rec = { frames: true, cancel: false, range, audioOnly };
+  play(false); for (const el of els.values()) if (!el.paused) el.pause();
+  $('busyTitle').textContent = 'Misturando o som…'; setBusy(null, audioOnly ? 'Só áudio, fora do tempo real' : 'O som sai junto com cada quadro');
+  $('busy').hidden = false; $('exportBtn').disabled = true;
+  const t0 = st.t, name0 = (o.name || p.name).replace(/[\\/:*?"<>|]+/g, '').trim() || 'video';
+  try {
+    const mixed = await renderMix(a0, len);
+    if (r.cancel) return;
+    const audio = mixed ? { sampleRate: mixed.sampleRate, data: [0, 1].map((i) => mixed.getChannelData(Math.min(i, mixed.numberOfChannels - 1))) } : null;
+    let blob, ext;
+    if (audioOnly) {
+      blob = encodeWav(audio || { sampleRate: OUT_SR, data: [new Float32Array(Math.ceil(len * OUT_SR)), new Float32Array(Math.ceil(len * OUT_SR))] }); ext = 'wav';
+    } else {
+      st.out = W !== p.w || H !== p.h ? { w: W, h: H } : null;
+      $('busyTitle').textContent = 'Gravando o vídeo…';
+      const at = { started: performance.now() };
+      blob = await encodeMp4({
+        w: W, h: H, fps, frames, audio, cancelled: () => r.cancel,
+        bitrate: (W * H > 2e6 ? (W * H > 4e6 ? 28e6 : 16e6) : 10e6) * (BITRATE[o.quality] || 1),
+        draw: async (i) => {
+          const t = a0 + i / fps; st.t = t;
+          await exactMedia(t);
+          comp.draw({ ...p, w: W, h: H }, t, exportSrc, t); st.frameNo = (st.frameNo || 0) + 1;
+          return $('comp');
+        },
+        onProgress: (k) => {
+          const i = Math.round(k * frames), el = (performance.now() - at.started) / 1000, left = k > 0.02 ? el / k - el : 0;
+          setBusy(k, [`${P.timecode(i / fps, fps)} de ${P.timecode(len, fps)}`, 'quadro a quadro, com som', left > 2 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Gravando');
+        },
+      });
+      ext = 'mp4';
+    }
+    if (!blob || r.cancel) return;
+    const name = `${name0}.${ext}`;
+    saveBlob(blob, name).then((saved) => showExported({
+      title: audioOnly ? 'Áudio exportado' : 'Vídeo exportado', saved, fallback: name,
+      meta: [durText(len), audioOnly ? null : `${W} × ${H}`, ext.toUpperCase()],
+    }));
+  } catch (e) {
+    console.error(e);
+    notice({ title: 'A exportação falhou', text: String(e?.message || e), timeout: 8000 });
+  } finally {
+    for (const el of els.values()) delete el.xb;
+    exportBlend.clear();
+    for (const rd of exportReaders.values()) rd.then((x) => x?.close());
+    exportReaders.clear();
+    st.rec = null; st.out = null; $('busy').hidden = true; $('exportBtn').disabled = !p.clips.length;
+    seek(t0);
+  }
+}
+/* cada vídeo do quadro t no quadro exato dele: lido em sequência do arquivo (quadros.js) ou, quando o arquivo não
+   dá, pelo salto do elemento de vídeo (espera o salto terminar) */
+const exportBlend = new Map(), exportReaders = new Map();
+const exportSrc = (c) => exportBlend.get(c.id) || srcOf(c);
+function seekTo(el, mt) {
+  if (Math.abs(el.currentTime - mt) < 1e-4 && !el.seeking && el.readyState >= 2) return null;
+  return new Promise((res) => {
+    const done = () => { clearTimeout(to); el.removeEventListener('seeked', done); res(); };
+    const to = setTimeout(done, 8000); el.addEventListener('seeked', done); el.currentTime = mt;
+  });
+}
+function exactMedia(t) {
+  const jobs = [];
+  for (const c of p.clips) {
+    if (c.kind !== 'video' || c.off || !live(c, t) || P.trackOf(p, c.track)?.hidden) continue;
+    const el = elOf(c); if (!el) continue;
+    if (!el.paused) el.pause();
+    const mt = mediaTime(c, t);
+    if (c.smooth && c.speed < 1) { jobs.push(blendAt(c, el, mt)); continue; }
+    if (!exportReaders.has(c.id)) exportReaders.set(c.id, FrameReader.open(media.get(c.media).url));
+    jobs.push(exportReaders.get(c.id).then(async (rd) => {
+      if (rd) { try { exportBlend.set(c.id, await rd.at(mt)); return; } catch (e) { rd.close(); exportReaders.set(c.id, Promise.resolve(null)); exportBlend.delete(c.id); } }
+      await seekTo(el, mt);
+    }));
+  }
+  return Promise.all(jobs);
+}
+/* câmera lenta suave na exportação: os dois quadros do arquivo em volta do tempo, misturados (como no preview) */
+async function blendAt(c, el, mt) {
+  const fd = el.smooth?.fd || 1 / 30, ia = Math.floor(mt / fd + 1e-6), k = mt / fd - ia, end = (media.get(c.media)?.duration || 0) - 0.04;
+  const bl = (el.xb ??= { i: -9, a: null, b: null, out: null });
+  const grab = async (i, into) => {
+    await seekTo(el, Math.max(0, Math.min(end, (i + 0.5) * fd)));
+    const w = el.videoWidth || 2, h = el.videoHeight || 2, cv = into && into.width === w && into.height === h ? into : new OffscreenCanvas(w, h);
+    cv.getContext('2d').drawImage(el, 0, 0, w, h); return cv;
+  };
+  if (bl.i !== ia) {
+    if (bl.i === ia - 1 && bl.b) { const old = bl.a; bl.a = bl.b; bl.b = await grab(ia + 1, old); }
+    else { bl.a = await grab(ia, bl.a); bl.b = await grab(ia + 1, bl.b); }
+    bl.i = ia;
+  }
+  if (k < 0.01) { exportBlend.set(c.id, bl.a); return; }
+  const out = bl.out && bl.out.width === bl.a.width && bl.out.height === bl.a.height ? bl.out : (bl.out = new OffscreenCanvas(bl.a.width, bl.a.height));
+  const x = out.getContext('2d'); x.globalAlpha = 1; x.drawImage(bl.a, 0, 0); x.globalAlpha = k; x.drawImage(bl.b, 0, 0); x.globalAlpha = 1;
+  exportBlend.set(c.id, out);
+}
+/* a mistura do trecho [a0, a0 + len] a 48 kHz estéreo, pelo mesmo mixer do preview (null: nada com som) */
+async function renderMix(a0, len) {
+  const ctx = new OfflineAudioContext(2, Math.max(1, Math.ceil(len * OUT_SR)), OUT_SR), m = new Mixer(ctx), bufs = new Map(), b0 = a0 + len;
+  await m.voiceReady;
+  let any = false;
+  for (const c of p.clips) {
+    if ((c.kind !== 'video' && c.kind !== 'audio') || c.off) continue;
+    const end = Math.min(liveEnd(c), b0); if (end <= a0 || c.start >= b0) continue;
+    const md = media.get(c.media); if (!md) continue;
+    if (!bufs.has(md.id)) bufs.set(md.id, await fetch(md.url).then((x) => x.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).catch(() => null));   /* vídeo sem som: fica de fora */
+    const buf = bufs.get(md.id); if (!buf) continue;
+    const skip = Math.max(0, a0 - c.start), from = c.in + skip * c.speed, dur = end - c.start - skip, when = Math.max(0, c.start - a0);
+    if (dur <= 0 || from >= buf.duration) continue;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    if (Math.abs(c.speed - 1) < 1e-3) { src.buffer = buf; src.start(when, from, dur); }
+    else { src.buffer = stretch(ctx, buf, from, dur, c.speed); src.start(when); }   /* outra velocidade com o tom da voz igual (como no preview) */
+    const n = Math.max(2, Math.ceil(dur * 200) + 1), curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) curve[i] = clipGain(c, skip + (i / (n - 1)) * dur);
+    g.gain.setValueCurveAtTime(curve, when, dur);
+    src.connect(g).connect(m.strip(c.track).input); any = true;
+    await new Promise((x) => setTimeout(x, 0));
+  }
+  if (!any) return null;
+  m.apply(p, true);
+  return ctx.startRendering();
+}
+/* muda a velocidade sem mudar o tom (WSOLA): janelas de 40 ms somadas meio a meio, cada uma deslizada até ±12 ms
+   para casar com a anterior (sem o eco de fase) */
+function stretch(ctx, buf, from, dur, rate) {
+  const sr = buf.sampleRate, C = buf.numberOfChannels, s0 = Math.floor(from * sr), L = Math.max(1, Math.round(dur * sr));
+  const inp = Array.from({ length: C }, (_, i) => buf.getChannelData(i)), N = inp[0].length;
+  const out = ctx.createBuffer(C, L, sr), o = Array.from({ length: C }, (_, i) => out.getChannelData(i));
+  const Wn = Math.round(sr * 0.04) & ~1, Hs = Wn / 2, tol = Math.round(sr * 0.012), win = new Float32Array(Wn);
+  for (let j = 0; j < Wn; j++) win[j] = 0.5 - 0.5 * Math.cos((2 * Math.PI * j) / Wn);
+  const mono = new Float32Array(N); for (let c = 0; c < C; c++) for (let i = 0; i < N; i++) mono[i] += inp[c][i];
+  let prev = s0;
+  for (let m = 0, op = 0; op < L; m++, op += Hs) {
+    const nom = s0 + Math.round(m * Hs * rate);
+    if (nom >= N) break;
+    let best = nom;
+    if (m > 0) {
+      const nat = prev + Hs; let bc = -Infinity;
+      for (let d = -tol; d <= tol; d += 2) {
+        const cand = nom + d; if (cand < 0 || cand + Wn >= N || nat + Wn >= N) continue;
+        let s = 0; for (let j = 0; j < Wn; j += 4) s += mono[nat + j] * mono[cand + j];
+        if (s > bc) { bc = s; best = cand; }
+      }
+    }
+    for (let c = 0; c < C; c++) { const a = inp[c], b = o[c]; for (let j = 0; j < Wn && op + j < L; j++) b[op + j] += (a[best + j] || 0) * win[j]; }
+    prev = best;
+  }
+  return out;
+}
+/* ---------- exportar em tempo real (WebM, ou sem o codificador do WebCodecs): grava a montagem tocando ---------- */
 /* h.264 high (o baseline 3.0 não grava 1080p), depois webm */
 const MP4 = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2'], WEBM = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 let MIMES = [...MP4, ...WEBM];
 const BITRATE = { alta: 1, media: 0.55, leve: 0.28 };
-function exportVideo(o = xopts, skip = 0) {
+function exportRealtime(o = xopts, skip = 0) {
   if (!p.clips.length || st.rec) return;
   const audioOnly = o.what === 'a', range = o.range === 'io' && p.range ? { ...p.range } : null;
   if (!skip) MIMES = audioOnly ? ['audio/webm;codecs=opus', 'audio/webm'] : o.container === 'webm' ? [...WEBM, ...MP4] : [...MP4, ...WEBM];
@@ -1514,7 +1700,7 @@ function exportVideo(o = xopts, skip = 0) {
     st.rec = null; st.out = null; st.dirty = true; $('busy').hidden = true; $('exportBtn').disabled = !p.clips.length;
     if (r.err) {   /* o codificador deste formato falhou: tenta o próximo da lista */
       const next = MIMES.indexOf(mime) + 1;
-      if (next < MIMES.length) { exportVideo(o, next); return; }
+      if (next < MIMES.length) { exportRealtime(o, next); return; }
       notice({ title: 'A exportação falhou', text: String(r.err.message || r.err), timeout: 8000 }); return;
     }
     if (r.cancel) return;
@@ -1545,7 +1731,7 @@ function renderExport() {
   });
   $('exportDlg').querySelectorAll('[data-xvideo]').forEach((x) => { x.hidden = xopts.what === 'a'; });
   const d = xopts.range === 'io' && p.range ? p.range.out - p.range.in : P.projectDur(p), k = +xopts.res ? +xopts.res / Math.min(p.w, p.h) : 1;
-  $('xSum').textContent = `${P.timecode(d, p.fps)} · ${xopts.what === 'a' ? 'áudio webm' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2} · ${p.fps} q/s · ${xopts.container === 'mp4' ? 'MP4' : 'WebM'}`} · grava em tempo real`;
+  $('xSum').textContent = `${P.timecode(d, p.fps)} · ${xopts.what === 'a' ? 'WAV · 48 kHz estéreo' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2} · ${p.fps} q/s · ${xopts.container === 'mp4' ? 'MP4' : 'WebM'}`}${xopts.what === 'a' ? '' : xopts.container === 'webm' ? ' · grava em tempo real' : ' · quadro a quadro, com som'}`;
 }
 $('exportDlg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'), g = b?.closest('[data-x]');
@@ -1563,7 +1749,7 @@ function finishRecording() {
   if (r.rec.state !== 'inactive') r.rec.stop();
 }
 $('exportBtn').addEventListener('click', openExport);
-$('busyCancel').addEventListener('click', () => { if (st.rec) { st.rec.cancel = true; finishRecording(); } else if (cap.worker) stopCaptions(true); });
+$('busyCancel').addEventListener('click', () => { if (st.rec) { st.rec.cancel = true; if (!st.rec.frames) finishRecording(); } else if (cap.worker) stopCaptions(true); });
 
 /* ---------- legenda automática: o Whisper ouve a mistura do áudio (no computador) e vira títulos de legenda ----------
    A mistura sai de um OfflineAudioContext a 16 kHz mono (o que o Whisper ouve), com cada clipe no lugar, velocidade

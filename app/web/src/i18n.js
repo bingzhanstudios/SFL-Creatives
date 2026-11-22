@@ -861,6 +861,12 @@ const D = [
   ['karaokê', 'Karaoke', 'Karaoke'],
   ['cor do karaokê', 'Karaoke color', 'Color del karaoke'],
   ['as palavras acendem em ordem, no ritmo da fala (legenda karaokê)', 'Words light up in order, at the pace of speech (karaoke captions)', 'Las palabras se encienden en orden, al ritmo del habla (subtítulos karaoke)'],
+  /* exportação quadro a quadro com som */
+  ['misturando o som…', 'Mixing the sound…', 'Mezclando el sonido…'],
+  ['só áudio, fora do tempo real', 'Audio only, faster than real time', 'Solo audio, más rápido que el tiempo real'],
+  ['o som sai junto com cada quadro', 'The sound goes out with every frame', 'El sonido sale junto con cada fotograma'],
+  ['quadro a quadro, com som', 'Frame by frame, with sound', 'Fotograma a fotograma, con sonido'],
+  ['wAV · 48 kHz estéreo', 'WAV · 48 kHz stereo', 'WAV · 48 kHz estéreo'],
 ];
 const MAP = new Map(D.map(([pt, en, es]) => [pt, { en, es }]));
 /* o dicionário é o mesmo para "texto" e "Texto": a tradução sai com a primeira letra igual à do original */

@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.50', date: '2026-11-22',
+    notes: [
+      "Refizemos a exportação do editor de vídeo: agora ela grava quadro a quadro, com cada quadro no tempo exato e o som montado junto, em vez de gravar a montagem tocando. Não perde mais quadro quando o computador engasga, o som não escorrega e sai bem mais rápido que o tempo real (12 segundos em 1080p ficam prontos em uns 5 segundos). A janela pode até ficar minimizada",
+      "Só áudio agora sai em WAV, que abre em qualquer programa. O formato WebM continua gravando em tempo real por enquanto",
+    ],
+  },
+  {
     version: '1.0.49', date: '2026-11-21',
     notes: [
       "A música agora abaixa sozinha quando alguém fala: escolha a música e use Clipe → Abaixar a música quando alguém fala. Ela desce na fala e volta logo depois, e dá para ajustar pelos quadros-chave de volume",
