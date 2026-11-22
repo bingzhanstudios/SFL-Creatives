@@ -4,7 +4,7 @@ Documento de produto do effects-dae. Diz o que o projeto é, o que já existe, c
 
 Atualizado em 23/10/2026.
 
-> **Só o software** (`app/`, código em `app/web`): não há mais versão web (o site antigo saiu do repositório em 24/10/2026). Patches em github.com/myangdae/effects-dae-atualizacoes. Versão atual: 1.0.0.
+> **Só o software** (`app/`, código em `app/web`): não há mais versão web (o site antigo saiu do repositório em 24/10/2026). Patches em github.com/bingzhanstudios/effects-dae-atualizacoes. Versão atual: 1.0.0.
 
 ## 1. Visão
 
@@ -72,7 +72,7 @@ O que já funciona, commit `f66f7bf` mais as mudanças de 23/10/2026 (neon, tons
 | Motion | marcar **início** e **fim** (fotografa os ajustes); o app anima entre os dois (números no meio do caminho; escolhas trocam na metade), **suave** ou **linear**, **vai e volta** ou **só ida**, duração de 1 a 12 s, 24/30/60 quadros por segundo. Ruído, onda e troca dos efeitos andam com o tempo. Exportar grava uma volta em MP4 ou WebM. Espaço toca e pausa |
 | Janelas e arranjos | cada grupo do painel tem ⧉ para **virar janela solta** (arrasta pela barra, redimensiona pelo canto, ⤓ volta ao painel); arranjos: **painel à direita**, **à esquerda** ou **janelas soltas** (em colunas, cada uma da altura do conteúdo); ▤ ou `\` esconde/mostra os ajustes. Tudo guardado em `effects-dae:janelas` |
 | Desfazer e refazer | ↶ ↷ no topo, Ctrl+Z e Ctrl+Shift+Z (Ctrl+Y). Cada pausa de 350 ms nos ajustes vira um passo (até 120). Nos campos de texto, o Ctrl+Z continua sendo o do campo |
-| Patches | o app procura atualização (ao abrir e a cada 6 h; ajuda → procurar atualização): o instalado baixa sozinho e pede para reiniciar (ou instala ao fechar), o portátil avisa com link para baixar; notificação do Windows com a janela em segundo plano. Depois do patch, a 1ª abertura mostra o que mudou (`app/web/src/patches.js`); ajuda → novidades lista todas. Servidor: Releases de github.com/myangdae/effects-dae-atualizacoes; `npm run publicar` lança o patch |
+| Patches | o app procura atualização (ao abrir e a cada 6 h; ajuda → procurar atualização): o instalado baixa sozinho e pede para reiniciar (ou instala ao fechar), o portátil avisa com link para baixar; notificação do Windows com a janela em segundo plano. Depois do patch, a 1ª abertura mostra o que mudou (`app/web/src/patches.js`); ajuda → novidades lista todas. Servidor: Releases de github.com/bingzhanstudios/effects-dae-atualizacoes; `npm run publicar` lança o patch |
 | Pack de looks (vídeo) | o modo vídeo é um pack de efeitos: o 1º bloco traz 14 looks (efeito + predefinição: trinitron, monitor de fósforo, tv de quarto, matriz de pontos, tv antiga, neon de linhas, locadora, gravada da tv, neon rosa, neon gelo, câmera térmica, radioativo, números, binário), aplicados num clique; os ajustes finos ficam embaixo. Sem réguas no vídeo (medem impressão) |
 | Abertura e launcher | ao abrir: **tela de abertura** (banner sem moldura, 600×340, arte em pontilhado verde e violeta, versão e crédito, mínimo 1,6 s) e o **launcher** (início): três softwares — **safelayer imagem** (foto e texto, estilo Photoshop), **safelayer vídeo** (editor de linha do tempo, estilo DaVinci: `video.html`) e **safelayer motion** (quadros-chave, estilo After Effects) —, imagem e motion numa janela (`index.html?app=…`) travada no seu modo, o vídeo no seu próprio editor (`video.html`), sem as abas; dá para abrir os três. O launcher mostra as novidades da versão e o estado das atualizações; fechar os editores volta ao launcher; o logo do editor (ou ctrl+shift+h) volta ao início. Arquivo do outro software avisa e oferece abrir no certo. Um só safelayer editor aberto (abrir de novo traz o launcher) |
 | Central de atualizações | ícone na barra da esquerda (ponto verde quando há patch) abre a central: versão instalada, estado (procurando, baixando com %, pronto, em dia, erro), **o que vem na versão nova** (notas que o servidor manda no `latest.yml`) e **reiniciar e atualizar**; com o patch pronto, aparece "reiniciar para atualizar" no topo. A instalação é **silenciosa** (`quitAndInstall(true, true)`) e o instalador é de um clique (sem assistente): atualizar é só reiniciar |
@@ -108,7 +108,7 @@ O que já funciona, commit `f66f7bf` mais as mudanças de 23/10/2026 (neon, tons
 | Bitmap | método (difusão Floyd–Steinberg, Atkinson, ordenado Bayer 8×8) e tamanho do pixel (1 a 24 px da imagem original) |
 
 **O que ainda não existe:**
-- deploy (o repositório já existe: github.com/myangdae/SFL-Creatives, privado; até 22/11/2026 se chamava effects-dae);
+- deploy (o repositório já existe: github.com/bingzhanstudios/SFL-Creatives, privado, da organização Bingzhan Studios; até 22/11/2026 se chamava myangdae/effects-dae);
 - assinatura do .exe (certificado em nome da Bingzhan Studios);
 - testes automatizados;
 - efeitos além do threshold, do bitmap, do relevo, do neon e do tubo.

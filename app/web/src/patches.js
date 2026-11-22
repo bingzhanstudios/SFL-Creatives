@@ -8,6 +8,12 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.57', date: '2026-11-22',
+    notes: [
+      "Levamos os downloads e as atualizações do safelayer editor para o GitHub da Bingzhan Studios, a casa do projeto. Para você nada muda: o app continua se atualizando sozinho, agora direto do endereço novo, e o pacote de IA também passa a vir de lá",
+    ],
+  },
+  {
     version: '1.0.56', date: '2026-11-22',
     notes: [
       "A tela de abertura ganhou a nova arte da safelayer",

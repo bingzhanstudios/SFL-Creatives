@@ -4,6 +4,7 @@
 
 **Não existe mais versão web: o safelayer editor é só o software baixado (`app/`).** O editor fica em `app/web/` (index.html, src/, assets/). O site antigo da raiz foi removido em 24/10/2026 (está no histórico do Git, se precisar).
 
+- Repositórios (da organização **github.com/bingzhanstudios**, desde 22/11/2026; antes ficavam na conta pessoal myangdae, e o GitHub redireciona os endereços antigos): o código em `bingzhanstudios/SFL-Creatives` (privado) e os instaladores e patches em `bingzhanstudios/effects-dae-atualizacoes` (público). Nunca criar repositório com os nomes antigos em myangdae: quebraria o redirecionamento dos apps de versões antigas.
 - Rodar o app: `cd app`, `npm install` (uma vez), `npm start`; gerar os .exe: `npm run dist` (ver `app/README.md`).
 - Stack: HTML, CSS e JS puro (módulos ES, Canvas 2D e WebGL2). Sem framework e sem build. As únicas bibliotecas de terceiros (transformers.js e Three.js) ficam guardadas dentro do app, copiadas por `app/scripts/vendor.js`.
 - App de computador em `app/` (Electron) com o editor em `app/web`. As dependências ficam só em `app/` (ver `app/README.md`).
@@ -14,4 +15,4 @@
 - **Trava: coautoria do Claude nunca aparece em nada** — nem em commit (nenhuma linha de coautoria ou assinatura de IA na mensagem), nem em PR, nem em arquivo do código. O autor é sempre só Renato Sousa. O repositório recusa sozinho: hooks em `.githooks/` (ativar num clone novo com `git config core.hooksPath .githooks`).
 - Decisões novas: registrar em README.md → "Decisões", com data.
 - **Notas de versão, releases e publicações na voz da equipe**, na primeira pessoa do plural: o que fizemos, por quê e o que ainda está em andamento ("Decidimos retirar a função X porque conflitava com Y da nova atualização; já estamos corrigindo"). Nunca impessoal ("foi melhor mudar…").
-- Patch do app: subir `version` em `app/package.json`, escrever o que mudou no topo de `app/web/src/patches.js`, `npm run dist` e `npm run publicar` (cria a release em github.com/myangdae/effects-dae-atualizacoes; o app instalado baixa sozinho). Passo a passo em `app/README.md` → Patches.
+- Patch do app: subir `version` em `app/package.json`, escrever o que mudou no topo de `app/web/src/patches.js`, `npm run dist` e `npm run publicar` (cria a release em github.com/bingzhanstudios/effects-dae-atualizacoes; o app instalado baixa sozinho). Passo a passo em `app/README.md` → Patches.
