@@ -47,7 +47,10 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
   /* o modelo das releases (o da v1.0.45): título "SFL Softwares", uma nota por parágrafo, Instalador, Portátil e
      Linux (só quando o AppImage vai junto) em linhas próprias e o Full Changelog contra a versão anterior */
   /* a versão anterior do app (as releases do pacote de IA ficam de fora) */
-  const prev = execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '30', '--json', 'tagName', '--jq', '[.[].tagName | select(test("^v[0-9]"))][0] // ""'], { encoding: 'utf8' }).trim();
+  /* pelo número da versão (a maior abaixo desta), não pela data: uma release refeita depois não confunde */
+  const num = (t) => t.slice(1).split('.').map(Number), lt = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+  const tags = JSON.parse(execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '100', '--json', 'tagName'], { encoding: 'utf8' })).map((x) => x.tagName).filter((t) => /^v\d+\.\d+\.\d+$/.test(t) && lt(num(t), num(`v${version}`)));
+  const prev = tags.sort((a, b) => (lt(num(a), num(b)) ? 1 : -1))[0] || '';
   const hasLinux = files.some((f) => f.endsWith('.AppImage'));
   const notes = [
     ...p.notes.map((n) => `- ${n}`),
