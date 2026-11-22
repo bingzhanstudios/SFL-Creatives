@@ -30,6 +30,7 @@ import { saveBlob, showExported, durText } from '../exportado.js';
 import { canEncodeMp4, canEncodeAac, encodeMp4, encodeWav } from '../mp4.js';
 import { FrameReader } from './quadros.js';
 import { Zip } from '../zip.js';
+import { startTour } from '../tour.js';
 import { initExit } from '../sair.js';
 import { initMotion } from '../movimento.js';
 
@@ -2595,6 +2596,7 @@ async function openProject(id) {
 }
 function enterProject(np) {
   p = np; st.open = true; st.sel = null; st.t = 0;
+  setTimeout(() => videoTour(), 700);   /* o tour da primeira vez, com o editor já na tela */
   hist.list = []; hist.i = -1;
   document.body.classList.remove('pm-on');
   $('projName').textContent = p.name; $('fmtLabel').textContent = p.format;
@@ -3135,6 +3137,19 @@ function duckMusic() {
   notice({ title: `A música abaixa em ${n} fala${n === 1 ? '' : 's'}`, text: 'Para 30% enquanto alguém fala, e volta logo depois. Ctrl+Z desfaz', timeout: 6000 });
 }
 
+/* ---------- o tour guiado da primeira vez (tour.js) ---------- */
+function videoTour(force = false) {
+  startTour('video', [
+    { icon: 'ola', title: 'Boas-vindas ao safelayer vídeo', text: 'Um tour rápido pelo editor, uns 30 segundos. Dá para pular quando quiser.' },
+    { target: '.nle__pool', icon: 'midia', title: 'Comece pela sua mídia', text: 'Importe vídeos, fotos e músicas pelo botão ou arrastando os arquivos para cá. Efeitos, looks e transições ficam nas outras abas.', tip: 'Dois cliques num cartão põem a mídia no fim da linha do tempo.' },
+    { target: '.nle__tl', icon: 'tempo', title: 'Monte na linha do tempo', text: 'Arraste os clipes para as faixas, apare puxando as pontas e mude a ordem arrastando.', tip: 'S corta no cursor. Segure Shift ao arrastar para soltar o ímã.' },
+    { target: '.nle__viewer', icon: 'play', title: 'Veja na hora', text: 'A montagem toca aqui enquanto você edita. Cada mudança aparece na prévia, sem renderizar.', tip: 'Espaço toca e pausa.' },
+    { target: '#insp', icon: 'ajuste', title: 'Ajuste cada clipe', text: 'Escolha um clipe e mude volume, cor, efeito, transição e quadros-chave por aqui.' },
+    { target: '#menubar', icon: 'menu', title: 'O resto fica nos menus', text: 'Legenda automática, fundo verde, marcadores nas batidas, abaixar a música na fala e muito mais.', tip: 'Ctrl+Shift+P busca qualquer comando pelo nome.' },
+    { target: '#exportBtn', icon: 'exportar', title: 'Exporte quando ficar pronto', text: 'Escolha o formato e o codec. O vídeo sai quadro a quadro, com som, mais rápido que o tempo real.' },
+  ], { force });
+}
+
 /* ---------- barra de menus (Arquivo, Editar…) ---------- */
 const keyOf = (id) => () => C.keymap('video')[id]?.[0] || '';
 const has = () => st.open;
@@ -3287,6 +3302,7 @@ const MENUS = [
   { label: 'Ajuda', items: [
     { label: 'Buscar comando…', key: keyOf('palette'), run: openPalette },
     { sep: true },
+    { label: 'Fazer o tour', enabled: () => st.open, run: () => videoTour(true) },
     { label: 'Atalhos', key: 'F1', run: () => openMenu('atalhos') },
     { label: 'Mapa de teclas', run: () => openMenu('mapa') },
     { label: 'Procurar atualização', enabled: () => !!app, run: () => app.check() },

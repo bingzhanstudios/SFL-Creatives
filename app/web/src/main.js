@@ -37,6 +37,7 @@ import { openProgress } from './progresso.js';
 import { initWindowControls } from './controles.js';
 import { saveBlob, showExported, durText } from './exportado.js';
 import { initFolds, initValueEdit } from './paineis.js';
+import { startTour } from './tour.js';
 
 /* VIDEO_LIMIT: o projeto inicial cortava o vídeo num trecho de 20 s; hoje ele vai inteiro (o seletor de trecho
    do index.html fica escondido) */
@@ -1461,6 +1462,7 @@ function buildMenubar() {
     { label: 'Ajuda', items: [
       { label: 'Atalhos', key: '?', run: press('toolKeys') },
       { label: 'Atualizações e novidades', run: press('toolNews') },
+      { label: 'Fazer o tour', run: () => editorTour(true) },
     ] },
   ]);
 }
@@ -1517,6 +1519,21 @@ addEventListener('keydown', (e) => {
     else if (isVideo() && state.vid.ready) { e.preventDefault(); ui.play.click(); }
   }
 });
+/* ---------- o tour guiado da primeira vez (tour.js), um para cada software ---------- */
+function editorTour(force = false) {
+  const app = APP_LOCK || 'imagem', motion = app === 'motion';
+  startTour(app, [
+    { icon: 'ola', title: `Boas-vindas ao ${APP_NAMES[app] || 'safelayer editor'}`, text: 'Um tour rápido pela ferramenta, uns 20 segundos. Dá para pular quando quiser.' },
+    { target: '#stage', icon: 'midia', title: motion ? 'Abra uma imagem ou um texto' : 'Abra uma imagem', text: 'Arraste o arquivo para o palco ou use o botão Abrir. O efeito aparece na hora, no tamanho real.' },
+    { target: '#fxBtn', icon: 'efeito', title: 'Escolha o efeito', text: 'Threshold, retícula, neon, glifos, térmico e os outros: cada um muda a imagem inteira, com os looks do pack prontos.' },
+    { target: '#panel', icon: 'ajuste', title: 'Ajuste do seu jeito', text: 'Os controles do efeito escolhido ficam aqui, em blocos que abrem e fecham.', tip: 'Clique num número para digitar o valor exato.' },
+    { target: '#rail', icon: 'ferramenta', title: 'Ferramentas', text: 'Mover, conta-gotas, texto e réguas ficam nesta barra.' },
+    ...(motion ? [{ target: '#transport', icon: 'tempo', title: 'Anime no tempo', text: 'Marque o começo e o fim e o efeito anima sozinho. Ajuste pelos quadros-chave e pelas curvas.', tip: 'Espaço toca e pausa.' }] : []),
+    { target: '#exportBtn', icon: 'exportar', title: 'Exporte quando ficar pronto', text: motion ? 'O movimento sai em vídeo, quadro a quadro.' : 'Em PNG ou SVG, na medida certa para tela ou impressão.' },
+  ], { force });
+}
+setTimeout(() => editorTour(), 900);
+
 /* ---------- patches: notificações de atualização e novidades da versão ---------- */
 /* notificação no canto: título, texto, lista, barra de progresso e botões; com id, atualiza a que já existe */
 function notice({ id, title, text = '', list = [], progress = null, actions = [], timeout = 0 }) {

@@ -466,6 +466,54 @@ O OpenReel Video (github.com/Augani/openreel-video, **licença MIT**, © 2024-20
 | Redução de ruído em 3 passes, ampliar resolução (IA) | a fazer | 4 |
 | Agente de IA que edita conversando, colaboração em tempo real | fora do escopo por enquanto | — |
 
+## 6d. Animações de vitrine no safelayer marca (referência: reelfolio.io, 22/11/2026)
+
+O reelfolio (reelfolio.io) transforma prints e vídeos do portfólio em vídeos animados: 16 **Showreels** (sequências com começo, meio e fim) e 253 **Loops** (movimentos que se repetem), em categorias. Diferente do OpenReel, **não é código aberto**: não copiamos código, nomes nem visual deles. Usamos o catálogo como mapa dos **tipos de movimento** que o mercado espera e fazemos as nossas versões, com nomes nossos em português, no nosso motor (Three.js, já usado no logo 3D) e no nosso padrão profissional (ver "Estilo profissional": nada de mola exagerada, brilho passando ou flutuar à toa).
+
+### Vitrines (os 16 Showreels): idênticas no movimento, medidas quadro a quadro
+Pedido do Renato (22/11/2026): os Showreels têm de ter o **mesmo movimento** da referência; nomes, painel e identidade são nossos. Não lemos nem portamos o código deles (é fechado): cada vitrine é **medida na prévia em vídeo que eles publicam** e escrita no nosso código com esses números. O método, para todas:
+1. Baixar a prévia e fazer as folhas de quadros (12 instantes e depois trechos a cada 0,2 s): entender a lógica (o que entra, por onde, quanto tempo para, como a duração cresce com as peças).
+2. Medir com `mede.mjs` (testes): por quadro, deslocamento horizontal e vertical e quanto a imagem mudou; sai o período de cada peça, a duração de cada movimento, a distância e a curva de suavização (ajustada por mínimos quadrados).
+3. Escrever a vitrine em `marca/vitrines.js`, exportar com 7 peças de teste, medir a nossa com a mesma ferramenta e comparar ponto a ponto. Só entra com o desvio dentro da precisão da medição.
+Referências: Comet, Folio, Hover, Loupe, Orbit, Reveal, Riffle, Rig, Rise, Rolodex, Slide, Snap, Stack Carousel, Viscose, VFlip (`video_29`) e Unveil (`34e77c3a…`).
+
+| Vitrine (nossa) | Referência | Medido | Estado |
+|---|---|---|---|
+| Deslize | Slide | período 1,633 s por peça; deslize de 0,62 s, `1 − (1 − u)³`; passo de 75% da largura; cartão 69,5%, 16:9, espaço 5,5% | feito: desvio máximo 1,7% do passo (a precisão do medidor) |
+
+### Como eles são feitos, e como vamos fazer
+Quase todos os loops são o **mesmo motor**: N cartões (as fotos do cliente, com canto arredondado) num espaço 3D, e uma **forma** que diz onde cada cartão fica no tempo t: `forma(i, n, t, ajustes) → posição, rotação, escala, opacidade`. Os "3D 01…12", "Orbit 01…" e parecidos são a mesma forma com ajustes diferentes (raio, inclinação, densidade). Então: **um motor de cartões (`marca/cartoes.js`) + uma biblioteca de formas**; cada forma nova custa uma função, e as variações saem de predefinições de ajustes.
+
+### O que o usuário ajusta (o painel de cada vitrine)
+- **Formato do vídeo**: 16:9, 9:16, 1:1, 4:5 (já temos). **Formato da mídia** dentro do cartão: 16:9, 9:16, 1:1, 4:5, com Cortar ou Caber.
+- **Fundo**: cor, degradê, imagem (papel de parede) ou a cor do kit da marca.
+- **Aparência**: tamanho da mídia, canto arredondado, espaçamento, inclinação, raio, densidade, profundidade (some ao longe), curvatura.
+- **Animação**: suavização do movimento, duração de cada passo, tempo parado em cada peça.
+- **Som**: música (com marcadores nas batidas, que já temos no vídeo) e efeitos sonoros discretos nas trocas.
+- **Final**: a vitrine fecha na linha da marca (logo e frase do kit), com 5 jeitos de fechar: inundar de cor, absorver no centro, mosaico, espalhar, cortina.
+
+### As famílias (o que eles têm → o que faremos)
+| Família | Movimentos de referência (nome deles) | Nossa versão |
+|---|---|---|
+| Vitrines com começo e fim (Showreels, 16) | Lupa de vidro sobre folha de contato, cursor que levanta a peça, braços robóticos montando telas, herói fixo com imagens subindo, rolodex com inclinação, baralho em que a da frente atravessa, deslizar de borda a borda, virar página, abrir da linha do meio, entrar seco com escala, anel líquido, pasta que espalha em grade e letreiro, cometa em arco, anel 3D inclinado, máscara que abre, cartas caindo em pilha | Fase 2: 10 a 12 vitrines nossas (fora braço robótico e efeitos líquidos, que pedem um motor próprio: fase 5) |
+| 3D e perspectiva (28) | página que se curva, escada, leque de pôsteres, arco, esfera, globo, cortina, tambor, miragem, hélice, mergulho, túnel, corredor, passeio de câmera | Fase 1: hélice, túnel, esfera, tambor, escada, leque, mergulho, corredor, cortina, arco |
+| Órbita (26) | espiral fechada, círculo inclinado, anéis encaixados, raios, círculo distribuído, anel, coroa, halo, flor, giro, engrenagem | Fase 1: anel, círculo inclinado, anéis encaixados, raios, espiral, giro |
+| Carrossel e fluxo | cover flow (deitado e em pé), faixa dobrada, esteira, diagonal, filme, rolo | Fase 2 |
+| Grade | mosaico que revela, virar em grade, surgir em grade, letreiro corrido, colunas à deriva, grade em pilhas, cascata | Fase 2 |
+| Pilha e espalhar | dar as cartas, cair, embaralhar, pasta que levanta, páginas caindo, rastro, explosão de pôsteres | Fase 3 (só os que ficam sóbrios: dar, embaralhar, pasta) |
+| Revelar e cortina | diagonal, listras, persiana, íris, gota líquida | Fase 3 |
+| Foco e palco | holofote, palco central, revezamento, descascar, deslizar com paralaxe | Fase 3 |
+| Isométrico (3) | blocos, terraço, cascata isométrica | Fase 3 |
+| Várias cenas (4) | uma tomada que passa por fileira, pilha, parede inclinada e tela cheia; cartão que sai e volta para trás; bento que se reorganiza; escada que vira filme | Fase 4 (encadear formas com transição entre elas) |
+| Livro e globo | livro aberto virando páginas, globo de cartões | Fase 4 |
+
+### Fases
+1. **Motor de cartões + 16 formas** (3D e Órbita), com o painel de ajustes e predefinições (variações numeradas saem daqui). Exporta pelo que já temos (MP4 quadro a quadro, PNG).
+2. **Vitrines com começo e fim** (10 a 12) + Carrossel e Grade.
+3. Pilha, Revelar, Foco e Isométrico.
+4. Várias cenas, livro e globo; finais na linha da marca; som (música nas batidas, efeitos nas trocas).
+5. Os que pedem motor próprio: lupa de vidro, anel líquido, braços robóticos.
+
 ## 7. Convenções do repositório
 
 Segue o guia de organização da dae (nota "Como organizo meus projetos no GitHub", em hellodae.com.br).

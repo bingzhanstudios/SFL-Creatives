@@ -76,7 +76,7 @@ body.marca{ display:flex; flex-direction:column; height:100vh; overflow:hidden; 
 .mk__busybox .pbar{ height:28px }
 .mk__busybox .btn{ justify-self:end }
 .mk__toast{ position:fixed; left:50%; bottom:22px; z-index:95; transform:translateX(-50%); padding:10px 14px; border:1px solid var(--line-2); border-radius:10px; background:var(--card); font-size:12.5px; color:var(--ink); animation:rise var(--mid) var(--ease) }
-.mk__libtabs{ display:grid; grid-template-columns:1fr 1fr; margin:0 0 10px }
+.mk__libtabs{ display:grid; grid-template-columns:repeat(3, 1fr); margin:0 0 10px }
 .mk__libtabs .chip{ height:30px }
 .mk__area{ resize:none; min-height:54px; padding:8px 10px; line-height:1.4; font:inherit; font-size:12.5px }
 /* imagens próprias do mockup (capa, logo) */

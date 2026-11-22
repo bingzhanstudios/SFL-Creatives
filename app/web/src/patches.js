@@ -5,6 +5,13 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.52', date: '2026-11-22',
+    notes: [
+      "Criamos um tour guiado para a primeira vez em cada software: um cartão de cada vez mostra onde fica cada parte da ferramenta, com o resto da tela escurecido. Dá para pular quando quiser e refazer em Ajuda → Fazer o tour",
+      "O safelayer marca ganhou a aba Vitrines, para transformar prints e fotos do portfólio em vídeo. A primeira é a Deslize, em que cada peça entra por uma borda, para no centro e sai pela outra, e a duração cresce com o número de peças. Já estamos trabalhando nas próximas vitrines",
+    ],
+  },
+  {
     version: '1.0.51', date: '2026-11-22',
     notes: [
       "A exportação ganhou a escolha do codec no MP4: H.264, que abre em tudo, H.265, com o mesmo visual num arquivo bem menor, e AV1, o mais leve para a internet. O app só mostra os que o seu computador consegue gravar",

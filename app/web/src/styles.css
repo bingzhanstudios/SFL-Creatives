@@ -621,3 +621,36 @@ button, input, select, textarea{ font:inherit; color:inherit }
 @keyframes draw{ to{ stroke-dashoffset:0 } }
 .is-calm .sair__done circle, .is-calm .sair__done path{ stroke-dashoffset:0 }
 @media (prefers-reduced-motion:reduce){ .sair__done circle, .sair__done path{ stroke-dashoffset:0 } }
+
+/* ---------- tour guiado (tour.js): a parte explicada acesa, o resto escuro, o cartão ao lado ---------- */
+.tour{ position:fixed; inset:0; z-index:96; animation:tourIn var(--mid) var(--ease) }
+.tour.is-out{ opacity:0; transition:opacity .18s var(--exit) }
+.tour__dim{ position:absolute; inset:0; width:100%; height:100% }
+.tour__veil{ fill:rgba(5,5,6,.62) }
+.tour.is-open .tour__veil{ fill:rgba(5,5,6,.38) }
+.tour__hole, .tour__ring{ transition:x var(--slow) var(--ease), y var(--slow) var(--ease), width var(--slow) var(--ease), height var(--slow) var(--ease) }
+.tour__ring{ fill:none; stroke:var(--lime); stroke-width:1.5 }
+.tour__card{ position:absolute; width:min(340px, calc(100vw - 24px)); background:var(--card); border:1px solid var(--line-2); border-radius:14px; transition:left var(--slow) var(--ease), top var(--slow) var(--ease) }
+.tour__card.is-in .tour__body{ animation:tourStep var(--mid) var(--ease) }
+.tour__bar{ height:2px; margin:0 14px; background:var(--line); border-radius:2px; overflow:hidden }
+.tour__bar i{ display:block; height:100%; background:var(--lime); transition:width var(--slow) var(--ease) }
+.tour__arrow{ position:absolute; width:12px; height:12px; background:var(--card); border:1px solid var(--line-2); transform:translate(-50%, -50%) rotate(45deg) }
+.tour__arrow[data-side="right"]{ left:0; border-top-color:transparent; border-right-color:transparent }
+.tour__arrow[data-side="left"]{ left:100%; border-bottom-color:transparent; border-left-color:transparent }
+.tour__arrow[data-side="bottom"]{ top:0; border-right-color:transparent; border-bottom-color:transparent }
+.tour__arrow[data-side="top"]{ top:100%; border-left-color:transparent; border-top-color:transparent }
+.tour__body{ position:relative; padding:14px 16px 14px }
+.tour__head{ display:flex; align-items:center; gap:10px; margin-bottom:8px }
+.tour__ic{ flex:none; width:30px; height:30px; padding:6px; border-radius:9px; background:var(--well); color:var(--lime) }
+.tour__title{ flex:1; margin:0; font-size:14px; font-weight:600; color:var(--ink) }
+.tour__n{ font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums }
+.tour__text{ margin:0; font-size:13px; line-height:1.5; color:var(--muted) }
+.tour__tip{ display:flex; gap:8px; align-items:flex-start; margin:10px 0 0; padding:8px 10px; border-radius:10px; background:var(--well); font-size:12px; line-height:1.45; color:var(--muted) }
+.tour__tipic{ flex:none; width:15px; height:15px; margin-top:1px; color:var(--faint) }
+.tour__acts{ display:flex; align-items:center; gap:8px; margin-top:14px }
+.tour__acts .btn{ height:30px; padding:0 12px; font-size:12.5px }
+.tour__skip{ margin-right:auto; padding:0; border:0; background:none; color:var(--faint); font-size:12px; cursor:pointer }
+.tour__skip:hover{ color:var(--muted) }
+@keyframes tourIn{ from{ opacity:0 } }
+@keyframes tourStep{ from{ opacity:0; transform:translateY(4px) } }
+@media (prefers-reduced-motion:reduce){ .tour, .tour__card.is-in .tour__body{ animation:none } .tour__hole, .tour__ring, .tour__card, .tour__bar i{ transition:none } }

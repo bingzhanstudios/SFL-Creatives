@@ -8,6 +8,7 @@
 import { Logo3D, PROFILES, MATERIALS, TEXTURES, MOTIONS, DEFAULTS as LOGO_DEFAULTS } from './logo3d.js';
 import { CARROSSEL, STYLES, CARDS, render as renderCarrossel } from './carrossel.js';
 import { CENAS_DEFAULTS, DURATION, renderCena } from './cenas.js';
+import { VITRINES, VITRINES_DEFAULTS, renderVitrine } from './vitrines.js';
 import { PECAS, renderPeca, setBrandLogo } from './pecas.js';
 import { MOCKUPS, renderMockup } from './mockups.js';
 import { setCardLogo } from './carteirinha.js';
@@ -21,6 +22,7 @@ import { initMotion } from '../movimento.js';
 import { saveBlob, showExported } from '../exportado.js';
 import { canEncodeMp4, encodeMp4 } from '../mp4.js';
 import { initTips, helpBtn } from '../dicas.js';
+import { startTour } from '../tour.js';
 initTips();
 
 const $ = (id) => document.getElementById(id);
@@ -34,10 +36,10 @@ const RATIOS = { '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350],
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { /* começa do padrão */ }
-const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => { const ed = new Set(M.items.map((it) => it.k).filter(Boolean)); return [k, { ...M.defaults, ...Object.fromEntries(Object.entries(saved.mk?.[k] || {}).filter(([key]) => ed.has(key))) }]; })), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
+const st = { model: saved.model || 'carrossel', ratio: saved.ratio || '16:9', car: { ...CARROSSEL.defaults, ...saved.car }, cena: { ...CENAS_DEFAULTS, ...saved.cena }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults, ...saved.pc?.[k] }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => { const ed = new Set(M.items.map((it) => it.k).filter(Boolean)); return [k, { ...M.defaults, ...Object.fromEntries(Object.entries(saved.mk?.[k] || {}).filter(([key]) => ed.has(key))) }]; })), vt: Object.fromEntries(Object.entries(VITRINES_DEFAULTS).map(([k, d]) => [k, { ...d, ...saved.vt?.[k] }])), cat: saved.cat || 'modelos', secs3d: saved.secs3d || 6, playing: true, t: 0 };
 const photos = [];   /* { id, name, blob, img } na ordem do carrossel */
 let logo = null;     /* o 3D só nasce quando o modelo é aberto (economiza a placa de vídeo) */
-function store() { try { localStorage.setItem(KEY, JSON.stringify({ kit: kit.id, model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
+function store() { try { localStorage.setItem(KEY, JSON.stringify({ kit: kit.id, model: st.model, ratio: st.ratio, car: st.car, cena: st.cena, pc: st.pc, mk: st.mk, vt: st.vt, cat: st.cat, secs3d: st.secs3d, o: logo?.o || saved.o, svg: saved.svg, name: saved.name })); } catch (e) { /* sem armazenamento: vale só nesta janela */ } }
 
 /* ---------- fotos: guardadas no IndexedDB para voltarem na próxima vez ---------- */
 const db = new Promise((ok) => {   /* v2: + "slots", as imagens próprias de cada mockup (capa, logo…); v3: + "kits", o kit da marca de cada cliente */
@@ -185,6 +187,23 @@ function mockup(kind) {
     groups: [{ title: 'Conteúdo do mockup', reset: M.items.map((it) => it.k).filter(Boolean), items: M.items }],
   };
 }
+/* as vitrines (vitrines.js): o portfólio passando em sequência; a duração sai de quantas peças há */
+function vitrine(kind) {
+  const V = VITRINES[kind];
+  return {
+    cat: 'vitrines', name: V.name, desc: V.desc, icon: V.icon,
+    hint: 'Solte prints, fotos e vídeos em qualquer lugar · a ordem das fotos é a ordem da vitrine', drop: 'Solte as peças',
+    get: (k) => st.vt[kind][k], set: (o) => { Object.assign(st.vt[kind], o); },
+    duration: () => V.duration(st.vt[kind], imgsNow().length),
+    draw: (g, W, H, t) => renderVitrine(kind, g, W, H, t, st.vt[kind], imgsNow()),
+    groups: [
+      { title: 'Peças', items: [{ kind: 'photos' }] },
+      { title: 'Mídia', reset: ['media', 'fit'], items: [seg('media', { '16:9': '16:9', '4:3': '4:3', '3:2': '3:2', '1:1': '1:1', '4:5': '4:5', '9:16': '9:16' }), seg('fit', { cortar: 'Cortar', caber: 'Caber' })] },
+      { title: 'Aparência', reset: ['size', 'gap', 'radius', 'bg'], items: [range('size', 'Tamanho da peça', 40, 90, '%', 0.5), range('gap', 'Espaço entre as peças', 0, 15, '%', 0.5), range('radius', 'Canto arredondado', 0, 4, '%', 0.1), { k: 'bg', kind: 'swatches', label: 'Fundo', list: ['#0e0e0f', '#ffffff', ...BGS] }] },
+      { title: 'Tempo', reset: ['hold'], items: [range('hold', 'Tempo parado em cada peça', 0.4, 4, ' s', 0.05)] },
+    ],
+  };
+}
 const MODELS = {
   carrossel: {
     name: CARROSSEL.name, desc: CARROSSEL.desc, icon: '<rect x="2" y="7" width="5" height="10" rx="1.5"/><rect x="8.5" y="5" width="7" height="14" rx="1.5"/><rect x="17" y="7" width="5" height="10" rx="1.5"/>',
@@ -205,6 +224,7 @@ const MODELS = {
   colagem: cena('colagem', 'Explosão em colagem', 'A foto principal encolhe e as outras voam para formar uma colagem', '<rect x="9" y="9" width="6" height="6" rx="1"/><rect x="2" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="5" height="5" rx="1"/><rect x="2" y="16" width="5" height="5" rx="1"/><rect x="17" y="16" width="5" height="5" rx="1"/>'),
   ...Object.fromEntries(Object.keys(PECAS).map((k) => [k, peca(k)])),
   ...Object.fromEntries(Object.keys(MOCKUPS).map((k) => [k, mockup(k)])),
+  ...Object.fromEntries(Object.keys(VITRINES).map((k) => [k, vitrine(k)])),
   logo3d: {
     name: 'Logo em 3D', desc: 'O logo da marca em peça de cromo, ouro ou vidro, girando em laço', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
     hint: 'Solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar', drop: 'Solte o SVG',
@@ -236,7 +256,7 @@ const DEF = (k) => (st.model === 'carrossel' ? CARROSSEL.defaults[k] : st.model 
 function renderModels() {
   $('libTabs').querySelectorAll('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === st.cat)));
   $('models').innerHTML = Object.entries(MODELS).filter(([, m]) => (m.cat || 'modelos') === st.cat).map(([id, m]) => `<button class="mk__model" type="button" role="listitem" data-model="${id}" aria-pressed="${id === st.model}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><b>${m.name}</b><span>${m.desc}</span></button>`).join('')
-    + (st.cat === 'mockups' ? '<p class="mk__soon">Em breve: mais mockups (post, story, site, celular)</p>' : '<p class="mk__soon">Em breve: mais modelos em 3D</p>');
+    + (st.cat === 'mockups' ? '<p class="mk__soon">Em breve: mais mockups (post, story, site, celular)</p>' : st.cat === 'vitrines' ? '<p class="mk__soon">Em breve: mais vitrines</p>' : '<p class="mk__soon">Em breve: mais modelos em 3D</p>');
 }
 function setCat(c) { st.cat = c; store(); renderModels(); const first = Object.entries(MODELS).find(([, m]) => (m.cat || 'modelos') === c); if (first && (MODELS[st.model].cat || 'modelos') !== c) pick(first[0]);
 }
@@ -470,7 +490,20 @@ initMenubar($('menubar'), [
   { label: 'Modelo', items: Object.entries(MODELS).map(([id, m]) => ({ label: m.name, checked: () => st.model === id, run: () => pick(id) })) },
   { label: 'Reprodução', items: [{ label: 'Tocar / pausar', key: 'Espaço', run: () => setPlaying(!st.playing) }, { label: 'Voltar ao começo', key: 'Home', run: () => { st.t = 0; if (logo) logo.t = 0; } }] },
   { label: 'Ver', items: [{ label: 'Centralizar a câmera do 3D', enabled: () => !!logo && st.model === 'logo3d', run: () => logo.controls.reset() }] },
+  { label: 'Ajuda', items: [{ label: 'Fazer o tour', run: () => marcaTour(true) }] },
 ]);
+/* o tour guiado da primeira vez (tour.js) */
+function marcaTour(force = false) {
+  startTour('marca', [
+    { icon: 'ola', title: 'Boas-vindas ao safelayer marca', text: 'Um tour rápido pelos assets de marca, uns 20 segundos. Dá para pular quando quiser.' },
+    { target: '.mk__lib', icon: 'modelo', title: 'Escolha um modelo', text: 'Cada modelo é uma peça da marca: logo em 3D, carrossel, perfil de rede social e outros.' },
+    { target: '#stage', icon: 'play', title: 'Veja a peça', text: 'A prévia toca aqui, no formato escolhido logo abaixo.' },
+    { target: '#panel', icon: 'ajuste', title: 'Troque o conteúdo', text: 'Textos, fotos, cores e o movimento do modelo ficam aqui.' },
+    { target: '#kitBtn', icon: 'kit', title: 'Kit da marca', text: 'Guarde o logo, as cores, as fontes e os textos de cada cliente. Todos os modelos se preenchem sozinhos.' },
+    { target: '#videoBtn', icon: 'exportar', title: 'Exporte quando ficar pronto', text: 'Em PNG o quadro atual, em vídeo o movimento em laço.' },
+  ], { force });
+}
+setTimeout(() => marcaTour(), 900);
 addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea')) return;
   const k = e.key.toLowerCase();
