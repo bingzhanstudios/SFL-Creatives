@@ -3,6 +3,9 @@
 // quem usa: na primeira pessoa do plural, contando o que fizemos, por quê, e o que ainda está em andamento
 // ("Decidimos…", "Corrigimos…", "Já estamos trabalhando em…"). Depois que o patch é instalado, o editor mostra
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
+// Na release do GitHub (app/scripts/notas-release.js), a nota que começa com "Corrigimos" vai para Correções e as
+// outras para Novidades. Campos opcionais: destaque (uma frase que abre a release, para versões grandes) e
+// conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
     version: '1.0.56', date: '2026-11-22',

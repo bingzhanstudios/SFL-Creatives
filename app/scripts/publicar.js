@@ -44,19 +44,16 @@ const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${versi
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
-  /* o modelo das releases (o da v1.0.45, sem as linhas de Instalador e Portátil): título "SFL Softwares", uma nota por parágrafo,
-     Linux (só quando o AppImage vai junto) em linhas próprias e o Full Changelog contra a versão anterior */
+  /* título "SFL Softwares X.Y.Z" (o modelo da v1.0.45) e o Full Changelog contra a versão anterior */
   /* a versão anterior do app (as releases do pacote de IA ficam de fora) */
   /* pelo número da versão (a maior abaixo desta), não pela data: uma release refeita depois não confunde */
   const num = (t) => t.slice(1).split('.').map(Number), lt = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
   const tags = JSON.parse(execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '100', '--json', 'tagName'], { encoding: 'utf8' })).map((x) => x.tagName).filter((t) => /^v\d+\.\d+\.\d+$/.test(t) && lt(num(t), num(`v${version}`)));
   const prev = tags.sort((a, b) => (lt(num(a), num(b)) ? 1 : -1))[0] || '';
-  const hasLinux = files.some((f) => f.endsWith('.AppImage'));
-  const notes = [
-    ...p.notes.map((n) => `- ${n}`),
-    ...(hasLinux ? ['**Linux (AppImage):** se atualiza sozinho.'] : []),
-    ...(prev && prev !== `v${version}` ? [`**Full Changelog**: https://github.com/${REPO}/compare/${prev}...v${version}`] : []),
-  ].join('\n\n');
+  /* o texto da release no modelo do microsoft/terminal (notas-release.js): Novidades e Correções separadas, como a
+     atualização chega e a tabela "Qual arquivo eu baixo?" com os arquivos que sobem agora */
+  const { corpo } = await import(pathToFileURL(path.join(__dirname, 'notas-release.js')).href);
+  const notes = corpo({ repo: REPO, version, notes: p.notes, destaque: p.destaque, conhecidos: p.conhecidos, prev, assets: files.map((f) => path.basename(f)) });
   /* em três passos, para um envio que trava não estragar nada: (1) a release nasce em rascunho, vazia (o gh apaga
      sozinho a release que ele mesmo criou com arquivos se um envio falhar: em 22/11/2026 isso apagou a 1.0.55 já
      publicada); (2) cada arquivo sobe sozinho, com até 3 tentativas de 15 min, e o tamanho no GitHub é conferido;
