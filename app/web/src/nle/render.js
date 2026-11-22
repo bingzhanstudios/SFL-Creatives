@@ -23,6 +23,8 @@ function shapePath(g, shape, cx, cy, r) {
 const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 import { EFFECTS, settings } from './efeitos.js';
 import { Keyer } from './chave.js';
+/* modos de mesclagem do clipe com as faixas de baixo (os nomes do Photoshop e do Premiere) */
+export const BLEND = { normal: 'source-over', multiplicar: 'multiply', tela: 'screen', sobrepor: 'overlay', luzsuave: 'soft-light', luzforte: 'hard-light', clarear: 'lighten', escurecer: 'darken', somar: 'lighter', diferenca: 'difference', cor: 'color', luminosidade: 'luminosity' };
 
 export class Compositor {
   constructor(canvas) {
@@ -212,6 +214,7 @@ export class Compositor {
     x.save();
     if (off?.mask) { x.beginPath(); off.mask(x); x.clip(); }
     x.globalAlpha = Math.min(1, alpha);
+    if (c.blend && BLEND[c.blend]) x.globalCompositeOperation = BLEND[c.blend];   /* modo de mesclagem com o que está embaixo */
     const { b, c: ct, s: sat, h } = c.kind === 'title' ? { b: 0, c: 0, s: 0, h: 0 } : c.color;
     const f = (b || ct || sat || h ? `brightness(${1 + b / 100}) contrast(${1 + ct / 100}) saturate(${1 + sat / 100}) hue-rotate(${h}deg)` : '') + (off?.blur > 0.3 ? ` blur(${off.blur * p.h / 1080}px)` : '');
     if (f) x.filter = f.trim();
@@ -224,7 +227,8 @@ export class Compositor {
   /* efeito do clipe: o shader desenha o quadro num canvas à parte (o tubo e o crt pedem pelo menos 1280 px) */
   look(c, s, sw, sh, now) {
     if (c.kind === 'title') return s;   /* texto não passa pelos efeitos de vídeo */
-    const ef = c.fx && EFFECTS[c.fx.id], post = c.post, hasGrade = gradeOn(c.grade), hasPost = (post && (post.bloom || post.grain || post.chroma || post.vig)) || hasGrade;
+    const ef = c.fx && EFFECTS[c.fx.id], post = c.post, hasGrade = gradeOn(c.grade), lutData = post?.lut?.id && post.lut.mix > 0 ? this.lutOf?.(post.lut.id) : null;
+    const hasPost = (post && (post.bloom || post.grain || post.chroma || post.vig)) || hasGrade || !!lutData;
     if ((!ef && !hasPost) || !this.gpu) return s;
     const long = Math.max(sw, sh), k = ef?.big ? Math.min(1920, Math.max(1280, long)) / long : Math.min(1, 1920 / long);
     const w = Math.round(sw * k), h = Math.round(sh * k);
@@ -232,7 +236,7 @@ export class Compositor {
     let set = {};
     if (ef) { set = settings(c.fx); set.imgW = sw; }   /* a retícula mede a célula em px da fonte */
     this.gpu.render(ef ? ef.fx : PASS, s, set, {   /* sem efeito, só acabamento: PASS copia a fonte */
-      srcW: sw, srcH: sh, t: now, post: hasPost ? { ...post, lines: 0, grade: hasGrade ? c.grade : null } : null });
+      srcW: sw, srcH: sh, t: now, post: hasPost ? { ...post, lines: 0, grade: hasGrade ? c.grade : null, lutData } : null });
     return this.fxCv;
   }
 }

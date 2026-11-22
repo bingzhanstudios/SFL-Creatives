@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.48', date: '2026-11-21',
+    notes: [
+      "Trouxemos para o editor de vídeo três funções do OpenReel, um editor de código aberto: modos de mesclagem no clipe (Multiplicar, Tela, Sobrepor, Luz suave e outros), LUTs .cube na Cor, com controle de força, para usar o look do DaVinci, do Premiere ou da sua câmera, e marcadores nas batidas da música, para cortar no ritmo. Com o ímã ligado, os cortes agora grudam nos marcadores. Já estamos trabalhando no próximo lote",
+    ],
+  },
+  {
     version: '1.0.47', date: '2026-11-14',
     notes: [
       "Chegou o Remover fundo (IA) no editor de vídeo: tira o fundo de qualquer vídeo de pessoa, mesmo sem pano verde. Uma inteligência artificial acha a pessoa em cada quadro, no seu computador, sem mandar nada para a internet. Na primeira vez o modelo baixa (cerca de 25 MB); a análise leva alguns segundos por segundo de vídeo e fica guardada no projeto. Com pano verde, o Fundo verde continua sendo o mais rápido e o mais preciso no cabelo",

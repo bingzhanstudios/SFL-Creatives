@@ -353,6 +353,7 @@ export function snap(p, t, tol, { playhead = null, ignore = null } = {}) {
   const marks = [0];
   if (playhead != null) marks.push(playhead);
   for (const c of p.clips) if (c.id !== ignore) marks.push(c.start, clipEnd(c));
+  for (const m of p.markers || []) marks.push(m.t);   /* os marcadores também puxam (cortar na batida) */
   let best = t, bd = tol;
   for (const m of marks) { const d = Math.abs(m - t); if (d < bd) { bd = d; best = m; } }
   return best;

@@ -436,6 +436,36 @@ Junto com o **perfil de rede social** que já existe, isso forma a "folha de apl
 - uma entrega de 10 peças não deve ter duas com o mesmo ângulo, luz e composição sem querer;
 - tudo exporta em 1080p no mínimo e em vídeo liso (sem perder quadro), o que o gravador quadro a quadro (`mp4.js`) já garante.
 
+## 6c. O que trazemos do OpenReel Video (21/11/2026)
+
+O OpenReel Video (github.com/Augani/openreel-video, **licença MIT**, © 2024-2026 Augustus Otu e colaboradores) é um editor de vídeo de código aberto no estilo do CapCut. Pela MIT podemos adaptar o código, desde que a licença dele vá junto: o texto está em `app/web/src/nle/LICENSE-openreel.txt`, e cada arquivo adaptado diz no topo de onde veio. Ele é React/TypeScript com WebGPU; nós portamos a **lógica** (algoritmos e formatos) para o nosso JS puro, não a interface.
+
+| Função do OpenReel | No safelayer vídeo | Lote |
+|---|---|---|
+| Linha do tempo multifaixa, cortar, aparar, ripple, ímã | já tínhamos | — |
+| Transições (crossfade, preto/branco, cortina, deslizar) | já tínhamos (21) | — |
+| Chroma key | já tínhamos (Fundo verde) + Remover fundo (IA) | — |
+| Rodas de cor (lift, gamma, gain) | já tínhamos | — |
+| Velocidade com o tom da voz preservado | já tínhamos (o Chromium preserva o tom) | — |
+| Legenda automática e SRT, quadros-chave, EQ, compressor, fades, limpar voz | já tínhamos | — |
+| **Modos de mesclagem** (multiplicar, tela, sobrepor…) | feito: 12 modos no Transformar | 1 |
+| **LUT .cube** (Resolve, Premiere, câmera) | feito: na Cor, com força; parser adaptado de `cube-lut.ts` | 1 |
+| **Detecção de batida → marcadores** | feito: Marcar → batidas da música (BPM, tempo forte); adaptado de `beat-detection-engine.ts`; o ímã agora gruda nos marcadores | 1 |
+| Exportar quadro a quadro (WebCodecs) com som, H.265, AV1, ProRes | a fazer: vídeo + som (AAC) montados no MP4 | 2 |
+| Exportar só o áudio (WAV) e sequência de imagens (PNG) | a fazer | 2 |
+| **Ducking**: a música baixa sozinha quando alguém fala (`live-ducking.ts`) | a fazer | 2 |
+| Efeitos de áudio: reverb, delay, chorus | a fazer | 2 |
+| Legenda karaokê (palavra por palavra acendendo) | a fazer: já temos o tempo de cada palavra do Whisper | 2 |
+| Mais animações de texto (máquina de escrever, deslizar, surgir por palavra…) | a fazer, no nível profissional (sem mola exagerada) | 3 |
+| Formas (retângulo, círculo, seta, estrela) e fundos (degradê em malha, padrões) | a fazer | 3 |
+| HSL por cor e curvas por canal | a fazer | 3 |
+| Cortar (crop) e perspectiva 3D | a fazer | 3 |
+| Curvas de suavização dos quadros-chave (20+) | a fazer | 3 |
+| Gravação de tela e câmera | a fazer | 4 |
+| Reenquadrar sozinho (auto-reframe 16:9 → 9:16 seguindo a pessoa) | a fazer: a IA do Remover fundo já acha a pessoa | 4 |
+| Redução de ruído em 3 passes, ampliar resolução (IA) | a fazer | 4 |
+| Agente de IA que edita conversando, colaboração em tempo real | fora do escopo por enquanto | — |
+
 ## 7. Convenções do repositório
 
 Segue o guia de organização da dae (nota "Como organizo meus projetos no GitHub", em hellodae.com.br).

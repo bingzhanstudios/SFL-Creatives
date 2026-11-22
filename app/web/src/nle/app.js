@@ -13,6 +13,9 @@ import { checkFile } from '../arquivos.js';
 import { initTips } from '../dicas.js';
 import { initFolds, initValueEdit } from '../paineis.js';
 import { KEY_DEFAULT, CUT_DEFAULT, guessKey } from './chave.js';
+import { BLEND } from './render.js';
+import { parseCube } from './lut.js';
+import { findBeats } from './batidas.js';
 import { Mixer, DB_MIN, DB_MAX, peaksOf, drawWave } from './audio.js';
 import * as C from '../config.js';
 import { initMenu, openMenu } from '../menu.js';
@@ -1158,6 +1161,8 @@ const markSel = () => document.querySelectorAll('.clip').forEach((x) => x.classL
 /* seleção: o clipe principal (st.sel, que o inspetor mostra) e os outros (st.multi) */
 const isSel = (c) => c.id === st.sel || st.multi.has(c.id);
 const selected = () => p.clips.filter(isSel);
+/* aplica em todos os clipes escolhidos (ou só no do inspetor) */
+const eachSel = (fn) => { const list = selected(); (list.length ? list : [selClip()].filter(Boolean)).forEach(fn); };
 function toggleSel(c) {
   if (isSel(c)) { if (st.sel === c.id) { const [n] = st.multi; st.sel = n || null; if (n) st.multi.delete(n); } else st.multi.delete(c.id); }
   else if (st.sel) st.multi.add(c.id); else st.sel = c.id;
@@ -1389,7 +1394,7 @@ function renderInspector() {
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
   document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
-  renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c);
+  renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c); renderLook(c);
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
   if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave · ligado' : 'Suave'; }
   document.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === (c.fit || 'encaixar'))));
@@ -2793,6 +2798,76 @@ for (const [id, f] of [['cutChoke', 'choke'], ['cutSoft', 'soft']]) $(id).addEve
 });
 $('cutView').addEventListener('click', () => { const c = selClip(); if (!keyable(c)) return; const k = cutOf2(c); k.view = !k.view; commit(); });
 
+/* ---------- modo de mesclagem e LUT .cube ---------- */
+const BLEND_NAMES = { normal: 'Normal', multiplicar: 'Multiplicar', tela: 'Tela', sobrepor: 'Sobrepor', luzsuave: 'Luz suave', luzforte: 'Luz forte', clarear: 'Clarear', escurecer: 'Escurecer', somar: 'Somar', diferenca: 'Diferença', cor: 'Cor', luminosidade: 'Luminosidade' };
+/* as LUTs ficam no IndexedDB "safelayer-luts" (os dados são grandes: o projeto guarda só o nome e a força) */
+const luts = new Map();
+const lutDb = new Promise((ok) => { const r = indexedDB.open('safelayer-luts', 1); r.onupgradeneeded = () => r.result.createObjectStore('luts'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+const lutLoading = new Set();
+comp.lutOf = thumbComp.lutOf = (id) => {
+  if (luts.has(id)) return luts.get(id);
+  if (!lutLoading.has(id)) { lutLoading.add(id); lutDb.then((d) => d && new Promise((ok) => { const q = d.transaction('luts').objectStore('luts').get(id); q.onsuccess = () => { if (q.result) { luts.set(id, q.result); st.dirty = true; } ok(); }; q.onerror = ok; })); }
+  return null;
+};
+function renderLook(c) {
+  if (!P.takesFx(c)) return;
+  $('blendLabel').textContent = BLEND_NAMES[c.blend || 'normal'];
+  const l = c.post?.lut;
+  $('lutBtn').textContent = l?.id ? l.name : 'Carregar .cube…'; $('lutDel').hidden = !l?.id; $('lutMixRow').hidden = !l?.id;
+  if (l?.id) { $('lutMix').value = l.mix ?? 100; $('lutMixVal').textContent = `${$('lutMix').value}%`; fill($('lutMix')); }
+}
+$('blendBtn').addEventListener('click', () => {
+  const c = selClip(); if (!P.takesFx(c)) return;
+  const r = $('blendBtn').getBoundingClientRect();
+  popupMenu(r.left, r.bottom + 4, Object.entries(BLEND_NAMES).map(([k, n]) => ({ label: n, checked: () => (c.blend || 'normal') === k, run: () => { eachSel((x) => { if (P.takesFx(x)) x.blend = k === 'normal' ? undefined : k; }); commit(); } })));
+});
+$('lutBtn').addEventListener('click', () => {
+  const c = selClip(); if (!P.takesFx(c)) return;
+  const inp = Object.assign(document.createElement('input'), { type: 'file', accept: '.cube' });
+  inp.addEventListener('change', async () => {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 40e6) { notice({ title: 'LUT grande demais', text: 'Um arquivo .cube costuma ter poucos MB', timeout: 5000 }); return; }
+    try {
+      const L = parseCube(await f.text()), id = `lut-${crypto.randomUUID()}`, name = (L.title || f.name.replace(/\.cube$/i, '')).slice(0, 40);
+      luts.set(id, L); const d = await lutDb; if (d) d.transaction('luts', 'readwrite').objectStore('luts').put(L, id);
+      eachSel((x) => { if (P.takesFx(x)) { x.post ??= { bloom: 0, grain: 0, chroma: 0, vig: 0 }; x.post.lut = { id, name, mix: 100 }; } });
+      commit(); announce(`LUT ${name} aplicada`);
+    } catch (e) { notice({ title: 'Não deu para ler essa LUT', text: e.message, timeout: 7000 }); }
+  });
+  inp.click();
+});
+$('lutDel').addEventListener('click', () => { eachSel((x) => { if (x.post?.lut) delete x.post.lut; }); commit(); });
+$('lutMix').addEventListener('input', () => {
+  const v = +$('lutMix').value; eachSel((x) => { if (x.post?.lut) x.post.lut.mix = v; }); $('lutMixVal').textContent = `${v}%`; fill($('lutMix')); st.dirty = true;
+  clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
+});
+
+/* ---------- marcadores nas batidas da música (batidas.js) ---------- */
+async function beatMarkers() {
+  if (!st.open) return;
+  let c = selClip(); if (!c || !(c.kind === 'audio' || c.kind === 'video')) c = p.clips.find((x) => x.kind === 'audio') || p.clips.find((x) => x.kind === 'video');
+  const m = c && media.get(c.media);
+  if (!m) { notice({ title: 'Escolha a música', text: 'Escolha o clipe de áudio (ou de vídeo) com a música na linha do tempo', timeout: 5000 }); return; }
+  $('busy').hidden = false; $('busyTitle').textContent = 'Ouvindo as batidas…'; setBusy(null, 'No seu computador', '');
+  try {
+    const buf = await (await fetch(m.url)).arrayBuffer();
+    const ctx = new OfflineAudioContext(1, 44100, 44100), ab = await ctx.decodeAudioData(buf);
+    const ch = ab.getChannelData(0), mono = ab.numberOfChannels > 1 ? Float32Array.from(ch, (v, i) => (v + ab.getChannelData(1)[i]) / 2) : ch;
+    const { bpm, beats } = findBeats(mono, ab.sampleRate);
+    let n = 0;
+    for (const b of beats) {
+      if (b.time < c.in || b.time > c.out) continue;
+      const t = P.snapFrame(p, c.start + (b.time - c.in) / c.speed);
+      if (p.markers.some((x) => Math.abs(x.t - t) < 0.5 / p.fps)) continue;
+      p.markers.push({ t, color: b.down ? '#c6ff00' : '#8b5cf6', name: b.down ? 'Tempo forte' : '', beat: true }); n++;
+    }
+    p.markers.sort((a, b) => a.t - b.t); commit();
+    notice({ title: `${n} batidas marcadas · ${bpm} BPM`, text: 'Limão: o tempo forte de cada compasso. Os cortes grudam nos marcadores com o ímã ligado', timeout: 6000 });
+  } catch (e) { console.error('batidas:', e); notice({ title: 'Não deu para ouvir a música', text: 'Confira se o arquivo ainda abre', timeout: 5000 }); }
+  finally { $('busy').hidden = true; }
+}
+function clearBeatMarkers() { const n0 = p.markers.length; p.markers = p.markers.filter((m) => !m.beat); if (p.markers.length !== n0) { commit(); announce('Marcadores de batida tirados'); } }
+
 /* ---------- barra de menus (Arquivo, Editar…) ---------- */
 const keyOf = (id) => () => C.keymap('video')[id]?.[0] || '';
 const has = () => st.open;
@@ -2874,6 +2949,8 @@ const MENUS = [
   ] },
   { label: 'Marcar', items: [
     { label: 'Marcador no cursor', key: keyOf('marker'), enabled: has, run: marker },
+    { label: 'Marcadores nas batidas da música', enabled: () => has() && p.clips.some((c) => c.kind === 'audio' || c.kind === 'video'), run: beatMarkers },
+    { label: 'Tirar os marcadores de batida', enabled: () => has() && p.markers.some((m) => m.beat), run: clearBeatMarkers },
     { label: 'Marcador anterior', key: keyOf('prevMark'), enabled: () => has() && p.markers.length > 0, run: () => jumpMarker(-1) },
     { label: 'Próximo marcador', key: keyOf('nextMark'), enabled: () => has() && p.markers.length > 0, run: () => jumpMarker(1) },
     { label: 'Marcador com anotação…', key: keyOf('markerEdit'), enabled: has, run: markerEdit },

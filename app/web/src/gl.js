@@ -21,6 +21,8 @@ uniform sampler2D uSrc; uniform vec2 uRes;
 uniform float uBloom, uGrain, uChroma, uLines, uVig, uTime;
 /* correção de cor (safelayer vídeo): temperatura, matiz, exposição, realces, sombras, vibração e rodas de cor */
 uniform float uGrade, uTemp, uTint, uExpo, uHigh, uShad, uVib; uniform vec3 uLift, uGamma, uGain;
+/* LUT 3D (.cube): o look do Resolve/Premiere/câmera, misturado pela força */
+uniform highp sampler3D uLut; uniform float uLutMix, uLutSize; uniform vec3 uLutMin, uLutMax;
 in vec2 vUv; out vec4 o;
 float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -40,6 +42,11 @@ void main(){
     col = mix(vec3(luma(col)), col, 1.0 + uVib * (1.0 - clamp(mx - mn, 0.0, 1.0)));   /* vibração: satura mais o que tem pouca cor */
     c.rgb = clamp(col, 0.0, 1.0) * c.a;
   }
+  if (uLutMix > 0.0 && c.a > 0.0) {
+    vec3 col = c.rgb / c.a, t = clamp((col - uLutMin) / (uLutMax - uLutMin), 0.0, 1.0);
+    vec3 l = texture(uLut, t * (uLutSize - 1.0) / uLutSize + 0.5 / uLutSize).rgb;   /* no centro dos texels: sem borrar as pontas */
+    c.rgb = clamp(mix(col, l, uLutMix), 0.0, 1.0) * c.a;
+  }
   if (uChroma > 0.0) {   /* cromático: vermelho e azul se afastam para as bordas */
     vec2 off = q * 2.0 * uChroma * 6.0 * k;
     c.r = texture(uSrc, vUv + off).r; c.b = texture(uSrc, vUv - off).b;
@@ -55,7 +62,7 @@ void main(){
 }`;
 /* a correção de cor está mexendo em alguma coisa? */
 export const gradeOn = (g) => !!g && !!(g.temp || g.tint || g.expo || g.high || g.shad || g.vib || ['lift', 'gamma', 'gain'].some((k) => g.wheels?.[k] && (g.wheels[k][0] || g.wheels[k][1])));
-export const postOn = (p) => !!p && !!(p.bloom || p.grain || p.chroma || p.lines || p.vig || gradeOn(p.grade));
+export const postOn = (p) => !!p && !!(p.bloom || p.grain || p.chroma || p.lines || p.vig || gradeOn(p.grade) || (p.lutData && p.lut?.mix > 0));
 /* roda de cor: o ponto (x, y) no círculo vira um deslocamento de cor (o ângulo é o matiz, a distância é a força) */
 function wheelColor(w) {
   if (!w) return [0, 0, 0];
@@ -206,7 +213,26 @@ export class Gpu {
     this.uniforms(q, { uRes: [cv.width, cv.height], uBloom: (post.bloom || 0) / 100, uGrain: (post.grain || 0) / 100, uChroma: (post.chroma || 0) / 100, uLines: (post.lines || 0) / 100, uVig: (post.vig || 0) / 100, uTime: t,
       uGrade: on ? 1 : 0, uTemp: (g?.temp || 0) / 100, uTint: (g?.tint || 0) / 100, uExpo: g?.expo || 0, uHigh: (g?.high || 0) / 100, uShad: (g?.shad || 0) / 100, uVib: (g?.vib || 0) / 100,
       uLift: wl.map((v) => v * 0.16), uGamma: wm.map((v) => 1 + v * 0.35), uGain: wg.map((v) => 1 + v * 0.4) });
+    this.lut(q, post);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  /* a LUT 3D na unidade 7 (uma textura por LUT, guardada); sem LUT, uma 1×1×1 vazia e a força em zero */
+  lut(q, post) {
+    const { gl } = this, L = post.lutData, on = !!L && post.lut?.mix > 0;
+    this.luts ??= new WeakMap();
+    let tex = on ? this.luts.get(L) : this.noLut;
+    if (!tex) {
+      tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_3D, tex);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D, k, v);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      if (on) gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB16F, L.size, L.size, L.size, 0, gl.RGB, gl.FLOAT, L.data);
+      else gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB16F, 1, 1, 1, 0, gl.RGB, gl.FLOAT, new Float32Array(3));
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      if (on) this.luts.set(L, tex); else this.noLut = tex;
+    }
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_3D, tex); gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(q.loc('uLut'), 7);
+    this.uniforms(q, { uLutMix: on ? Math.min(1, post.lut.mix / 100) : 0, uLutSize: on ? L.size : 1, uLutMin: on ? L.dmin : [0, 0, 0], uLutMax: on ? L.dmax : [1, 1, 1] });
   }
 }
