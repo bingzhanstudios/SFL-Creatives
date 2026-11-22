@@ -5,6 +5,12 @@
 // essas notas na primeira abertura, e ajuda → novidades mostra a lista inteira.
 export const PATCHES = [
   {
+    version: '1.0.56', date: '2026-11-22',
+    notes: [
+      "A tela de abertura ganhou a nova arte da safelayer",
+    ],
+  },
+  {
     version: '1.0.55', date: '2026-11-22',
     notes: [
       "Corrigimos o tour guiado, que abria em cima da lista de Projetos. Agora ele aparece uma vez só, quando você abre o seu primeiro projeto, e para ver de novo é só ligar o Modo guia em Configurações → Geral",

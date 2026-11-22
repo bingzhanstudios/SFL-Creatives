@@ -219,7 +219,7 @@ const openWeb = (url) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url
 let splash = null;
 function createSplash() {
   splash = new BrowserWindow({
-    width: 600, height: 340, frame: false, resizable: false, movable: false, transparent: true, hasShadow: false,
+    width: 640, height: 378, frame: false,   /* a proporção da arte da abertura (1280 × 756) */ resizable: false, movable: false, transparent: true, hasShadow: false,
     alwaysOnTop: true, skipTaskbar: true, show: false, icon: ICON, webPreferences: prefs,
   });
   splash.loadURL('app://effects/splash.html');
