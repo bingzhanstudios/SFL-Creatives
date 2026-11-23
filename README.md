@@ -1,4 +1,4 @@
-# effects-dae
+# SFL Softwares
 
 Editor de imagens, vídeos e motion feito de efeitos, para os studios parceiros. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/bingzhanstudios/effects-dae-atualizacoes](https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases).
 
