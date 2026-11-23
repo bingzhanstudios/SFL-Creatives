@@ -4,7 +4,10 @@ Editor de imagens, vídeos e motion feito de efeitos, para os studios parceiros.
 
 Software da **Bingzhan Studios**, feito pela equipe **Aurea Sub Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan. **Dono:** Renato Sousa.
 
-**Status:** [ativo] **Site:** — · **Stack:** HTML, CSS e JavaScript sem framework (Canvas 2D e WebGL2) **App:** Electron (`app/`)
+**Status:** [ativo] 
+**Site:**
+**Stack:** HTML, CSS e JavaScript sem framework (Canvas 2D e WebGL2) 
+**App:** Electron (`app/`)
 
 ## O que é
 Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exporta o resultado. A prévia é desenhada na GPU sempre que dá, para a edição não pesar.
