@@ -1,8 +1,8 @@
 // cenas.js: três cenas de apresentação de criativos do Safelayer Mark, e o reel que encadeia as três:
-//   · pilha: as fotos trocam rápido no centro, empilhadas (as anteriores aparecem atrás);
-//   · clique: um cursor seleciona a foto principal, um botão com o texto da marca aparece, o cursor clica e a
+//   - pilha: as fotos trocam rápido no centro, empilhadas (as anteriores aparecem atrás);
+//   - clique: um cursor seleciona a foto principal, um botão com o texto da marca aparece, o cursor clica e a
 //     imagem se transforma (luz passando e um leve zoom), como numa demonstração de produto;
-//   · colagem: a foto principal encolhe e as outras voam de fora para formar uma colagem espalhada, que se afasta.
+//   - colagem: a foto principal encolhe e as outras voam de fora para formar uma colagem espalhada, que se afasta.
 // Puro: desenha o instante t num contexto 2D (prévia e exportação usam a mesma função). A primeira foto é a
 // principal (a que a pilha mostra por último, a que o cursor escolhe e o centro da colagem).
 import { FONT } from './kit.js';   /* a fonte de texto do kit da marca */

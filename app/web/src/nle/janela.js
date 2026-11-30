@@ -1,13 +1,13 @@
 // janela.js: o layout do Safelayer Cut, montado por quem usa (como nos editores profissionais).
 // Três colunas em cima (esquerda, meio, direita) e a linha do tempo sempre embaixo, como no Premiere e no DaVinci:
-// · Biblioteca (lib), visualizador (view) e inspetor/mixer (insp) vão para qualquer coluna (dois ou três na mesma
+// - Biblioteca (lib), visualizador (view) e inspetor/mixer (insp) vão para qualquer coluna (dois ou três na mesma
 //   coluna ficam empilhados, com divisória), viram janela solta ou, menos o visualizador, ficam escondidos.
 //   A coluna com o visualizador estica; as outras têm a largura do painel (divisórias arrastáveis).
-// · A linha do tempo não sai do lugar: só muda de altura (a posição das faixas é a mesma em todo layout).
-// · Arrastar pelo pegador (os pontinhos) desgruda o painel: ele vira uma janela solta que segue o mouse, e as
+// - A linha do tempo não sai do lugar: só muda de altura (a posição das faixas é a mesma em todo layout).
+// - Arrastar pelo pegador (os pontinhos) desgruda o painel: ele vira uma janela solta que segue o mouse, e as
 //   áreas de encaixe aparecem; soltar numa delas encaixa ali, soltar fora deixa como janela. Clicar no pegador
 //   abre o menu com as mesmas opções. A janela solta se move pela barra, muda de tamanho pelo canto e tem Encaixar.
-// · Tudo fica guardado (localStorage). As janelas soltas são desenhadas pelo app (nada nativo do Windows).
+// - Tudo fica guardado (localStorage). As janelas soltas são desenhadas pelo app (nada nativo do Windows).
 import { popupMenu } from '../menubar.js';
 
 const KEY = 'safelayer:janela-video3', OLD = 'safelayer:janela-video2';
@@ -42,7 +42,7 @@ export function initLayout(opts) {
   /* pegador em cada painel */
   for (const [k, el] of Object.entries(panels)) {
     const g = Object.assign(document.createElement('button'), { type: 'button', className: 'dockgrip', innerHTML: GRIP });
-    g.setAttribute('aria-label', `Mover ${NAMES[k].toLowerCase()}`); g.dataset.title = 'Arraste para mover ou soltar em janela · clique para as opções';
+    g.setAttribute('aria-label', `Mover ${NAMES[k].toLowerCase()}`); g.dataset.title = 'Arraste para mover ou soltar em janela, clique para as opções';
     (el.querySelector('[data-grip]') || el).prepend(g);
     g.addEventListener('pointerdown', (e) => drag(e, k, g));
   }

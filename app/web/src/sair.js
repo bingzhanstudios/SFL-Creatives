@@ -5,9 +5,9 @@
 // app (menu, fechar o início) vai para a área de trabalho.
 // Cada software diz o que é "salvo" para ele:
 //   initExit({ app: 'Safelayer Cut', state(): { dirty, what }, save(): Promise<boolean>, discard(): Promise })
-//   · state: há alterações? e o que é (nome do projeto ou do arquivo);
-//   · save: salva (no vídeo, o projeto; no imagem e no motion, exporta) e diz se deu certo;
-//   · discard: o que fazer ao sair sem salvar (no vídeo, voltar o projeto ao último salvo).
+//   - state: há alterações? e o que é (nome do projeto ou do arquivo);
+//   - save: salva (no vídeo, o projeto; no imagem e no motion, exporta) e diz se deu certo;
+//   - discard: o que fazer ao sair sem salvar (no vídeo, voltar o projeto ao último salvo).
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function initExit({ app, state, save, discard = async () => {} }) {

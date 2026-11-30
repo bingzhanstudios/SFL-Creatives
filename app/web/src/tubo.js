@@ -1,10 +1,10 @@
 // tubo.js: efeito de TV de tubo (CRT) para vídeo e imagem, em WebGL2 (gl.js): roda por quadro na GPU.
 // Feito do zero, seguindo a física de um tubo:
-//   · o vídeo é lido em "linhas" (resolução virtual) pelas mipmaps;
-//   · cada linha é um feixe gaussiano que ENGORDA onde a imagem é clara (as linhas somem
+//   - o vídeo é lido em "linhas" (resolução virtual) pelas mipmaps;
+//   - cada linha é um feixe gaussiano que ENGORDA onde a imagem é clara (as linhas somem
 //     no branco e marcam no escuro): é aqui que o efeito reage ao vídeo;
-//   · a tela "respira": cenas claras incham a imagem, como na alta-tensão de um tubo real;
-//   · halo (halation) vaza das luzes fortes; máscara de fósforo, curvatura e vinheta por cima.
+//   - a tela "respira": cenas claras incham a imagem, como na alta-tensão de um tubo real;
+//   - halo (halation) vaza das luzes fortes; máscara de fósforo, curvatura e vinheta por cima.
 // Só o shader e os uniforms; quem desenha é o Gpu de gl.js.
 import { hex01 } from './gl.js';
 

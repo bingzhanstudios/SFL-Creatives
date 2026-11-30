@@ -4,7 +4,7 @@
 // todos, o launcher volta; fechando o launcher, o app sai.
 // Os arquivos vêm de um protocolo próprio, app://effects/…, e não de file://: módulos ES (o editor é feito
 // deles) não carregam de file://, e assim o localStorage também fica num endereço fixo.
-//   · no desenvolvimento (npm start), lê de app/web;  · no .exe, o electron-builder copia app/web para resources/web.
+//   - no desenvolvimento (npm start), lê de app/web; no .exe, o electron-builder copia app/web para resources/web.
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
 // Safelayer Creatives©, a marca própria do projeto: software da Bingzhan Studio®, feito pela equipe AUREA Studio. Gratuito, sem assinatura, mantido por doações e sem coletar dados.
@@ -114,7 +114,7 @@ function syncShortcuts(choiceChanged) {
   const some = chosen.length < Object.keys(APPS).length;
   const menu = T ? path.join(T, 'menu') : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'), desk = T ? path.join(T, 'mesa') : app.getPath('desktop');
   if (T) { fs.mkdirSync(menu, { recursive: true }); fs.mkdirSync(desk, { recursive: true }); }
-  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]} · Safelayer Creatives©`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
+  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]}, Safelayer Creatives©`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
   const drop = (file) => { try { fs.rmSync(file, { force: true }); } catch (e) { /* já não estava lá */ } };
   for (const k of Object.keys(APPS)) {
     const m = path.join(menu, `${APPS[k]}.lnk`), d = path.join(desk, `${APPS[k]}.lnk`);
@@ -206,7 +206,7 @@ function frameless(opts) {
       const q = new URL(url).searchParams, wa = screen.getDisplayMatching(w.getBounds()).workArea;
       let cw = Math.max(240, Math.min(3000, +q.get('w') || 960)), ch = Math.max(180, Math.min(3000, +q.get('h') || 577));
       const k = Math.min(1, (wa.height * 0.9) / ch, (wa.width * 0.9) / cw); cw = Math.round(cw * k); ch = Math.round(ch * k);   /* cabe no monitor do editor */
-      return { action: 'allow', overrideBrowserWindowOptions: { width: cw, height: ch, useContentSize: true, minWidth: 240, minHeight: 180, backgroundColor: '#000000', titleBarStyle: 'hidden', icon: ICON, title: 'Preview · Safelayer Cut', webPreferences: prefs } };
+      return { action: 'allow', overrideBrowserWindowOptions: { width: cw, height: ch, useContentSize: true, minWidth: 240, minHeight: 180, backgroundColor: '#000000', titleBarStyle: 'hidden', icon: ICON, title: 'Preview, Safelayer Cut', webPreferences: prefs } };
     }
     openWeb(url); return { action: 'deny' };
   });

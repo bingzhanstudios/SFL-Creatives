@@ -7,13 +7,13 @@
 const KEY = 'effects-dae:config';
 
 export const DEFAULTS = {
-  lang: 'pt',                 /* pt · en · es */
+  lang: 'pt',                 /* pt, en, es */
   zoom: 100,                  /* tamanho da interface, % */
-  motion: 'normal',           /* normal · reduzido (menos animação) */
-  start: 'launcher',          /* o que abre com o app: launcher · imagem · video · motion */
+  motion: 'normal',           /* normal, reduzido (menos animação) */
+  start: 'launcher',          /* o que abre com o app: launcher, imagem, video, motion */
   splash: true,               /* tela de abertura */
   updates: { auto: true },    /* procurar atualização sozinho */
-  exportDir: 'downloads',     /* para onde vão as exportações: downloads · videos · imagens · mesa */
+  exportDir: 'downloads',     /* para onde vão as exportações: downloads, videos, imagens, mesa */
   openAfter: false,           /* abrir a pasta depois de exportar */
   video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4', layout: 'padrao', splitAudio: true },   /* splitAudio: vídeo com som entra com o áudio numa faixa de áudio, vinculado */
   layouts: [],                /* layouts de texto salvos pelo usuário (nle/layouts.js) */

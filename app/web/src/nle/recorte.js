@@ -3,8 +3,8 @@
 // 255 = pessoa). O modelo baixa do Hugging Face uma vez e fica no IndexedDB do app (modelos.js); o vídeo nunca sai
 // da máquina. Roda no processador (WebAssembly, fp32): na placa de vídeo (WebGPU) e na versão q8 a máscara saía
 // quebrada. Para ir mais rápido, o app abre vários destes Workers ao mesmo tempo, um quadro para cada.
-// Mensagens: { type: 'carregar' } → { type: 'pronto', device } · { type: 'quadro', id, bitmap } → { type: 'mascara',
-// id, w, h, data: Uint8Array } · erros → { type: 'erro', msg } · download → { type: 'baixando', file, loaded, total }
+// Mensagens: { type: 'carregar' } → { type: 'pronto', device }, { type: 'quadro', id, bitmap } → { type: 'mascara',
+// id, w, h, data: Uint8Array }, erros → { type: 'erro', msg }, download → { type: 'baixando', file, loaded, total }
 import { AutoModel, AutoProcessor, RawImage, env } from '../../vendor/transformers/transformers.min.js';
 import { modelCache } from './modelos.js';
 

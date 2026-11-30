@@ -1,7 +1,7 @@
 // banco.js: onde ficam os projetos do Safelayer Cut: um banco IndexedDB dentro do app (nada de pasta ou
 // caixa de diálogo do Windows). Duas gavetas:
-//   · projetos: { id, name, created, updated, format, dur, thumb, data (o projeto em JSON), media: [ids] }
-//   · midias:   { id, blob (o arquivo importado), name, kind, duration, w, h, thumb, peaks }
+//   - projetos: { id, name, created, updated, format, dur, thumb, data (o projeto em JSON), media: [ids] }
+//   - midias:   { id, blob (o arquivo importado), name, kind, duration, w, h, thumb, peaks }
 // A mídia é guardada uma vez, na importação; o projeto só aponta para ela. `media` do projeto lista tudo o que
 // já entrou nele (mesmo o que o desfazer tirou), para saber o que apagar junto com o projeto.
 const DB = 'effects-video', VER = 1;

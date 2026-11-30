@@ -1,21 +1,21 @@
 // projeto.js: o modelo do editor de vídeo (Safelayer Cut): faixas, clipes e as operações de montagem.
 // Funções puras (sem DOM), no estilo dos editores não lineares (DaVinci, Premiere):
-//   · faixas de vídeo (V2 em cima de V1; dá para criar mais) e de áudio (A1, A2…); a de cima cobre a de baixo.
+//   - faixas de vídeo (V2 em cima de V1; dá para criar mais) e de áudio (A1, A2…); a de cima cobre a de baixo.
 //     Cada faixa tem o seu canal no mixer: fader (dB), pan, mudo, solo; as de vídeo também escondem a imagem;
-//   · clipe = um pedaço de uma mídia: começa em `start` na linha do tempo e toca de `in` a `out` da mídia,
+//   - clipe = um pedaço de uma mídia: começa em `start` na linha do tempo e toca de `in` a `out` da mídia,
 //     em `speed`; duração na linha do tempo = (out − in) / speed;
-//   · numa faixa, os clipes não se sobrepõem: ao soltar em cima de outro, o clipe vai para o primeiro vão livre;
-//   · ímã: soltar perto (8 px) de uma borda de clipe, do cursor ou do zero gruda nela.
-//   · clipes sem mídia: título (texto) e gerador (cor sólida ou degradê): kind 'title' e 'solid';
-//   · quadros-chave: c.kf[prop] = [{ t (segundos dentro do clipe), v }], com curva suave entre eles;
-//   · marcadores (p.markers) e entrada/saída (p.range) na régua, como no DaVinci.
+//   - numa faixa, os clipes não se sobrepõem: ao soltar em cima de outro, o clipe vai para o primeiro vão livre;
+//   - ímã: soltar perto (8 px) de uma borda de clipe, do cursor ou do zero gruda nela.
+//   - clipes sem mídia: título (texto) e gerador (cor sólida ou degradê): kind 'title' e 'solid';
+//   - quadros-chave: c.kf[prop] = [{ t (segundos dentro do clipe), v }], com curva suave entre eles;
+//   - marcadores (p.markers) e entrada/saída (p.range) na régua, como no DaVinci.
 // Tempo sempre em segundos; a grade de quadros vem de `fps`.
 
 export const FORMATS = {
-  '16:9': { w: 1920, h: 1080, name: '16:9 · 1920 × 1080', use: 'YouTube' },
-  '9:16': { w: 1080, h: 1920, name: '9:16 · vertical (reels, tiktok)', use: 'Reels · TikTok' },
-  '1:1': { w: 1080, h: 1080, name: '1:1 · quadrado', use: 'Post' },
-  '4:5': { w: 1080, h: 1350, name: '4:5 · feed', use: 'Feed' },
+  '16:9': { w: 1920, h: 1080, name: '16:9, 1920 × 1080', use: 'YouTube' },
+  '9:16': { w: 1080, h: 1920, name: '9:16, vertical (reels, tiktok)', use: 'Reels, TikTok' },
+  '1:1': { w: 1080, h: 1080, name: '1:1, quadrado', use: 'Post' },
+  '4:5': { w: 1080, h: 1350, name: '4:5, feed', use: 'Feed' },
 };
 export const IMAGE_SECONDS = 5;   /* foto entra com 5 s */
 

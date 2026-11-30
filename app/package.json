@@ -46,7 +46,7 @@
       "grantFileProtocolExtraPrivileges": false
     },
     "productName": "safelayer editor",
-    "copyright": "© 2026 Bingzhan Studio® · AUREA Studio",
+    "copyright": "© 2026 Bingzhan Studio®, AUREA Studio",
     "directories": {
       "output": "dist",
       "buildResources": "build"

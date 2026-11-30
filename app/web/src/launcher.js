@@ -26,7 +26,7 @@ function renderApps() {
   const on = mine(), off = ALL.filter((k) => !on.includes(k));
   ALL.forEach((k) => { const c = cardOf(k); if (!c) return; c.hidden = !on.includes(k); const kb = c.querySelector('.appcard__open kbd'); if (kb) kb.textContent = String(on.indexOf(k) + 1); });
   $('addApp').hidden = !off.length;
-  $('addAppList').textContent = off.map((k) => NAMES[k].replace('safelayer ', '')).join(' · ');
+  $('addAppList').textContent = off.map((k) => NAMES[k].replace('safelayer ', '')).join(', ');
   document.querySelector('.apps').style.setProperty('--n', String(Math.min(4, on.length + (off.length ? 1 : 0))));
 }
 function setApps(list) { C.set('apps', ALL.filter((k) => list.includes(k))); renderApps(); }
@@ -82,7 +82,7 @@ let newV = null;
 function onUpdate(d) {
   if (d.type === 'checking') state(`Versão ${installed}`, 'Procurando atualização…', 'Procurando…', null, -1);
   else if (d.type === 'available') { newV = d.version; serverNotes(d.version, d.notes); state(`Baixando a versão ${d.version}`, 'Baixa sozinha, em segundo plano: você pode seguir usando', 'Baixando…', null, 0); }
-  else if (d.type === 'progress') state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}% · baixa sozinha, você pode seguir usando`, `${d.percent}%`, null, d.percent);
+  else if (d.type === 'progress') state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}%, baixa sozinha, você pode seguir usando`, `${d.percent}%`, null, d.percent);
   else if (d.type === 'ready') { serverNotes(d.version, d.notes); state(`Versão ${d.version} pronta`, 'Reinicie para atualizar: o app fecha e já abre na versão nova', 'Reiniciar e atualizar', () => app?.install(), 100, 'is-ready'); }
   else if (d.type === 'manual') state(`Versão ${d.version} disponível`, 'Versão portátil: baixe a nova e troque o arquivo', 'Baixar a versão nova', () => app?.open(d.url), null, 'is-ready');
   else if (d.type === 'current') { installedNotes(); state(`Versão ${installed}`, 'Você está na versão mais nova', 'Procurar de novo', () => app?.check()); }
@@ -107,7 +107,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /* começar um vídeo já no formato (como os presets de sequência dos editores grandes): abre o vídeo direto no projeto novo */
-const QUICK = [['9:16', 'Reels · TikTok', 9, 16], ['16:9', 'YouTube', 16, 9], ['1:1', 'Post', 1, 1], ['4:5', 'Feed', 4, 5]];
+const QUICK = [['9:16', 'Reels, TikTok', 9, 16], ['16:9', 'YouTube', 16, 9], ['1:1', 'Post', 1, 1], ['4:5', 'Feed', 4, 5]];
 $('quick').innerHTML = QUICK.map(([k, use, w, h]) => { const s = 22 / Math.max(w, h); return `<button class="quickcard" type="button" role="listitem" data-fmt="${k}"><i class="quickcard__shape" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"></i><b>${use}</b><span>${k}</span></button>`; }).join('');
 $('quick').addEventListener('click', (e) => {
   const b = e.target.closest('[data-fmt]'); if (!b) return;
@@ -120,7 +120,7 @@ async function recents() {
     $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique</span></div>';
     return;
   }
-  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)} · ${mmss(+pr.dur || 0)} · ${esc(pr.format)}</span></button>`).join('');
+  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)}, ${mmss(+pr.dur || 0)}, ${esc(pr.format)}</span></button>`).join('');
   $('recents').querySelectorAll('[data-pid]').forEach((b) => b.addEventListener('click', () => {
     try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ id: b.dataset.pid, at: Date.now() })); } catch (e) { /* sem armazenamento: abre o gerenciador */ }
     open('video');

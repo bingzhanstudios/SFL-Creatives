@@ -47,7 +47,7 @@ Se a variável `ELECTRON_RUN_AS_NODE` estiver ligada (acontece em tarefas aberta
 ## Patches: atualizações e avisos
 
 O app procura atualização 4 s depois de abrir e a cada 6 horas (ou em ajuda → procurar atualização):
-- **instalado:** baixa em segundo plano (notificação com a porcentagem e a **central de atualizações**, no ícone da barra da esquerda) e avisa "patch pronto · reiniciar e atualizar" (também no topo). Reiniciar instala **em silêncio**, sem assistente, e abre o app de novo; se a pessoa não reiniciar, instala ao fechar. Com a janela em segundo plano, também sai a notificação do sistema. No Linux, o AppImage funciona do mesmo jeito;
+- **instalado:** baixa em segundo plano (notificação com a porcentagem e a **central de atualizações**, no ícone da barra da esquerda) e avisa "patch pronto, reiniciar e atualizar" (também no topo). Reiniciar instala **em silêncio**, sem assistente, e abre o app de novo; se a pessoa não reiniciar, instala ao fechar. Com a janela em segundo plano, também sai a notificação do sistema. No Linux, o AppImage funciona do mesmo jeito;
 - **portátil:** avisa "patch disponível" com o botão **baixar** (a versão portátil não se instala sozinha).
 
 Depois de instalar, a primeira abertura mostra **o que mudou** (as notas de `web/src/patches.js`); ajuda → novidades mostra todas as versões.

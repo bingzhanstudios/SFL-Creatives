@@ -223,7 +223,7 @@ function useSource(src) {
   const { width: w, height: h } = src;
   state.scale = Math.min(1, PREVIEW_MAX / Math.max(w, h));
   ui.view.width = Math.round(w * state.scale); ui.view.height = Math.round(h * state.scale);
-  state.sizeText = `${w} × ${h} px${state.source === 'texto' ? ' · texto' : ''}`;
+  state.sizeText = `${w} × ${h} px${state.source === 'texto' ? ', texto' : ''}`;
   fitField(w, h);
 }
 
@@ -372,8 +372,8 @@ function draw() {
   ui.blurVal.textContent = `${s.blur} px`; ui.pxVal.textContent = `${s.px} px`;
   $('nnExpoVal').textContent = s.nn.expo; $('nnLightVal').textContent = dial.describe();
   tones.set({ black: s.black, white: s.white, gamma: s.gamma, cut: s.fx === 'threshold' ? s.threshold : null });
-  ui.tonesVal.innerHTML = `Preto <b>${s.black}</b> · meio <b>${s.gamma.toFixed(2)}</b> · branco <b>${s.white}</b>${s.fx === 'threshold' ? ` · corte <b>${s.threshold}</b>` : ''}`;
-  ui.tonesHint.textContent = s.fx === 'threshold' ? 'À esquerda do corte vira tinta · clique no gráfico para levar o corte até ali' : 'Ajustados sozinhos ao abrir a imagem · arraste os marcadores';
+  ui.tonesVal.innerHTML = `Preto <b>${s.black}</b>, meio <b>${s.gamma.toFixed(2)}</b>, branco <b>${s.white}</b>${s.fx === 'threshold' ? `, corte <b>${s.threshold}</b>` : ''}`;
+  ui.tonesHint.textContent = s.fx === 'threshold' ? 'À esquerda do corte vira tinta, clique no gráfico para levar o corte até ali' : 'Ajustados sozinhos ao abrir a imagem, arraste os marcadores';
   ui.txtSizeVal.textContent = s.size; ui.opFromVal.textContent = `${ui.opFrom.value}%`; ui.opToVal.textContent = `${ui.opTo.value}%`;
   for (const el of [...Object.values(TV_RANGES), ...Object.values(VHS_RANGES), ...Object.values(POST_RANGES), ...Object.values(HT_RANGES), ...Object.values(GL_RANGES), ...Object.values(TH_RANGES), ...Object.values(WARP_RANGES), ...Object.values(TR_RANGES), ...Object.values(CRT_RANGES), ...Object.values(SP_RANGES)]) $(`${el.id}Val`).textContent = el.value;
   $('trLenVal').textContent = `${TR_RANGES.len.value}%`; $('trAngleVal').textContent = `${TR_RANGES.angle.value}°`;
@@ -522,7 +522,7 @@ async function loadVideo(file) {
   const dur = Number.isFinite(v.duration) ? v.duration : 0;
   vid.start = 0; ui.trim.max = '0'; ui.trim.value = 0;
   vid.long = false;
-  vid.sizeText = `${v.videoWidth} × ${v.videoHeight} px${dur ? ` · ${dur.toFixed(1).replace('.', ',')} s` : ''}`;
+  vid.sizeText = `${v.videoWidth} × ${v.videoHeight} px${dur ? `, ${dur.toFixed(1).replace('.', ',')} s` : ''}`;
   vid.ready = true; vid.playing = true; state.reveal = true;
   announce('Vídeo aberto');
   v.play().catch(() => { vid.playing = false; syncPlayback(); });
@@ -568,7 +568,7 @@ function tvLoop(now) {
   if (vid.recording) {
     const done = Math.max(0, v.currentTime - vid.start), all = Math.max(0.04, end - vid.start);
     ui.exp.textContent = `Gravando ${done.toFixed(0)} / ${all.toFixed(0)} s`;
-    vid.prog?.set(done / all, `${clock(done)} de ${clock(all)} · tempo real${state.audio ? ', com som' : ''}`, 'Gravando');
+    vid.prog?.set(done / all, `${clock(done)} de ${clock(all)}, tempo real${state.audio ? ', com som' : ''}`, 'Gravando');
   }
 }
 requestAnimationFrame(tvLoop);
@@ -751,7 +751,7 @@ async function exportPNG() {
   if (!state.bitmap) return;
   ui.exp.disabled = true; ui.exp.classList.add('is-busy'); ui.exp.textContent = 'Exportando…';
   const [fw, fh] = fileSize(), prog = openProgress({ title: 'Exportando a imagem…' });
-  prog.set(null, `${fw} × ${fh} px · PNG`);
+  prog.set(null, `${fw} × ${fh} px, PNG`);
   await new Promise((r) => setTimeout(r, 30));   /* deixa a caixa aparecer antes do trabalho pesado */
   try { await pngWork(); } finally { prog.close(); }
   ui.exp.disabled = false; done(ui.exp, expLabel);
@@ -924,8 +924,8 @@ function sync() {
   if (labelFree()) setLabel(ui.exp, expLabel());
   ui.pick.setAttribute('aria-pressed', String(state.picking));
   ui.dropTitle.textContent = video ? 'Solte um vídeo aqui' : mode === 'motion' ? 'Solte uma imagem para animar' : 'Solte uma imagem aqui';
-  ui.dropSub.textContent = video ? 'Ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto · ou clique para escolher' : 'Ou clique para escolher · também dá para colar (Ctrl+V)';
-  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'Safelayer Creatives©'} · ${fxLabel(state.fx)}`;
+  ui.dropSub.textContent = video ? 'Ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto, ou clique para escolher' : 'Ou clique para escolher, também dá para colar (Ctrl+V)';
+  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'Safelayer Creatives©'}: ${fxLabel(state.fx)}`;
   ui.panel.setAttribute('aria-label', `Ajustes do ${fxLabel(state.fx)}`);
   ui.view.setAttribute('aria-label', `${state.source === 'texto' ? 'Texto' : 'Imagem'} com o efeito ${fxLabel(state.fx)}`);
   /* fora do vídeo, ele para de tocar */
@@ -1254,7 +1254,7 @@ function syncAnim() {
   document.querySelectorAll('.timeline__key').forEach((k) => k.classList.toggle('is-set', !!anim[k.dataset.k]));
   $('moTimeline').classList.toggle('has-keys', !!(anim.start && anim.end));
   $('moPlay').textContent = anim.playing ? 'Pausar' : 'Tocar'; $('moPlay').setAttribute('aria-pressed', String(anim.playing));
-  for (const [id, key] of [['moStart', 'start'], ['moEnd', 'end']]) { $(id).classList.toggle('is-set', !!anim[key]); $(`${id}St`).textContent = anim[key] ? 'Marcado · clique para refazer' : 'Clique para marcar'; }
+  for (const [id, key] of [['moStart', 'start'], ['moEnd', 'end']]) { $(id).classList.toggle('is-set', !!anim[key]); $(`${id}St`).textContent = anim[key] ? 'Marcado, clique para refazer' : 'Clique para marcar'; }
   document.querySelectorAll('[data-mofps]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.mofps === anim.fps)));
   document.querySelectorAll('[data-moease]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.moease === anim.ease)));
   document.querySelectorAll('[data-moloop]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.moloop === anim.loop)));
@@ -1277,7 +1277,7 @@ async function exportAnim() {
   ui.exp.disabled = true; ui.exp.classList.add('is-busy'); ui.exp.textContent = 'Gravando…';
   let cancel = false;
   const prog = openProgress({ title: 'Exportando a animação…', onCancel: () => { cancel = true; anim.onEnd?.(); } });
-  const total = +moDur.value, tick = setInterval(() => prog.set(Math.min(1, anim.t / total), `${clock(Math.min(anim.t, total))} de ${clock(total)} · ${anim.fps} q/s`, 'Gravando'), 200);
+  const total = +moDur.value, tick = setInterval(() => prog.set(Math.min(1, anim.t / total), `${clock(Math.min(anim.t, total))} de ${clock(total)}, ${anim.fps} q/s`, 'Gravando'), 200);
   const stream = ui.tv.captureStream(anim.fps), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 }), chunks = [];
   rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const stopped = new Promise((r) => { rec.onstop = r; }), ended = new Promise((r) => { anim.onEnd = r; });
@@ -1567,7 +1567,7 @@ function renderUpd() {
     idle: [`Safelayer Creatives© ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
     checking: ['Procurando atualização…', `Você está na versão ${cur}`],
     current: ['Tudo em dia', `Você está na versão mais nova (${cur})`],
-    progress: [`Baixando o patch ${upd.version}`, `${upd.percent}% · pode seguir editando`],
+    progress: [`Baixando o patch ${upd.version}`, `${upd.percent}%, pode seguir editando`],
     ready: [`Patch ${upd.version} pronto`, 'Só falta reiniciar: o app fecha, atualiza sozinho e abre de novo (ou atualiza quando você fechar)'],
     manual: [`Patch ${upd.version} disponível`, 'Versão portátil: baixe a nova e troque o arquivo'],
     error: ['Não deu para procurar agora', upd.message || 'Tente de novo daqui a pouco'],
@@ -1627,7 +1627,7 @@ function showPatches(on = true) {
   $('patchList').innerHTML = '';
   for (const p of PATCHES) {
     const h = document.createElement('h3'); h.textContent = p.version;
-    h.append(Object.assign(document.createElement('span'), { textContent: `${p.date.split('-').reverse().join('/')}${p.version === state.appVersion ? ' · instalada' : ''}` }));
+    h.append(Object.assign(document.createElement('span'), { textContent: `${p.date.split('-').reverse().join('/')}${p.version === state.appVersion ? ', instalada' : ''}` }));
     const ul = document.createElement('ul'); ul.append(...p.notes.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
     $('patchList').append(h, ul);
   }
@@ -1765,9 +1765,9 @@ function fileSize() {
 }
 function describeFile() {
   if (!state.bitmap) return '';
-  const [w, h] = fileSize(), u = state.unit, extra = state.source === 'texto' ? ' · texto' : '';
+  const [w, h] = fileSize(), u = state.unit, extra = state.source === 'texto' ? ', texto' : '';
   if (u === 'px') return `${w} × ${h} px${extra}`;
-  return `${formatUnit(toUnit(w, u, ppi()), u)} × ${formatUnit(toUnit(h, u, ppi()), u)} ${u} · ${w} × ${h} px a ${ppi()} ppi${extra}`;
+  return `${formatUnit(toUnit(w, u, ppi()), u)} × ${formatUnit(toUnit(h, u, ppi()), u)} ${u}, ${w} × ${h} px a ${ppi()} ppi${extra}`;
 }
 
 /* campos de largura e altura na unidade atual (sem atropelar quem está digitando) */
@@ -1826,7 +1826,7 @@ function drawRulers() {
   ui.posInfo.hidden = !inside;
   if (inside) {
     const fx = (p.x - left) / el.clientWidth * fw, fy = (p.y - top) / el.clientHeight * fh;
-    ui.posInfo.textContent = `x ${formatUnit(toUnit(fx, state.unit, ppi()), state.unit)} · y ${formatUnit(toUnit(fy, state.unit, ppi()), state.unit)} ${state.unit}`;
+    ui.posInfo.textContent = `x ${formatUnit(toUnit(fx, state.unit, ppi()), state.unit)}, y ${formatUnit(toUnit(fy, state.unit, ppi()), state.unit)} ${state.unit}`;
   }
 }
 ui.stage.addEventListener('pointermove', (e) => { state.pointer = { x: e.clientX, y: e.clientY }; scheduleRulers(); });

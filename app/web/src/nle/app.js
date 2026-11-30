@@ -190,7 +190,7 @@ function renderPool() {
   $('pool').classList.toggle('is-list', st.list);
   $('pool').replaceChildren(...p.pool.map((id) => media.get(id)).filter((m) => m && (!st.filter || m.kind === st.filter) && (!q || m.name.toLowerCase().includes(q))).map((m) => {
     const el = Object.assign(document.createElement('div'), { className: 'media', tabIndex: 0 });
-    el.dataset.media = m.id; el.dataset.title = 'Arraste para a linha do tempo · duplo clique põe no fim';
+    el.dataset.media = m.id; el.dataset.title = 'Arraste para a linha do tempo, duplo clique põe no fim';
     el.innerHTML = `${/^data:image\//.test(m.thumb || '') ? `<img alt="" src="${esc(m.thumb)}">` : '<span class="media__wave" aria-hidden="true">♫</span>'}<span class="media__kind media__kind--${m.kind}">${{ video: 'Vídeo', image: 'Foto', audio: 'Áudio' }[m.kind]}</span><span class="media__name"></span><span class="media__meta"><span>${m.w ? `${m.w}×${m.h}` : ''}</span><span>${m.kind === 'image' ? 'Foto' : fmtDur(m.duration)}</span></span>`;
     el.querySelector('.media__name').textContent = m.name;
     el.setAttribute('aria-label', `${m.name}: arraste para a linha do tempo, ou enter para pôr no fim`);
@@ -316,7 +316,7 @@ const textGen = () => slotGen(curLayout().slots[0]);
 function renderLayouts() {
   const l = curLayout();
   const all = [...BUILTIN, ...myLayouts()];
-  $('layoutSeg').innerHTML = all.map((x) => `<button class="chip${isBuiltin(x.id) ? '' : ' chip--mine'}" type="button" data-layout="${x.id}" aria-pressed="${x.id === l.id}"${isBuiltin(x.id) ? '' : ' data-title="Seu layout · botão direito: renomear, atualizar ou excluir · Delete exclui"'}><span></span>${isBuiltin(x.id) ? '' : '<i class="chip__x" data-del aria-hidden="true">×</i>'}</button>`).join('');
+  $('layoutSeg').innerHTML = all.map((x) => `<button class="chip${isBuiltin(x.id) ? '' : ' chip--mine'}" type="button" data-layout="${x.id}" aria-pressed="${x.id === l.id}"${isBuiltin(x.id) ? '' : ' data-title="Seu layout, botão direito: renomear, atualizar ou excluir, Delete exclui"'}><span></span>${isBuiltin(x.id) ? '' : '<i class="chip__x" data-del aria-hidden="true">×</i>'}</button>`).join('');
   $('layoutSeg').querySelectorAll('[data-layout]').forEach((b, i) => { b.firstChild.textContent = all[i].name; if (!isBuiltin(all[i].id)) b.setAttribute('aria-label', `${all[i].name} (seu layout; Delete exclui)`); });
   $('layoutDel').hidden = isBuiltin(l.id);
   $('slotList').innerHTML = l.slots.map((s, i) => `<button class="titlecard" type="button" data-slot="${i}"><i style="${s.o.box ? `background:${s.o.boxColor || '#0b0b0c'};color:${s.o.color || '#fff'}` : `color:${s.o.color || '#fff'}`};font-family:'${s.o.font || 'Inter'}'">Aa</i><b></b><span>${i === 0 ? 'Texto novo cai aqui' : ''}</span></button>`).join('');
@@ -744,7 +744,7 @@ function frame(now) {
   if (st.side === 'mixer' && st.open) drawMeters(now);
   if (st.open) placeStage();
   if (st.playing && selClip()?.kf && Object.keys(selClip().kf).length && (now | 0) % 6 === 0) kfRefresh();   /* valores animados no inspetor */
-  if (st.rec && !st.rec.frames) { const a = playStart(), k = end > a ? (st.t - a) / (end - a) : 0; setBusy(k, `${P.timecode(st.t - a, p.fps)} de ${P.timecode(end - a, p.fps)} · tempo real${st.rec.audioOnly ? ', só áudio' : ', com som'}`, 'Gravando'); }
+  if (st.rec && !st.rec.frames) { const a = playStart(), k = end > a ? (st.t - a) / (end - a) : 0; setBusy(k, `${P.timecode(st.t - a, p.fps)} de ${P.timecode(end - a, p.fps)}, tempo real${st.rec.audioOnly ? ', só áudio' : ', com som'}`, 'Gravando'); }
 }
 requestAnimationFrame(frame);
 /* tocando: a linha do tempo acompanha o cursor */
@@ -799,7 +799,7 @@ function renderTimeline() {
   if (p.range) { const r = Object.assign(document.createElement('div'), { className: 'tl__range' }); r.style.left = `${p.range.in * st.pps}px`; r.style.width = `${(p.range.out - p.range.in) * st.pps}px`; $('tlInner').append(r); }
   if (p.range) for (const side of ['in', 'out']) {   /* alças do trecho na régua: arraste para escolher onde o laço começa e termina */
     const h = Object.assign(document.createElement('div'), { className: `tl__rh tl__rh--${side}${st.loop ? ' is-loop' : ''}` });
-    h.style.left = `${p.range[side] * st.pps}px`; h.dataset.title = side === 'in' ? 'Começo do trecho (laço e exportação) · arraste' : 'Fim do trecho (laço e exportação) · arraste';
+    h.style.left = `${p.range[side] * st.pps}px`; h.dataset.title = side === 'in' ? 'Começo do trecho (laço e exportação), arraste' : 'Fim do trecho (laço e exportação), arraste';
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
       const band = $('tlInner').querySelector('.tl__range'), tol = st.snap ? 8 / st.pps : 0;
@@ -857,7 +857,7 @@ const FADE_SVG = {
 const fadeRoom = (c, other) => Math.max(0, P.clipDur(c) - other - 28 / st.pps);   /* 28 px: os dois puxadores (10 px cada) e um vão de 8 px */
 function clipEl(c) {
   const m = media.get(c.media), lost = P.hasMedia(c) && !m, el = Object.assign(document.createElement('div'), { className: `clip clip--${c.kind}${isSel(c) ? ' is-sel' : ''}${c.off ? ' is-off' : ''}${lost ? ' is-missing' : ''}${st.tool === 'blade' ? ' is-blade' : ''}${st.tool === 'unlink' ? ' is-unlink' : ''}` });
-  if (lost) { el.dataset.title = 'Mídia não encontrada: o arquivo saiu do app · dois cliques para encontrar'; }
+  if (lost) { el.dataset.title = 'Mídia não encontrada: o arquivo saiu do app, dois cliques para encontrar'; }
   el.dataset.clip = c.id;
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
@@ -866,7 +866,7 @@ function clipEl(c) {
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Puxe para a direita: entrada com fade"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Puxe para a esquerda: saída com fade"></span>`;
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!isSel(c)) { st.sel = c.id; st.multi.clear(); renderAll(); } clipMenu(e.clientX, e.clientY); });
-  el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? ` · ${Math.round(c.speed * 100)}%` : ''}${(c.link || c.detached) && !c.unlinked ? ' · vinculado' : ''}`;
+  el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? `, ${Math.round(c.speed * 100)}%` : ''}${(c.link || c.detached) && !c.unlinked ? ', vinculado' : ''}`;
   clipFlags(c, el, m);
   if (c.kind === 'title' || c.kind === 'solid') {
     el.insertAdjacentHTML('afterbegin', `<span class="clip__kind">${c.kind === 'title' ? 'T' : '■'}</span>`);
@@ -889,7 +889,7 @@ function clipEl(c) {
    anda junto); gruda em 100%; Ctrl+clique na linha põe um quadro-chave ali. Um passo do histórico por arrasto. */
 const VOL_MAX = 2;
 const volY = (g) => (1 - Math.max(0, Math.min(VOL_MAX, g)) / VOL_MAX) * 100;
-const volText = (g) => `${Math.round(g * 100)}% · ${g <= 0.001 ? '−∞' : `${(20 * Math.log10(g)).toFixed(1).replace('.', ',').replace('-', '−')}`} dB`;
+const volText = (g) => `${Math.round(g * 100)}%, ${g <= 0.001 ? '−∞' : `${(20 * Math.log10(g)).toFixed(1).replace('.', ',').replace('-', '−')}`} dB`;
 function volPoints(c, w) {
   const d = P.clipDur(c);
   if (!c.kf?.vol?.length) { const y = volY(c.vol); return `0,${y} ${w},${y}`; }
@@ -935,7 +935,7 @@ function volLine(c, el) {
     addEventListener('pointermove', move); addEventListener('pointerup', up);
   };
   draw();
-  svg.dataset.title = 'Volume: arraste para cima ou para baixo · Ctrl+clique põe um quadro-chave';
+  svg.dataset.title = 'Volume: arraste para cima ou para baixo, Ctrl+clique põe um quadro-chave';
   return svg;
 }
 
@@ -1067,12 +1067,12 @@ function clipDown(e, c, el0) {
       if (mode === 'roll') {
         const [a, b] = pair, t = P.snapFrame(p, P.snap(p, timeAtX(ev.clientX), tol, { playhead: st.t, ignore: a.id }));
         P.roll(p, a, b, t, media.get(a.media)?.duration, media.get(b.media)?.duration);
-        tip.textContent = `Rolar o corte · ${P.timecode(b.start, p.fps)}`;
+        tip.textContent = `Rolar o corte, ${P.timecode(b.start, p.fps)}`;
         for (const x of [a, b]) { const xe = document.querySelector(`.clip[data-clip="${x.id}"]`); if (xe) { xe.style.left = `${x.start * st.pps}px`; xe.style.width = `${Math.max(6, P.clipDur(x) * st.pps)}px`; } }
       } else {
         P.slip(c, Math.round((timeAtX(ev.clientX) - timeAtX(sx)) * p.fps) / p.fps - (c.in - in0) / c.speed, m?.duration);
         const d = (c.in - in0) / c.speed;
-        tip.textContent = `Deslizar · ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2).replace('.', ',')} s · começa em ${P.timecode(c.in, p.fps)} do arquivo`;
+        tip.textContent = `Deslizar, ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2).replace('.', ',')} s, começa em ${P.timecode(c.in, p.fps)} do arquivo`;
       }
       st.dirty = true; syncMedia(st.t); return;
     }
@@ -1109,8 +1109,8 @@ function clipDown(e, c, el0) {
     if (!tip.isConnected) document.body.append(tip);
     tip.style.left = `${ev.clientX + 14}px`; tip.style.top = `${ev.clientY - 30}px`;
     const tn = P.trackOf(p, c.track), dur = `${P.clipDur(c).toFixed(2).replace('.', ',')} s`;
-    tip.textContent = mode === 'move' ? `${tn?.name || c.track} · ${P.timecode(c.start, p.fps)}${group.length ? ` · ${group.length + 1} clipes` : ''}`
-      : `${mode === 'left' ? 'Começo' : 'Fim'} ${P.timecode(mode === 'left' ? c.start : P.clipEnd(c), p.fps)} · ${dur}`;
+    tip.textContent = mode === 'move' ? `${tn?.name || c.track}, ${P.timecode(c.start, p.fps)}${group.length ? `, ${group.length + 1} clipes` : ''}`
+      : `${mode === 'left' ? 'Começo' : 'Fim'} ${P.timecode(mode === 'left' ? c.start : P.clipEnd(c), p.fps)}, ${dur}`;
     st.dirty = true; syncMedia(st.t);
   };
   const end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', esc, true); tip?.remove(); };
@@ -1412,7 +1412,7 @@ function renderInspector() {
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
   renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c); renderLook(c);
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
-  if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave · ligado' : 'Suave'; }
+  if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave, ligado' : 'Suave'; }
   document.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === (c.fit || 'encaixar'))));
   document.querySelectorAll('[data-move]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.move === (c.move || 'nenhum'))));
   if (P.free(c)) { $('idur').value = Math.min(60, P.clipDur(c)); fill($('idur')); $('idurVal').textContent = fmtDur(P.clipDur(c)); }
@@ -1544,7 +1544,7 @@ async function exportFrames(o) {
     const at = { started: performance.now() };
     const progress = (k, what) => {
       const i = Math.round(k * frames), el = (performance.now() - at.started) / 1000, left = k > 0.02 ? el / k - el : 0;
-      setBusy(k, [`${P.timecode(i / fps, fps)} de ${P.timecode(len, fps)}`, what, left > 2 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Gravando');
+      setBusy(k, [`${P.timecode(i / fps, fps)} de ${P.timecode(len, fps)}`, what, left > 2 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(', '), 'Gravando');
     };
     if (audioOnly) {
       blob = encodeWav(audio || { sampleRate: OUT_SR, data: [new Float32Array(Math.ceil(len * OUT_SR)), new Float32Array(Math.ceil(len * OUT_SR))] }); ext = 'wav';
@@ -1771,7 +1771,7 @@ function renderExport() {
   dlg.querySelectorAll('[data-xpng]').forEach((x) => { x.hidden = !av || xopts.container !== 'png'; });
   dlg.querySelectorAll('[data-xenc]').forEach((x) => { x.hidden = !av || xopts.container === 'png'; });
   const d = xopts.range === 'io' && p.range ? p.range.out - p.range.in : P.projectDur(p), k = +xopts.res ? +xopts.res / Math.min(p.w, p.h) : 1;
-  $('xSum').textContent = `${P.timecode(d, p.fps)} · ${xopts.what === 'a' ? 'WAV · 48 kHz estéreo' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2} · ${p.fps} q/s · ${xopts.container === 'mp4' ? `MP4 ${CODEC_NAME[xopts.codec]}` : xopts.container === 'png' ? `${Math.max(1, Math.round(d * p.fps))} PNG num ZIP${xopts.bg === 'transparente' ? ', fundo transparente' : ''}` : 'WebM'}`}${xopts.what === 'a' ? '' : xopts.container === 'webm' ? ' · grava em tempo real' : xopts.container === 'png' ? ' · som em WAV junto' : ' · quadro a quadro, com som'}`;
+  $('xSum').textContent = `${P.timecode(d, p.fps)}, ${xopts.what === 'a' ? 'WAV, 48 kHz estéreo' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2}, ${p.fps} q/s, ${xopts.container === 'mp4' ? `MP4 ${CODEC_NAME[xopts.codec]}` : xopts.container === 'png' ? `${Math.max(1, Math.round(d * p.fps))} PNG num ZIP${xopts.bg === 'transparente' ? ', fundo transparente' : ''}` : 'WebM'}`}${xopts.what === 'a' ? '' : xopts.container === 'webm' ? ', grava em tempo real' : xopts.container === 'png' ? ', som em WAV junto' : ', quadro a quadro, com som'}`;
 }
 $('exportDlg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'), g = b?.closest('[data-x]');
@@ -1831,7 +1831,7 @@ async function renderCaptions() {
   const [a, b] = capRange(), m = cap.opts.model, o = cap.opts;
   const ready = await modelCached(m), mtReady = o.to ? await hasModel(MT_MODEL) : true;
   $('capSum').textContent = [`${P.timecode(b - a, p.fps)} de áudio`, `modelo de voz ${m === 'base' ? 'normal' : 'de alta precisão'}: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MODEL_MB[m]} MB`}`,
-    o.to && `tradutor: ${mtReady ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`].filter(Boolean).join(' · ');
+    o.to && `tradutor: ${mtReady ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`].filter(Boolean).join(', ');
 }
 const capRange = () => (cap.opts.range === 'io' && p.range ? [p.range.in, p.range.out] : [0, P.projectDur(p)]);
 $('capDlg').addEventListener('click', (e) => {
@@ -1876,8 +1876,8 @@ async function ensureIa() {
   if (s.ready) return true;
   const total = s.size || 27.5e6;
   iaWait = true; $('busy').hidden = false; $('busyTitle').textContent = 'Baixando o pacote de IA…';
-  setBusy(0, `0 de ${mb(total)} MB · só na primeira vez`, 'Baixando');
-  const off = ia.onProgresso(({ loaded, total: t }) => setBusy(loaded / t, `${mb(loaded)} de ${mb(t)} MB · só na primeira vez`, 'Baixando'));
+  setBusy(0, `0 de ${mb(total)} MB, só na primeira vez`, 'Baixando');
+  const off = ia.onProgresso(({ loaded, total: t }) => setBusy(loaded / t, `${mb(loaded)} de ${mb(t)} MB, só na primeira vez`, 'Baixando'));
   try {
     const r = await ia.baixar();
     if (!r.ok && !r.cancelled) notice({ title: 'Não deu para baixar o pacote de IA', text: /fetch|net::|HTTP|ENOTFOUND|network/i.test(r.error || '') ? 'Sem internet. Conecte e tente de novo' : r.error, timeout: 7000 });
@@ -1906,7 +1906,7 @@ function showDownload(dl, d, ready, totalMb, what) {
   const now = performance.now(); dl.t0 ??= now; dl.l0 ??= l;
   const rate = now - dl.t0 > 800 ? (l - dl.l0) / ((now - dl.t0) / 1000) : 0, left = rate > 0 ? (t - l) / rate : 0;
   $('busyTitle').textContent = `Baixando o ${what}…`;
-  setBusy(l / t, [`${mb(l)} de ${mb(t)} MB`, left > 1 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(' · '), 'Baixando');
+  setBusy(l / t, [`${mb(l)} de ${mb(t)} MB`, left > 1 && `faltam ${left < 60 ? `${Math.ceil(left)} s` : `${Math.ceil(left / 60)} min`}`].filter(Boolean).join(', '), 'Baixando');
 }
 function stopCaptions(cancel) {
   cap.worker?.terminate(); cap.worker = null;
@@ -1985,7 +1985,7 @@ async function translate(texts, from, to) {
 /* uma faixa nova de legendas: no lugar "Legenda" ou "Tradução" do layout (estilo "Do layout"), ou no estilo escolhido */
 function putCaptionTrack(caps, o, as, lang, orig) {
   const slot = o.style === 'layout' ? slotNamed(curLayout(), as) : null, trans = as === 'Tradução';
-  const tr = P.addTrack(p, 'video'); tr.name = trans ? `Legendas · ${langName(lang)}` : 'Legendas'; tr.text = true;
+  const tr = P.addTrack(p, 'video'); tr.name = trans ? `Legendas, ${langName(lang)}` : 'Legendas'; tr.text = true;
   if (lang) tr.lang = lang;
   if (orig) tr.orig = orig;
   const style = slot ? { ...slot.o, anim: 'nenhuma' } : { anim: 'nenhuma', ...CAP_STYLE[o.style] || CAP_STYLE.caixa, align: 'center' };
@@ -2019,7 +2019,7 @@ async function renderTranslate() {
   if (tr?.orig) orig.textContent = `Original (${langName(tr.orig).toLowerCase()})`;
   paintChoices($('trDlg'), t);
   const n = P.onTrack(p, t.track).filter((c) => c.kind === 'title' && c.title.text.trim()).length, ready = await hasModel(MT_MODEL);
-  $('trSum').textContent = `${n} legendas da faixa ${tr?.name || t.track} · tradutor: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`;
+  $('trSum').textContent = `${n} legendas da faixa ${tr?.name || t.track}, tradutor: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`;
 }
 $('trDlg').addEventListener('click', (e) => {
   const more = e.target.closest('[data-more]');
@@ -2242,7 +2242,7 @@ function renderText() {
     const key = `${c.media}:${Math.round(c.start * 10)}`; if (seen.has(key)) continue; seen.add(key);   /* o mesmo trecho em duas faixas aparece uma vez */
     const toT = (ms) => c.start + (ms - c.in) / c.speed, inside = words.filter((w) => w.e > c.in + 0.02 && w.s < c.out - 0.02);
     if (!inside.length) continue;
-    let html = `<p class="tclip">${P.timecode(c.start, p.fps)} · ${esc(c.name)}</p><p class="tpara">`, last = null;
+    let html = `<p class="tclip">${P.timecode(c.start, p.fps)}, ${esc(c.name)}</p><p class="tpara">`, last = null;
     for (const w of inside) {
       const a = Math.max(c.start, toT(w.s)), b = Math.min(P.clipEnd(c), toT(w.e));
       if (last !== null && a - last > 0.8) html += `<span class="tw is-gap" data-i="${tx.list.length}" data-title="Pausa de ${(a - last).toFixed(1).replace('.', ',')} s"></span>`, tx.list.push({ a: last, b: a, gap: true });
@@ -2345,8 +2345,8 @@ async function transcribe(force = false) {
       const words = await new Promise((ok, no) => {
         const got = [];
         w.onmessage = ({ data: d }) => {
-          if (d.type === 'baixando') { let l = 0, t = 0; (w.files ||= new Map()).set(d.file, [d.loaded || 0, d.total || 0]); for (const [x, y] of w.files.values()) { l += x; t += y; } t = Math.max(t, MODEL_MB[o.model] * 1e6); $('busyTitle').textContent = ready ? 'Carregando o modelo de voz…' : 'Baixando o modelo de voz…'; setBusy(ready ? null : l / t, ready ? '' : `${mb(l)} de ${mb(t)} MB · só na primeira vez`, ready ? '' : 'Baixando'); }
-          else if (d.type === 'ouvindo') { got.push(...d.chunks); $('busyTitle').textContent = `Transcrevendo ${m.name}…`; setBusy((done + d.k) / ids.length, `${done + 1} de ${ids.length} · no seu computador`, 'Ouvindo'); }
+          if (d.type === 'baixando') { let l = 0, t = 0; (w.files ||= new Map()).set(d.file, [d.loaded || 0, d.total || 0]); for (const [x, y] of w.files.values()) { l += x; t += y; } t = Math.max(t, MODEL_MB[o.model] * 1e6); $('busyTitle').textContent = ready ? 'Carregando o modelo de voz…' : 'Baixando o modelo de voz…'; setBusy(ready ? null : l / t, ready ? '' : `${mb(l)} de ${mb(t)} MB, só na primeira vez`, ready ? '' : 'Baixando'); }
+          else if (d.type === 'ouvindo') { got.push(...d.chunks); $('busyTitle').textContent = `Transcrevendo ${m.name}…`; setBusy((done + d.k) / ids.length, `${done + 1} de ${ids.length}, no seu computador`, 'Ouvindo'); }
           else if (d.type === 'pronto') ok(got);
           else if (d.type === 'erro') no(new Error(d.msg));
         };
@@ -2456,8 +2456,8 @@ function stripEl(id, name, sub, obj, isMaster) {
   const s = Object.assign(document.createElement('div'), { className: `strip${isMaster ? ' strip--master' : ''}` });
   s.dataset.strip = id;
   s.innerHTML = `<div class="strip__name"><b></b><small>${sub}</small></div>`
-    + (isMaster ? '<span class="strip__ph strip__ph--pan"></span>' : `<input class="range strip__pan" type="range" min="-100" max="100" step="1" value="${obj.pan || 0}" aria-label="pan da faixa ${name}" data-title="Pan: esquerda ↔ direita · duplo clique centraliza">`)
-    + (!st.eqOpen ? '' : isMaster ? '<span class="strip__ph strip__ph--eq"></span>' : `<div class="strip__eq">${[['lo', 'G', 'Graves'], ['mid', 'M', 'Médios'], ['hi', 'A', 'Agudos']].map(([k, l, n]) => `<label data-title="${n} (±12 dB) · duplo clique zera"><span>${l}</span><input class="range" type="range" min="-12" max="12" step="0.5" value="${obj.eq?.[k] || 0}" data-eqk="${k}" aria-label="${n} da faixa ${name}"></label>`).join('')}</div>`)
+    + (isMaster ? '<span class="strip__ph strip__ph--pan"></span>' : `<input class="range strip__pan" type="range" min="-100" max="100" step="1" value="${obj.pan || 0}" aria-label="pan da faixa ${name}" data-title="Pan: esquerda ↔ direita, duplo clique centraliza">`)
+    + (!st.eqOpen ? '' : isMaster ? '<span class="strip__ph strip__ph--eq"></span>' : `<div class="strip__eq">${[['lo', 'G', 'Graves'], ['mid', 'M', 'Médios'], ['hi', 'A', 'Agudos']].map(([k, l, n]) => `<label data-title="${n} (±12 dB), duplo clique zera"><span>${l}</span><input class="range" type="range" min="-12" max="12" step="0.5" value="${obj.eq?.[k] || 0}" data-eqk="${k}" aria-label="${n} da faixa ${name}"></label>`).join('')}</div>`)
     + `<div class="strip__body">${isMaster ? '<span class="meter" data-meter="L"><i></i><b></b></span><span class="meter" data-meter="R"><i></i><b></b></span>' : `<span class="meter" data-meter="${id}"><i></i><b></b></span>`}</div>`
     + `<output class="val strip__db">${fmtDb(obj.gain || 0)}</output>`
     + (isMaster ? '<span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span><span class="strip__ph strip__ph--btns"></span>' : `<div class="strip__btns"><button class="chip" type="button" data-m aria-pressed="${!!obj.muted}" aria-label="mudo ${name}">M</button><button class="chip" type="button" data-s aria-pressed="${!!obj.solo}" aria-label="solo ${name}">S</button></div><div class="strip__btns"><button class="chip" type="button" data-eq aria-pressed="${!!st.eqOpen}" aria-label="Equalizador" data-title="EQ: graves, médios e agudos">EQ</button><button class="chip" type="button" data-dy aria-pressed="${!!obj.comp}" aria-label="compressor ${name}" data-title="Compressor: deixa o volume por igual (voz)">DY</button></div><div class="strip__btns"><button class="chip" type="button" data-sala aria-pressed="${!!obj.sala}" aria-label="Sala na faixa ${name}" data-title="Sala: reverb de um ambiente médio, para a voz não soar seca">Sala</button><button class="chip" type="button" data-eco aria-pressed="${!!obj.eco}" aria-label="Eco na faixa ${name}" data-title="Eco: o som se repete baixinho, um terço de segundo depois">Eco</button></div><button class="chip strip__voz" type="button" data-voz aria-pressed="${!!obj.voz}" aria-label="Limpar a voz da faixa ${name}" data-title="Limpar voz: tira ronco, chiado e o fundo nas pausas, e deixa a voz mais clara">Voz</button>`);
@@ -2514,7 +2514,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&
 let newFmt = C.get().video.format;
 /* cada formato com a forma do quadro, a proporção e onde se usa (como os presets de sequência dos editores grandes) */
 const fmtShape = (k) => { const f = P.FORMATS[k], s = 18 / Math.max(f.w, f.h); return `<i class="fmtshape" style="width:${Math.round(f.w * s)}px;height:${Math.round(f.h * s)}px"></i>`; };
-$('pmFmt').innerHTML = Object.keys(P.FORMATS).map((k) => `<button class="chip pmfmt" type="button" data-nf="${k}" aria-pressed="${k === newFmt}" data-title="${P.FORMATS[k].w} × ${P.FORMATS[k].h}">${fmtShape(k)}<b>${k}</b><small>${P.FORMATS[k].use.split(" · ")[0]}</small></button>`).join('');
+$('pmFmt').innerHTML = Object.keys(P.FORMATS).map((k) => `<button class="chip pmfmt" type="button" data-nf="${k}" aria-pressed="${k === newFmt}" data-title="${P.FORMATS[k].w} × ${P.FORMATS[k].h}">${fmtShape(k)}<b>${k}</b><small>${P.FORMATS[k].use.split(", ")[0]}</small></button>`).join('');
 $('pmFmt').addEventListener('click', (e) => { const b = e.target.closest('[data-nf]'); if (!b) return; newFmt = b.dataset.nf; $('pmFmt').querySelectorAll('[data-nf]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
 const pm = { q: '', sort: 'recentes', list: false };
 async function renderProjects() {
@@ -2525,7 +2525,7 @@ async function renderProjects() {
   const cards = list.map((pr) => {
     const el = Object.assign(document.createElement('div'), { className: 'pmcard', tabIndex: 0 });
     el.setAttribute('role', 'button'); el.setAttribute('aria-label', `abrir ${pr.name}`);
-    el.innerHTML = `<span class="pmcard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="pmcard__name">${esc(pr.name)}</span><span class="pmcard__meta"><span>${esc(pr.format)} · ${P.timecode(+pr.dur || 0, 30).slice(3, 8)}</span><span>${fmtWhen(pr.updated)}</span></span>`
+    el.innerHTML = `<span class="pmcard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="pmcard__name">${esc(pr.name)}</span><span class="pmcard__meta"><span>${esc(pr.format)}, ${P.timecode(+pr.dur || 0, 30).slice(3, 8)}</span><span>${fmtWhen(pr.updated)}</span></span>`
       + `<span class="pmcard__acts"><button class="chip" type="button" data-act="exp" data-title="Salvar o projeto num arquivo .effvideo (com as mídias), para levar a outro computador">Exportar</button><button class="chip" type="button" data-act="dup">Duplicar</button><button class="chip chip--danger" type="button" data-act="del">Excluir</button></span>`;
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
@@ -2653,7 +2653,7 @@ function saveNow() {
    desde esse ponto; ao sair, Não salvar volta o projeto para ele (sair.js). */
 function mark() { st.checkpoint = { data: JSON.stringify(p), name: p.name }; showSaved(); }
 function unsaved() { return st.open && !!st.checkpoint && JSON.stringify(p) !== st.checkpoint.data; }
-function showSaved() { if (!st.open) return; const u = unsaved(); $('saveState').textContent = u ? 'Não salvo · Ctrl+S' : 'Salvo'; $('saveState').className = `savestate${u ? ' is-unsaved' : ''}`; }
+function showSaved() { if (!st.open) return; const u = unsaved(); $('saveState').textContent = u ? 'Não salvo (Ctrl+S)' : 'Salvo'; $('saveState').className = `savestate${u ? ' is-unsaved' : ''}`; }
 const saveAll = () => saveNow().then((ok) => { if (ok) mark(); return ok; });
 initExit({
   app: 'Safelayer Cut',
@@ -2966,7 +2966,7 @@ async function analyzeCut(c) {
   const isImg = c.kind === 'image', t0 = isImg ? 0 : Math.max(0, c.in - 0.2), t1 = isImg ? 0 : Math.min(m.duration, c.out + 0.2);
   const n = isImg ? 1 : Math.max(1, Math.ceil((t1 - t0) * CUT_FPS) + 1);
   const job = cutJob = { cancel: false, workers: [] };
-  $('busy').hidden = false; $('busyTitle').textContent = 'Preparando a IA…'; setBusy(null, 'No seu computador · baixa uma vez, cerca de 25 MB', '');
+  $('busy').hidden = false; $('busyTitle').textContent = 'Preparando a IA…'; setBusy(null, 'No seu computador, baixa uma vez, cerca de 25 MB', '');
   /* vários Workers ao mesmo tempo (cada um num núcleo do processador) */
   const N = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
   const mk = () => new Worker(new URL('./recorte.js', import.meta.url), { type: 'module' });
@@ -2993,7 +2993,7 @@ async function analyzeCut(c) {
         const r = await call(wk, { type: 'quadro', id: i, bitmap: bm }, [bm]);
         if (r.type === 'erro') throw new Error(r.msg);
         frames[i] = r.data; w = r.w; h = r.h; done++;
-        setBusy(done / n, `${done} de ${n} quadros · no seu computador`, 'Analisando');
+        setBusy(done / n, `${done} de ${n} quadros, no seu computador`, 'Analisando');
       }
     };
     /* a leitura dos quadros do vídeo é uma só (um elemento de vídeo): o pulo é em fila, a IA em paralelo */
@@ -3005,7 +3005,7 @@ async function analyzeCut(c) {
         const r = await call(wk, { type: 'quadro', id: i, bitmap: bm }, [bm]);
         if (r.type === 'erro') throw new Error(r.msg);
         frames[i] = r.data; w = r.w; h = r.h; done++;
-        setBusy(done / n, `${done} de ${n} quadros · no seu computador`, 'Analisando');
+        setBusy(done / n, `${done} de ${n} quadros, no seu computador`, 'Analisando');
       }
     };
     await Promise.all(job.workers.map(isImg ? run : runSeq));
@@ -3114,7 +3114,7 @@ async function beatMarkers() {
       p.markers.push({ t, color: b.down ? '#c6ff00' : '#8b5cf6', name: b.down ? 'Tempo forte' : '', beat: true }); n++;
     }
     p.markers.sort((a, b) => a.t - b.t); commit();
-    notice({ title: `${n} batidas marcadas · ${bpm} BPM`, text: 'Limão: o tempo forte de cada compasso. Os cortes grudam nos marcadores com o ímã ligado', timeout: 6000 });
+    notice({ title: `${n} batidas marcadas, ${bpm} BPM`, text: 'Limão: o tempo forte de cada compasso. Os cortes grudam nos marcadores com o ímã ligado', timeout: 6000 });
   } catch (e) { console.error('batidas:', e); notice({ title: 'Não deu para ouvir a música', text: 'Confira se o arquivo ainda abre', timeout: 5000 }); }
   finally { $('busy').hidden = true; }
 }
@@ -3478,7 +3478,7 @@ function openFromHome() {
   if (!req || Date.now() - req.at > 30000) return;
   if (req.novo && P.FORMATS[req.novo]) {   /* "Novo vídeo" no início, já no formato: entra direto no projeto vazio */
     if (st.open) { play(false); saveNow(); closeProject(); }
-    createProject(`${P.FORMATS[req.novo].use} · ${new Date().toLocaleDateString('pt-BR')}`, req.novo); return;
+    createProject(`${P.FORMATS[req.novo].use}, ${new Date().toLocaleDateString('pt-BR')}`, req.novo); return;
   }
   if (!req.id) return;
   if (st.open && p.id === req.id) return;

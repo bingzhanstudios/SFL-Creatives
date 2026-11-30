@@ -3,12 +3,12 @@
 // se grava sozinho meio segundo depois de cada mudança, e o ponto "salvo" (o da abertura ou o do Ctrl+S) é o que
 // vale no aviso ao sair (sair.js): Não salvar volta o projeto para ele.
 // Guardados num banco IndexedDB dentro do app (nada de pasta ou caixa de diálogo do Windows):
-//   · projetos: { id, app, name, created, updated, thumb, data (JSON do software), files: [ids] }
-//   · arquivos: { id, blob, name, type } (a imagem aberta, as fotos do carrossel…), apontados pelos projetos
+//   - projetos: { id, app, name, created, updated, thumb, data (JSON do software), files: [ids] }
+//   - arquivos: { id, blob, name, type } (a imagem aberta, as fotos do carrossel…), apontados pelos projetos
 // Cada software diz como tirar e devolver o trabalho dele:
 //   initProjects({ app, appName, top, snapshot(), apply(data, files), blank(), thumb() })
-//   · snapshot(): { data, files: [{ id, blob, name }] } o trabalho de agora;  · apply(data, getFile): abre;
-//   · blank(): começa vazio;  · thumb(): miniatura (canvas) para o cartão.
+//   - snapshot(): { data, files: [{ id, blob, name }] } o trabalho de agora; apply(data, getFile): abre;
+//   - blank(): começa vazio; thumb(): miniatura (canvas) para o cartão.
 // O software avisa cada mudança com projects.changed() e o Ctrl+S com projects.saveMark().
 const DB = 'safelayer-projetos', VER = 1;
 let dbp = null;
@@ -51,7 +51,7 @@ const ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3
 export function initProjects({ app, appName, top, snapshot, apply, blank, thumb, notice, bar = {}, onState: userState = () => {} }) {
   const onState = (s) => {
     if (bar.name) bar.name.textContent = s.list ? 'Projetos' : s.name;
-    if (bar.save) { bar.save.textContent = s.list || !s.open ? '' : s.saving ? 'Salvando…' : s.dirty ? 'Não salvo · Ctrl+S' : 'Salvo'; bar.save.className = `savestate${s.saving ? ' is-saving' : s.dirty ? ' is-unsaved' : ''}`; }
+    if (bar.save) { bar.save.textContent = s.list || !s.open ? '' : s.saving ? 'Salvando…' : s.dirty ? 'Não salvo (Ctrl+S)' : 'Salvo'; bar.save.className = `savestate${s.saving ? ' is-saving' : s.dirty ? ' is-unsaved' : ''}`; }
     userState(s);
   };
   const P = { open: null, checkpoint: '', created: 0, timer: 0, discard: false, q: '', sort: 'recentes', view: 'grade', files: new Set() };

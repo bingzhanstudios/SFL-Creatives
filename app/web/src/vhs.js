@@ -1,10 +1,10 @@
 // vhs.js: fita VHS gasta, para vídeo e foto, em WebGL2 (gl.js). Como uma fita de verdade:
-//   · a cor (I e Q, no espaço YIQ da TV analógica) tem bem menos resolução que o brilho (Y):
+//   - a cor (I e Q, no espaço YIQ da TV analógica) tem bem menos resolução que o brilho (Y):
 //     é borrada na horizontal e chega atrasada, então vaza para a direita das formas;
-//   · a imagem ondula devagar (fita esticada) e treme linha a linha;
-//   · uma faixa de desalinho (tracking) desce pela tela, empurrando as linhas e trazendo chuvisco;
-//   · as últimas linhas de baixo entortam (troca de cabeça); chuvisco e riscos brancos por cima;
-//   · o preto não é preto nem o branco é branco: a fita tira o contraste das pontas.
+//   - a imagem ondula devagar (fita esticada) e treme linha a linha;
+//   - uma faixa de desalinho (tracking) desce pela tela, empurrando as linhas e trazendo chuvisco;
+//   - as últimas linhas de baixo entortam (troca de cabeça); chuvisco e riscos brancos por cima;
+//   - o preto não é preto nem o branco é branco: a fita tira o contraste das pontas.
 
 export const VHS_PRESETS = {
   locadora: { warp: 35, noise: 25, bleed: 55, track: 15 },

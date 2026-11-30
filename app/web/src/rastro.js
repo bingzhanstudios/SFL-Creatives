@@ -2,7 +2,7 @@
 // centro do giro (sub-efeito de camadas, SpinGizmo no fim).
 // O rastro é uma curva (Bézier quadrática) que sai da forma: cada pixel puxa o calor de quem está
 // para trás nessa curva, e esse calor some com a distância. Aqui fica só o controle:
-//   · ponta: direção e comprimento;  · ponto do meio: entorta a curva;  · base: muda a seta de lugar
+//   - ponta: direção e comprimento; ponto do meio: entorta a curva; base: muda a seta de lugar
 //     (só visual: o rastro vale para a imagem toda).
 // Valor: { len (0–1 da altura), angle (graus, 0 = direita, 90 = baixo), bend (-1–1) }.
 // Também converte o valor para o shader (rastroVectors), em unidades de textura.

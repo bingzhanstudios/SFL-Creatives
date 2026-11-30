@@ -1,8 +1,8 @@
 // menu.js: o menu do Esc (como o de pausa dos games) com as configurações da Safelayer Creatives©.
 // Esc abre e fecha, em qualquer janela (launcher e os três softwares), quando a página não usou o Esc para
 // outra coisa (fechar uma lista, sair do pincel…: essas chamam preventDefault). Dentro:
-//   · ações: continuar, as do software (ex.: projetos), voltar ao início, sair;
-//   · configurações: geral (idioma, tamanho, animações, início, abertura), atualizações, padrões do vídeo,
+//   - ações: continuar, as do software (ex.: projetos), voltar ao início, sair;
+//   - configurações: geral (idioma, tamanho, animações, início, abertura), atualizações, padrões do vídeo,
 //     imagem e motion, atalhos (editáveis: clique e aperte a tecla nova), mapa de teclas, sobre.
 // Tudo desenhado pelo app (nada de caixa do Windows). As mudanças valem na hora, em todas as janelas.
 import * as C from './config.js';
@@ -161,10 +161,10 @@ const mb = (b) => (b < 1e6 ? (b ? '< 1 MB' : 'Nada') : `${(b / 1e6).toFixed(b < 
 function armazenamento(main) {
   head(main, 'Armazenamento', 'O que cada software guardou no computador');
   const rows = [
-    ['voz', 'Modelos de voz', 'Safelayer Cut · legenda automática. Baixam de novo na próxima legenda', true],
-    ['tradutor', 'Tradutor', 'Safelayer Cut · tradução das legendas. Baixa de novo na próxima tradução', true],
-    ['projetos', 'Projetos e mídias importadas', 'Safelayer Cut · para liberar, exclua projetos em Projetos', false],
-    ['marca', 'Fotos e imagens dos modelos', 'Safelayer Mark · as fotos que você pôs nos modelos e mockups', true],
+    ['voz', 'Modelos de voz', 'Safelayer Cut, legenda automática. Baixam de novo na próxima legenda', true],
+    ['tradutor', 'Tradutor', 'Safelayer Cut, tradução das legendas. Baixa de novo na próxima tradução', true],
+    ['projetos', 'Projetos e mídias importadas', 'Safelayer Cut, para liberar, exclua projetos em Projetos', false],
+    ['marca', 'Fotos e imagens dos modelos', 'Safelayer Mark, as fotos que você pôs nos modelos e mockups', true],
   ];
   for (const [key, label, note, can] of rows) {
     const row = h(`<div class="emenu__row"><span>${label}<small>${note}</small></span><div class="emenu__ver"><b>…</b>${can ? '<button class="btn" type="button" disabled>Apagar</button>' : ''}</div></div>`);
@@ -235,7 +235,7 @@ function takeKey(e) {
   const id = capture.id; capture = null; render();
   if (others.length) {
     const names = others.map((o) => C.ACTIONS[keysApp].find((a) => a[0] === o)?.[1]).join(', ');
-    flash(root.querySelector('.emenu__main'), `${combo} · ${t('também usada por')} ${t(names)}`);
+    flash(root.querySelector('.emenu__main'), `${combo}, ${t('também usada por')} ${t(names)}`);
   }
   root.querySelector(`[data-id="${id}"]`)?.focus();
 }
@@ -255,16 +255,16 @@ function mapa(main) {
   const map = C.keymap(keysApp), byKey = new Map();
   for (const [id, combos] of Object.entries(map)) for (const c of combos) {
     const k = c.split('+').pop(), name = C.ACTIONS[keysApp].find((a) => a[0] === id)[1];
-    if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(`${c} · ${t(name)}`);
+    if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(`${c}, ${t(name)}`);
   }
-  byKey.set('Esc', ['Esc · Menu']); byKey.set('F1', ['F1 · Atalhos']);
+  byKey.set('Esc', ['Esc, Menu']); byKey.set('F1', ['F1, Atalhos']);
   const kb = h('<div class="kb" data-noi18n></div>'), info = h('<p class="kb__info"></p>');
   for (const row of ROWS) {
     const r = h('<div class="kb__row"></div>');
     for (const k of row) {
       if (!k) { r.append(h('<span class="kb__gap"></span>')); continue; }
       const on = byKey.get(k), b = h(`<span class="kb__key${on ? ' is-on' : ''}${k === 'Space' ? ' kb__key--space' : ''}${k.length > 2 && k !== 'Space' ? ' kb__key--wide' : ''}">${k === 'Space' ? 'Espaço' : k}</span>`);
-      if (on) { b.addEventListener('pointerenter', () => { info.textContent = on.join('   ·   '); }); }
+      if (on) { b.addEventListener('pointerenter', () => { info.textContent = on.join(', '); }); }
       r.append(b);
     }
     kb.append(r);
@@ -274,7 +274,7 @@ function mapa(main) {
 }
 function sobre(main) {
   head(main, 'Sobre');
-  const box = h('<div class="emenu__about"><p class="emenu__brand">Safelayer Creatives© <span>…</span></p><p>Feita pela <b>Bingzhan Studio®</b> · equipe AUREA Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">Safelayer Creatives© <span>…</span></p><p>Feita pela <b>Bingzhan Studio®</b>, equipe AUREA Studio, Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
   /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
   const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>
@@ -297,6 +297,6 @@ function sobre(main) {
   const lic = h(`<div class="emenu__privacy"><h3>Licença</h3>
     <p>O código é aberto, sob a licença GPL-3.0: você pode usar, estudar, mudar e compartilhar, desde que a sua versão também saia com o código aberto. O app vem sem garantia de nenhum tipo.</p>
     <p>O nome, os logos e a arte não fazem parte da licença: uma versão modificada precisa de nome e visual próprios.</p>
-    <p><a href="https://github.com/sfl-creatives/SFL-Creatives">Ver o código-fonte</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">Ler a GPL-3.0</a></p></div>`);
+    <p><a href="https://github.com/sfl-creatives/SFL-Creatives">Ver o código-fonte</a> | <a href="https://www.gnu.org/licenses/gpl-3.0.html">Ler a GPL-3.0</a></p></div>`);
   main.append(box, priv, cred, lic);
 }

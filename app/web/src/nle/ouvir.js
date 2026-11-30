@@ -1,8 +1,8 @@
 // ouvir.js: o "ouvido" da legenda automática: um Worker que roda o Whisper (transformers.js + ONNX Runtime em
 // WebAssembly, motor.js) no próprio computador. O áudio nunca sai da máquina.
 // Recebe { audio: Float32Array 16 kHz mono, model: 'base'|'small', lang: 'pt'|'en'|…|null, windows: [[a, b] s] }
-// e responde { type: 'baixando', file, loaded, total } · { type: 'idioma', lang } · { type: 'ouvindo', k, chunks } ·
-// { type: 'pronto' } · { type: 'erro', msg }. lang null: detecta o idioma antes de ouvir. words: true pede o tempo
+// e responde { type: 'baixando', file, loaded, total }, { type: 'idioma', lang }, { type: 'ouvindo', k, chunks },
+// { type: 'pronto' }, { type: 'erro', msg }. lang null: detecta o idioma antes de ouvir. words: true pede o tempo
 // de cada palavra (edição pelo texto). Cada trecho é ouvido sozinho (até 30 s, cortado num silêncio: legendas.js).
 import { load, Tensor } from './motor.js';
 import { MODELS } from './legendas.js';

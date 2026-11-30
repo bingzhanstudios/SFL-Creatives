@@ -1,14 +1,14 @@
 // halftone.js: retícula de impressão: a imagem vira pontos numa grade inclinada, maiores onde é escuro.
 // halftoneDots é pura: luminância → pontos em px da grade. drawHalftone e halftoneSVG desenham esses
 // pontos num contexto 2D ou num texto SVG, em qualquer tamanho (é vetor, como o relevo).
-//   · cobertura de cada célula = média do tom (níveis + curva) num quadrado do tamanho da célula;
-//   · o ponto tem a ÁREA dessa cobertura (é assim que a retícula engana o olho), com um reforço
+//   - cobertura de cada célula = média do tom (níveis + curva) num quadrado do tamanho da célula;
+//   - o ponto tem a ÁREA dessa cobertura (é assim que a retícula engana o olho), com um reforço
 //     no fim para o preto fechar sem buracos entre os pontos;
-//   · irregular: cada ponto anda e muda de tamanho um pouco (sorteio fixo por célula, não pisca);
-//   · linha: cada fileira da grade vira uma faixa contínua que engrossa no escuro (gravura);
-//   · fundir: desfoca os pontos e corta de novo, então os vizinhos grudam em gotas (só no PNG);
-//   · cor da imagem: cada ponto leva a cor média da sua célula, em vez da tinta;
-//   · cmyk: quatro retículas (ciano, magenta, amarelo e preto) em ângulos diferentes, multiplicadas
+//   - irregular: cada ponto anda e muda de tamanho um pouco (sorteio fixo por célula, não pisca);
+//   - linha: cada fileira da grade vira uma faixa contínua que engrossa no escuro (gravura);
+//   - fundir: desfoca os pontos e corta de novo, então os vizinhos grudam em gotas (só no PNG);
+//   - cor da imagem: cada ponto leva a cor média da sua célula, em vez da tinta;
+//   - cmyk: quatro retículas (ciano, magenta, amarelo e preto) em ângulos diferentes, multiplicadas
 //     sobre o papel, como impressão colorida de revista.
 
 export const SHAPES = ['circulo', 'quadrado', 'losango', 'linha'];
@@ -48,7 +48,7 @@ function screen(w, h, { cell = 10, angle = 45, shape = 'circulo', jitter = 0 }, 
   }
   return dots;
 }
-/* percorre um quadrado de lado 2·half em volta de (px, py); fn(q) recebe o índice do pixel; devolve quantos */
+/* percorre um quadrado de lado 2,half em volta de (px, py); fn(q) recebe o índice do pixel; devolve quantos */
 function around(w, h, px, py, half, fn) {
   let cnt = 0;
   for (let yy = Math.max(0, py - half); yy < Math.min(h, py + half); yy++)

@@ -3,13 +3,13 @@
 // cada um (o custo cresce com a quantidade de pontos), cada pixel da tela descobre em que célula da
 // grade inclinada está e testa se cai dentro do ponto dela ou de um vizinho (o custo depende só dos
 // pixels da tela). É o jeito dos editores como o Affinity: prévia na GPU, a cada quadro.
-//   · cobertura da célula: cor média lida na mipmap do tamanho da célula, passada pelos tons (níveis +
+//   - cobertura da célula: cor média lida na mipmap do tamanho da célula, passada pelos tons (níveis +
 //     curva, numa tira de 256 px); o tamanho do ponto usa as mesmas contas do vetor (área = cobertura);
-//   · 3 × 3 vizinhos: ponto grande, irregular ou fundido pode invadir a célula ao lado;
-//   · fundir: união suave das distâncias (smooth min), os pontos grudam em gotas;
-//   · linha: a espessura vai de uma célula à outra ao longo da fileira, como as faixas do vetor;
-//   · tinta única, cor da imagem (cor média da célula) ou cmyk (quatro retículas multiplicadas);
-//   · grão: ruído fino por cima, só onde há desenho.
+//   - 3 × 3 vizinhos: ponto grande, irregular ou fundido pode invadir a célula ao lado;
+//   - fundir: união suave das distâncias (smooth min), os pontos grudam em gotas;
+//   - linha: a espessura vai de uma célula à outra ao longo da fileira, como as faixas do vetor;
+//   - tinta única, cor da imagem (cor média da célula) ou cmyk (quatro retículas multiplicadas);
+//   - grão: ruído fino por cima, só onde há desenho.
 import { hex01 } from './gl.js';
 import { SHAPES } from './halftone.js';
 

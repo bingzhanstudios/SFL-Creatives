@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- política de conteúdo: só arquivos do próprio app (app://), imagens e vídeos abertos pelo usuário (blob:) e estilos em linha (usados pela interface) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:">
-<title>Safelayer Creatives© · threshold</title>
+<title>Safelayer Creatives©: threshold</title>
 <meta name="description" content="Suíte gratuita para criativos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações. Feita pela Bingzhan Studio® (equipe AUREA Studio).">
-<meta name="author" content="Bingzhan Studio® · AUREA Studio">
+<meta name="author" content="Bingzhan Studio®, AUREA Studio">
 <link rel="stylesheet" href="src/fonts.css">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="src/styles.css">
@@ -27,16 +27,16 @@
   </header>
   <div class="projbar" role="toolbar" aria-label="Projeto">
     <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
-    <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden><span aria-hidden="true">·</span><b id="fileName">Sem arquivo</b></p>
+    <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden><span aria-hidden="true">,</span><b id="fileName">Sem arquivo</b></p>
     <span class="savestate" id="saveState" aria-live="polite"></span>
     <div class="histbar" role="group" aria-label="Histórico">
-      <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" data-title="Desfazer · Ctrl+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 4 13"/></svg></button>
-      <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" data-title="Refazer · Ctrl+Shift+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4.5V2.5"/><path d="M19.2 7A8 8 0 1 0 20 13"/></svg></button>
+      <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" data-title="Desfazer (Ctrl+Z)" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 4 13"/></svg></button>
+      <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" data-title="Refazer (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4.5V2.5"/><path d="M19.2 7A8 8 0 1 0 20 13"/></svg></button>
     </div>
     <nav class="modes" role="tablist" aria-label="Modo de edição">
-      <button class="modes__tab" type="button" role="tab" data-pickmode="imagem" aria-selected="true" title="Imagem · Ctrl+1">Imagem</button>
-      <button class="modes__tab" type="button" role="tab" data-pickmode="video" aria-selected="false" title="Vídeo · Ctrl+2">Vídeo</button>
-      <button class="modes__tab" type="button" role="tab" data-pickmode="motion" aria-selected="false" title="Motion · Ctrl+3">Motion</button>
+      <button class="modes__tab" type="button" role="tab" data-pickmode="imagem" aria-selected="true" title="Imagem (Ctrl+1)">Imagem</button>
+      <button class="modes__tab" type="button" role="tab" data-pickmode="video" aria-selected="false" title="Vídeo (Ctrl+2)">Vídeo</button>
+      <button class="modes__tab" type="button" role="tab" data-pickmode="motion" aria-selected="false" title="Motion (Ctrl+3)">Motion</button>
     </nav>
     <div class="fxmenu" id="fxMenu">
       <button class="fxmenu__btn" type="button" id="fxBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fxList">
@@ -54,7 +54,7 @@
           <button class="dd__opt" type="button" role="option" data-arr="solto">Janelas soltas</button>
         </div>
       </div>
-      <button class="iconbtn" type="button" id="panelBtn" aria-pressed="true" aria-label="Mostrar ou esconder os ajustes" title="Ajustes · \">▤</button>
+      <button class="iconbtn" type="button" id="panelBtn" aria-pressed="true" aria-label="Mostrar ou esconder os ajustes" title="Ajustes (\)">▤</button>
       <button class="btn" type="button" id="openBtn">Abrir imagem</button>
       <button class="btn" type="button" id="svgBtn" data-only="relevo halftone" disabled>SVG</button>
       <button class="btn btn--lime" type="button" id="exportBtn" disabled>Exportar PNG</button>
@@ -63,15 +63,15 @@
   </div>
 
   <nav class="rail" id="rail" aria-label="Ferramentas">
-    <button class="rail__btn" type="button" data-tool="mover" id="toolMove" aria-pressed="true" aria-label="Mover · V" data-tip="Mover · V"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5l13 6.2-5.6 1.9-1.9 5.6z"/></svg></button>
-    <button class="rail__btn" type="button" data-tool="pincel" id="toolBrush" aria-pressed="false" aria-label="Pincel de desmanchar · P" data-tip="Desmanchar · P"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3.5l3 3-8.6 8.6-3-3z"/><path d="M8.6 12.4c-2.8 0-4.6 1.8-4.6 4.4 0 1-.8 2-2 2 2.8 1.8 8.6.9 8.6-3.4"/></svg></button>
-    <button class="rail__btn" type="button" data-tool="conta" id="toolPick" aria-pressed="false" aria-label="Conta-gotas: retirar uma cor · I" data-tip="Conta-gotas · I"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.8l5.7 5.7-2.3 2.3-5.7-5.7z"/><path d="M13.3 7.8l-8 8V20h4.2l8-8"/></svg></button>
+    <button class="rail__btn" type="button" data-tool="mover" id="toolMove" aria-pressed="true" aria-label="Mover (V)" data-tip="Mover (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5l13 6.2-5.6 1.9-1.9 5.6z"/></svg></button>
+    <button class="rail__btn" type="button" data-tool="pincel" id="toolBrush" aria-pressed="false" aria-label="Pincel de desmanchar (P)" data-tip="Desmanchar (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 3.5l3 3-8.6 8.6-3-3z"/><path d="M8.6 12.4c-2.8 0-4.6 1.8-4.6 4.4 0 1-.8 2-2 2 2.8 1.8 8.6.9 8.6-3.4"/></svg></button>
+    <button class="rail__btn" type="button" data-tool="conta" id="toolPick" aria-pressed="false" aria-label="Conta-gotas: retirar uma cor (I)" data-tip="Conta-gotas (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.8l5.7 5.7-2.3 2.3-5.7-5.7z"/><path d="M13.3 7.8l-8 8V20h4.2l8-8"/></svg></button>
     <span class="rail__sep" aria-hidden="true"></span>
-    <button class="rail__btn" type="button" id="toolText" aria-pressed="false" aria-label="Usar um texto como origem · T" data-tip="Texto · T"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg></button>
+    <button class="rail__btn" type="button" id="toolText" aria-pressed="false" aria-label="Usar um texto como origem (T)" data-tip="Texto (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg></button>
     <button class="rail__btn" type="button" id="rulerBtn" aria-pressed="true" aria-label="Réguas" data-tip="Réguas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="8" rx="1.6"/><path d="M6.5 8v3M10 8v4M13.5 8v3M17 8v4"/></svg></button>
     <span class="rail__end"></span>
     <button class="rail__btn" type="button" id="toolNews" aria-label="Atualizações e novidades" data-tip="Atualizações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v8M8.5 12.5L12 16l3.5-3.5"/></svg></button>
-    <button class="rail__btn" type="button" id="toolKeys" aria-label="Atalhos · ?" data-tip="Atalhos · ?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+    <button class="rail__btn" type="button" id="toolKeys" aria-label="Atalhos, ?" data-tip="Atalhos, ?"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
   </nav>
 
   <main class="stage has-rulers" id="stage">
@@ -80,7 +80,7 @@
     <button class="ruler__corner" type="button" id="unitBtn" title="Trocar a unidade da régua">mm</button>
     <div class="drop" id="drop">
       <p class="drop__title" id="dropTitle">Solte uma imagem aqui</p>
-      <p class="drop__sub" id="dropSub">Ou clique para escolher · também dá para colar (Ctrl+V)</p>
+      <p class="drop__sub" id="dropSub">Ou clique para escolher, também dá para colar (Ctrl+V)</p>
       <div class="drop__actions">
         <button class="btn btn--lime" type="button" id="dropPick">Escolher arquivo</button>
         <button class="btn" type="button" id="sampleBtn">Usar um exemplo</button>
@@ -104,8 +104,8 @@
   </main>
 
   <div class="transport" id="transport" hidden>
-    <button class="chip chip--play" type="button" id="playBtn" data-media="video" aria-pressed="true" title="Tocar / pausar · espaço">Pausar</button>
-    <button class="chip chip--play" type="button" id="moPlay" data-mode="motion" aria-pressed="false" title="Tocar / pausar · espaço">Tocar</button>
+    <button class="chip chip--play" type="button" id="playBtn" data-media="video" aria-pressed="true" title="Tocar / pausar, espaço">Pausar</button>
+    <button class="chip chip--play" type="button" id="moPlay" data-mode="motion" aria-pressed="false" title="Tocar / pausar, espaço">Tocar</button>
     <p class="clock"><b id="tTime">00:00:000</b><span id="tLen">00:00:000</span></p>
     <div class="timeline" id="moTimeline" title="Arraste para ir a um ponto">
       <span class="timeline__ticks"></span>
@@ -124,7 +124,7 @@
 
   <aside class="panel" id="panel" aria-label="Ajustes do threshold" tabindex="-1">
     <div class="panel__head">
-      <p class="panel__title">Ajustes · <b id="panelFx">Threshold</b></p>
+      <p class="panel__title">Ajustes, <b id="panelFx">Threshold</b></p>
       <span class="fold"><button class="link" type="button" id="foldAll">Recolher tudo</button><button class="link" type="button" id="unfoldAll">Abrir tudo</button></span>
     </div>
     <p class="panel__idle" id="idleNote">Abra uma imagem ou um vídeo (ou use o exemplo) para ver o efeito. Dá para ajustar antes: fica guardado</p>
@@ -403,7 +403,7 @@
     <section class="sec" data-only="threshold bitmap relevo halftone neon glifos termico crt">
       <div class="sec__head"><h2>Curva</h2><button class="link" type="button" id="curveReset">Zerar</button></div>
       <canvas class="curve" id="curve" width="560" height="380" tabindex="0" aria-label="Editor de curva: clique para criar um ponto, arraste para mover, duplo clique remove"></canvas>
-      <p class="hint">Clique cria um ponto · arraste move · duplo clique apaga · teclado: setas, n troca de ponto</p>
+      <p class="hint">Clique cria um ponto, arraste move, duplo clique apaga, teclado: setas, n troca de ponto</p>
     </section>
 
     <section class="sec" data-only="threshold bitmap relevo halftone">
@@ -589,7 +589,7 @@
       <p class="hint">O vídeo sai no tamanho do quadro do efeito, com 30 quadros por segundo (motion: o que estiver marcado acima)</p>
     </section>
 
-    <footer class="credit"><b>SFL Creatives</b> · Bingzhan Studio® · equipe AUREA Studio</footer>
+    <footer class="credit"><b>SFL Creatives</b>, Bingzhan Studio®, equipe AUREA Studio</footer>
 
   </aside>
 </div>
@@ -598,7 +598,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="keyshelp" id="patchDlg" role="dialog" aria-modal="true" aria-labelledby="patchTitle" hidden>
   <div class="keyshelp__box">
-    <div class="sec__head"><h2 id="patchTitle">Atualizações</h2><button class="link" type="button" id="patchClose">Fechar · Esc</button></div>
+    <div class="sec__head"><h2 id="patchTitle">Atualizações</h2><button class="link" type="button" id="patchClose">Fechar (Esc)</button></div>
     <div class="upd" id="upd" aria-live="polite">
       <div class="upd__row">
         <span class="upd__dot" id="updDot" aria-hidden="true"></span>
@@ -610,21 +610,21 @@
     </div>
     <p class="patches__label">Novidades das versões</p>
     <div class="patches" id="patchList"></div>
-    <p class="about">Safelayer Creatives© · feita pela <b>Bingzhan Studio®</b><br>Equipe AUREA Studio · Renato Sousa<br>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d'água e sem coletar seus dados</p>
+    <p class="about">Safelayer Creatives©, feita pela <b>Bingzhan Studio®</b><br>Equipe AUREA Studio, Renato Sousa<br>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d'água e sem coletar seus dados</p>
   </div>
 </div>
 <div class="keyshelp" id="keysHelp" role="dialog" aria-modal="true" aria-labelledby="keysTitle" hidden>
   <div class="keyshelp__box">
-    <div class="sec__head"><h2 id="keysTitle">Atalhos</h2><button class="link" type="button" id="keysClose">Fechar · Esc</button></div>
+    <div class="sec__head"><h2 id="keysTitle">Atalhos</h2><button class="link" type="button" id="keysClose">Fechar (Esc)</button></div>
     <dl>
-      <dt>Ctrl+Z · Ctrl+Shift+Z</dt><dd>Desfazer · refazer</dd>
-      <dt>Ctrl+1 · 2 · 3</dt><dd>Modo imagem · vídeo · motion</dd>
+      <dt>Ctrl+Z (Ctrl+Shift+Z)</dt><dd>Desfazer, refazer</dd>
+      <dt>Ctrl+1, 2 (3)</dt><dd>Modo imagem, vídeo, motion</dd>
       <dt>Ctrl+O</dt><dd>Abrir</dd>
       <dt>Ctrl+E</dt><dd>Exportar</dd>
       <dt>B (segurar)</dt><dd>Ver o antes</dd>
       <dt>Espaço</dt><dd>Tocar / pausar (vídeo e motion)</dd>
       <dt>\</dt><dd>Mostrar / esconder os ajustes</dd>
-      <dt>V · P · I · T</dt><dd>Mover · pincel · conta-gotas · texto</dd>
+      <dt>V, P, I (T)</dt><dd>Mover, pincel, conta-gotas, texto</dd>
       <dt>Clique no número</dt><dd>Digitar o valor exato de um ajuste</dd>
       <dt>Esc</dt><dd>Fecha menu, pincel e esta janela</dd>
       <dt>?</dt><dd>Esta lista</dd>

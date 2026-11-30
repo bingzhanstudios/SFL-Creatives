@@ -1,16 +1,16 @@
 // preload.js: a ponte entre o app (main.js) e as páginas (web/). A página continua sem Node: só enxerga
 // window.effectsApp, com o mínimo:
-//   · info(): versão do app e se a busca de atualização está ligada;
-//   · onUpdate(fn) / updateState(): avisos da atualização e o último aviso (para a janela que abre depois);
-//   · install(): reinicia e instala o patch já baixado;  · check(): procura atualização agora;
-//   · open(url): abre um link no navegador;
-//   · openApp(kind): abre um dos softwares (imagem, video, motion);  · home(): mostra o launcher;
-//   · saveConfig(c): o que o app precisa saber antes de abrir janela;  · setZoom(f): tamanho da interface;
-//   · quit(): fecha a Safelayer Creatives© (cada editor aberto pergunta antes);
-//   · onAskClose(fn) / closeReply(go): o aviso ao sair (sair.js); go = 'inicio', 'desktop' ou null (cancelou).
-//   · onDownload(fn): uma exportação terminou de salvar (pasta Downloads);  · showFile(file): mostra na pasta.
-//   · ia: o pacote de IA (status, baixar, cancelar, onProgresso), que não vem no instalador.
-//   · win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app), aspect (a janela segue uma
+//   - info(): versão do app e se a busca de atualização está ligada;
+//   - onUpdate(fn) / updateState(): avisos da atualização e o último aviso (para a janela que abre depois);
+//   - install(): reinicia e instala o patch já baixado; check(): procura atualização agora;
+//   - open(url): abre um link no navegador;
+//   - openApp(kind): abre um dos softwares (imagem, video, motion); home(): mostra o launcher;
+//   - saveConfig(c): o que o app precisa saber antes de abrir janela; setZoom(f): tamanho da interface;
+//   - quit(): fecha a Safelayer Creatives© (cada editor aberto pergunta antes);
+//   - onAskClose(fn) / closeReply(go): o aviso ao sair (sair.js); go = 'inicio', 'desktop' ou null (cancelou).
+//   - onDownload(fn): uma exportação terminou de salvar (pasta Downloads); showFile(file): mostra na pasta.
+//   - ia: o pacote de IA (status, baixar, cancelar, onProgresso), que não vem no instalador.
+//   - win: minimizar, maximizar/restaurar e fechar a janela (botões desenhados pelo app), aspect (a janela segue uma
 //     proporção: o preview solto do vídeo) e onWin(fn) com { max }.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 

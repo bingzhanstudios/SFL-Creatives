@@ -73,7 +73,7 @@ function letreiro(g, W, H, t, o, imgs) {
   }
   photoRow(-rowH * 0.62 - u * 0.11, -1, 0);
   font(g, 800, u * 0.11); g.textBaseline = 'middle'; g.textAlign = 'left';
-  const word = `${o.brand}  ·  `, ww = g.measureText(word).width;
+  const word = `${o.brand} ,  `, ww = g.measureText(word).width;
   g.fillStyle = o.accent; g.fillRect(-D, -u * 0.075, D * 2, u * 0.15);
   strip(0, u * 0.15, 1, (x) => { g.fillStyle = o.bg; g.fillText(word, x, u * 0.006); }, ww, 1);
   photoRow(rowH * 0.62 + u * 0.11, -1, Math.floor(n / 2));

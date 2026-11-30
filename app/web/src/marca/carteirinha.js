@@ -108,7 +108,7 @@ function sampleFace(back) {   /* sem imagem: um cartão de exemplo da safelayer 
   if (!back) {
     if (logoImg) { const s = 220; g.drawImage(logoImg, 110, 110, s, s * (logoImg.naturalHeight || 1) / (logoImg.naturalWidth || 1)); }
     g.font = '700 120px "Space Grotesk", Inter, sans-serif'; g.fillText('safelayer', 370, 270);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '500 54px Inter, sans-serif'; g.fillText('Cartão de exemplo · troque pela sua imagem', 110, 560);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '500 54px Inter, sans-serif'; g.fillText('Cartão de exemplo, troque pela sua imagem', 110, 560);
     g.fillStyle = '#ffffff'; g.font = '600 76px Inter, sans-serif'; g.fillText('1013 × 638 px', 110, 680);
     g.fillStyle = '#16161a'; g.fillRect(1250, 380, 350, 440); g.fillStyle = 'rgba(255,255,255,.18)'; g.font = '500 44px Inter, sans-serif'; g.fillText('Foto', 1370, 615);
   } else {

@@ -1,10 +1,10 @@
 // warp.js: desmanchar: sub-efeito que entorta a fonte ANTES do efeito escolhido (vale para todos).
 // Um campo de deslocamento cobre a imagem (160 células no lado maior). Cada célula diz de onde o pixel
 // dali é lido (em fração da imagem, y para baixo). O pincel muda o campo:
-//   · puxar: leva o que está embaixo do pincel na direção do arrasto e carrega junto o que já tinha
+//   - puxar: leva o que está embaixo do pincel na direção do arrasto e carrega junto o que já tinha
 //     sido puxado (advecção), por isso o rastro estica como tinta molhada;
-//   · girar: o mesmo, em volta do pincel (redemoinho);
-//   · voltar: encolhe o deslocamento, desfazendo onde passa.
+//   - girar: o mesmo, em volta do pincel (redemoinho);
+//   - voltar: encolhe o deslocamento, desfazendo onde passa.
 // "Derreter" é automático, no shader: o claro escorre para baixo, em colunas de comprimento variado.
 // O campo vira uma textura de dados (RG em ponto flutuante) e o shader WARP lê a fonte deslocada.
 // Giro (outro sub-efeito, no mesmo passo): desfoque girando em volta de um centro, com um círculo de foco

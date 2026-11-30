@@ -24,20 +24,20 @@
   <nav class="menubar" id="menubar" aria-label="Menu principal"></nav>
 </header>
 <div class="projbar" role="toolbar" aria-label="Projeto">
-  <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos · Ctrl+O"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+  <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos (Ctrl+O)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
   <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden></p>
   <span class="savestate" id="saveState" aria-live="polite"></span>
   <div class="histbar" role="group" aria-label="Histórico">
-    <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" data-title="Desfazer · Ctrl+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 4 13"/></svg></button>
-    <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" data-title="Refazer · Ctrl+Shift+Z" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4.5V2.5"/><path d="M19.2 7A8 8 0 1 0 20 13"/></svg></button>
+    <button class="iconbtn" type="button" id="undoBtn" aria-label="Desfazer" data-title="Desfazer (Ctrl+Z)" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 4 13"/></svg></button>
+    <button class="iconbtn" type="button" id="redoBtn" aria-label="Refazer" data-title="Refazer (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h4.5V2.5"/><path d="M19.2 7A8 8 0 1 0 20 13"/></svg></button>
   </div>
   <div class="top__actions">
     <div class="dd" id="fmt">
       <button class="dd__btn" type="button" id="fmtBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Formato do projeto"><span id="fmtLabel">16:9</span></button>
       <div class="dd__list" id="fmtList" role="listbox" aria-label="Formato do projeto" hidden></div>
     </div>
-    <button class="btn" type="button" id="importBtn" data-title="Importar vídeos, fotos e músicas · Ctrl+I">Importar mídia</button>
-    <button class="btn btn--lime" type="button" id="exportBtn" disabled data-title="Exportar a montagem · Ctrl+E">Exportar vídeo</button>
+    <button class="btn" type="button" id="importBtn" data-title="Importar vídeos, fotos e músicas (Ctrl+I)">Importar mídia</button>
+    <button class="btn btn--lime" type="button" id="exportBtn" disabled data-title="Exportar a montagem (Ctrl+E)">Exportar vídeo</button>
   </div>
 </div>
 <div hidden>
@@ -88,7 +88,7 @@
         <button class="chip" type="button" data-filter="" aria-pressed="true">Tudo</button><button class="chip" type="button" data-filter="video" aria-pressed="false">Vídeo</button><button class="chip" type="button" data-filter="image" aria-pressed="false">Foto</button><button class="chip" type="button" data-filter="audio" aria-pressed="false">Áudio</button>
       </div>
       <div class="pool" id="pool"></div>
-      <button class="pool__add" type="button" id="poolAdd"><b>+ Importar</b><span>Vídeos, fotos e músicas · ou arraste para cá</span></button>
+      <button class="pool__add" type="button" id="poolAdd"><b>+ Importar</b><span>Vídeos, fotos e músicas, ou arraste para cá</span></button>
       <div class="seg pool__kinds" role="group" aria-label="Importar por tipo">
         <button class="chip" type="button" data-import="video/*">+ Vídeo</button>
         <button class="chip" type="button" data-import="image/*">+ Foto</button>
@@ -98,7 +98,7 @@
     <div class="nle__pane" data-pane="titulos" hidden>
       <button class="titlecard capcard" type="button" id="capOpen"><i aria-hidden="true">CC</i><b>Legenda automática</b><span>Ouve a fala e escreve as legendas, no seu computador</span></button>
       <button class="titlecard capcard" type="button" id="trOpen"><i aria-hidden="true">文A</i><b>Traduzir legendas</b><span>Mais de 30 idiomas, também de volta ao original</span></button>
-      <div class="layoutbar"><p class="pane__hint pane__head">Layout de texto<button class="help" type="button" aria-label="O que é isso?" data-title="O layout guarda onde cada tipo de texto fica no quadro (Texto, Legenda e Tradução). Clique num deles para pôr no cursor, numa faixa de vídeo por cima, ou arraste até a linha do tempo · Ctrl+T · com a ferramenta texto (T), clique numa faixa">?</button></p><div class="seg" id="layoutSeg" aria-label="Layout de texto"></div>
+      <div class="layoutbar"><p class="pane__hint pane__head">Layout de texto<button class="help" type="button" aria-label="O que é isso?" data-title="O layout guarda onde cada tipo de texto fica no quadro (Texto, Legenda e Tradução). Clique num deles para pôr no cursor, numa faixa de vídeo por cima, ou arraste até a linha do tempo, Ctrl+T, com a ferramenta texto (T), clique numa faixa">?</button></p><div class="seg" id="layoutSeg" aria-label="Layout de texto"></div>
         <div class="layoutbar__acts"><button class="chip" type="button" id="layoutSave">Salvar layout</button><button class="chip chip--danger" type="button" id="layoutDel">Excluir</button></div></div>
       <div class="fxlist" id="slotList"></div>
       <div class="fxlist" id="titleList"></div>
@@ -120,7 +120,7 @@
   </aside>
   </div>
 
-  <div class="split split--l" data-split="l" role="separator" aria-orientation="vertical" aria-label="Largura do painel da esquerda" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
+  <div class="split split--l" data-split="l" role="separator" aria-orientation="vertical" aria-label="Largura do painel da esquerda" data-title="Arraste para mudar a largura, duplo clique volta ao padrão"></div>
   <!-- visualizador -->
   <div class="dock dock--c" data-dock="meio">
   <section class="nle__viewer" aria-label="Visualizador">
@@ -148,30 +148,30 @@
     </div>
     <div class="nle__transport" data-grip>
       <div class="seg nle__vtools" role="group" aria-label="Ferramentas do visualizador">
-        <button class="chip" type="button" data-vtool="mover" aria-pressed="true" data-title="Mover, girar e mudar o tamanho direto na tela · V"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg><span>Mover</span></button>
-        <button class="chip" type="button" data-vtool="texto" aria-pressed="false" data-title="Texto: clique na tela para escrever ali · T"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg><span>Texto</span></button>
+        <button class="chip" type="button" data-vtool="mover" aria-pressed="true" data-title="Mover, girar e mudar o tamanho direto na tela (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg><span>Mover</span></button>
+        <button class="chip" type="button" data-vtool="texto" aria-pressed="false" data-title="Texto: clique na tela para escrever ali (T)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg><span>Texto</span></button>
       </div>
-      <button class="iconbtn" type="button" id="toStart" aria-label="Ir para o início · Home" data-title="Início · Home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5.5v13L9 12z" class="f"/></svg></button>
-      <button class="iconbtn" type="button" id="stepBack" aria-label="Quadro anterior · seta esquerda" data-title="Quadro anterior · ←"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6v12L7 12z" class="f"/></svg></button>
-      <button class="chip chip--play" type="button" id="playBtn" aria-pressed="false" data-title="Tocar / pausar · espaço">Tocar</button>
-      <button class="iconbtn" type="button" id="stopBtn" aria-label="Parar e voltar ao começo" data-title="Parar e voltar ao começo (do laço, se estiver ligado) · Ctrl+espaço"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" class="f"/></svg></button>
-      <button class="iconbtn" type="button" id="stepFwd" aria-label="Próximo quadro · seta direita" data-title="Próximo quadro · →"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12L17 12z" class="f"/></svg></button>
-      <button class="iconbtn" type="button" id="toEnd" aria-label="Ir para o fim · End" data-title="Fim · End"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5.5v13L15 12z" class="f"/></svg></button>
-      <button class="iconbtn nle__loop" type="button" id="loopBtn" aria-pressed="false" aria-label="Tocar em laço" data-title="Laço: toca só o trecho marcado na régua, de novo e de novo. Ligado sem trecho, marca sozinho do começo ao fim do vídeo; arraste as alças na régua para escolher onde · Ctrl+L"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7.5H8.5a4.5 4.5 0 0 0 0 9H9"/><path d="M7 16.5h8.5a4.5 4.5 0 0 0 0-9H15"/><path d="M15 4.5l2.5 3-2.5 3M9 13.5l-2.5 3 2.5 3"/></svg></button>
+      <button class="iconbtn" type="button" id="toStart" aria-label="Ir para o início (Home)" data-title="Início (Home)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5.5v13L9 12z" class="f"/></svg></button>
+      <button class="iconbtn" type="button" id="stepBack" aria-label="Quadro anterior, seta esquerda" data-title="Quadro anterior (←)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6v12L7 12z" class="f"/></svg></button>
+      <button class="chip chip--play" type="button" id="playBtn" aria-pressed="false" data-title="Tocar / pausar, espaço">Tocar</button>
+      <button class="iconbtn" type="button" id="stopBtn" aria-label="Parar e voltar ao começo" data-title="Parar e voltar ao começo (do laço, se estiver ligado) (Ctrl+espaço)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" class="f"/></svg></button>
+      <button class="iconbtn" type="button" id="stepFwd" aria-label="Próximo quadro, seta direita" data-title="Próximo quadro (→)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12L17 12z" class="f"/></svg></button>
+      <button class="iconbtn" type="button" id="toEnd" aria-label="Ir para o fim (End)" data-title="Fim (End)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5.5v13L15 12z" class="f"/></svg></button>
+      <button class="iconbtn nle__loop" type="button" id="loopBtn" aria-pressed="false" aria-label="Tocar em laço" data-title="Laço: toca só o trecho marcado na régua, de novo e de novo. Ligado sem trecho, marca sozinho do começo ao fim do vídeo; arraste as alças na régua para escolher onde (Ctrl+L)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7.5H8.5a4.5 4.5 0 0 0 0 9H9"/><path d="M7 16.5h8.5a4.5 4.5 0 0 0 0-9H15"/><path d="M15 4.5l2.5 3-2.5 3M9 13.5l-2.5 3 2.5 3"/></svg></button>
       <p class="clock nle__clock"><b id="tc">00:00:00:00</b><span id="dur">00:00:00:00</span></p>
       <button class="iconbtn" type="button" id="popBtn" aria-pressed="false" aria-label="Soltar o preview numa janela" data-title="Soltar o preview numa janela própria, no tamanho do formato do projeto: dá para levar para outro monitor ou deixar maximizada"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="12" height="12" rx="2"/><path d="M11 3.5h9.5V13M20.5 3.5L12 12"/></svg></button>
     </div>
   </section>
   </div>
 
-  <div class="split split--r" data-split="r" role="separator" aria-orientation="vertical" aria-label="Largura do painel da direita" data-title="Arraste para mudar a largura · duplo clique volta ao padrão"></div>
+  <div class="split split--r" data-split="r" role="separator" aria-orientation="vertical" aria-label="Largura do painel da direita" data-title="Arraste para mudar a largura, duplo clique volta ao padrão"></div>
   <!-- inspetor do clipe -->
   <div class="dock dock--r" data-dock="direita">
   <aside class="nle__insp" id="insp" aria-label="Inspetor" tabindex="-1">
     <div class="panel__head insp__head">
       <div class="dockrow" data-grip><div class="seg insp__tabs" role="tablist" aria-label="Painel">
         <button class="chip" type="button" role="tab" data-side="insp" aria-pressed="true">Inspetor</button>
-        <button class="chip" type="button" role="tab" data-side="mixer" aria-pressed="false" data-title="Mixer de áudio · Ctrl+M">Mixer</button>
+        <button class="chip" type="button" role="tab" data-side="mixer" aria-pressed="false" data-title="Mixer de áudio (Ctrl+M)">Mixer</button>
         <button class="chip" type="button" role="tab" data-side="texto" aria-pressed="false" data-title="Edição pelo texto: apague palavras e o vídeo é cortado ali">Texto</button>
       </div></div>
       <div class="insp__titlerow"><p class="panel__title"><b id="inspName">Nenhum clipe</b></p><span class="fold" id="inspFold" hidden><button class="link" type="button" id="foldAll">Recolher tudo</button><button class="link" type="button" id="unfoldAll">Abrir tudo</button></span></div>
@@ -181,7 +181,7 @@
     <div class="tpane" id="textPane" hidden>
       <div class="tpane__bar"><button class="btn btn--lime" type="button" id="txGo">Transcrever</button><span class="tpane__hint" id="txHint">Transcreve a fala dos clipes da linha do tempo, no seu computador</span></div>
       <div class="tpane__acts" id="txActs" hidden>
-        <button class="btn" type="button" id="txCut" data-title="Tira o trecho de todas as faixas e fecha o buraco · Delete">Cortar o trecho</button>
+        <button class="btn" type="button" id="txCut" data-title="Tira o trecho de todas as faixas e fecha o buraco (Delete)">Cortar o trecho</button>
         <button class="btn" type="button" id="txCaps">Virar legenda</button>
         <button class="btn" type="button" id="txRange">Entrada e saída</button>
         <span class="tpane__sel" id="txSel"></span>
@@ -200,14 +200,14 @@
         <div class="sec__head"><h2>Clipe</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Velocidade muda o ritmo do clipe; abaixo de 100%, Suave mistura os quadros para a câmera lenta andar lisa. Aparar tira o pedaço do começo ou do fim até o cursor; também dá para puxar as pontas do clipe na linha do tempo (com Alt, a ponta encostada em outro clipe rola o corte entre os dois)">?</button><output class="val" id="clipLen">0 s</output></div>
         <label class="row" data-media><span>Velocidade</span><output class="val" id="speedVal">100%</output><input class="range" type="range" id="speed" min="10" max="400" step="5" value="100" aria-label="Velocidade"></label>
         <div class="fxrow" data-videoonly data-slow><span>Câmera lenta</span><div><button class="chip" type="button" id="smoothBtn" aria-pressed="false" data-title="Mistura cada quadro com o próximo: o vídeo lento anda liso, sem tranco">Suave</button></div></div>
-        <label class="row" data-audio><span>Volume<button class="kfbtn" type="button" data-kf="vol" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="volVal">100%</output><input class="range" type="range" id="vol" min="0" max="200" value="100" aria-label="Volume"></label>
+        <label class="row" data-audio><span>Volume<button class="kfbtn" type="button" data-kf="vol" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="volVal">100%</output><input class="range" type="range" id="vol" min="0" max="200" value="100" aria-label="Volume"></label>
         <label class="row" data-free><span>Duração</span><output class="val" id="idurVal">5 s</output><input class="range" type="range" id="idur" min="0.5" max="60" step="0.5" value="5" aria-label="Duração da foto"></label>
         <div class="seg seg--gap">
-          <button class="chip" type="button" id="trimInBtn" data-title="Tira o pedaço do começo do clipe até o cursor · Q">Aparar o começo</button>
-          <button class="chip" type="button" id="trimOutBtn" data-title="Tira o pedaço do cursor até o fim do clipe · W">Aparar o fim</button>
-          <button class="chip" type="button" id="splitBtn" data-title="Cortar no cursor · S">Cortar no cursor</button>
-          <button class="chip" type="button" id="dupBtn" data-title="Duplicar · Ctrl+D">Duplicar</button>
-          <button class="chip" type="button" id="delBtn" data-title="Excluir · Delete (Shift: fecha o buraco)">Excluir</button>
+          <button class="chip" type="button" id="trimInBtn" data-title="Tira o pedaço do começo do clipe até o cursor (Q)">Aparar o começo</button>
+          <button class="chip" type="button" id="trimOutBtn" data-title="Tira o pedaço do cursor até o fim do clipe (W)">Aparar o fim</button>
+          <button class="chip" type="button" id="splitBtn" data-title="Cortar no cursor (S)">Cortar no cursor</button>
+          <button class="chip" type="button" id="dupBtn" data-title="Duplicar (Ctrl+D)">Duplicar</button>
+          <button class="chip" type="button" id="delBtn" data-title="Excluir, Delete (Shift: fecha o buraco)">Excluir</button>
           <button class="chip" type="button" id="detachBtn" data-videoonly data-title="O som do vídeo vira um clipe de áudio, numa faixa de áudio">Separar o áudio</button>
         </div>
       </section>
@@ -253,11 +253,11 @@
           <button class="chip" type="button" data-move="afastar" data-title="Zoom lento para fora">Afastar</button>
           <button class="chip" type="button" data-move="panoramica" data-title="Passeia de um lado ao outro">Panorâmica</button>
         </div>
-        <label class="row"><span>Escala<button class="kfbtn" type="button" data-kf="scale" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="scaleVal">100%</output><input class="range" type="range" id="scale" min="10" max="300" value="100" aria-label="Escala"></label>
-        <label class="row"><span>Posição x<button class="kfbtn" type="button" data-kf="x" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="xVal">0</output><input class="range" type="range" id="px" min="-100" max="100" value="0" aria-label="Posição horizontal"></label>
-        <label class="row"><span>Posição y<button class="kfbtn" type="button" data-kf="y" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="yVal">0</output><input class="range" type="range" id="py" min="-100" max="100" value="0" aria-label="Posição vertical"></label>
-        <label class="row"><span>Rotação<button class="kfbtn" type="button" data-kf="rot" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="rotVal">0°</output><input class="range range--ruler" type="range" id="rot" min="-180" max="180" value="0" aria-label="Rotação"></label>
-        <label class="row"><span>Opacidade<button class="kfbtn" type="button" data-kf="opacity" aria-label="Quadro-chave" data-title="Quadro-chave no cursor · [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="opVal">100%</output><input class="range" type="range" id="op" min="0" max="100" value="100" aria-label="Opacidade"></label>
+        <label class="row"><span>Escala<button class="kfbtn" type="button" data-kf="scale" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="scaleVal">100%</output><input class="range" type="range" id="scale" min="10" max="300" value="100" aria-label="Escala"></label>
+        <label class="row"><span>Posição x<button class="kfbtn" type="button" data-kf="x" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="xVal">0</output><input class="range" type="range" id="px" min="-100" max="100" value="0" aria-label="Posição horizontal"></label>
+        <label class="row"><span>Posição y<button class="kfbtn" type="button" data-kf="y" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="yVal">0</output><input class="range" type="range" id="py" min="-100" max="100" value="0" aria-label="Posição vertical"></label>
+        <label class="row"><span>Rotação<button class="kfbtn" type="button" data-kf="rot" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="rotVal">0°</output><input class="range range--ruler" type="range" id="rot" min="-180" max="180" value="0" aria-label="Rotação"></label>
+        <label class="row"><span>Opacidade<button class="kfbtn" type="button" data-kf="opacity" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="opVal">100%</output><input class="range" type="range" id="op" min="0" max="100" value="100" aria-label="Opacidade"></label>
               <div class="fxrow"><span>Mesclagem</span><div><button class="ddbtn ddbtn--txt" type="button" id="blendBtn" aria-haspopup="menu" data-title="Como o clipe se mistura com o que está nas faixas de baixo"><span id="blendLabel">Normal</span></button></div></div>
       </section>
       <section class="sec" data-visual data-notitle>
@@ -275,7 +275,7 @@
         <label class="row"><span>Realces</span><output class="val" id="ghVal">0</output><input class="range" type="range" id="gh" min="-100" max="100" value="0" aria-label="Realces"></label>
         <label class="row"><span>Sombras</span><output class="val" id="gsVal">0</output><input class="range" type="range" id="gs" min="-100" max="100" value="0" aria-label="Sombras"></label>
         <label class="row"><span>Vibração</span><output class="val" id="gvVal">0</output><input class="range" type="range" id="gv" min="-100" max="100" value="0" aria-label="Vibração"></label>
-        <div class="wheels" id="wheels" data-title="Arraste o ponto para dar cor · dois cliques zeram"></div>
+        <div class="wheels" id="wheels" data-title="Arraste o ponto para dar cor, dois cliques zeram"></div>
         <div class="scope"><div class="scope__head"><span>Forma de onda</span><button class="chip" type="button" id="scopeBtn" aria-pressed="false">Mostrar</button></div><canvas class="scope__cv" id="scope" width="300" height="110" hidden></canvas></div>
       </section>
       <section class="sec" data-visual data-notitle data-keyable>
@@ -329,25 +329,25 @@
   </aside>
   </div>
 
-  <div class="split split--h" data-split="tl" role="separator" aria-orientation="horizontal" aria-label="Altura da linha do tempo" data-title="Arraste para mudar a altura · duplo clique volta ao padrão"></div>
+  <div class="split split--h" data-split="tl" role="separator" aria-orientation="horizontal" aria-label="Altura da linha do tempo" data-title="Arraste para mudar a altura, duplo clique volta ao padrão"></div>
   <!-- linha do tempo -->
   <section class="nle__tl" aria-label="Linha do tempo">
     <div class="tl__bar" data-grip>
       <div class="seg" role="group" aria-label="Ferramenta">
-        <button class="chip" type="button" data-tool="sel" aria-pressed="true" data-title="Seleção: mover e aparar · V"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg>Seleção</button>
-        <button class="chip" type="button" data-tool="blade" aria-pressed="false" data-title="Lâmina: clique para cortar · B"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L18 4M15.7 15.7L6 4"/></svg>Lâmina</button>
-        <button class="chip" type="button" data-tool="unlink" aria-pressed="false" data-title="Desvincular: clique num clipe para separar o vídeo do áudio · U"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5M5 5l2 2M17 17l2 2M12 3v2M3 12h2M12 19v2M19 12h2"/></svg>Desvincular</button>
+        <button class="chip" type="button" data-tool="sel" aria-pressed="true" data-title="Seleção: mover e aparar (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg>Seleção</button>
+        <button class="chip" type="button" data-tool="blade" aria-pressed="false" data-title="Lâmina: clique para cortar (B)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7L18 4M15.7 15.7L6 4"/></svg>Lâmina</button>
+        <button class="chip" type="button" data-tool="unlink" aria-pressed="false" data-title="Desvincular: clique num clipe para separar o vídeo do áudio (U)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5M5 5l2 2M17 17l2 2M12 3v2M3 12h2M12 19v2M19 12h2"/></svg>Desvincular</button>
       </div>
       <!-- modos de edição (como no Premiere e no DaVinci): ícones de liga/desliga ao lado das ferramentas -->
       <div class="seg seg--nopill tl__modes" role="group" aria-label="Modos de edição">
-        <button class="iconbtn tl__mode" type="button" id="snapBtn" aria-pressed="true" aria-label="Ímã" data-title="Ímã: ao arrastar ou aparar, o clipe gruda nas bordas dos outros e no cursor · N"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/></svg></button>
-        <button class="iconbtn tl__mode" type="button" id="linkBtn" aria-pressed="true" aria-label="Vínculo" data-title="Vínculo: o vídeo e o áudio dele se movem, cortam e saem juntos · Ctrl+Shift+L"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+        <button class="iconbtn tl__mode" type="button" id="snapBtn" aria-pressed="true" aria-label="Ímã" data-title="Ímã: ao arrastar ou aparar, o clipe gruda nas bordas dos outros e no cursor (N)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M6 8h4M14 8h4"/></svg></button>
+        <button class="iconbtn tl__mode" type="button" id="linkBtn" aria-pressed="true" aria-label="Vínculo" data-title="Vínculo: o vídeo e o áudio dele se movem, cortam e saem juntos (Ctrl+Shift+L)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
         <button class="iconbtn tl__mode" type="button" id="insertBtn" aria-pressed="false" aria-label="Inserir" data-title="Inserir: soltar um clipe no meio de outro corta e empurra o resto, em vez de procurar um espaço vazio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M20 5v14"/><path d="M12 4v9M8.5 9.5 12 13l3.5-3.5"/><path d="M8 18h8"/></svg></button>
       </div>
       <div class="seg" role="group" aria-label="Marcas">
-        <button class="chip" type="button" id="markBtn" data-title="Marcador no cursor · M">Marcador</button>
-        <button class="chip" type="button" id="inBtn" data-title="Entrada · I">I</button>
-        <button class="chip" type="button" id="outBtn" data-title="Saída · O">O</button>
+        <button class="chip" type="button" id="markBtn" data-title="Marcador no cursor (M)">Marcador</button>
+        <button class="chip" type="button" id="inBtn" data-title="Entrada (I)">I</button>
+        <button class="chip" type="button" id="outBtn" data-title="Saída (O)">O</button>
       </div>
 
       <div class="seg tl__heights" role="group" aria-label="Altura das faixas"><button class="chip" type="button" data-th="p" aria-pressed="false" data-title="Faixas baixas">P</button><button class="chip" type="button" data-th="m" aria-pressed="true" data-title="Faixas médias">M</button><button class="chip" type="button" data-th="g" aria-pressed="false" data-title="Faixas altas">G</button></div>

@@ -33,7 +33,7 @@ export function showExported({ title, saved, fallback = '', meta = [], timeout =
   el.innerHTML = `<span class="notice__ico">${ICON}</span><div class="notice__body"><p class="notice__title"></p><p class="notice__file"></p><p class="notice__meta"></p><div class="notice__actions"></div></div><button class="iconbtn notice__close" type="button" aria-label="Fechar aviso">×</button>`;
   el.querySelector('.notice__title').textContent = title;
   const file = el.querySelector('.notice__file');
-  if (saved) { file.textContent = saved.base; file.append(Object.assign(document.createElement('span'), { textContent: ` · em ${saved.folder}` })); }
+  if (saved) { file.textContent = saved.base; file.append(Object.assign(document.createElement('span'), { textContent: `, em ${saved.folder}` })); }
   else file.textContent = fallback;
   const chips = [...meta, saved?.size ? sizeText(saved.size) : null].filter(Boolean);
   el.querySelector('.notice__meta').append(...chips.map((t) => Object.assign(document.createElement('span'), { textContent: t })));

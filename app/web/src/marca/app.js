@@ -153,7 +153,7 @@ const range = (k, label, min, max, unit = '%', step = 1) => ({ k, kind: 'range',
 function cena(kind, name, desc, icon) {
   const has = (...k) => k.includes(kind);
   return {
-    name, desc, icon, hint: 'Solte fotos em qualquer lugar · a primeira foto é a principal', drop: 'Solte as fotos',
+    name, desc, icon, hint: 'Solte fotos em qualquer lugar, a primeira foto é a principal', drop: 'Solte as fotos',
     get: (k) => st.cena[k], set: (o) => { Object.assign(st.cena, o); },
     duration: () => DURATION[kind](st.cena, imgsNow().length),
     draw: (g, W, H, t) => renderCena(kind, g, W, H, t, st.cena, imgsNow()),
@@ -174,7 +174,7 @@ function peca(kind) {
   const P = PECAS[kind];
   return {
     name: P.name, desc: P.desc, icon: P.icon, fixed: P.fixed,
-    hint: P.photos ? 'Solte fotos em qualquer lugar · a primeira foto é a principal' : 'Escreva no painel à direita', drop: 'Solte as fotos',
+    hint: P.photos ? 'Solte fotos em qualquer lugar, a primeira foto é a principal' : 'Escreva no painel à direita', drop: 'Solte as fotos',
     get: (k) => st.pc[kind][k], set: (o) => { Object.assign(st.pc[kind], o); },
     duration: () => P.duration(st.pc[kind], imgsNow().length),
     draw: (g, W, H, t) => renderPeca(kind, g, W, H, t, st.pc[kind], P.photos ? imgsNow() : photos.map((p) => p.img)),
@@ -185,7 +185,7 @@ function peca(kind) {
 function mockup(kind) {
   const M = MOCKUPS[kind];
   return {
-    cat: 'mockups', still: !!M.still, name: M.name, desc: M.desc, icon: M.icon, hint: M.hint || 'Troque o conteúdo no painel · a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
+    cat: 'mockups', still: !!M.still, name: M.name, desc: M.desc, icon: M.icon, hint: M.hint || 'Troque o conteúdo no painel, a estrutura do mockup fica travada', drop: 'Use o painel para as imagens',
     get: (k) => st.mk[kind][k], set: (o) => { Object.assign(st.mk[kind], o); },
     duration: () => M.duration(st.mk[kind]),
     draw: (g, W, H, t) => renderMockup(kind, g, W, H, t, st.mk[kind], slotsOf(kind)),
@@ -197,7 +197,7 @@ function vitrine(kind) {
   const V = VITRINES[kind];
   return {
     cat: 'vitrines', name: V.name, desc: V.desc, icon: V.icon,
-    hint: 'Solte prints, fotos e vídeos em qualquer lugar · a ordem das fotos é a ordem da vitrine', drop: 'Solte as peças',
+    hint: 'Solte prints, fotos e vídeos em qualquer lugar, a ordem das fotos é a ordem da vitrine', drop: 'Solte as peças',
     get: (k) => st.vt[kind][k], set: (o) => { Object.assign(st.vt[kind], o); },
     duration: () => V.duration(st.vt[kind], imgsNow().length),
     draw: (g, W, H, t) => renderVitrine(kind, g, W, H, t, st.vt[kind], imgsNow()),
@@ -220,7 +220,7 @@ const MODELS = {
       { title: 'Fotos', items: [{ kind: 'photos' }] },
       { title: 'Movimento', reset: ['style', 'per'], items: [seg('style', STYLES), range('per', 'Tempo por foto', 0.6, 4, ' s', 0.1)] },
       { title: 'Cartões', reset: ['card', 'size', 'gap', 'radius', 'dim'], items: [seg('card', Object.fromEntries(Object.entries(CARDS).map(([k, v]) => [k, v[0]]))), range('size', 'Tamanho', 30, 100), range('gap', 'Espaço entre eles', 0, 20), range('radius', 'Cantos', 0, 100), range('dim', 'Escurecer os de fora', 0, 90)] },
-      { title: 'Texto e fundo', reset: ['title', 'sub', 'ink', 'bg'], items: [{ k: 'title', kind: 'text', label: 'Título', ph: 'Ex.: Coleção verão' }, { k: 'sub', kind: 'text', label: 'Subtítulo', ph: 'Ex.: marca · 2026' }, { k: 'ink', kind: 'swatches', label: 'Cor do texto', list: INKS }, { k: 'bg', kind: 'swatches', label: 'Fundo', list: BGS }] },
+      { title: 'Texto e fundo', reset: ['title', 'sub', 'ink', 'bg'], items: [{ k: 'title', kind: 'text', label: 'Título', ph: 'Ex.: Coleção verão' }, { k: 'sub', kind: 'text', label: 'Subtítulo', ph: 'Ex.: marca, 2026' }, { k: 'ink', kind: 'swatches', label: 'Cor do texto', list: INKS }, { k: 'bg', kind: 'swatches', label: 'Fundo', list: BGS }] },
     ],
   },
   reel: cena('reel', 'Reel de criativos', 'Pilha rápida, clique que transforma e explosão em colagem, em sequência', '<rect x="3" y="5" width="7" height="9" rx="1.2"/><rect x="14" y="5" width="7" height="6" rx="1.2"/><rect x="14" y="13" width="7" height="6" rx="1.2"/><path d="M5 18h5"/>'),
@@ -232,7 +232,7 @@ const MODELS = {
   ...Object.fromEntries(Object.keys(VITRINES).map((k) => [k, vitrine(k)])),
   logo3d: {
     name: 'Logo em 3D', desc: 'O logo da marca em peça de cromo, ouro ou vidro, girando em laço', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
-    hint: 'Solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar', drop: 'Solte o SVG',
+    hint: 'Solte um SVG em qualquer lugar ou cole com Ctrl+V, arraste para girar, role para aproximar', drop: 'Solte o SVG',
     get: (k) => logo.o[k], set: (o) => { logo.set(o); },
     duration: () => st.secs3d,
     groups: [

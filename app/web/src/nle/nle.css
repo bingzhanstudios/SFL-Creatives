@@ -436,7 +436,7 @@ body.texto-on .insp__head .panel__title{ display:none }
 .clip:hover .clip__fade, .clip.is-sel .clip__fade{ opacity:1 }
 .clip__fade:hover{ background:var(--lime) }
 .clip.is-off{ filter:grayscale(1) brightness(.55) }
-.clip.is-off .clip__label::after{ content:" · desativado"; font-weight:500 }
+.clip.is-off .clip__label::after{ content:", desativado"; font-weight:500 }
 
 /* ---------- janelas menores: nada sai da tela, nada se empilha ---------- */
 /* barra da linha do tempo numa linha só; se faltar espaço, ela rola de lado (sem barra visível) */
@@ -515,7 +515,7 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 
 /* ---------- mídia não encontrada: o clipe fica vermelho listrado, com aviso (dois cliques para reencontrar) ---------- */
 .clip.is-missing{ background:repeating-linear-gradient(-45deg, #5c1f1f 0 8px, #4a1818 8px 16px) !important; box-shadow:none; outline:1px solid #ff6b5e; outline-offset:-1px }
-.clip.is-missing .clip__label::before{ content:"⚠ Mídia não encontrada · "; color:#ffb4ab; font-weight:600 }
+.clip.is-missing .clip__label::before{ content:"⚠ Mídia não encontrada, "; color:#ffb4ab; font-weight:600 }
 .clip.is-missing .clip__wave, .clip.is-missing .clip__vol{ display:none }
 
 /* ---------- cartão do marcador ---------- */

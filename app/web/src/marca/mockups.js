@@ -163,7 +163,7 @@ const PERFIL_DEFAULTS = {
 const PERFIL_ITEMS = [
   { k: 'theme', kind: 'seg', opts: { claro: 'Claro', escuro: 'Escuro' } },
   { kind: 'slots' },
-  text('name', 'Nome', 'Ex.: safelayer'), text('handle', 'Usuário', 'Ex.: @marca'), text('bio', 'Descrição', 'Ex.: o que a marca faz · @menções e #tags ficam azuis'),
+  text('name', 'Nome', 'Ex.: safelayer'), text('handle', 'Usuário', 'Ex.: @marca'), text('bio', 'Descrição', 'Ex.: o que a marca faz, @menções e #tags ficam azuis'),
   text('location', 'Local', 'Ex.: São Paulo'), text('link', 'Site', 'Ex.: marca.com'), text('joined', 'Data de entrada', 'Ex.: Ingressou em março de 2026'),
   text('following', 'Seguindo', 'Ex.: 97'), text('followers', 'Seguidores', 'Ex.: 3,2 mil'),
   { k: 'verified', kind: 'toggle', label: 'Selo de verificado' }, { k: 'badgeStyle', kind: 'seg', opts: { cheio: 'Selo cheio', contorno: 'Selo em contorno' } }, { k: 'badgeColor', kind: 'swatches', label: 'Cor do selo', list: 'badge' },
@@ -187,7 +187,7 @@ const CART_ITEMS = [
 ];
 const CART_SLOTS = [{ key: 'front', label: 'Frente do cartão', fallback: 'none' }, { key: 'back', label: 'Verso do cartão', fallback: 'none' }];
 const CART_ICON = '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M10 7.5h4"/><rect x="5.5" y="10" width="13" height="8" rx="1"/>';
-const CART_HINT = 'Arraste o cartão para girar · a imagem entra inteira no cartão (85,6 × 54 mm, ex.: 1013 × 638 px), sem cortar';
+const CART_HINT = 'Arraste o cartão para girar, a imagem entra inteira no cartão (85,6 × 54 mm, ex.: 1013 × 638 px), sem cortar';
 export const MOCKUPS = {
   perfilImg: { name: 'Perfil de rede social', desc: 'Só imagem: a marca num perfil de rede social, pronto para PNG', icon: ICON, still: true, slotsOf: 'perfil',
     render: perfil, duration: () => 1, slots: PERFIL_SLOTS, defaults: { ...PERFIL_DEFAULTS, still: true }, items: PERFIL_ITEMS },

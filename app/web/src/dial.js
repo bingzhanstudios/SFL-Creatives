@@ -32,7 +32,7 @@ export class Dial {
   /* ângulo em graus (0 = direita, 90 = baixo, como na tela) e força de 0 a 100 */
   describe() {
     const { x, y } = this.value, k = Math.round(Math.hypot(x, y) * 100);
-    return k ? `${Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360)}° · ${k}%` : 'apagada';
+    return k ? `${Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360)}°, ${k}%` : 'apagada';
   }
   draw() {
     const { ctx, cv } = this, W = cv.width, c = W / 2, R = c * 0.86, { x, y } = this.value;

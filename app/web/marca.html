@@ -6,7 +6,7 @@
 <!-- política de conteúdo: só arquivos do próprio app (app://), imagens e vídeos criados aqui (blob:) e estilos em linha -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' data: blob:">
 <title>Safelayer Mark</title>
-<meta name="author" content="Bingzhan Studio® · AUREA Studio">
+<meta name="author" content="Bingzhan Studio®, AUREA Studio">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="src/fonts.css">
 <link rel="stylesheet" href="src/styles.css">
@@ -24,11 +24,11 @@
 </header>
 <div class="projbar" role="toolbar" aria-label="Projeto">
   <button class="iconbtn projbtn" type="button" id="projectsBtn" aria-label="Projetos" data-title="Projetos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
-  <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden><span aria-hidden="true">·</span><b id="modelName">Carrossel de criativos</b></p>
+  <p class="crumb"><button class="crumb__name" type="button" id="projName" data-title="Renomear o projeto">Projetos</button><input class="crumb__edit" id="projNameEdit" type="text" maxlength="60" aria-label="Nome do projeto" hidden><span aria-hidden="true">,</span><b id="modelName">Carrossel de criativos</b></p>
   <span class="savestate" id="saveState" aria-live="polite"></span>
   <button class="mk__kitbtn" type="button" id="kitBtn" aria-haspopup="menu" data-title="Kit da marca: o logo, as cores, as fontes e os textos do cliente, que preenchem todos os modelos. Troque de cliente ou edite aqui"><span class="mk__kitdots" id="kitDots"></span><span>Kit</span><b id="kitName">safelayer</b></button>
   <div class="top__actions">
-    <button class="btn" type="button" id="openBtn" data-title="Abrir conteúdo: fotos no carrossel, SVG no logo 3D · Ctrl+O · ou solte/cole">Abrir</button>
+    <button class="btn" type="button" id="openBtn" data-title="Abrir conteúdo: fotos no carrossel, SVG no logo 3D, Ctrl+O, ou solte/cole">Abrir</button>
     <button class="btn" type="button" id="pngBtn" data-title="Exportar o quadro atual em PNG">Exportar PNG</button>
     <button class="btn btn--lime" type="button" id="videoBtn" data-title="Exportar o movimento em vídeo, em laço">Exportar vídeo</button>
   </div>
@@ -47,7 +47,7 @@
       <div class="mk__drop" id="drop" hidden><b id="dropText">Solte aqui</b></div>
     </div>
     <div class="mk__transport" role="group" aria-label="Tempo">
-      <button class="chip chip--play" type="button" id="playBtn" aria-pressed="true" data-title="Tocar / pausar · espaço">Pausar</button>
+      <button class="chip chip--play" type="button" id="playBtn" aria-pressed="true" data-title="Tocar / pausar, espaço">Pausar</button>
       <output class="mk__time" id="timeNow">0,0 s</output>
       <input class="range mk__scrub" type="range" id="scrub" min="0" max="1000" value="0" aria-label="Posição no tempo">
       <output class="mk__time" id="timeDur">0,0 s</output>

@@ -1,8 +1,8 @@
 // movimento.js: as micro-interações que o CSS sozinho não faz (os três softwares e o início usam).
-// · Segmentos (.seg): o fundo do item escolhido desliza até o novo, em vez de trocar seco (como nos apps da Apple,
+// - Segmentos (.seg): o fundo do item escolhido desliza até o novo, em vez de trocar seco (como nos apps da Apple,
 //   no Linear e no Figma). Vale para todo segmento com um item só escolhido (aria-pressed); com vários escolhidos
 //   (botões de liga/desliga), cada um volta a ter o próprio fundo.
-// · Respeita "Animações reduzidas" (configurações) e o "reduzir movimento" do sistema: aí o fundo só pula.
+// - Respeita "Animações reduzidas" (configurações) e o "reduzir movimento" do sistema: aí o fundo só pula.
 const calm = () => document.documentElement.classList.contains('is-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pending = new Map();   /* segmento → com animação? (um ajuste por quadro) */
 let frame = 0;
