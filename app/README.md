@@ -19,15 +19,15 @@ npm run dist:linux   # gera o AppImage e o .deb em app/dist
 ```
 
 O `npm run dist` gera em `app/dist/` (com a versão do `package.json` no nome):
-- `effects-dae-0.2.0-instalador.exe`: instalador, com atalho no menu iniciar e opção de escolher a pasta; **se atualiza sozinho**;
-- `effects-dae-0.2.0-portatil.exe`: roda direto, sem instalar (bom para pendrive); avisa do patch e manda baixar;
+- `safelayer-editor-<versão>-windows-10-e-11-instalador.exe`: instalador, com atalho no menu iniciar e opção de escolher a pasta; **se atualiza sozinho**;
+- `safelayer-editor-<versão>-windows-10-e-11-portatil.exe`: roda direto, sem instalar (bom para pendrive); avisa do patch e manda baixar;
 - `latest.yml` e `*.blockmap`: o que o app consulta para saber se há versão nova.
 
 Só o portátil: `npm run dist:portatil`.
 
 O `npm run dist:linux` (rodar no Linux) gera:
-- `safelayer-editor-<versão>.AppImage`: roda direto (`chmod +x` e abrir); **se atualiza sozinho**;
-- `safelayer-editor-<versão>.deb`: instalador para Ubuntu, Debian e derivados (`sudo apt install ./arquivo.deb`); avisa do patch, mas a versão nova é baixada e instalada à mão;
+- `safelayer-editor-<versão>-linux.AppImage`: roda direto (`chmod +x` e abrir); **se atualiza sozinho**;
+- `safelayer-editor-<versão>-linux-ubuntu-e-debian.deb`: instalador para Ubuntu, Debian e derivados (`sudo apt install ./arquivo.deb`); avisa do patch, mas a versão nova é baixada e instalada à mão;
 - `latest-linux.yml`: o que o AppImage consulta para saber se há versão nova.
 
 ### Se o `npm run dist` falhar com "Cannot create symbolic link"

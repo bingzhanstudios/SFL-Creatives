@@ -8,9 +8,9 @@ const FIX = /^(Corrigimos|Consertamos|Arrumamos|Correção:)/;
 
 /* o que cada arquivo é, para a tabela; a ordem da tabela segue esta lista */
 const KINDS = [
-  [/^safelayer-editor-instalador\.exe$/, (novo) => (novo ? '**Recomendado.** O instalador da versão mais nova, com nome fixo: o link dele nunca muda. Instala e se atualiza sozinho' : 'O mesmo instalador desta versão, com nome fixo (é o que o link "baixar a versão mais nova" usava quando esta era a mais nova)')],
-  [/-instalador\.exe$/, () => 'O instalador desta versão. Instala e se atualiza sozinho'],
-  [/-portatil\.exe$/, () => 'Para rodar sem instalar (pendrive, computador sem permissão). **Não se atualiza sozinho:** avisa quando sai versão nova'],
+  [/^safelayer-editor-instalador\.exe$/, (novo) => (novo ? '**Recomendado** para Windows 10 e 11. O instalador da versão mais nova, com nome fixo: o link dele nunca muda. Instala e se atualiza sozinho' : 'O mesmo instalador desta versão, com nome fixo (é o que o link "baixar a versão mais nova" usava quando esta era a mais nova)')],
+  [/-instalador\.exe$/, () => 'Windows 10 e 11: o instalador desta versão. Instala e se atualiza sozinho'],
+  [/-portatil\.exe$/, () => 'Windows 10 e 11, para rodar sem instalar (pendrive, computador sem permissão). **Não se atualiza sozinho:** avisa quando sai versão nova'],
   [/\.AppImage$/, () => 'Linux, qualquer distribuição: dê permissão de execução e abra. Se atualiza sozinho'],
   [/\.deb$/, () => 'Linux (Debian, Ubuntu e derivados)'],
   [/^abertura-.*\.(png|webp|jpg)$/, () => 'A imagem desta release (não é para instalar)'],

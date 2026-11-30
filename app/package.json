@@ -82,10 +82,10 @@
       "runAfterFinish": true,
       "shortcutName": "safelayer editor",
       "include": "build/installer.nsh",
-      "artifactName": "safelayer-editor-${version}-instalador.${ext}"
+      "artifactName": "safelayer-editor-${version}-windows-10-e-11-instalador.${ext}"
     },
     "portable": {
-      "artifactName": "safelayer-editor-${version}-portatil.${ext}"
+      "artifactName": "safelayer-editor-${version}-windows-10-e-11-portatil.${ext}"
     },
     "linux": {
       "target": [
@@ -100,10 +100,10 @@
       "syncDesktopName": true
     },
     "appImage": {
-      "artifactName": "safelayer-editor-${version}.${ext}"
+      "artifactName": "safelayer-editor-${version}-linux.${ext}"
     },
     "deb": {
-      "artifactName": "safelayer-editor-${version}.${ext}"
+      "artifactName": "safelayer-editor-${version}-linux-ubuntu-e-debian.${ext}"
     },
     "publish": [
       {

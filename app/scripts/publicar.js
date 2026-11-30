@@ -14,9 +14,9 @@ const REPO = 'bingzhanstudios/effects-dae-atualizacoes';
 const root = path.join(__dirname, '..');
 const { version } = require(path.join(root, 'package.json'));
 const dist = path.join(root, 'dist');
-const files = [`safelayer-editor-${version}-instalador.exe`, `safelayer-editor-${version}-instalador.exe.blockmap`, `safelayer-editor-${version}-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
+const files = [`safelayer-editor-${version}-windows-10-e-11-instalador.exe`, `safelayer-editor-${version}-windows-10-e-11-instalador.exe.blockmap`, `safelayer-editor-${version}-windows-10-e-11-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
 /* Linux (npm run dist:linux): vai junto só se foi gerado; o AppImage se atualiza pelo latest-linux.yml */
-const linux = [`safelayer-editor-${version}.AppImage`, `safelayer-editor-${version}.deb`, 'latest-linux.yml'].map((f) => path.join(dist, f));
+const linux = [`safelayer-editor-${version}-linux.AppImage`, `safelayer-editor-${version}-linux-ubuntu-e-debian.deb`, 'latest-linux.yml'].map((f) => path.join(dist, f));
 
 (async () => {
   const missing = files.filter((f) => !fs.existsSync(f));
