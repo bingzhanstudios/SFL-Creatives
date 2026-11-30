@@ -1,0 +1,105 @@
+/* launcher (início): janela de tamanho fixo (1120 × 700, main.js), tudo numa tela só e sem espaço sobrando:
+   em cima os três softwares; embaixo os projetos recentes e, ao lado, a atualização e as novidades (só a lista
+   de novidades rola). Usa os tokens de styles.css */
+body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; background:var(--bg) }
+
+/* barra de cima: arrastar move a janela; marca, versão, configurações e os botões da janela (controles.js) */
+.hub__top{ flex:none; display:flex; align-items:center; gap:10px; height:44px; padding:0 0 0 20px; border-bottom:1px solid var(--line); -webkit-app-region:drag; user-select:none }
+.hub__top button{ -webkit-app-region:no-drag }
+.hub__brand .brand__logo{ width:17px; height:20px }
+.hub__brand .brand__word{ width:66px; height:auto }
+.hub__ver{ font-size:11.5px; color:var(--faint); font-variant-numeric:tabular-nums }
+.hub__cfg{ margin-left:auto; color:var(--muted) }
+.hub__top .winctl{ margin-left:4px }
+.hub__cfg:hover{ color:var(--ink) }
+
+.hub__main{ flex:1; min-height:0; display:flex; flex-direction:column; gap:14px; padding:16px 20px 18px }
+.hub__head{ display:flex; align-items:baseline; gap:14px }
+.hub__title{ margin:0; font:700 22px/1.1 var(--brand); letter-spacing:-.02em; white-space:nowrap }
+.hub__sub{ margin:0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+/* cartões dos softwares: a arte (feita com os nossos efeitos) em cima, nome, descrição e o botão */
+.apps{ --n:4; flex:none; display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:10px }
+.appcard[hidden]{ display:none }
+.appcard{ position:relative; isolation:isolate; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:13px; overflow:hidden; background:var(--card); transition:border-color var(--fast), transform var(--mid) var(--ease) }   /* sem animação de entrada: a janela abre escondida atrás da abertura */
+.appcard:hover{ border-color:var(--line-2); transform:translateY(-2px) }
+/* a imagem é o fundo do cartão inteiro e desce em degraus até a cor do cartão, como as camadas do símbolo da
+   safelayer (material do Figma: faixas que vão escurecendo até o fundo). Nada de faixa de imagem separada do texto */
+.appcard__art{ position:relative; height:104px }
+.appcard::before{ content:''; position:absolute; inset:0 0 36% 0; z-index:-2; background:var(--art, none) center 35% / cover no-repeat; transition:transform var(--slow) var(--ease) }
+.appcard:hover::before{ transform:scale(1.05) }
+.appcard::after{ content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,
+    transparent 0 22%,
+    color-mix(in srgb, var(--card) 28%, transparent) 26% 32%,
+    color-mix(in srgb, var(--card) 52%, transparent) 36% 42%,
+    color-mix(in srgb, var(--card) 76%, transparent) 46% 52%,
+    var(--card) 60% 100%) }
+.appcard--add::before, .appcard--add::after{ content:none }
+.appcard__kind{ position:absolute; left:10px; top:10px; padding:2px 7px; border-radius:6px; background:rgba(11,11,12,.72); font-size:10.5px; font-weight:600; color:var(--ink) }
+.appcard__body{ flex:1; padding:10px 14px 0 }
+.appcard h2{ margin:0; font:700 16px var(--brand); letter-spacing:-.01em }
+.appcard__desc{ margin:4px 0 0; font-size:12px; line-height:1.45; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.appcard__tags{ display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 0 }
+.appcard__tags span{ padding:1px 7px; border-radius:6px; background:var(--well); font-size:10.5px; color:var(--muted) }
+.appcard__open{ margin:10px 14px 12px; height:32px; display:flex; align-items:center; justify-content:center; gap:10px }
+.appcard__open kbd{ padding:1px 6px; border-radius:5px; background:rgba(11,11,12,.15); font:600 11px var(--sans) }
+
+/* embaixo: recentes (à esquerda) e a coluna da atualização e das novidades (à direita) */
+.hub__row{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 330px; gap:12px }
+.hubsec{ min-height:0; display:flex; flex-direction:column }
+.hubsec__head{ flex:none; display:flex; align-items:baseline; gap:8px; margin-bottom:8px }
+.hubsec__head h2{ margin:0; font-size:13px; font-weight:600 }
+.hubsec__head h2 span{ color:var(--lime) }
+.hubsec__hint{ font-size:11.5px; color:var(--faint) }
+.hubsec__more{ margin-left:auto; font-size:12px }
+
+/* recentes: cartões deitados (miniatura à esquerda), 2 colunas × 3 linhas */
+.quick{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:6px }
+.quickcard{ display:grid; grid-template-columns:30px minmax(0, 1fr); grid-template-rows:auto auto; align-items:center; column-gap:10px; height:54px; padding:0 12px; border:1px solid var(--line); border-radius:11px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
+.quickcard:hover, .quickcard:focus-visible{ border-color:var(--lime); background:var(--raise); outline:none }
+.quickcard__shape{ grid-row:1 / 3; justify-self:center; border:1.5px solid var(--muted); border-radius:3px; transition:border-color var(--fast) }
+.quickcard:hover .quickcard__shape{ border-color:var(--lime) }
+.quickcard b{ align-self:end; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.quickcard span{ align-self:start; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums }
+.recents{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:minmax(0, 1fr); grid-template-rows:repeat(2, minmax(0, 1fr)); gap:8px }
+.reccard{ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto; align-content:center; column-gap:10px; row-gap:2px; padding:6px 10px 6px 6px; min-height:0; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
+.reccard:hover, .reccard:focus-visible{ border-color:var(--line-2); background:var(--raise); outline:none }
+.reccard__thumb .ico{ width:24px; height:24px; stroke-width:1.4 }   /* projeto sem miniatura */
+.reccard__thumb{ grid-row:1 / 3; display:grid; place-items:center; width:128px; height:72px; border-radius:6px; background:#000 center / contain no-repeat; color:var(--faint); font-size:12px }
+.reccard__name{ align-self:end; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.reccard__meta{ align-self:start; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.recents__empty{ grid-column:1 / -1; grid-row:1 / -1; display:grid; place-content:center; justify-items:center; gap:12px; border:1px dashed var(--line-2); border-radius:12px; font-size:12.5px; color:var(--muted); text-align:center }
+.recents__empty .btn{ height:32px }
+
+/* atualização: uma linha com o estado e o botão; a barra de progresso embaixo quando baixa */
+.hubside{ min-height:0; display:flex; flex-direction:column; gap:12px }
+.hubupd{ flex:none; display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:center; gap:4px 10px; padding:12px 12px 12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card) }
+.hubupd__txt{ display:grid; gap:2px; min-width:0 }
+.hubupd__title{ font-size:13px; font-weight:700 }
+.hubupd__sub{ font-size:11.5px; line-height:1.4; color:var(--muted) }
+.hubupd__btn{ height:30px; padding:0 12px; font-size:12px; white-space:nowrap }
+.hubupd__btn[hidden]{ display:none }
+.hubupd__bar{ grid-column:1 / -1; height:24px; margin-top:4px }
+.hubupd__bar[hidden]{ display:none }
+.hubupd.is-ready{ border-color:rgba(198,255,0,.35) }
+.hubupd.is-ready .hubupd__title{ color:var(--lime) }
+
+/* novidades: só esta lista rola */
+.hubsec--news{ flex:1 }
+.news{ flex:1; min-height:0; overflow-y:auto; display:grid; align-content:start; gap:6px; margin:0; padding:0 4px 0 0; list-style:none }
+.news li{ position:relative; padding:9px 10px 9px 26px; border:1px solid var(--line); border-radius:9px; background:var(--card); font-size:11.5px; line-height:1.5; color:var(--muted) }
+.news li::before{ content:''; position:absolute; left:11px; top:15px; width:5px; height:5px; border-radius:2px; background:var(--lime) }
+.news__v{ display:inline-block; margin-right:6px; padding:0 5px; border-radius:4px; background:var(--well); font-size:10.5px; font-weight:600; color:var(--lime); font-variant-numeric:tabular-nums }
+.appcard__new{ position:absolute; right:10px; top:10px; padding:2px 7px; border-radius:6px; background:var(--lime); font-size:10.5px; font-weight:700; color:var(--lime-ink) }
+/* meus softwares: "⋯" no cartão (tirar do início) e o cartão de adicionar os que faltam */
+.appcard__more{ position:absolute; right:8px; bottom:8px; width:26px; height:22px; padding:0; border:0; border-radius:6px; background:rgba(11,11,12,.72); color:var(--ink); font-size:14px; line-height:1; cursor:pointer; opacity:0; transition:opacity var(--fast), background var(--fast) }
+.appcard:hover .appcard__more, .appcard__more:focus-visible{ opacity:1 }
+.appcard__more:hover{ background:var(--raise) }
+.appcard--add{ border-style:dashed; background:transparent }
+.appcard__addbtn{ flex:1; display:grid; place-content:center; justify-items:center; gap:4px; padding:16px; border:0; background:transparent; color:var(--muted); font:inherit; cursor:pointer; transition:color var(--fast) }
+.appcard__addbtn b{ font-size:28px; font-weight:400; line-height:1 }
+.appcard__addbtn span{ font-size:13px; font-weight:600 }
+.appcard__addbtn small{ font-size:11.5px; color:var(--faint) }
+.appcard--add:hover{ border-color:var(--lime) }
+.appcard--add:hover .appcard__addbtn{ color:var(--ink) }

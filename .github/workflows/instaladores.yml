@@ -1,0 +1,63 @@
+# instaladores.yml: o GitHub gera os instaladores da Safelayer Creatives em máquinas dele, um sistema por máquina:
+# Windows (instalador e portátil), Linux (AppImage e .deb) e Mac (um .zip para chip Apple e outro para Intel).
+# O Mac sai com assinatura local (ad-hoc), feita num Mac de verdade: não precisa mais do "codesign" no Terminal de
+# quem testa, só da liberação da primeira vez (ver o README público). Como o repositório é público, os minutos não
+# custam nada.
+#
+# Roda sozinho quando sobe uma tag v* (ex.: v1.0.58) e também à mão, em Actions → Instaladores → Run workflow.
+# Ele só gera e guarda os arquivos (em Actions, na execução, em "Artifacts", por 30 dias): não publica nada.
+# O lançamento continua com o npm run publicar (app/README.md → Patches).
+name: Instaladores
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gerar:
+    name: ${{ matrix.nome }}
+    runs-on: ${{ matrix.maquina }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: Windows
+            maquina: windows-latest
+            comando: npm run dist -- --publish never
+          - nome: Linux
+            maquina: ubuntu-latest
+            comando: npm run dist:linux -- --publish never
+          - nome: Mac
+            maquina: macos-latest
+            # "-" assina no próprio Mac, sem certificado da Apple (ad-hoc)
+            comando: npm run dist:mac -- --publish never -c.mac.identity=-
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: ${{ matrix.comando }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instaladores-${{ matrix.nome }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            app/dist/*.exe
+            app/dist/*.blockmap
+            app/dist/*.yml
+            app/dist/*.AppImage
+            app/dist/*.deb
+            app/dist/*.zip

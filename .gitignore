@@ -1,0 +1,24 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+dist/
+build/
+.next/
+
+# ícone e recursos do app de computador (app/README.md)
+!app/build/
+
+# logs, sistema e editor
+*.log
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# documentos internos da equipe (ficam só no computador)
+CLAUDE.md
+PRD.md
+DECISOES.md
+.githooks/

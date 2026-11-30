@@ -1,0 +1,21 @@
+# Quem aprova as mudanças: todo pull request para o main precisa da aprovação de um dono do caminho que ele muda.
+# (as regras do branch ficam em Settings → Rules; administradores da organização podem enviar direto)
+# A última linha que casa com o arquivo é a que vale.
+
+*                         @sfl-creatives/mantenedores @myangdae
+
+# textos do app e traduções (português, inglês e espanhol)
+/app/web/src/i18n.js      @sfl-creatives/traducao @sfl-creatives/mantenedores
+
+# visual: estilos, ícones, arte e marca
+*.css                     @sfl-creatives/design @sfl-creatives/mantenedores
+/app/web/assets/          @sfl-creatives/design @sfl-creatives/mantenedores
+/app/build/icon.*         @sfl-creatives/design @sfl-creatives/mantenedores
+/MARCAS.md                @sfl-creatives/mantenedores @myangdae
+
+# o que mexe com o atualizador, a licença e as regras: só mantenedores
+/app/package.json         @sfl-creatives/mantenedores @myangdae
+/app/main.js              @sfl-creatives/mantenedores @myangdae
+/app/scripts/             @sfl-creatives/mantenedores @myangdae
+/.github/                 @sfl-creatives/mantenedores @myangdae
+/LICENSE                  @sfl-creatives/mantenedores @myangdae

@@ -1,0 +1,131 @@
+// launcher.js — o início: abre os softwares (Safelayer Stroke, vídeo e motion) e mostra a atualização, com a
+// porcentagem do download e as notas do que mudou (da versão nova, quando há; senão, da instalada).
+import { PATCHES } from './patches.js';
+import { initMenu, openMenu } from './menu.js';
+import { listProjects } from './nle/banco.js';
+import * as C from './config.js';
+import { popupMenu } from './menubar.js';
+import { initMotion } from './movimento.js';
+import { initWindowControls } from './controles.js';
+
+const $ = (id) => document.getElementById(id);
+const app = window.effectsApp;
+initWindowControls(document.querySelector('.hub__top'), { max: false });   /* o início tem tamanho fixo */
+
+/* abrir: botão, ou as teclas 1, 2, 3 */
+const open = (kind) => (app ? app.openApp(kind) : location.assign(`index.html?app=${kind}`));
+document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => open(b.dataset.app)));
+/* ---------- meus softwares: cada pessoa escolhe quais aparecem no início (config "apps"; sem escolha, todos) ----------
+   O código dos quatro já vem no app (é pequeno: o peso do instalador é o motor, que todos usam igual), então
+   adicionar e tirar é na hora, sem baixar nada. As teclas 1 a 4 seguem a ordem dos que estão no início */
+const ALL = ['imagem', 'video', 'motion', 'marca'];
+const NAMES = { imagem: 'Safelayer Stroke', video: 'Safelayer Cut', motion: 'Safelayer Motion', marca: 'Safelayer Mark' };
+const mine = () => { const a = C.get().apps; return Array.isArray(a) && a.length ? ALL.filter((k) => a.includes(k)) : ALL; };
+const cardOf = (k) => document.querySelector(`.appcard [data-app="${k}"]`)?.closest('.appcard');
+function renderApps() {
+  const on = mine(), off = ALL.filter((k) => !on.includes(k));
+  ALL.forEach((k) => { const c = cardOf(k); if (!c) return; c.hidden = !on.includes(k); const kb = c.querySelector('.appcard__open kbd'); if (kb) kb.textContent = String(on.indexOf(k) + 1); });
+  $('addApp').hidden = !off.length;
+  $('addAppList').textContent = off.map((k) => NAMES[k].replace('safelayer ', '')).join(' · ');
+  document.querySelector('.apps').style.setProperty('--n', String(Math.min(4, on.length + (off.length ? 1 : 0))));
+}
+function setApps(list) { C.set('apps', ALL.filter((k) => list.includes(k))); renderApps(); }
+/* "⋯" em cada cartão: tirar do início (sempre fica pelo menos um) */
+for (const k of ALL) {
+  const art = cardOf(k)?.querySelector('.appcard__art'); if (!art) continue;
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'appcard__more', textContent: '⋯' });
+  b.setAttribute('aria-label', `Opções do ${NAMES[k]}`);
+  b.addEventListener('click', (e) => { e.stopPropagation(); const r = b.getBoundingClientRect(); popupMenu(r.left, r.bottom + 4, [{ label: `Abrir o ${NAMES[k]}`, run: () => open(k) }, { sep: true }, { label: 'Tirar do início', enabled: () => mine().length > 1, run: () => setApps(mine().filter((x) => x !== k)) }]); });
+  art.append(b);
+}
+$('addAppBtn').addEventListener('click', () => {
+  const r = $('addAppBtn').getBoundingClientRect(), off = ALL.filter((k) => !mine().includes(k));
+  popupMenu(r.left + 12, r.top + 12, off.map((k) => ({ label: `Adicionar o ${NAMES[k]}`, run: () => setApps([...mine(), k]) })));
+});
+C.onChange(renderApps);
+renderApps();
+addEventListener('keydown', (e) => { const k = mine()[+e.key - 1]; if (k && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea')) open(k); });
+
+/* notas: as da versão instalada (patches.js) ou as da versão nova (vêm do servidor, uma por linha com "- ") */
+let installed = PATCHES[0].version;
+/* list: textos, ou [versão, texto] para marcar de que versão é cada novidade */
+function notes(title, list) {
+  $('notesTitle').innerHTML = title;
+  $('newsList').replaceChildren(...list.map((t) => {
+    const li = document.createElement('li');
+    if (Array.isArray(t)) li.append(Object.assign(document.createElement('b'), { className: 'news__v', textContent: t[0] }), t[1]); else li.textContent = t;
+    return li;
+  }));
+}
+/* as novidades das últimas versões até a instalada (a lista rola por dentro) */
+const installedNotes = () => {
+  const i = Math.max(0, PATCHES.findIndex((x) => x.version === installed));
+  notes('Novidades', PATCHES.slice(i, i + 6).flatMap((p) => p.notes.map((n) => [p.version, n])));
+};
+const serverNotes = (v, text) => { const list = String(text || '').split(/\r?\n/).map((l) => l.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean); if (list.length) notes(`O que vem na <span>${v}</span>`, list); };
+
+/* estado da atualização */
+let act = () => app?.check();
+function bar(k) {
+  const b = $('updBar'); b.hidden = k == null;
+  if (k == null) return;
+  b.classList.toggle('is-wait', k < 0);
+  b.style.setProperty('--k', `${Math.max(0, k)}%`);
+}
+function state(title, sub, label, run, k = null, cls = '') {
+  $('updTitle').textContent = title; $('updSub').textContent = sub;
+  $('updMain').textContent = label; $('updMain').hidden = !run; act = run;   /* sem ação (procurando, baixando): o botão some, a barra mostra */
+  $('updMain').className = `btn hubupd__btn${cls === 'is-ready' ? ' btn--lime' : ''}`;
+  $('upd').className = `hubupd ${cls}`; bar(k);
+}
+let newV = null;
+function onUpdate(d) {
+  if (d.type === 'checking') state(`Versão ${installed}`, 'Procurando atualização…', 'Procurando…', null, -1);
+  else if (d.type === 'available') { newV = d.version; serverNotes(d.version, d.notes); state(`Baixando a versão ${d.version}`, 'Baixa sozinha, em segundo plano: você pode seguir usando', 'Baixando…', null, 0); }
+  else if (d.type === 'progress') state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}% · baixa sozinha, você pode seguir usando`, `${d.percent}%`, null, d.percent);
+  else if (d.type === 'ready') { serverNotes(d.version, d.notes); state(`Versão ${d.version} pronta`, 'Reinicie para atualizar: o app fecha e já abre na versão nova', 'Reiniciar e atualizar', () => app?.install(), 100, 'is-ready'); }
+  else if (d.type === 'manual') state(`Versão ${d.version} disponível`, 'Versão portátil: baixe a nova e troque o arquivo', 'Baixar a versão nova', () => app?.open(d.url), null, 'is-ready');
+  else if (d.type === 'current') { installedNotes(); state(`Versão ${installed}`, 'Você está na versão mais nova', 'Procurar de novo', () => app?.check()); }
+  else if (d.type === 'off') state(`Versão ${installed}`, 'A busca de atualizações está desligada', 'Procurar agora', () => app?.check());
+  else if (d.type === 'error') state(`Versão ${installed}`, 'Sem conexão com o servidor de atualizações', 'Tentar de novo', () => app?.check());
+}
+$('updMain').addEventListener('click', () => act?.());
+installedNotes();
+if (app) {
+  app.onUpdate(onUpdate);
+  app.info().then((i) => { installed = i.version; $('ver').textContent = i.version; installedNotes(); if (!i.updates) onUpdate({ type: 'off' }); });
+  app.updateState().then((d) => d && onUpdate(d));
+} else { $('ver').textContent = installed; onUpdate({ type: 'off' }); }
+
+/* menu do Esc com as configurações (idioma, tamanho, início, atalhos…); também no item Configurações */
+initMenu({ app: 'launcher' });
+$('navConfig').addEventListener('click', () => openMenu());
+
+/* projetos recentes do Safelayer Cut (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido
+   vai pelo localStorage, que o editor lê ao abrir ou, se já estiver aberto, pelo evento storage */
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/* começar um vídeo já no formato (como os presets de sequência dos editores grandes): abre o vídeo direto no projeto novo */
+const QUICK = [['9:16', 'Reels · TikTok', 9, 16], ['16:9', 'YouTube', 16, 9], ['1:1', 'Post', 1, 1], ['4:5', 'Feed', 4, 5]];
+$('quick').innerHTML = QUICK.map(([k, use, w, h]) => { const s = 22 / Math.max(w, h); return `<button class="quickcard" type="button" role="listitem" data-fmt="${k}"><i class="quickcard__shape" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"></i><b>${use}</b><span>${k}</span></button>`; }).join('');
+$('quick').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fmt]'); if (!b) return;
+  try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ novo: b.dataset.fmt, at: Date.now() })); } catch (err) { /* sem armazenamento: abre o gerenciador */ }
+  open('video');
+});
+async function recents() {
+  const list = (await listProjects().catch(() => [])).slice(0, 4);
+  if (!list.length) {
+    $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique</span></div>';
+    return;
+  }
+  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)} · ${mmss(+pr.dur || 0)} · ${esc(pr.format)}</span></button>`).join('');
+  $('recents').querySelectorAll('[data-pid]').forEach((b) => b.addEventListener('click', () => {
+    try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ id: b.dataset.pid, at: Date.now() })); } catch (e) { /* sem armazenamento: abre o gerenciador */ }
+    open('video');
+  }));
+}
+recents();
+addEventListener('focus', recents);   /* voltou ao início: a lista pode ter mudado */
+initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
