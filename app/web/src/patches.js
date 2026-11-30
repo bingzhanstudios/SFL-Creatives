@@ -8,6 +8,12 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.59', date: '2026-11-30',
+    notes: [
+      "Atualizamos o motor da IA da legenda automática, da tradução e do Remover fundo para a versão mais nova. Na primeira vez que você usar, o app baixa o pacote novo (cerca de 27 MB) e confere cada arquivo antes de usar, como antes",
+    ],
+  },
+  {
     version: '1.0.58', date: '2026-11-30',
     destaque: "O safelayer editor agora é a Safelayer Creatives©, com o código aberto.",
     notes: [
