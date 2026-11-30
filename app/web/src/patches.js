@@ -8,6 +8,14 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.61', date: '2026-11-30',
+    notes: [
+      "Agora dá para escolher qualquer pasta para as exportações, em Configurações → Exportações → Outra pasta…",
+      "Corrigimos a tela que piscava ao arrastar as divisórias entre os painéis do Safelayer Cut",
+      "Arrumamos a janela da Legenda automática: as opções cabem numa linha só, a lista de idiomas abre presa ao botão e a explicação foi para o ?",
+    ],
+  },
+  {
     version: '1.0.60', date: '2026-11-30',
     notes: [
       "Criamos a qualidade Máxima na exportação, para efeitos com grão, ruído e retícula não borrarem, e deixamos a Alta mais forte. A janela de exportar agora mostra o tamanho estimado do arquivo e avisa quando o projeto pede a Máxima",
