@@ -12,7 +12,7 @@ export const KIT_FONTS = [
 /* a fonte que os desenhos usam agora (pecas, cenas, carrossel, mockups leem daqui) */
 export const FONT = { title: KIT_FONTS[0][0], text: KIT_FONTS[1][0] };
 /* o kit de exemplo: a própria safelayer (é o que os modelos mostram antes de a pessoa montar o dela) */
-export const SAMPLE_KIT = { id: 'safelayer', name: 'safelayer', main: '#c6ff00', second: '#8b5cf6', bg: '#0b0b0c', ink: '#ffffff',
+export const SAMPLE_KIT = { id: 'safelayer', name: 'Safelayer', main: '#c6ff00', second: '#8b5cf6', bg: '#0b0b0c', ink: '#ffffff',
   title: KIT_FONTS[0][0], text: KIT_FONTS[1][0], slogan: 'Feito para criar', site: 'safelayer.com', handle: '@safelayer', logo: null, logoSvg: '', fontFiles: {} };
 
 /* ---------- banco ---------- */

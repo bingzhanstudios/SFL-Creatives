@@ -155,7 +155,7 @@ const text = (k, label, ph) => ({ k, kind: 'text', label, ph });
 /* o que é fixo (estrutura e textos do aparelho) fica nos padrões e não aparece no painel; editável é só a
    identidade da marca: logo, capa, cores, selo, nome, @, descrição e seguidores */
 const PERFIL_DEFAULTS = {
-  theme: 'claro', name: 'safelayer', verified: true, badgeColor: '#1d9bf0', badgeStyle: 'cheio', handle: '@safelayer', bio: 'Ferramentas criativas para marcas que se movem',
+  theme: 'claro', name: 'Safelayer', verified: true, badgeColor: '#1d9bf0', badgeStyle: 'cheio', handle: '@safelayer', bio: 'Ferramentas criativas para marcas que se movem',
   location: '', link: 'safelayer.com', joined: 'Ingressou em março de 2026', following: '97', followingText: 'Seguindo', followers: '3,2 mil', followersText: 'Seguidores',
   followLabel: 'Seguir', followingLabel: 'Seguindo', linkColor: '#1d9bf0', tab1: 'Posts', tab2: 'Respostas', tab3: 'Destaques', tab4: 'Mídia',
   bannerTitle: '', bannerText: '', bannerInk: '#ffffff', avatarBg: '#0b0b0c', accent: '#c6ff00', cursor: true, secs: 6, bg: '#ebeae6',
