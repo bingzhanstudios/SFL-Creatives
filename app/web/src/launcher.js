@@ -13,17 +13,18 @@ const app = window.effectsApp;
 initWindowControls(document.querySelector('.hub__top'), { max: false });   /* o início tem tamanho fixo */
 
 /* abrir: botão, ou as teclas 1, 2, 3 */
-const open = (kind) => (app ? app.openApp(kind) : location.assign(`index.html?app=${kind}`));
+const open = (kind) => { if (!C.DISPONIVEIS.includes(kind)) return; if (app) app.openApp(kind); else location.assign(`index.html?app=${kind}`); };
 document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => open(b.dataset.app)));
 /* ---------- meus softwares: cada pessoa escolhe quais aparecem no início (config "apps"; sem escolha, todos) ----------
    O código dos quatro já vem no app (é pequeno: o peso do instalador é o motor, que todos usam igual), então
    adicionar e tirar é na hora, sem baixar nada. As teclas 1 a 4 seguem a ordem dos que estão no início */
 const ALL = ['imagem', 'video', 'motion', 'marca'];
 const NAMES = { imagem: 'Safelayer Stroke', video: 'Safelayer Cut', motion: 'Safelayer Motion', marca: 'Safelayer Mark' };
-const mine = () => { const a = C.get().apps; return Array.isArray(a) && a.length ? ALL.filter((k) => a.includes(k)) : ALL; };
+const ON = ALL.filter((k) => C.DISPONIVEIS.includes(k));   /* só os que estão no ar */
+const mine = () => { const a = C.get().apps; const m = Array.isArray(a) && a.length ? ON.filter((k) => a.includes(k)) : ON; return m.length ? m : ON; };
 const cardOf = (k) => document.querySelector(`.appcard [data-app="${k}"]`)?.closest('.appcard');
 function renderApps() {
-  const on = mine(), off = ALL.filter((k) => !on.includes(k));
+  const on = mine(), off = ON.filter((k) => !on.includes(k));
   ALL.forEach((k) => { const c = cardOf(k); if (!c) return; c.hidden = !on.includes(k); const kb = c.querySelector('.appcard__open kbd'); if (kb) kb.textContent = String(on.indexOf(k) + 1); });
   $('addApp').hidden = !off.length;
   $('addAppList').textContent = off.map((k) => NAMES[k].replace('safelayer ', '')).join(', ');
@@ -39,7 +40,7 @@ for (const k of ALL) {
   art.append(b);
 }
 $('addAppBtn').addEventListener('click', () => {
-  const r = $('addAppBtn').getBoundingClientRect(), off = ALL.filter((k) => !mine().includes(k));
+  const r = $('addAppBtn').getBoundingClientRect(), off = ON.filter((k) => !mine().includes(k));
   popupMenu(r.left + 12, r.top + 12, off.map((k) => ({ label: `Adicionar o ${NAMES[k]}`, run: () => setApps([...mine(), k]) })));
 });
 C.onChange(renderApps);

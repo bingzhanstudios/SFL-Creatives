@@ -9,13 +9,16 @@
 export const PATCHES = [
   {
     version: '1.0.62', date: '2026-11-30',
-    destaque: "Mais de 1.600 fontes, oito transições novas e cores nas faixas.",
+    destaque: "Por um tempo, a Safelayer Creatives© é só o Safelayer Cut: concentramos tudo no editor de vídeo, que ganhou mais de 1.600 fontes, oito transições novas e cores nas faixas.",
     notes: [
+      "Decidimos concentrar o desenvolvimento no editor de vídeo: o Safelayer Stroke, o Motion e o Mark saem do ar por enquanto. Os projetos que você fez neles continuam guardados no seu computador e voltam a abrir quando eles voltarem",
       "Trouxemos mais de 1.600 fontes livres do Google Fonts para a lista de fontes dos textos: escolha uma e ela baixa na hora, e depois funciona sem internet",
       "Criamos oito transições novas: Chicote, Zoom com giro, Barras, Onda, Cantos, Quadrados, Pontos e Vazamento de luz",
       "Os textos ganharam Brilho e Tremido (o contorno treme como desenho à mão), com dois modelos prontos na aba Títulos",
       "Agora cada faixa pode ter uma cor, para organizar o projeto em voz, efeitos sonoros, música, textura e o que mais você quiser",
+      "A linha do tempo agora pode ficar sozinha num segundo monitor: Janela → Linha do tempo no segundo monitor",
       "Corrigimos a transição Giro, que deixava o fundo preto no meio da troca",
+      "Corrigimos as barras de cima, que encolhiam e iam para o meio da tela enquanto você arrastava a divisória da linha do tempo",
     ],
   },
   {

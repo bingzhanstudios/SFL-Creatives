@@ -23,6 +23,9 @@ const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
 const MAC = process.platform === 'darwin';
 const ICON = path.join(__dirname, 'build', 'icon.png');
 const APPS = { imagem: 'Safelayer Stroke', video: 'Safelayer Cut', motion: 'Safelayer Motion', marca: 'Safelayer Mark' };
+/* os softwares no ar. Em 30/11/2026 decidimos focar só no Safelayer Cut: o Stroke, o Motion e o Mark saíram do ar
+   (o código deles continua aqui). Para voltarem, é só pôr os nomes de volta nesta lista (e na de web/src/config.js) */
+const DISPONIVEIS = new Set(['video']);
 /* os nomes de antes de 30/11/2026: os atalhos com esses nomes saem, e quem tinha um na área de trabalho ganha o novo */
 const OLD_APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
 /* um atalho por software (menu Iniciar e área de trabalho) abre direto nele: --app=video. O motor é um só para os
@@ -161,7 +164,7 @@ function syncShortcuts(choiceChanged) {
   const T = process.env.EFFECTS_ATALHOS;   /* testes: os atalhos vão para esta pasta, nunca para o computador de quem testa */
   if (!T && (process.platform !== 'win32' || !app.isPackaged || PORTABLE || process.env.EFFECTS_PERFIL)) return;
   const fs = require('node:fs');
-  const chosen = Array.isArray(conf.apps) && conf.apps.length ? conf.apps.filter((k) => APPS[k]) : Object.keys(APPS);
+  const chosen = (Array.isArray(conf.apps) && conf.apps.length ? conf.apps.filter((k) => APPS[k]) : Object.keys(APPS)).filter((k) => DISPONIVEIS.has(k));   /* atalho só dos que estão no ar */
   const some = chosen.length < Object.keys(APPS).length;
   const menu = T ? path.join(T, 'menu') : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'), desk = T ? path.join(T, 'mesa') : app.getPath('desktop');
   if (T) { fs.mkdirSync(menu, { recursive: true }); fs.mkdirSync(desk, { recursive: true }); }
@@ -351,7 +354,7 @@ function createLauncher() {
     /* a abertura fica pelo menos 1,6 s, para não piscar; nas configurações dá para abrir direto num software */
     setTimeout(() => {
       const start = appArg(process.argv) || conf.start;   /* aberto pelo atalho de um software: vai direto nele */
-      if (APPS[start]) openEditor(start); else { showLauncher(); splash?.close(); }
+      if (APPS[start] && DISPONIVEIS.has(start)) openEditor(start); else { showLauncher(); splash?.close(); }
     }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
   });
   /* fechar o início com editores abertos é sair do app: cada editor pergunta antes (guardExit) */
@@ -372,7 +375,7 @@ function createLauncher() {
 /* ---------- os softwares: o editor travado num modo ---------- */
 const editors = new Set();
 function openEditor(kind) {
-  if (!APPS[kind]) return;
+  if (!APPS[kind] || !DISPONIVEIS.has(kind)) return;   /* fora do ar: não abre */
   const open = [...editors].find((w) => w.kind === kind);
   if (open) { open.show(); open.focus(); launcher?.hide(); return; }   /* já aberto: traz para a frente */
   /* o vídeo tem duas faixas no topo (barra do app com os menus + barra do projeto): a do app é mais baixa */

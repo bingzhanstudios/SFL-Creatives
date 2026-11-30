@@ -6,6 +6,9 @@
 // fica em keys[software][ação] e passa por cima do padrão.
 const KEY = 'effects-dae:config';
 
+/* os softwares no ar. Em 30/11/2026 decidimos focar só no Safelayer Cut: o Stroke, o Motion e o Mark saíram do ar
+   (o código deles continua aqui). Para voltarem, é só pôr os nomes de volta nesta lista (e na do main.js) */
+export const DISPONIVEIS = ['video'];
 export const DEFAULTS = {
   lang: 'pt',                 /* pt, en, es */
   zoom: 100,                  /* tamanho da interface, % */
