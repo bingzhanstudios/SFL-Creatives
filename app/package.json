@@ -4,7 +4,7 @@
   "version": "1.0.57",
   "description": "Suíte gratuita para criativos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações.",
   "license": "GPL-3.0-only",
-  "homepage": "https://github.com/bingzhanstudios/effects-dae-atualizacoes",
+  "homepage": "https://github.com/sfl-creatives/effects-dae-atualizacoes",
   "desktopName": "safelayer-editor.desktop",
   "author": "Bingzhan Studio®",
   "contributors": [
@@ -22,8 +22,8 @@
     "publicar": "node scripts/publicar.js"
   },
   "atualizacoes": {
-    "url": "https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases/latest/download",
-    "leia": "onde o app procura os patches: as Releases do repositório público bingzhanstudios/effects-dae-atualizacoes (npm run publicar). Ver app/README.md"
+    "url": "https://github.com/sfl-creatives/effects-dae-atualizacoes/releases/latest/download",
+    "leia": "onde o app procura os patches: as Releases do repositório público sfl-creatives/effects-dae-atualizacoes (npm run publicar). Ver app/README.md"
   },
   "dependencies": {
     "electron-updater": "6.8.10"
@@ -134,7 +134,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases/latest/download"
+        "url": "https://github.com/sfl-creatives/effects-dae-atualizacoes/releases/latest/download"
       }
     ],
     "releaseInfo": {

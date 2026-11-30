@@ -29,4 +29,4 @@ As fontes em `app/web/assets/fonts/` não são nossas: seguem a licença SIL Ope
 - Distribuir uma versão modificada com o nosso nome, os nossos logos ou a nossa arte. Uma versão sua precisa de nome, ícone e arte próprios.
 - Dar a entender que uma versão sua é a oficial ou que tem o nosso apoio.
 
-Dúvidas sobre o uso do nome ou da arte: abra uma issue em [bingzhanstudios/effects-dae-atualizacoes](https://github.com/bingzhanstudios/effects-dae-atualizacoes/issues).
+Dúvidas sobre o uso do nome ou da arte: abra uma issue em [sfl-creatives/effects-dae-atualizacoes](https://github.com/sfl-creatives/effects-dae-atualizacoes/issues).

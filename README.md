@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/bingzhanstudios/effects-dae-atualizacoes?label=vers%C3%A3o&style=flat-square&labelColor=0b0b0c&color=c6ff00"></a>
+  <a href="https://github.com/sfl-creatives/effects-dae-atualizacoes/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/sfl-creatives/effects-dae-atualizacoes?label=vers%C3%A3o&style=flat-square&labelColor=0b0b0c&color=c6ff00"></a>
   <a href="LICENSE"><img alt="Licença GPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-8b5cf6?style=flat-square&labelColor=0b0b0c"></a>
   <a href="https://github.com/sfl-creatives/SFL-Creatives/actions/workflows/instaladores.yml"><img alt="Instaladores" src="https://img.shields.io/github/actions/workflow/status/sfl-creatives/SFL-Creatives/instaladores.yml?label=instaladores&style=flat-square&labelColor=0b0b0c"></a>
   <img alt="Electron" src="https://img.shields.io/badge/Electron-44-informational?style=flat-square&labelColor=0b0b0c">
@@ -13,7 +13,7 @@
 
 # Safelayer Creatives©
 
-Suíte gratuita para criativos, feita de efeitos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/bingzhanstudios/effects-dae-atualizacoes](https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases).
+Suíte gratuita para criativos, feita de efeitos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/sfl-creatives/effects-dae-atualizacoes](https://github.com/sfl-creatives/effects-dae-atualizacoes/releases).
 
 A Safelayer é a marca própria do projeto. Software da **Bingzhan Studio®**, feito pela equipe **AUREA Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan. **Dono:** Renato Sousa.
 
@@ -34,7 +34,7 @@ A Safelayer é a marca própria do projeto. Software da **Bingzhan Studio®**, f
 </details>
 
 > [!NOTE]
-> Este é o repositório do **código**. Para baixar o app, contar um problema ou sugerir uma função, vá ao [repositório dos instaladores](https://github.com/bingzhanstudios/effects-dae-atualizacoes). Para programar com a gente, leia o [guia de contribuição](CONTRIBUTING.md).
+> Este é o repositório do **código**. Para baixar o app, contar um problema ou sugerir uma função, vá ao [repositório dos instaladores](https://github.com/sfl-creatives/effects-dae-atualizacoes). Para programar com a gente, leia o [guia de contribuição](CONTRIBUTING.md).
 
 ## O que é
 Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exporta o resultado. A prévia é desenhada na GPU sempre que dá, para a edição não pesar.
@@ -64,6 +64,7 @@ Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exp
 - `PRD.md` — estado atual, como cada efeito funciona, sistema visual e próximos passos
 
 ## Decisões
+- 2026-11-30 — o repositório dos instaladores também foi para a Safelayer: `sfl-creatives/effects-dae-atualizacoes`, com as 65 releases, as issues e o guia de instalação. Assim quem abre github.com/sfl-creatives vê o código e as releases. Conferimos que o endereço antigo (`bingzhanstudios/effects-dae-atualizacoes`) continua entregando o `latest.yml` do Windows e do Linux, o instalador de nome fixo e o pacote de IA pelo redirecionamento do GitHub, então as versões até a 1.0.57 seguem se atualizando; a próxima versão já procura no endereço novo (`atualizacoes.url`, o `publish` do electron-builder, o `IA_REPO` do `main.js` e o `REPO` do `publicar.js`). Na transferência, as regras perderam a lista de quem passa direto e a proteção de senhas desligou: recolocamos as duas. Nunca criar um repositório com o nome antigo na Bingzhan.
 - 2026-11-30 — o código foi para a organização da Safelayer: `sfl-creatives/SFL-Creatives` (antes `bingzhanstudios/SFL-Creatives`; o GitHub redireciona o endereço antigo, desde que ninguém crie outro repositório com esse nome na Bingzhan). Os instaladores continuam em `bingzhanstudios/effects-dae-atualizacoes`, porque o app instalado procura atualização por lá. Na transferência, a regra "main protegido" perdeu a lista de quem passa direto, e recolocamos os administradores. A página da Safelayer (`sfl-creatives/.github`) tem a visão com os três pilares, os softwares e o apoio; a da Bingzhan ficou com a visão do estúdio (design e tech criativo) e os projetos, Safelayer Creatives e lutie.
 - 2026-11-30 — o GitHub passa a gerar os instaladores (workflow **Instaladores**, `.github/workflows/instaladores.yml`): Windows, Linux e Mac, cada um numa máquina do sistema dele, a cada tag `v*` ou à mão. Não publica nada: os arquivos ficam em Artifacts e o lançamento continua pelo `npm run publicar`. O ganho maior é o Mac, que agora sai assinado num Mac de verdade (ad-hoc, sem certificado da Apple), e o Linux e o Windows, que deixam de depender de qual computador temos à mão. Como o `SFL-Creatives` é público, os minutos do Actions são de graça. No mesmo dia, o repositório privado da lutie (`myangdae/acervo-de-embalagens`) ganhou a regra "branch principal protegido", possível no privado por causa do GitHub Pro de estudante do Renato.
 - 2026-11-30 — o `main` ficou protegido nos quatro repositórios públicos (SFL-Creatives, effects-dae-atualizacoes, .github e lutie), como nos projetos da Microsoft: quem não é administrador só muda o `main` por pull request, com 1 aprovação de quem está no `.github/CODEOWNERS` (hoje @myangdae); a aprovação cai se chegar commit novo depois dela, o último push precisa ser aprovado por outra pessoa e as conversas da revisão precisam estar resolvidas. Ninguém apaga o `main` nem reescreve o histórico. Administradores da organização e do repositório passam direto, para o lançamento das versões não travar. É o ruleset "main protegido", em Settings → Rules → Rulesets de cada repositório.
