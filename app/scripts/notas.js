@@ -1,4 +1,4 @@
-// notas.js — antes de gerar os .exe, escreve build/notas.md com as notas da versão atual (web/src/patches.js).
+// notas.js: antes de gerar os .exe, escreve build/notas.md com as notas da versão atual (web/src/patches.js).
 // O electron-builder põe esse texto no latest.yml; o app instalado mostra "o que vem na versão" antes de atualizar.
 const fs = require('node:fs');
 const path = require('node:path');

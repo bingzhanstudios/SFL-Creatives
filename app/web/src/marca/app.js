@@ -1,4 +1,4 @@
-// app.js — o Safelayer Mark: modelos animados para assets de marca. Escolha um modelo na galeria (carrossel de
+// app.js: o Safelayer Mark: modelos animados para assets de marca. Escolha um modelo na galeria (carrossel de
 // criativos, logo em 3D…), troque o conteúdo pelo da marca (fotos, textos, cores, o logo) e exporte em vídeo
 // (laço perfeito) ou PNG. Cada modelo diz o que tem no painel (GROUPS) e como desenha um instante (render);
 // a prévia e a exportação usam o mesmo desenho, então o vídeo sai igual ao que se vê.

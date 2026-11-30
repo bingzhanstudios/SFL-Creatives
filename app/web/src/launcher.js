@@ -1,4 +1,4 @@
-// launcher.js — o início: abre os softwares (Safelayer Stroke, vídeo e motion) e mostra a atualização, com a
+// launcher.js: o início: abre os softwares (Safelayer Stroke, vídeo e motion) e mostra a atualização, com a
 // porcentagem do download e as notas do que mudou (da versão nova, quando há; senão, da instalada).
 import { PATCHES } from './patches.js';
 import { initMenu, openMenu } from './menu.js';

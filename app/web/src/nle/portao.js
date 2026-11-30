@@ -1,7 +1,7 @@
-// portao.js — o portão de ruído do "Limpar voz" (AudioWorklet: roda na linha de áudio, sem pesar a tela).
+// portao.js: o portão de ruído do "Limpar voz" (AudioWorklet: roda na linha de áudio, sem pesar a tela).
 // Mede o volume do som (envelope com ataque rápido e soltura lenta) e aprende sozinho o nível do fundo (ar-condicionado,
 // chiado, rua): o "piso" é o menor nível dos últimos 3 s (blocos de 50 ms). Quando o som está perto do piso
-// (só o fundo), o ganho desce até `floor` dB — não corta a zero, para a voz não "picotar"; quando passa `margin` dB
+// (só o fundo), o ganho desce até `floor` dB: não corta a zero, para a voz não "picotar"; quando passa `margin` dB
 // acima do piso (alguém falando), abre. Assim funciona com microfone baixo ou alto, sem regular nada.
 // Parâmetros: on (0/1), margin (dB acima do fundo para abrir), floor (dB no fundo).
 class Portao extends AudioWorkletProcessor {

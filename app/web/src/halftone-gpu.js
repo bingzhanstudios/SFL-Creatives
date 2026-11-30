@@ -1,4 +1,4 @@
-// halftone-gpu.js — o halftone desenhado na GPU, para a prévia e o PNG (o SVG continua em halftone.js).
+// halftone-gpu.js: o halftone desenhado na GPU, para a prévia e o PNG (o SVG continua em halftone.js).
 // Mesma lógica do desenho vetorial, mas pensada ao contrário: em vez de percorrer os pontos e desenhar
 // cada um (o custo cresce com a quantidade de pontos), cada pixel da tela descobre em que célula da
 // grade inclinada está e testa se cai dentro do ponto dela ou de um vizinho (o custo depende só dos

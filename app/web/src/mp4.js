@@ -1,4 +1,4 @@
-// mp4.js — grava vídeo quadro a quadro, sem tempo real: cada quadro é desenhado, codificado em H.264 pelo
+// mp4.js: grava vídeo quadro a quadro, sem tempo real: cada quadro é desenhado, codificado em H.264 pelo
 // WebCodecs (VideoEncoder) com o tempo exato dele e guardado num MP4 montado aqui. Nenhum quadro se perde, não
 // importa se a janela está visível, minimizada ou atrás de outra, e sai mais rápido que o tempo real.
 // (O MediaRecorder grava no tempo do relógio e descarta quadros quando o codificador engasga: o vídeo travava.)

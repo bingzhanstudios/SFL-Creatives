@@ -1,4 +1,4 @@
-// modelos.js — onde ficam os modelos de voz baixados (legenda automática): um banco IndexedDB próprio,
+// modelos.js: onde ficam os modelos de voz baixados (legenda automática): um banco IndexedDB próprio,
 // "safelayer-modelos", com cada arquivo do modelo pelo endereço de onde veio. O Cache API do navegador não
 // funciona no protocolo app:// do app, por isso o transformers.js usa este cache (env.customCache, ouvir.js).
 // Serve no Worker e na página.

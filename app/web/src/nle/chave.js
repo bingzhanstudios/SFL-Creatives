@@ -1,4 +1,4 @@
-// chave.js — fundo verde (chroma key) do Safelayer Cut, na placa de vídeo (WebGL2), num canvas próprio.
+// chave.js: fundo verde (chroma key) do Safelayer Cut, na placa de vídeo (WebGL2), num canvas próprio.
 // Como os keyers profissionais: a separação é pela CROMINÂNCIA (Cb e Cr, a cor sem o brilho), então a parte escura
 // e a parte clara do pano verde saem iguais, e a pele, que tem outra cor, fica. A borda olha os vizinhos (média de 9
 // amostras para não serrilhar, e o mínimo para encolher a borda), e o "spill" tira o verde que reflete do pano no

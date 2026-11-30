@@ -1,4 +1,4 @@
-// progresso.js — a caixa de progresso do app (desenho da equipe): título, barra verde sobre um trilho listrado,
+// progresso.js: a caixa de progresso do app (desenho da equipe): título, barra verde sobre um trilho listrado,
 // embaixo o que está acontecendo com o percentual ("Gravando 42%") e os números à direita, e Cancelar.
 // Sem percentual (k = null), a barra fica só com as listras andando. O CSS fica em styles.css (.busy, .pbar).
 // O Safelayer Cut tem a mesma caixa no video.html; o editor de imagem e motion cria a sua por aqui.

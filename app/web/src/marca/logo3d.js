@@ -1,4 +1,4 @@
-// logo3d.js — o logo em 3D do Safelayer Mark: um SVG vira uma peça extrudada (Three.js), com perfil de chanfro,
+// logo3d.js: o logo em 3D do Safelayer Mark: um SVG vira uma peça extrudada (Three.js), com perfil de chanfro,
 // material (cromo, ouro, vidro…), textura de superfície, luz de estúdio, brilhos e movimento. Exporta PNG (com ou
 // sem fundo) e vídeo (um giro completo que fecha em laço).
 // Sem DOM além do canvas que recebe: a interface fica em app.js.

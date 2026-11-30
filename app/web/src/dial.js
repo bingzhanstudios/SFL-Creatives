@@ -1,4 +1,4 @@
-// dial.js — disco de luz: um controle só para direção e força. O ponto marca de onde a luz vem;
+// dial.js: disco de luz: um controle só para direção e força. O ponto marca de onde a luz vem;
 // a distância ao centro é a força (no centro, apagada). Arrastar move; teclado: setas (Shift = passo
 // maior), 0 apaga. Valor em coordenadas de tela, x e y de -1 a 1, dentro do círculo.
 

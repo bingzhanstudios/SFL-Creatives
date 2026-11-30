@@ -1,4 +1,4 @@
-// fundo.js — retirar uma cor do fundo da imagem (parede branca, tela verde...).
+// fundo.js: retirar uma cor do fundo da imagem (parede branca, tela verde...).
 // Gera uma máscara por pixel: 1 = fica, 0 = sai (transparente na saída).
 // A distância é no RGB, de 0 (cor idêntica) a 100 (preto ↔ branco). Pixel já transparente também sai.
 import { hex } from './threshold.js';

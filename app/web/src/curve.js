@@ -1,4 +1,4 @@
-// curve.js — curva de tons: pontos (0–255) → tabela de 256 valores.
+// curve.js: curva de tons: pontos (0–255) → tabela de 256 valores.
 // Spline cúbica monotônica (Fritsch–Carlson): passa pelos pontos sem "ondas"
 // que invertam o tom entre eles. O editor desenha o histograma por trás.
 

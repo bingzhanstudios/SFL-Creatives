@@ -1,4 +1,4 @@
-// notas-release.js — monta o texto de uma release no repositório público, no modelo das releases do
+// notas-release.js: monta o texto de uma release no repositório público, no modelo das releases do
 // microsoft/terminal: destaques, Novidades e Correções separadas, o aviso de como a atualização chega,
 // "Qual arquivo eu baixo?" feito a partir dos arquivos que a release tem de verdade, e o Full Changelog no rodapé.
 // Usado pelo publicar.js (release nova) e pelo refazer-releases.js (as antigas).

@@ -1,4 +1,4 @@
-// motor.js — o transformers.js (ONNX Runtime em WebAssembly) já ajustado para o app, usado pelos Workers da voz
+// motor.js: o transformers.js (ONNX Runtime em WebAssembly) já ajustado para o app, usado pelos Workers da voz
 // (ouvir.js) e da tradução (traduzir.js). Da internet vem só o modelo, baixado do Hugging Face na primeira vez e
 // guardado no IndexedDB do app (modelos.js): as próximas vezes funcionam sem internet.
 import { pipeline, env, Tensor } from '../../vendor/transformers/transformers.min.js';

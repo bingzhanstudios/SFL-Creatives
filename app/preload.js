@@ -1,4 +1,4 @@
-// preload.js — a ponte entre o app (main.js) e as páginas (web/). A página continua sem Node: só enxerga
+// preload.js: a ponte entre o app (main.js) e as páginas (web/). A página continua sem Node: só enxerga
 // window.effectsApp, com o mínimo:
 //   · info(): versão do app e se a busca de atualização está ligada;
 //   · onUpdate(fn) / updateState(): avisos da atualização e o último aviso (para a janela que abre depois);

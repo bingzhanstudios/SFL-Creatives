@@ -1,6 +1,6 @@
-// i18n.js — idiomas da Safelayer Creatives© (português, inglês, espanhol).
+// i18n.js: idiomas da Safelayer Creatives© (português, inglês, espanhol).
 // O app é escrito em português; o tradutor troca, pelo dicionário abaixo, os textos da página, as dicas
-// (data-title, data-tip), os rótulos de leitor de tela (aria-label) e os placeholders — também o que a página
+// (data-title, data-tip), os rótulos de leitor de tela (aria-label) e os placeholders: também o que a página
 // escreve depois (um observador acompanha). Texto que não está no dicionário fica em português.
 // Dicionário: [português, inglês, espanhol].
 const D = [

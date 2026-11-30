@@ -1,4 +1,4 @@
-// recorte.js — o "Remover fundo (IA)" do Safelayer Cut: um Worker que roda o MODNet (recorte de retrato, licença
+// recorte.js: o "Remover fundo (IA)" do Safelayer Cut: um Worker que roda o MODNet (recorte de retrato, licença
 // Apache 2.0) no próprio computador, pelo transformers.js. Recebe quadros e devolve a máscara de cada um (0 = fundo,
 // 255 = pessoa). O modelo baixa do Hugging Face uma vez e fica no IndexedDB do app (modelos.js); o vídeo nunca sai
 // da máquina. Roda no processador (WebAssembly, fp32): na placa de vídeo (WebGPU) e na versão q8 a máscara saía

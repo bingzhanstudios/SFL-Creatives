@@ -1,4 +1,4 @@
-// render.js — o compositor do Safelayer Cut: desenha um quadro da montagem no tempo t, num canvas do
+// render.js: o compositor do Safelayer Cut: desenha um quadro da montagem no tempo t, num canvas do
 // tamanho do projeto. Faixas de vídeo de baixo para cima (V1, depois V2 por cima); em cada uma, o clipe do
 // tempo t: look do pack (GPU, gl.js) → cor (filtros do canvas) → transformação e opacidade (com fades e
 // transições). Dissolver: o clipe anterior continua (com a sobra da mídia) enquanto o novo aparece por cima.

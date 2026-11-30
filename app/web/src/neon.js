@@ -1,4 +1,4 @@
-// neon.js — pontilhado colorido com luz na borda, para foto e vídeo, em WebGL2 (gl.js).
+// neon.js: pontilhado colorido com luz na borda, para foto e vídeo, em WebGL2 (gl.js).
 // Para cada célula de `px` pixels da fonte:
 //   1. tom: luminância média da célula (mipmap), esticada pelos níveis automáticos (lo–hi)
 //      e, se pedido, invertida (acende no escuro); a exposição empurra tudo para cima ou para baixo;

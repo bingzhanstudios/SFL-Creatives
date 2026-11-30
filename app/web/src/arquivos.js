@@ -1,4 +1,4 @@
-// arquivos.js — confere cada arquivo antes de abrir (os três softwares usam).
+// arquivos.js: confere cada arquivo antes de abrir (os três softwares usam).
 // O tipo vem do conteúdo (os primeiros bytes), não da extensão nem do que o Windows diz: um arquivo renomeado
 // ou montado de propósito não chega aos decodificadores. Também há limite de tamanho e, nas imagens, de
 // dimensão (uma imagem gigante esgotaria a memória e travaria o computador).
@@ -58,7 +58,7 @@ function imageSize(file) {
     im.src = u;
   });
 }
-/* { ok: true, kind } ou { ok: false, reason } — `want` limita aos tipos aceitos por quem chama */
+/* { ok: true, kind } ou { ok: false, reason }: `want` limita aos tipos aceitos por quem chama */
 export async function checkFile(file, want = ['image', 'video', 'audio']) {
   if (!file || !file.size) return { ok: false, reason: 'O arquivo está vazio.' };
   const head = new Uint8Array(await file.slice(0, 32).arrayBuffer());

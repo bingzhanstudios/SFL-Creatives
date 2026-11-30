@@ -1,4 +1,4 @@
-// tour.js — o tour guiado (imagem, motion, vídeo, marca).
+// tour.js: o tour guiado (imagem, motion, vídeo, marca).
 // Cada passo é um cartão ao lado da parte da tela que ele explica: a parte fica acesa, com um contorno limão, e o
 // resto escurece (uma máscara em SVG, sem sombra). O primeiro passo, de boas-vindas, fica no canto. Pular, Voltar e
 // Próximo; Esc pula, ← e → andam. Passo cuja parte não está na tela (painel fechado, modo sem ela) fica de fora.

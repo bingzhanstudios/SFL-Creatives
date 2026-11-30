@@ -1,4 +1,4 @@
-// bitmap.js — imagem em 1 bit: tinta ou fundo, com os meios-tons virando padrão de pontos.
+// bitmap.js: imagem em 1 bit: tinta ou fundo, com os meios-tons virando padrão de pontos.
 // Recebe a luminância já na grade do bitmap (um valor por ponto) e a tabela de tons
 // (níveis + curva, a mesma do threshold). Devolve um 0/1 por ponto: 1 = fundo, 0 = tinta.
 import { hex } from './threshold.js';

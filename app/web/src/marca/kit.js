@@ -1,4 +1,4 @@
-// kit.js — o kit da marca do Safelayer Mark: o logo, as cores, as fontes e os textos de um cliente, guardados por
+// kit.js: o kit da marca do Safelayer Mark: o logo, as cores, as fontes e os textos de um cliente, guardados por
 // kit (vários clientes). Todo modelo e mockup se preenche com o kit ativo (app.js → applyKit), então trocar de
 // cliente troca tudo de uma vez, coerente. Aqui ficam o banco (loja "kits" do IndexedDB safelayer-marca), a janela
 // de edição (desenhada pelo app) e a leitura das cores do logo.

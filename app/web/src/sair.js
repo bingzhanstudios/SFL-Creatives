@@ -1,4 +1,4 @@
-// sair.js — o aviso ao sair, igual nos três softwares (proteção contra perder trabalho, como nos editores
+// sair.js: o aviso ao sair, igual nos três softwares (proteção contra perder trabalho, como nos editores
 // profissionais). O app (main.js) não fecha a janela na hora: pede aqui (onAskClose) e espera a resposta.
 // O aviso pergunta "Sair do …?", diz se há alterações não salvas e tem Cancelar, Não salvar e Salvar e sair (só
 // Sair, se está tudo salvo). Para onde vai depende de como saiu: fechar a janela do editor volta ao início; sair do

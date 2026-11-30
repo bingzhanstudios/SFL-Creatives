@@ -1,4 +1,4 @@
-// vitrines.js — as vitrines do Safelayer Mark: o portfólio do cliente (prints, fotos, vídeos) passando em
+// vitrines.js: as vitrines do Safelayer Mark: o portfólio do cliente (prints, fotos, vídeos) passando em
 // sequência, com começo, meio e fim. Cada movimento foi medido quadro a quadro na referência (posição, tempo de
 // cada passo, curva de suavização, tamanhos) e escrito aqui com esses números; nada no olho.
 // A duração sai das peças: período de cada peça × quantas o usuário pôs (mais peças, vídeo mais longo).

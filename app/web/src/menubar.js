@@ -1,4 +1,4 @@
-// menubar.js — a barra de menus do topo (Arquivo, Editar…) e os menus do botão direito, desenhados pelo app
+// menubar.js: a barra de menus do topo (Arquivo, Editar…) e os menus do botão direito, desenhados pelo app
 // (nada do menu nativo do Windows).
 // initMenubar(el, menus): menus = [{ label, items: [{ label, run, key?, enabled?(), checked?(), sep? }] }].
 // popupMenu(x, y, items): o mesmo menu, aberto no ponto do clique (botão direito).

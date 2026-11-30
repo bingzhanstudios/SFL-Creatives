@@ -1,4 +1,4 @@
-// lut.js — lê LUTs .cube (o formato do Resolve, do Premiere e das câmeras) para o look do clipe. Puro.
+// lut.js: lê LUTs .cube (o formato do Resolve, do Premiere e das câmeras) para o look do clipe. Puro.
 // Adaptado do parser de cube-lut.ts do OpenReel Video (MIT, © 2024-2026 Augustus Otu e colaboradores; ver
 // LICENSE-openreel.txt): TITLE, LUT_1D_SIZE / LUT_3D_SIZE, DOMAIN_MIN / DOMAIN_MAX, comentários; erros com a linha.
 // A LUT 1D vira uma 3D de 17 (a placa de vídeo só usa a 3D). Os valores ficam em ponto flutuante.

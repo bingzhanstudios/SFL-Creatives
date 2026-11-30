@@ -1,4 +1,4 @@
-// regua.js — unidades de medida e desenho das réguas.
+// regua.js: unidades de medida e desenho das réguas.
 // Tudo parte de pixels do arquivo final + resolução (ppi): 1 pol = 25,4 mm.
 // drawRuler só recebe um contexto 2D e números; quem chama decide onde fica a régua.
 

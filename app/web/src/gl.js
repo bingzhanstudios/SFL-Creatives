@@ -1,4 +1,4 @@
-// gl.js — base dos efeitos de GPU (tubo, neon), em WebGL2: um contexto por canvas, um programa por efeito.
+// gl.js: base dos efeitos de GPU (tubo, neon), em WebGL2: um contexto por canvas, um programa por efeito.
 // Cada efeito entrega { frag, uniforms(s, ctx), textures?(s) } e a base cuida do resto: sobe a fonte (vídeo, imagem
 // ou canvas) como textura com mipmaps, escolhe o programa e desenha um quadro. "Antes" usa um programa
 // que só copia a fonte. Com acabamento ligado, o efeito vai para uma textura e uma segunda passada

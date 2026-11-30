@@ -1,4 +1,4 @@
-// paineis.js — o jeito dos painéis de ajuste, igual em todos os softwares da safelayer (imagem, motion e vídeo):
+// paineis.js: o jeito dos painéis de ajuste, igual em todos os softwares da safelayer (imagem, motion e vídeo):
 //   · recolher: o título de cada bloco (.sec > .sec__head h2) vira um botão com setinha que abre e fecha o bloco;
 //     "Recolher tudo" e "Abrir tudo" no topo do painel; o que ficou fechado é lembrado no navegador;
 //   · valores editáveis: clicar no número de um ajuste (output.val ao lado do slider) abre um campo para digitar.

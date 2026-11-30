@@ -1,4 +1,4 @@
-﻿; installer.nsh — complemento do instalador (electron-builder, nsis.include).
+﻿; installer.nsh: complemento do instalador (electron-builder, nsis.include).
 ; O app cria um atalho por software (main.js → syncShortcuts): ao desinstalar, eles saem junto. Numa atualização
 ; o instalador também roda a desinstalação da versão antiga: aí os atalhos ficam (isUpdated).
 !macro customUnInstall

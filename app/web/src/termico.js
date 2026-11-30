@@ -1,8 +1,8 @@
-// termico.js — mapa de calor, como tela de câmera térmica, para foto e vídeo, em WebGL2 (gl.js).
+// termico.js: mapa de calor, como tela de câmera térmica, para foto e vídeo, em WebGL2 (gl.js).
 // Câmera térmica de verdade mede calor; aqui o "calor" é o tom da imagem (escuro ou claro, à escolha),
 // e o visual vem do que a tela da câmera faz com ele:
 //   1. calor: tom com níveis automáticos, contado no escuro ou no claro, mais a exposição;
-//   2. difusão: o sensor é borrado e o calor se espalha em volta do corpo — mistura de mipmaps;
+//   2. difusão: o sensor é borrado e o calor se espalha em volta do corpo: mistura de mipmaps;
 //   3. ruído do sensor: granulado fino que muda a cada quadro;
 //   4. faixas (isotermas): o calor em degraus, se pedido;
 //   5. escala de cores: o calor (0–1) lê uma tira de 256 cores feita da paleta;

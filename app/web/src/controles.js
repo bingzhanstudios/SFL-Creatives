@@ -1,4 +1,4 @@
-// controles.js — minimizar, maximizar (ou restaurar) e fechar, desenhados pelo app no canto da barra de cima.
+// controles.js: minimizar, maximizar (ou restaurar) e fechar, desenhados pelo app no canto da barra de cima.
 // Nada do visual nativo do Windows: três botões com os nossos ícones; fechar fica vermelho ao passar o mouse.
 // No navegador (sem o app), não aparecem.
 const fx = window.effectsApp;

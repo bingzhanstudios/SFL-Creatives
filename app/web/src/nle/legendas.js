@@ -1,4 +1,4 @@
-// legendas.js — a parte pura da legenda automática (sem DOM): onde cortar o áudio para o Whisper ouvir e como
+// legendas.js: a parte pura da legenda automática (sem DOM): onde cortar o áudio para o Whisper ouvir e como
 // transformar o que ele ouviu em legendas curtas, com tempo.
 
 /* os modelos (Whisper em ONNX, versão quantizada q8): baixados uma vez, na primeira legenda */

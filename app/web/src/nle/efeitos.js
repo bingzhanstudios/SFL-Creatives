@@ -1,4 +1,4 @@
-// efeitos.js — os efeitos do Safelayer Cut: os mesmos shaders do editor de efeitos (tubo, crt, vhs, neon,
+// efeitos.js: os efeitos do Safelayer Cut: os mesmos shaders do editor de efeitos (tubo, crt, vhs, neon,
 // térmico, glifos, retícula), agora dentro de cada clipe, com todos os ajustes.
 // No clipe fica só o que é dado (c.fx = { id, p: ajustes, look }), para caber no histórico (JSON);
 // settings() monta na hora o objeto que o shader espera (tiras, atlas, paletas), guardado por ajustes.

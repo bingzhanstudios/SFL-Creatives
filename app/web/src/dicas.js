@@ -1,4 +1,4 @@
-// dicas.js — as dicas desenhadas pelo app (nunca o tooltip nativo do Windows): passar o mouse em qualquer coisa com
+// dicas.js: as dicas desenhadas pelo app (nunca o tooltip nativo do Windows): passar o mouse em qualquer coisa com
 // data-title mostra o texto. O "?" (.help) é a explicação de uma função difícil: aparece mais rápido, abre também
 // pelo teclado e, clicado, fica aberto até clicar fora. Assim a explicação não fica solta no meio das ferramentas.
 export function initTips() {

@@ -1,4 +1,4 @@
-// ouvir.js — o "ouvido" da legenda automática: um Worker que roda o Whisper (transformers.js + ONNX Runtime em
+// ouvir.js: o "ouvido" da legenda automática: um Worker que roda o Whisper (transformers.js + ONNX Runtime em
 // WebAssembly, motor.js) no próprio computador. O áudio nunca sai da máquina.
 // Recebe { audio: Float32Array 16 kHz mono, model: 'base'|'small', lang: 'pt'|'en'|…|null, windows: [[a, b] s] }
 // e responde { type: 'baixando', file, loaded, total } · { type: 'idioma', lang } · { type: 'ouvindo', k, chunks } ·

@@ -1,4 +1,4 @@
-// text.js — texto como origem: desenha o texto com um degradê de opacidade sobre branco.
+// text.js: texto como origem: desenha o texto com um degradê de opacidade sobre branco.
 // O resultado entra no mesmo caminho de uma imagem aberta, então a opacidade vira tom
 // e, no bitmap, densidade de pontos. Usa OffscreenCanvas, sem tocar no DOM.
 

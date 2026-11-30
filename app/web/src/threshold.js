@@ -1,4 +1,4 @@
-// threshold.js — luminância → níveis → curva → corte em duas cores.
+// threshold.js: luminância → níveis → curva → corte em duas cores.
 // Níveis e curva viram UMA tabela de 256 valores; o corte vira uma tabela de 0/1.
 // Assim cada pixel custa duas consultas, e arrastar um controle redesenha na hora.
 

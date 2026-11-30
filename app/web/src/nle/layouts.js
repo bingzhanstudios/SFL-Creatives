@@ -1,4 +1,4 @@
-// layouts.js — layouts de texto (a parte pura, sem DOM): o lugar e o estilo de cada texto que se repete num vídeo,
+// layouts.js: layouts de texto (a parte pura, sem DOM): o lugar e o estilo de cada texto que se repete num vídeo,
 // como numa revista que sempre põe o nome do entrevistado no mesmo canto, a legenda embaixo e a tradução acima.
 // Um layout tem lugares (slots) com nome, posição (x e y em % do quadro, a partir do centro), escala e estilo do
 // título (TITLE, projeto.js). O primeiro lugar é onde cai o texto novo; "Legenda" e "Tradução" recebem as legendas

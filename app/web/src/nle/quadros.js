@@ -1,4 +1,4 @@
-// quadros.js — lê os quadros de um vídeo MP4/MOV em sequência, sem o elemento de vídeo: o índice do arquivo (moov)
+// quadros.js: lê os quadros de um vídeo MP4/MOV em sequência, sem o elemento de vídeo: o índice do arquivo (moov)
 // diz onde está cada quadro, o WebCodecs (VideoDecoder) decodifica na ordem e devolve o quadro de cada tempo.
 // Para a exportação quadro a quadro: saltar o <video> a cada quadro custava ~50 ms (ele decodifica de novo desde o
 // último quadro-chave); aqui cada quadro é decodificado uma vez só. Só H.264 sem rotação; o resto (HEVC, WebM,

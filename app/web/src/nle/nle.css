@@ -446,7 +446,7 @@ body.texto-on .insp__head .panel__title{ display:none }
 /* visor estreito: as ferramentas Mover e Texto ficam só com o ícone (o nome segue na dica) */
 .nle__viewer{ container-type:inline-size }
 @container (max-width:620px){ .nle__vtools .chip span{ display:none } .nle__vtools .chip{ padding:0 8px } .nle__transport{ gap:4px; padding:8px 10px } .nle__clock{ flex-shrink:0 } .nle__clock b{ font-size:14px } .nle__transport .chip--play{ padding:0 12px } }
-/* preview estreito (painéis largos ou janela pequena): o transporte tira o que é menos usado primeiro, nesta ordem —
+/* preview estreito (painéis largos ou janela pequena): o transporte tira o que é menos usado primeiro, nesta ordem,
    quadro a quadro, depois início/fim e a duração, depois Mover/Texto. Tocar, Parar, Laço, o relógio e o botão de
    soltar a janela ficam sempre */
 .nle__transport{ min-width:0; overflow:hidden }

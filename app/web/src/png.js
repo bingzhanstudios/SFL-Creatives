@@ -1,4 +1,4 @@
-// png.js — grava a resolução (ppi) dentro do PNG, no bloco pHYs.
+// png.js: grava a resolução (ppi) dentro do PNG, no bloco pHYs.
 // Com isso, programas de impressão e edição abrem o arquivo no tamanho físico certo.
 // Função pura: recebe os bytes do PNG e devolve outros bytes.
 

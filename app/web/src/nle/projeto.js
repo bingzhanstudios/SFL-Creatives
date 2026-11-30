@@ -1,4 +1,4 @@
-// projeto.js — o modelo do editor de vídeo (Safelayer Cut): faixas, clipes e as operações de montagem.
+// projeto.js: o modelo do editor de vídeo (Safelayer Cut): faixas, clipes e as operações de montagem.
 // Funções puras (sem DOM), no estilo dos editores não lineares (DaVinci, Premiere):
 //   · faixas de vídeo (V2 em cima de V1; dá para criar mais) e de áudio (A1, A2…); a de cima cobre a de baixo.
 //     Cada faixa tem o seu canal no mixer: fader (dB), pan, mudo, solo; as de vídeo também escondem a imagem;
@@ -6,7 +6,7 @@
 //     em `speed`; duração na linha do tempo = (out − in) / speed;
 //   · numa faixa, os clipes não se sobrepõem: ao soltar em cima de outro, o clipe vai para o primeiro vão livre;
 //   · ímã: soltar perto (8 px) de uma borda de clipe, do cursor ou do zero gruda nela.
-//   · clipes sem mídia: título (texto) e gerador (cor sólida ou degradê) — kind 'title' e 'solid';
+//   · clipes sem mídia: título (texto) e gerador (cor sólida ou degradê): kind 'title' e 'solid';
 //   · quadros-chave: c.kf[prop] = [{ t (segundos dentro do clipe), v }], com curva suave entre eles;
 //   · marcadores (p.markers) e entrada/saída (p.range) na régua, como no DaVinci.
 // Tempo sempre em segundos; a grade de quadros vem de `fps`.
@@ -283,7 +283,7 @@ export function rippleRange(p, a, b) {
 }
 
 /* rolar (roll): o corte entre dois clipes encostados (a termina onde b começa) anda para t; a muda o fim, b muda o
-   começo, e a soma das durações não muda — nada abre buraco nem empurra a faixa. Respeita a mídia dos dois */
+   começo, e a soma das durações não muda: nada abre buraco nem empurra a faixa. Respeita a mídia dos dois */
 export function roll(p, a, b, t, durA, durB) {
   const minLen = 1 / p.fps;
   const lo = Math.max(a.start + minLen, free(b) ? -Infinity : b.start - b.in / b.speed);

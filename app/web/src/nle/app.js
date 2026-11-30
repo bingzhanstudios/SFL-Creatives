@@ -1,4 +1,4 @@
-// app.js — o Safelayer Cut: editor não linear (como a página Edit do DaVinci), do nosso jeito.
+// app.js: o Safelayer Cut: editor não linear (como a página Edit do DaVinci), do nosso jeito.
 // Projetos (gerenciador na abertura; salvos sozinhos no banco do app, banco.js) →
 // biblioteca de mídia (vídeo, foto, áudio) → linha do tempo com faixas (V…, A…; dá para criar mais): arrastar, mover, aparar,
 // cortar com a lâmina, excluir (com ou sem fechar o buraco), ímã e zoom → visualizador que toca a montagem
@@ -848,7 +848,7 @@ function renderTimeline() {
   $('playhead').style.left = `${st.t * st.pps}px`;
 }
 /* fade desenhado em vetor: uma curva suave (sobe devagar, acelera no meio e assenta) do silêncio/preto ao cheio, e a
-   parte que ainda está abaixando levemente tingida — o traço fica fino em qualquer tamanho (non-scaling-stroke) */
+   parte que ainda está abaixando levemente tingida: o traço fica fino em qualquer tamanho (non-scaling-stroke) */
 const FADE_SVG = {
   in: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fd__area" d="M0 0 L0 100 C38 100 62 0 100 0 Z"/><path class="fd__line" d="M0 100 C38 100 62 0 100 0"/></svg>',
   out: '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fd__area" d="M0 0 C38 0 62 100 100 100 L100 0 Z"/><path class="fd__line" d="M0 0 C38 0 62 100 100 100"/></svg>',
@@ -1048,7 +1048,7 @@ function clipDown(e, c, el0) {
     moved = true; el.classList.add('is-drag');
     const tol = st.snap && !ev.shiftKey ? 8 / st.pps : 0;
     if (mode === 'fadein' || mode === 'fadeout') {
-      /* entrada: do começo até o ponto; saída: do ponto até o fim — as duas nunca passam uma da outra */
+      /* entrada: do começo até o ponto; saída: do ponto até o fim: as duas nunca passam uma da outra */
       const other = mode === 'fadein' ? (c.trans.fadeOut || 0) : (c.trans.in !== 'nenhuma' ? c.trans.inDur : 0);
       const t = Math.max(0, Math.min(fadeRoom(c, other), mode === 'fadein' ? timeAtX(ev.clientX) - c.start : P.clipEnd(c) - timeAtX(ev.clientX)));
       const v = Math.round(t * p.fps) / p.fps;

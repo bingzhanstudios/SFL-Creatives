@@ -1,4 +1,4 @@
-/* Safelayer Creatives© (app) — ferramenta profissional escura: superfícies grafite em camadas sobre quase preto, cantos de
+/* Safelayer Creatives© (app), ferramenta profissional escura: superfícies grafite em camadas sobre quase preto, cantos de
    10 a 14 px, controles em cartões, segmentados com o item escolhido preenchido, sliders de bolinha branca,
    fonte Inter com números alinhados. Verde-limão é o destaque (escolhido, ligado, principal); violeta é o tempo
    (quadros-chave e cursor do motion). Sem sombras: a profundidade vem das camadas de cor */
@@ -546,7 +546,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .notice__meta span{ padding:2px 7px; border-radius:6px; background:var(--well); color:var(--muted); font-size:11px; font-weight:500; font-variant-numeric:tabular-nums }
 .notice--ok .notice__actions{ margin-top:10px }
 
-/* ---------- botões da janela (controles.js): minimizar, maximizar, fechar — desenho nosso, sem o nativo ---------- */
+/* ---------- botões da janela (controles.js): minimizar, maximizar, fechar: desenho nosso, sem o nativo ---------- */
 .winctl{ display:flex; align-items:stretch; align-self:stretch; margin-left:auto; padding-left:8px; -webkit-app-region:no-drag }
 .top__actions + .winctl{ margin-left:8px }
 .winctl__b{ display:grid; place-items:center; width:46px; border:0; background:transparent; color:var(--muted); cursor:pointer; transition:background var(--fast), color var(--fast) }

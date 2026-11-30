@@ -1,4 +1,4 @@
-// preview.js — a janela solta do preview (preview.html). Quem desenha é o editor (app.js): a cada quadro ele copia a
+// preview.js: a janela solta do preview (preview.html). Quem desenha é o editor (app.js): a cada quadro ele copia a
 // montagem para o canvas desta janela (as duas páginas ficam no mesmo processo, aberta por window.open). Aqui só:
 // a barra com os botões da janela, as teclas (vão para o editor: espaço toca, J K L, setas…) e a proporção, que
 // acompanha o formato do projeto.

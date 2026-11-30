@@ -1,4 +1,4 @@
-// vhs.js — fita VHS gasta, para vídeo e foto, em WebGL2 (gl.js). Como uma fita de verdade:
+// vhs.js: fita VHS gasta, para vídeo e foto, em WebGL2 (gl.js). Como uma fita de verdade:
 //   · a cor (I e Q, no espaço YIQ da TV analógica) tem bem menos resolução que o brilho (Y):
 //     é borrada na horizontal e chega atrasada, então vaza para a direita das formas;
 //   · a imagem ondula devagar (fita esticada) e treme linha a linha;

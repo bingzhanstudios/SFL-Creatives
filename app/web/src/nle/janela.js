@@ -1,4 +1,4 @@
-// janela.js — o layout do Safelayer Cut, montado por quem usa (como nos editores profissionais).
+// janela.js: o layout do Safelayer Cut, montado por quem usa (como nos editores profissionais).
 // Três colunas em cima (esquerda, meio, direita) e a linha do tempo sempre embaixo, como no Premiere e no DaVinci:
 // · Biblioteca (lib), visualizador (view) e inspetor/mixer (insp) vão para qualquer coluna (dois ou três na mesma
 //   coluna ficam empilhados, com divisória), viram janela solta ou, menos o visualizador, ficam escondidos.

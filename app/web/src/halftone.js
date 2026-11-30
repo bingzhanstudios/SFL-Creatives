@@ -1,4 +1,4 @@
-// halftone.js — retícula de impressão: a imagem vira pontos numa grade inclinada, maiores onde é escuro.
+// halftone.js: retícula de impressão: a imagem vira pontos numa grade inclinada, maiores onde é escuro.
 // halftoneDots é pura: luminância → pontos em px da grade. drawHalftone e halftoneSVG desenham esses
 // pontos num contexto 2D ou num texto SVG, em qualquer tamanho (é vetor, como o relevo).
 //   · cobertura de cada célula = média do tom (níveis + curva) num quadrado do tamanho da célula;

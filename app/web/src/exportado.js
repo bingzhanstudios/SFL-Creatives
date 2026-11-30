@@ -1,7 +1,7 @@
-// exportado.js — salvar o que foi exportado e avisar, igual nos dois editores.
+// exportado.js: salvar o que foi exportado e avisar, igual nos dois editores.
 // saveBlob(blob, nome): baixa o arquivo; no app, ele vai direto para a pasta Downloads (main.js, sem a caixa
 // "Salvar como" do Windows) e a promessa devolve onde ficou ({ base, folder, file, size }) ou null (no navegador,
-// ou se o app não respondeu a tempo). showExported(...): o aviso de "exportado" — ícone de concluído, nome do
+// ou se o app não respondeu a tempo). showExported(...): o aviso de "exportado": ícone de concluído, nome do
 // arquivo e a pasta, os dados em etiquetas (duração, tamanho, formato, peso) e "Mostrar na pasta".
 const fx = window.effectsApp;
 const waiting = new Map();   /* nome pedido → resolve */

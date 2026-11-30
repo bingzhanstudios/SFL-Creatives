@@ -1,4 +1,4 @@
-// patches.js — notas de cada versão do app, da mais nova para a mais velha.
+// patches.js: notas de cada versão do app, da mais nova para a mais velha.
 // Ao subir a versão em app/package.json, acrescente aqui o que mudou. As notas são escritas pela equipe, para
 // quem usa: na primeira pessoa do plural, contando o que fizemos, por quê, e o que ainda está em andamento
 // ("Decidimos…", "Corrigimos…", "Já estamos trabalhando em…"). Depois que o patch é instalado, o editor mostra

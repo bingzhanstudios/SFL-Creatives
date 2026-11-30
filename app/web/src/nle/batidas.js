@@ -1,4 +1,4 @@
-// batidas.js — acha as batidas de uma música (para pôr marcadores e cortar no ritmo). Puro: recebe as amostras.
+// batidas.js: acha as batidas de uma música (para pôr marcadores e cortar no ritmo). Puro: recebe as amostras.
 // Adaptado do BeatDetectionEngine do OpenReel Video (MIT, © 2024-2026 Augustus Otu e colaboradores; ver
 // LICENSE-openreel.txt): energia RMS em janelas, suavizada; limiar que se adapta ao trecho (mediana + média
 // locais, para a introdução baixa e o refrão alto contarem igual); picos com subida e pelo menos 100 ms entre si

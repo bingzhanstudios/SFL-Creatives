@@ -1,4 +1,4 @@
-// tons.js — editor gráfico de tons: níveis (preto, meio-tom, branco) e o corte, todos sobre o histograma.
+// tons.js: editor gráfico de tons: níveis (preto, meio-tom, branco) e o corte, todos sobre o histograma.
 // Troca os quatro sliders antigos por um gráfico só. O meio-tom é o gama visto como posição:
 // m = 0,5^gama entre o preto e o branco (como no Photoshop). O corte vale no tom final (depois de
 // níveis e curva), mas aparece no histograma de entrada: fica no primeiro valor cujo tom passa do corte.

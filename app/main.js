@@ -1,4 +1,4 @@
-// main.js — o app de computador (Electron). Ao abrir: a tela de abertura (splash.html), depois o launcher
+// main.js: o app de computador (Electron). Ao abrir: a tela de abertura (splash.html), depois o launcher
 // (launcher.html), de onde se abrem os quatro softwares: Safelayer Stroke, vídeo, motion e marca. Cada um é
 // o editor numa janela própria (index.html?app=… para imagem e motion; video.html, a linha do tempo, para o vídeo); dá para ter os três abertos. Fechando
 // todos, o launcher volta; fechando o launcher, o app sai.
@@ -169,7 +169,7 @@ ipcMain.on('download:show', (_e, file) => { if (typeof file === 'string' && save
 
 /* uma só Safelayer Creatives© aberta: abrir de novo traz a janela que já está aberta para a frente.
    A cópia que perde a trava sai na hora (app.exit, não app.quit): com app.quit ela ainda seguia a inicialização,
-   criava a abertura e o launcher no meio do fechamento e ficava presa na abertura — acontecia ao fim da
+   criava a abertura e o launcher no meio do fechamento e ficava presa na abertura: acontecia ao fim da
    atualização, quando o instalador abre o app enquanto a versão antiga ainda está fechando */
 const firstInstance = app.requestSingleInstanceLock();
 if (!firstInstance) app.exit(0);

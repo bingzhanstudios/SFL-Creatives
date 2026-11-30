@@ -1,4 +1,4 @@
-// mockups.js — a aba Mockups do Safelayer Mark: a marca do cliente aplicada em telas conhecidas, animada.
+// mockups.js: a aba Mockups do Safelayer Mark: a marca do cliente aplicada em telas conhecidas, animada.
 // Cada mockup tem a ESTRUTURA travada (posições, proporções, raios: medidas tiradas da referência e guardadas aqui,
 // sem ajuste no painel, para ninguém quebrar o mockup) e o CONTEÚDO todo editável (imagens, textos, números,
 // cores, tema). Puro: desenha o instante t num contexto 2D; `slots` são as imagens escolhidas (capa, logo…).
@@ -35,7 +35,7 @@ function chain(g, x, y, s, c) { g.strokeStyle = c; g.lineWidth = s * 0.12; g.lin
 function calendar(g, x, y, s, c) { g.strokeStyle = c; g.lineWidth = s * 0.11; g.lineJoin = 'round'; rr(g, x - s * 0.36, y - s * 0.3, s * 0.72, s * 0.66, s * 0.1); g.stroke(); g.beginPath(); g.moveTo(x - s * 0.36, y - s * 0.08); g.lineTo(x + s * 0.36, y - s * 0.08); g.moveTo(x - s * 0.17, y - s * 0.42); g.lineTo(x - s * 0.17, y - s * 0.24); g.moveTo(x + s * 0.17, y - s * 0.42); g.lineTo(x + s * 0.17, y - s * 0.24); g.stroke(); }
 
 /* ---------- perfil de rede social ---------- */
-/* medidas da referência (perfil do X), em fração da largura do cartão — fixas: é a estrutura. As linhas de baixo
+/* medidas da referência (perfil do X), em fração da largura do cartão, fixas: é a estrutura. As linhas de baixo
    (descrição, site e data, números, abas) seguem umas às outras: a descrição quebra em até 4 linhas e o cartão
    cresce junto, sem nada se sobrepor */
 const PF = { banner: 0.334, av: { x: 0.028, y: 0.195, s: 0.227, r: 0.026, border: 0.007 }, pad: 0.029, name: 0.456, handle: 0.5, bio: 0.552,

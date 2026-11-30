@@ -1,4 +1,4 @@
-// relevo.js — linhas de relevo (ridgeline, à la Unknown Pleasures): a imagem vira linhas
+// relevo.js: linhas de relevo (ridgeline, à la Unknown Pleasures): a imagem vira linhas
 // horizontais empilhadas que sobem onde ela é clara (ou escura).
 // ridgePaths é pura: luminância → linhas em coordenadas 0–1. drawRidges e ridgeSVG desenham
 // essas linhas num contexto 2D ou num texto SVG, em qualquer tamanho (é vetor).

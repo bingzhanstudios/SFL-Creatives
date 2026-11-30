@@ -1,4 +1,4 @@
-// traduzir.js — a tradução das legendas: um Worker que roda o NLLB-200 da Meta (motor.js) no próprio computador.
+// traduzir.js: a tradução das legendas: um Worker que roda o NLLB-200 da Meta (motor.js) no próprio computador.
 // O texto nunca sai da máquina; só o modelo é baixado, uma vez (MT_MODEL, legendas.js).
 // Recebe { texts: [string], src: 'por_Latn'|…, tgt: 'eng_Latn'|… } e responde { type: 'baixando', file, loaded, total } ·
 // { type: 'traduzindo', k } · { type: 'pronto', texts } · { type: 'erro', msg }.

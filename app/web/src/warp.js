@@ -1,4 +1,4 @@
-// warp.js — desmanchar: sub-efeito que entorta a fonte ANTES do efeito escolhido (vale para todos).
+// warp.js: desmanchar: sub-efeito que entorta a fonte ANTES do efeito escolhido (vale para todos).
 // Um campo de deslocamento cobre a imagem (160 células no lado maior). Cada célula diz de onde o pixel
 // dali é lido (em fração da imagem, y para baixo). O pincel muda o campo:
 //   · puxar: leva o que está embaixo do pincel na direção do arrasto e carrega junto o que já tinha

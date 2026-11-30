@@ -1,4 +1,4 @@
-// rastro.js — controles desenhados por cima da prévia: a seta do rastro (sub-efeito do térmico) e o
+// rastro.js: controles desenhados por cima da prévia: a seta do rastro (sub-efeito do térmico) e o
 // centro do giro (sub-efeito de camadas, SpinGizmo no fim).
 // O rastro é uma curva (Bézier quadrática) que sai da forma: cada pixel puxa o calor de quem está
 // para trás nessa curva, e esse calor some com a distância. Aqui fica só o controle:

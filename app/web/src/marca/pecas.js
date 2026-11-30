@@ -1,4 +1,4 @@
-// pecas.js — os modelos de marca do Safelayer Mark, criados por nós (texto cinético, letreiro, antes e depois, números,
+// pecas.js: os modelos de marca do Safelayer Mark, criados por nós (texto cinético, letreiro, antes e depois, números,
 // sanfona, órbita, lista de palavras). Cada modelo diz o nome, os ajustes (items: o painel monta em app.js), a duração e
 // como desenha o instante t num contexto 2D. Puro: a prévia e a exportação usam o mesmo desenho, e tudo fecha em laço.
 // Saíram em 10/11/2026 os que ficaram com cara de modelo pronto (revelação de logo, mockup de celular desenhado, grade

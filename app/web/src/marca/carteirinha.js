@@ -1,4 +1,4 @@
-// carteirinha.js — mockup do protetor de plástico de carteirinha (crachá, passe de ônibus, documento), em Three.js.
+// carteirinha.js: mockup do protetor de plástico de carteirinha (crachá, passe de ônibus, documento), em Three.js.
 // O modelo do plástico é fixo: o cartão tem sempre o tamanho de cartão de identidade (85,6 × 54 mm, o mesmo do
 // crachá e do cartão de banco) e a imagem de quem usa entra inteira nele, sem cortar. O plástico é transparente
 // e reflete a luz do lugar escolhido (estúdio, janela, céu), com as ondinhas de um protetor de verdade.

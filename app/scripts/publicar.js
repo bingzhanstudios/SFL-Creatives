@@ -1,4 +1,4 @@
-// publicar.js — lança um patch: cria a release da versão atual no repositório público de atualizações
+// publicar.js: lança um patch: cria a release da versão atual no repositório público de atualizações
 // (sfl-creatives/effects-dae-atualizacoes) com o instalador, o portátil, o .blockmap e o latest.yml.
 // Vai também uma cópia do instalador com nome fixo (safelayer-editor-instalador.exe): assim o link
 // …/releases/latest/download/safelayer-editor-instalador.exe sempre baixa a versão mais nova, para mandar a quem

@@ -1,4 +1,4 @@
-// vendor.js — copia para web/vendor/ os arquivos de terceiros que o editor carrega (roda antes do npm start e
+// vendor.js: copia para web/vendor/ os arquivos de terceiros que o editor carrega (roda antes do npm start e
 // do npm run dist). Hoje é só a legenda automática: o transformers.js (Whisper rodando no próprio computador)
 // e o motor WebAssembly do ONNX Runtime que vem com ele. O pacote fica em devDependencies para as dependências
 // dele (onnxruntime-node, sharp…) não irem para o instalador; só estes arquivos vão, dentro de web/.

@@ -1,4 +1,4 @@
-// arte.js — artes da abertura e do launcher, desenhadas na hora em Canvas 2D (sem imagens no pacote).
+// arte.js: artes da abertura e do launcher, desenhadas na hora em Canvas 2D (sem imagens no pacote).
 // Cada arte usa a linguagem de um software: imagem = retícula de pontos; vídeo = tela de tubo com linhas;
 // motion = curva de animação com quadros-chave. A da abertura junta pontilhado verde e violeta.
 const LIME = '#c6ff00', VIOLET = '#8b5cf6', INK = '#f5f5f7';

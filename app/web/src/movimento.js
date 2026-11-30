@@ -1,4 +1,4 @@
-// movimento.js — as micro-interações que o CSS sozinho não faz (os três softwares e o início usam).
+// movimento.js: as micro-interações que o CSS sozinho não faz (os três softwares e o início usam).
 // · Segmentos (.seg): o fundo do item escolhido desliza até o novo, em vez de trocar seco (como nos apps da Apple,
 //   no Linear e no Figma). Vale para todo segmento com um item só escolhido (aria-pressed); com vários escolhidos
 //   (botões de liga/desliga), cada um volta a ter o próprio fundo.

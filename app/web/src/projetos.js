@@ -1,4 +1,4 @@
-// projetos.js — os projetos do Safelayer Stroke, motion e marca, do mesmo jeito que o Safelayer Cut tem os dele:
+// projetos.js: os projetos do Safelayer Stroke, motion e marca, do mesmo jeito que o Safelayer Cut tem os dele:
 // ao abrir, a tela de Projetos (buscar, ordenar, grade ou lista, novo, duplicar, excluir); dentro do editor o projeto
 // se grava sozinho meio segundo depois de cada mudança, e o ponto "salvo" (o da abertura ou o do Ctrl+S) é o que
 // vale no aviso ao sair (sair.js): Não salvar volta o projeto para ele.

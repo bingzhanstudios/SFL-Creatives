@@ -1,4 +1,4 @@
-// glifos.js — a imagem vira quadradinhos com números ou símbolos, para foto e vídeo, em WebGL2 (gl.js).
+// glifos.js: a imagem vira quadradinhos com números ou símbolos, para foto e vídeo, em WebGL2 (gl.js).
 // Para cada célula de `cell` pixels da fonte:
 //   1. presença: tom médio da célula (níveis automáticos), contado no escuro ou no claro;
 //   2. muita presença → quadrado cheio, de canto arredondado, com um símbolo vazado dentro;

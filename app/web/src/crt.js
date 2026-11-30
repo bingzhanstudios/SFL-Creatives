@@ -1,10 +1,10 @@
-// crt.js — tela de monitor estilizada, com os pixels à mostra, para imagem, texto e vídeo (WebGL2, gl.js).
+// crt.js: tela de monitor estilizada, com os pixels à mostra, para imagem, texto e vídeo (WebGL2, gl.js).
 // O tubo (tubo.js) imita a física de uma TV; o crt é o visual "display": cada célula da tela vira um
 // pixel de verdade, com forma (ponto, quadrado, listras RGB ou linha contínua), e a cor vem de um
 // mapa de degradê (como os gradient maps dos pacotes de CRT). Para cada pixel da saída:
 //   1. curvatura em barril e cantos arredondados (fora da tela: preto);
 //   2. onda (a imagem ondula na horizontal) e falha (faixas que escorregam de lado);
-//   3. célula: a imagem é lida no centro dela (pixelada) — na linha, só na horizontal;
+//   3. célula: a imagem é lida no centro dela (pixelada): na linha, só na horizontal;
 //      o RGB separado lê vermelho e azul um pouco para os lados;
 //   4. cor: luminância no mapa de três cores (sombra, meio, luz) ou a cor original;
 //   5. forma do pixel; na linha, o feixe engorda onde é claro;

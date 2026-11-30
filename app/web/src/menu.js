@@ -1,4 +1,4 @@
-// menu.js — o menu do Esc (como o de pausa dos games) com as configurações da Safelayer Creatives©.
+// menu.js: o menu do Esc (como o de pausa dos games) com as configurações da Safelayer Creatives©.
 // Esc abre e fecha, em qualquer janela (launcher e os três softwares), quando a página não usou o Esc para
 // outra coisa (fechar uma lista, sair do pincel…: essas chamam preventDefault). Dentro:
 //   · ações: continuar, as do software (ex.: projetos), voltar ao início, sair;

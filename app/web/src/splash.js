@@ -1,4 +1,4 @@
-// splash.js — a tela de abertura (a arte é assets/abertura.webp): escreve a versão.
+// splash.js: a tela de abertura (a arte é assets/abertura.webp): escreve a versão.
 import * as C from './config.js';
 import { setLang } from './i18n.js';
 

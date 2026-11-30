@@ -1,4 +1,4 @@
-// main.js — liga a interface aos efeitos (editor do app: app/web; o site da raiz ficou congelado).
+// main.js: liga a interface aos efeitos (editor do app: app/web; o site da raiz ficou congelado).
 // Modos de edição (imagem, vídeo, motion), como nos editores: cada um mostra só os seus efeitos e blocos.
 // Imagem (threshold, bitmap): prévia em até 1400 px, exportação PNG na resolução original;
 // dividem níveis, curva, suavizar e cores. A origem é uma imagem ou um texto com degradê (text.js).
@@ -1720,7 +1720,7 @@ $('looks').addEventListener('click', (e) => {
 function syncLooks() {
   const l = LOOKS.find((x) => x.id === state.look && x.fx === state.fx);   /* trocou de efeito pelo menu: nenhum look marcado */
   document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-pressed', String(!!l && b.dataset.look === l.id)));
-  $('lookVal').textContent = l ? l.name : '—';
+  $('lookVal').textContent = l ? l.name : '-';
 }
 
 /* ---------- barra de ferramentas (esquerda) ---------- */
