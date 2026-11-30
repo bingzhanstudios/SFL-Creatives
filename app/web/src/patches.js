@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.60', date: '2026-11-30',
+    notes: [
+      "Criamos a qualidade Máxima na exportação, para efeitos com grão, ruído e retícula não borrarem, e deixamos a Alta mais forte. A janela de exportar agora mostra o tamanho estimado do arquivo e avisa quando o projeto pede a Máxima",
+      "Corrigimos o arrastar de músicas e vídeos direto da pasta para a linha do tempo: agora eles entram na faixa onde você soltou, e o áudio solto numa faixa de vídeo vai para a faixa de áudio mais perto",
+    ],
+  },
+  {
     version: '1.0.59', date: '2026-11-30',
     notes: [
       "Atualizamos o motor da IA da legenda automática, da tradução e do Remover fundo para a versão mais nova. Na primeira vez que você usar, o app baixa o pacote novo (cerca de 27 MB) e confere cada arquivo antes de usar, como antes",
