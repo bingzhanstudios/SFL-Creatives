@@ -8,6 +8,17 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.62', date: '2026-11-30',
+    destaque: "Mais de 1.600 fontes, oito transições novas e cores nas faixas.",
+    notes: [
+      "Trouxemos mais de 1.600 fontes livres do Google Fonts para a lista de fontes dos textos: escolha uma e ela baixa na hora, e depois funciona sem internet",
+      "Criamos oito transições novas: Chicote, Zoom com giro, Barras, Onda, Cantos, Quadrados, Pontos e Vazamento de luz",
+      "Os textos ganharam Brilho e Tremido (o contorno treme como desenho à mão), com dois modelos prontos na aba Títulos",
+      "Agora cada faixa pode ter uma cor, para organizar o projeto em voz, efeitos sonoros, música, textura e o que mais você quiser",
+      "Corrigimos a transição Giro, que deixava o fundo preto no meio da troca",
+    ],
+  },
+  {
     version: '1.0.61', date: '2026-11-30',
     notes: [
       "Agora dá para escolher qualquer pasta para as exportações, em Configurações → Exportações → Outra pasta…",
