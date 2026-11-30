@@ -132,8 +132,53 @@ export class Compositor {
     if (an === 'zoom') e.scale *= 0.85 + 0.15 * s(u);
     return s(Math.min(u, o));
   }
-  /* título (texto) e gerador (cor, degradê) desenhados num canvas do tamanho do quadro */
+  /* título (texto) e gerador (cor, degradê) desenhados num canvas do tamanho do quadro; o texto com tremor passa pelo
+     wiggle, que distorce o contorno com um ruído que muda no ritmo escolhido */
   gen(c, p, t) {
+    const base = this.genBase(c, p, t);
+    return c.kind === 'title' && c.title.wig > 0 ? this.wiggle(c, base, p, t) : base;
+  }
+  /* tremor (wiggle/jitter): como o Turbulent Displace com posterizeTime do After Effects. Um campo de ruído suave
+     (grade de pontos com deslocamento aleatório, interpolada) empurra cada pixel do texto; o campo é sorteado de novo
+     wigFps vezes por segundo, então o contorno "ferve" em passos, como desenho feito à mão. Só a área do texto é
+     refeita, e cada passo fica guardado até o próximo */
+  wiggle(c, base, p, t) {
+    const tt = c.title, fps = tt.wigFps || 12, step = Math.floor(Math.max(0, t - c.start) * fps);
+    const key = `${base.key}|${tt.wig}|${fps}|${step}`;
+    this.wigCache ??= new Map();
+    let out = this.wigCache.get(c.id);
+    if (out && out.key === key) return out;
+    const W = p.w, H = p.h, size = tt.size / 100 * p.h, amp = tt.wig / 100 * size * 0.07;
+    const b = base.box || { x: 0, y: 0, w: W, h: H }, m = Math.ceil(amp * 2 + size * 0.15);
+    const x0 = Math.max(0, Math.floor(b.x - m)), y0 = Math.max(0, Math.floor(b.y - m)), x1 = Math.min(W, Math.ceil(b.x + b.w + m)), y1 = Math.min(H, Math.ceil(b.y + b.h + m));
+    if (!out || out.width !== W || out.height !== H) { out = new OffscreenCanvas(W, H); this.wigCache.set(c.id, out); }
+    out.key = key; out.box = base.box;
+    const g = out.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, W, H);
+    const bw = x1 - x0, bh = y1 - y0; if (bw <= 0 || bh <= 0) return out;
+    const src = base.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, bw, bh).data, img = g.createImageData(bw, bh), dst = img.data;
+    /* o ruído: uma grade com células do tamanho de um pedaço de letra; cada ponto ganha um deslocamento sorteado pelo passo */
+    const cell = Math.max(6, size * 0.22), gw = Math.ceil(bw / cell) + 2, gh = Math.ceil(bh / cell) + 2, gx = new Float32Array(gw * gh), gy = new Float32Array(gw * gh);
+    let seed = (step * 2654435761 + c.id.split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 * 2 - 1; };
+    for (let i = 0; i < gx.length; i++) { gx[i] = rnd() * amp; gy[i] = rnd() * amp; }
+    for (let y = 0; y < bh; y++) {
+      const fy = y / cell, iy = Math.floor(fy), ty = fy - iy, sy = ty * ty * (3 - 2 * ty);
+      for (let x = 0; x < bw; x++) {
+        const fx = x / cell, ix = Math.floor(fx), tx = fx - ix, sx = tx * tx * (3 - 2 * tx), k = iy * gw + ix;
+        const dx = (gx[k] * (1 - sx) + gx[k + 1] * sx) * (1 - sy) + (gx[k + gw] * (1 - sx) + gx[k + gw + 1] * sx) * sy;
+        const dy = (gy[k] * (1 - sx) + gy[k + 1] * sx) * (1 - sy) + (gy[k + gw] * (1 - sx) + gy[k + gw + 1] * sx) * sy;
+        /* a mistura dos 4 pixels vizinhos (bilinear): a borda sai lisa, sem serrilhado */
+        const px = x + dx, py = y + dy, ax = Math.floor(px), ay = Math.floor(py);
+        if (ax < 0 || ay < 0 || ax + 1 >= bw || ay + 1 >= bh) continue;
+        const fx2 = px - ax, fy2 = py - ay, i00 = (ay * bw + ax) * 4, i10 = i00 + 4, i01 = i00 + bw * 4, i11 = i01 + 4, di = (y * bw + x) * 4;
+        const w00 = (1 - fx2) * (1 - fy2), w10 = fx2 * (1 - fy2), w01 = (1 - fx2) * fy2, w11 = fx2 * fy2;
+        for (let ch = 0; ch < 4; ch++) dst[di + ch] = src[i00 + ch] * w00 + src[i10 + ch] * w10 + src[i01 + ch] * w01 + src[i11 + ch] * w11;
+      }
+    }
+    g.putImageData(img, x0, y0);
+    return out;
+  }
+  genBase(c, p, t) {
     let chars = Infinity;
     if (c.kind === 'title' && c.title.anim === 'digitar') {   /* máquina de escrever: as letras chegam na primeira parte do clipe */
       const k = t - c.start, span = Math.min(2.5, (clipEnd(c) - c.start) * 0.6);

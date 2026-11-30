@@ -307,6 +307,7 @@ const TITLES = [
   { id: 'legenda', label: 'Legenda', desc: 'Embaixo, com caixa', o: { size: 5, weight: 600, box: true, anim: 'fade' }, y: 36 },
   { id: 'letreiro', label: 'Letreiro', desc: 'Nome no canto, subindo', o: { size: 5, weight: 700, box: true, align: 'esquerda', boxColor: '#c6ff00', color: '#0b0b0c', anim: 'subir' }, y: 30 },
   { id: 'digitado', label: 'Digitado', desc: 'Máquina de escrever', o: { font: 'Space Mono', size: 6, weight: 400, anim: 'digitar' } },
+  { id: 'tremido', label: 'Tremido', desc: 'Contorno fervendo, como desenho à mão', o: { size: 12, weight: 800, anim: 'fade', wig: 45, wigFps: 12 } },
   { id: 'contorno', label: 'Contorno', desc: 'Letra vazada em limão', o: { size: 12, weight: 800, color: '#c6ff00', stroke: 14, strokeColor: '#0b0b0c', anim: 'subir' } },
 ];
 const GENS = [
@@ -1360,7 +1361,7 @@ for (const box of document.querySelectorAll('.swatches')) {   /* inclui a sombra
   });
 }
 const segPick = (id, k, num) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c?.title) return; eachTitle((t) => { t[k] = num ? +b.dataset.v : b.dataset.v; }); commit(); });
-segPick('tFont', 'font'); segPick('tWeight', 'weight', true); segPick('tAlign', 'align'); segPick('tAnim', 'anim');
+segPick('tFont', 'font'); segPick('tWeight', 'weight', true); segPick('tAlign', 'align'); segPick('tAnim', 'anim'); segPick('tWigFps', 'wigFps', true);
 let textTimer = 0;
 $('tText').addEventListener('input', () => { const c = selClip(); if (!c?.title) return; c.title.text = $('tText').value; c.name = c.title.text.split('\n')[0] || 'título'; st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 400); });
 $('tText').addEventListener('keydown', (e) => e.stopPropagation());
@@ -1373,7 +1374,8 @@ function renderGenControls(c) {
   if (c.title) {
     const t = c.title;
     if (document.activeElement !== $('tText')) $('tText').value = t.text;
-    for (const [id, v] of [['tFont', t.font], ['tWeight', t.weight], ['tAlign', t.align], ['tAnim', t.anim]]) $(id).querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+    $('tWigRow').hidden = !(t.wig > 0);
+    for (const [id, v] of [['tFont', t.font], ['tWeight', t.weight], ['tAlign', t.align], ['tAnim', t.anim], ['tWigFps', t.wigFps ?? 12]]) $(id).querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     $('tSize').value = t.size; $('tSizeVal').textContent = t.size; fill($('tSize'));
     $('tStroke').value = t.stroke; $('tStrokeVal').textContent = t.stroke; fill($('tStroke'));
     $('tKRow').hidden = t.anim !== 'karaoke';
@@ -2902,10 +2904,11 @@ $('tFontBtn').addEventListener('click', () => fontOpen($('tFont').hidden));
 $('tFont').addEventListener('click', () => fontOpen(false));
 addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd')) fontOpen(false); });
 for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; const v = !c.title[k]; eachTitle((t) => { t[k] = v; }); commit(); });
-const TXT_RANGES = [['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
+const TXT_RANGES = [['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {
   const c = selClip(); if (!c?.title) return;
   eachTitle((t) => { t[k] = +$(id).value; }); $(`${id}Val`).textContent = show(+$(id).value); fill($(id)); st.dirty = true;
+  if (id === 'tWig') $('tWigRow').hidden = !(+$(id).value > 0);
   clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
 });
 $('smoothBtn').addEventListener('click', () => {

@@ -954,6 +954,10 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* texto com tremor (wiggle) */
+  ['tremor', 'Wiggle', 'Temblor'], ['ritmo', 'Rhythm', 'Ritmo'], ['tremor do contorno', 'Outline wiggle', 'Temblor del contorno'], ['ritmo do tremor', 'Wiggle rhythm', 'Ritmo del temblor'],
+  ['como desenho à mão', 'Like hand drawing', 'Como dibujo a mano'], ['mais liso', 'Smoother', 'Más suave'],
+  ['tremido', 'Wiggly', 'Tembloroso'], ['contorno fervendo, como desenho à mão', 'Boiling outline, like hand drawing', 'Contorno hirviendo, como dibujo a mano'],
   /* exportação: outra pasta */
   ['outra pasta…', 'Other folder…', 'Otra carpeta…'], ['trocar pasta…', 'Change folder…', 'Cambiar carpeta…'], ['pasta das exportações', 'Exports folder', 'Carpeta de exportaciones'],
   ['os arquivos vão direto para esta pasta, sem perguntar. Nome repetido ganha (2), (3)…', 'Files go straight to this folder, without asking. A repeated name gets (2), (3)…', 'Los archivos van directo a esta carpeta, sin preguntar. Un nombre repetido recibe (2), (3)…'],
