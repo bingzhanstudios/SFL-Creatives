@@ -1,5 +1,5 @@
 // main.js — o app de computador (Electron). Ao abrir: a tela de abertura (splash.html), depois o launcher
-// (launcher.html), de onde se abrem os quatro softwares: safelayer imagem, vídeo, motion e marca. Cada um é
+// (launcher.html), de onde se abrem os quatro softwares: Safelayer Stroke, vídeo, motion e marca. Cada um é
 // o editor numa janela própria (index.html?app=… para imagem e motion; video.html, a linha do tempo, para o vídeo); dá para ter os três abertos. Fechando
 // todos, o launcher volta; fechando o launcher, o app sai.
 // Os arquivos vêm de um protocolo próprio, app://effects/…, e não de file://: módulos ES (o editor é feito
@@ -7,7 +7,7 @@
 //   · no desenvolvimento (npm start), lê de app/web;  · no .exe, o electron-builder copia app/web para resources/web.
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
-// safelayer editor, da SFL Creative (o nome criativo da Safelayer Inc.): software da Bingzhan Studios, feito pela equipe Aurea Sub Studio. Gratuito, sem assinatura e sem coletar dados.
+// Safelayer Creatives, a marca própria do projeto: software da Bingzhan Studio®, feito pela equipe AUREA Studio. Gratuito, sem assinatura, mantido por doações e sem coletar dados.
 const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -22,7 +22,9 @@ const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
    ele só avisa da versão nova (como o portátil) e leva para a página da release */
 const MAC = process.platform === 'darwin';
 const ICON = path.join(__dirname, 'build', 'icon.png');
-const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
+const APPS = { imagem: 'Safelayer Stroke', video: 'Safelayer Cut', motion: 'Safelayer Motion', marca: 'Safelayer Mark' };
+/* os nomes de antes de 30/11/2026: os atalhos com esses nomes saem, e quem tinha um na área de trabalho ganha o novo */
+const OLD_APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
 /* um atalho por software (menu Iniciar e área de trabalho) abre direto nele: --app=video. O motor é um só para os
    quatro (é ele que pesa); assim cada software parece um app à parte sem quatro cópias do Chromium no computador */
 const appArg = (argv) => { const a = (argv || []).find((x) => x.startsWith('--app=')); const k = a && a.slice(6); return APPS[k] ? k : null; };
@@ -100,7 +102,7 @@ ipcMain.on('config:save', (_e, c) => {
 });
 /* ---------- atalhos por software ----------
    Menu Iniciar: um atalho para cada software que a pessoa usa (os que ela marcou no início; sem escolha, todos).
-   Área de trabalho: só quando ela escolheu alguns (quem usa só o vídeo ganha o "safelayer vídeo" ali). Os que ela
+   Área de trabalho: só quando ela escolheu alguns (quem usa só o vídeo ganha o "Safelayer Cut" ali). Os que ela
    tirou somem dos dois lugares. Só no app instalado do Windows (a versão portátil e o código não mexem em atalho).
    No menu Iniciar sincroniza ao abrir; na área de trabalho só quando a escolha muda, para não recriar um atalho que a
    pessoa apagou de propósito. A desinstalação apaga todos (build/installer.nsh) */
@@ -112,12 +114,15 @@ function syncShortcuts(choiceChanged) {
   const some = chosen.length < Object.keys(APPS).length;
   const menu = T ? path.join(T, 'menu') : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'), desk = T ? path.join(T, 'mesa') : app.getPath('desktop');
   if (T) { fs.mkdirSync(menu, { recursive: true }); fs.mkdirSync(desk, { recursive: true }); }
-  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]} · safelayer editor`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
+  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]} · Safelayer Creatives`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
   const drop = (file) => { try { fs.rmSync(file, { force: true }); } catch (e) { /* já não estava lá */ } };
   for (const k of Object.keys(APPS)) {
     const m = path.join(menu, `${APPS[k]}.lnk`), d = path.join(desk, `${APPS[k]}.lnk`);
+    const om = path.join(menu, `${OLD_APPS[k]}.lnk`), od = path.join(desk, `${OLD_APPS[k]}.lnk`);
+    const hadDesk = OLD_APPS[k] !== APPS[k] && fs.existsSync(od);
+    if (OLD_APPS[k] !== APPS[k]) { drop(om); drop(od); }   /* antes de criar: no Windows "safelayer motion" e "Safelayer Motion" são o mesmo arquivo */
     if (chosen.includes(k)) link(m, k); else drop(m);
-    if (choiceChanged) { if (some && chosen.includes(k)) link(d, k); else drop(d); }
+    if (choiceChanged) { if (some && chosen.includes(k)) link(d, k); else drop(d); } else if (hadDesk && chosen.includes(k)) link(d, k);
   }
 }
 ipcMain.on('app:quit', () => app.quit());
@@ -162,7 +167,7 @@ function handleDownloads() {
 }
 ipcMain.on('download:show', (_e, file) => { if (typeof file === 'string' && saved.has(file)) shell.showItemInFolder(file); });
 
-/* um só safelayer editor aberto: abrir de novo traz a janela que já está aberta para a frente.
+/* uma só Safelayer Creatives aberta: abrir de novo traz a janela que já está aberta para a frente.
    A cópia que perde a trava sai na hora (app.exit, não app.quit): com app.quit ela ainda seguia a inicialização,
    criava a abertura e o launcher no meio do fechamento e ficava presa na abertura — acontecia ao fim da
    atualização, quando o instalador abre o app enquanto a versão antiga ainda está fechando */
@@ -201,7 +206,7 @@ function frameless(opts) {
       const q = new URL(url).searchParams, wa = screen.getDisplayMatching(w.getBounds()).workArea;
       let cw = Math.max(240, Math.min(3000, +q.get('w') || 960)), ch = Math.max(180, Math.min(3000, +q.get('h') || 577));
       const k = Math.min(1, (wa.height * 0.9) / ch, (wa.width * 0.9) / cw); cw = Math.round(cw * k); ch = Math.round(ch * k);   /* cabe no monitor do editor */
-      return { action: 'allow', overrideBrowserWindowOptions: { width: cw, height: ch, useContentSize: true, minWidth: 240, minHeight: 180, backgroundColor: '#000000', titleBarStyle: 'hidden', icon: ICON, title: 'Preview · safelayer vídeo', webPreferences: prefs } };
+      return { action: 'allow', overrideBrowserWindowOptions: { width: cw, height: ch, useContentSize: true, minWidth: 240, minHeight: 180, backgroundColor: '#000000', titleBarStyle: 'hidden', icon: ICON, title: 'Preview · Safelayer Cut', webPreferences: prefs } };
     }
     openWeb(url); return { action: 'deny' };
   });
@@ -258,7 +263,7 @@ const showLauncher = (ref) => showCentered(launcher, ref);
 let launcher = null;
 function createLauncher() {
   /* o início tem tamanho fixo: tudo cabe numa tela, sem sobrar espaço vazio nem rolar */
-  launcher = frameless({ width: 1120, height: 700, resizable: false, maximizable: false, fullscreenable: false, title: 'safelayer editor' });
+  launcher = frameless({ width: 1120, height: 700, resizable: false, maximizable: false, fullscreenable: false, title: 'Safelayer Creatives' });
   launcher.loadURL('app://effects/launcher.html');
   const shown = Date.now();
   launcher.once('ready-to-show', () => {
@@ -372,7 +377,7 @@ async function checkPortable() {   /* lê o latest.yml do servidor e, se houver 
     const yml = await (await net.fetch(`${FEED}/latest.yml`)).text();
     const version = (yml.match(/^version:\s*(.+)$/m) || [])[1]?.trim(), file = (yml.match(/^path:\s*(.+)$/m) || [])[1]?.trim();
     if (version && newer(version, app.getVersion())) {
-      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova do safelayer editor' });
+      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova da Safelayer Creatives' });
     } else tell('current', { version: app.getVersion(), quiet: !asked });
   } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
   asked = false;
@@ -391,7 +396,7 @@ function setupUpdates() {
   updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
   updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
   updater.on('download-progress', (p) => tell('progress', { percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie o safelayer editor para atualizar' }));
+  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie a Safelayer Creatives para atualizar' }));
   updater.on('error', (e) => { tell('error', { message: 'não deu para buscar a atualização', quiet: !asked }); asked = false; console.warn('atualização:', e.message); });
   /* procurar sozinho pode ser desligado nas configurações (o "procurar agora" continua) */
   const auto = () => { if (conf.updates?.auto !== false) updater.checkForUpdates().catch(() => {}); };

@@ -11,5 +11,14 @@
     Delete "$DESKTOP\safelayer vídeo.lnk"
     Delete "$DESKTOP\safelayer motion.lnk"
     Delete "$DESKTOP\safelayer marca.lnk"
+    ; os nomes de 30/11/2026 em diante (os de cima continuam, para quem não abriu o app depois da troca)
+    Delete "$SMPROGRAMS\Safelayer Stroke.lnk"
+    Delete "$SMPROGRAMS\Safelayer Cut.lnk"
+    Delete "$SMPROGRAMS\Safelayer Motion.lnk"
+    Delete "$SMPROGRAMS\Safelayer Mark.lnk"
+    Delete "$DESKTOP\Safelayer Stroke.lnk"
+    Delete "$DESKTOP\Safelayer Cut.lnk"
+    Delete "$DESKTOP\Safelayer Motion.lnk"
+    Delete "$DESKTOP\Safelayer Mark.lnk"
   ${endIf}
 !macroend

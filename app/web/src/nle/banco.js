@@ -1,4 +1,4 @@
-// banco.js — onde ficam os projetos do safelayer vídeo: um banco IndexedDB dentro do app (nada de pasta ou
+// banco.js — onde ficam os projetos do Safelayer Cut: um banco IndexedDB dentro do app (nada de pasta ou
 // caixa de diálogo do Windows). Duas gavetas:
 //   · projetos: { id, name, created, updated, format, dur, thumb, data (o projeto em JSON), media: [ids] }
 //   · midias:   { id, blob (o arquivo importado), name, kind, duration, w, h, thumb, peaks }

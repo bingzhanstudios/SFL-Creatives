@@ -1,4 +1,4 @@
-// carrossel.js — modelo "Carrossel de criativos" do safelayer marca: as artes da marca passando em fila, uma de
+// carrossel.js — modelo "Carrossel de criativos" do Safelayer Mark: as artes da marca passando em fila, uma de
 // cada vez em destaque, com título e subtítulo. Puro: desenha o quadro do instante t num contexto 2D (a prévia e a
 // exportação usam a mesma função, então o vídeo sai igual ao que se vê). O tempo fecha em laço: depois da última
 // foto vem a primeira, sem emenda.

@@ -1,4 +1,4 @@
-// menu.js — o menu do Esc (como o de pausa dos games) com as configurações do safelayer editor.
+// menu.js — o menu do Esc (como o de pausa dos games) com as configurações da Safelayer Creatives.
 // Esc abre e fecha, em qualquer janela (launcher e os três softwares), quando a página não usou o Esc para
 // outra coisa (fechar uma lista, sair do pincel…: essas chamam preventDefault). Dentro:
 //   · ações: continuar, as do software (ex.: projetos), voltar ao início, sair;
@@ -9,7 +9,7 @@ import * as C from './config.js';
 import { setLang, LANGS, t } from './i18n.js';
 
 const fx = window.effectsApp;
-const APP_NAMES = { video: 'safelayer vídeo', imagem: 'safelayer imagem e motion' };
+const APP_NAMES = { video: 'Safelayer Cut', imagem: 'Safelayer Stroke e Motion' };
 let opts = { app: 'launcher', extra: [], onConfig: null }, root = null, section = 'geral', keysApp = 'video', capture = null;
 
 export function initMenu(o = {}) {
@@ -55,7 +55,7 @@ function render() {
   const side = root.querySelector('.emenu__side');
   const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
   if (opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
-  if (fx) acts.push(['Sair do safelayer editor', () => fx.quit()]);
+  if (fx) acts.push(['Sair da Safelayer Creatives', () => fx.quit()]);
   side.innerHTML = `<p class="emenu__title">Menu <small>Esc abre e fecha este menu</small></p><div class="emenu__acts">${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
     + `<p class="emenu__label">Configurações</p>${SECS.map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
@@ -161,10 +161,10 @@ const mb = (b) => (b < 1e6 ? (b ? '< 1 MB' : 'Nada') : `${(b / 1e6).toFixed(b < 
 function armazenamento(main) {
   head(main, 'Armazenamento', 'O que cada software guardou no computador');
   const rows = [
-    ['voz', 'Modelos de voz', 'safelayer vídeo · legenda automática. Baixam de novo na próxima legenda', true],
-    ['tradutor', 'Tradutor', 'safelayer vídeo · tradução das legendas. Baixa de novo na próxima tradução', true],
-    ['projetos', 'Projetos e mídias importadas', 'safelayer vídeo · para liberar, exclua projetos em Projetos', false],
-    ['marca', 'Fotos e imagens dos modelos', 'safelayer marca · as fotos que você pôs nos modelos e mockups', true],
+    ['voz', 'Modelos de voz', 'Safelayer Cut · legenda automática. Baixam de novo na próxima legenda', true],
+    ['tradutor', 'Tradutor', 'Safelayer Cut · tradução das legendas. Baixa de novo na próxima tradução', true],
+    ['projetos', 'Projetos e mídias importadas', 'Safelayer Cut · para liberar, exclua projetos em Projetos', false],
+    ['marca', 'Fotos e imagens dos modelos', 'Safelayer Mark · as fotos que você pôs nos modelos e mockups', true],
   ];
   for (const [key, label, note, can] of rows) {
     const row = h(`<div class="emenu__row"><span>${label}<small>${note}</small></span><div class="emenu__ver"><b>…</b>${can ? '<button class="btn" type="button" disabled>Apagar</button>' : ''}</div></div>`);
@@ -183,7 +183,7 @@ function armazenamento(main) {
   main.append(h('<p class="emenu__note">O motor do app (o que mais pesa no instalador) é um só para os quatro softwares. Os softwares que você não abre não gastam memória nem processador: cada um só roda com a janela dele aberta.</p>'));
 }
 function video(main) {
-  head(main, 'Padrões do vídeo', 'Para os projetos novos do safelayer vídeo');
+  head(main, 'Padrões do vídeo', 'Para os projetos novos do Safelayer Cut');
   choice(main, 'Formato do projeto novo', 'video.format', [['16:9', '16:9'], ['9:16', '9:16'], ['1:1', '1:1'], ['4:5', '4:5']]);
   choice(main, 'Quadros por segundo', 'video.fps', [[24, '24'], [25, '25'], [30, '30'], [60, '60']]);
   choice(main, 'Duração da foto nova', 'video.photo', [[3, '3 s'], [5, '5 s'], [8, '8 s'], [10, '10 s']]);
@@ -274,7 +274,7 @@ function mapa(main) {
 }
 function sobre(main) {
   head(main, 'Sobre');
-  const box = h('<div class="emenu__about"><p class="emenu__brand">safelayer editor <span>…</span></p><p>Uma ferramenta da <b>SFL Creative</b> · feito pela Bingzhan Studios, equipe Aurea Sub Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">Safelayer Creatives <span>…</span></p><p>Feita pela <b>Bingzhan Studio®</b> · equipe AUREA Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
   /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
   const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>
@@ -283,15 +283,20 @@ function sobre(main) {
     <p>Se um dia tivermos login ou nuvem, vamos avisar antes e pedir a sua permissão.</p></div>`);
   /* créditos: o que é de terceiros no app, com a licença (os textos completos vão junto, ao lado dos arquivos) */
   const cred = h(`<div class="emenu__privacy emenu__credits"><h3>Créditos</h3>
-    <p>O safelayer editor é nosso, com arquitetura própria. Ele também usa ferramentas abertas de terceiros, que agradecemos:</p>
+    <p>A Safelayer Creatives é nossa, com arquitetura própria. Ela também usa ferramentas abertas de terceiros, que agradecemos:</p>
     <ul>
       <li><b>Electron</b> (MIT): a base do app no Windows.</li>
       <li><b>transformers.js</b> (Apache-2.0, Hugging Face) e <b>ONNX Runtime</b> (MIT, Microsoft): rodam a legenda automática e a edição pelo texto no seu computador.</li>
       <li><b>Whisper</b> (MIT, OpenAI), na versão em ONNX da comunidade onnx-community: o modelo de voz.</li>
-      <li><b>Three.js</b> (MIT, mrdoob e colaboradores): o 3D do safelayer marca.</li>
+      <li><b>Three.js</b> (MIT, mrdoob e colaboradores): o 3D do Safelayer Mark.</li>
       <li><b>NLLB-200</b> (CC BY-NC 4.0, Meta), na versão em ONNX do Xenova: o modelo de tradução das legendas.</li>
       <li><b>FilmCraft</b> (MIT ou Apache-2.0): estudamos esse editor aberto e reescrevemos do nosso jeito algumas ideias, como transições, atalhos de corte e a leitura de legendas.</li>
       <li>Fontes <b>Inter</b>, <b>Space Grotesk</b> e <b>Space Mono</b> (SIL Open Font License).</li>
     </ul></div>`);
-  main.append(box, priv, cred);
+  /* licença: a GPL-3.0 pede que o app mostre a licença e o aviso de que não há garantia (seção 5d) */
+  const lic = h(`<div class="emenu__privacy"><h3>Licença</h3>
+    <p>O código é aberto, sob a licença GPL-3.0: você pode usar, estudar, mudar e compartilhar, desde que a sua versão também saia com o código aberto. O app vem sem garantia de nenhum tipo.</p>
+    <p>O nome, os logos e a arte não fazem parte da licença: uma versão modificada precisa de nome e visual próprios.</p>
+    <p><a href="https://github.com/bingzhanstudios/SFL-Creatives">Ver o código-fonte</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">Ler a GPL-3.0</a></p></div>`);
+  main.append(box, priv, cred, lic);
 }

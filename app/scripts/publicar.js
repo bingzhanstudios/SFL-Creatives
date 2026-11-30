@@ -39,12 +39,12 @@ const linux = [`safelayer-editor-${version}-linux.AppImage`, `safelayer-editor-$
   if (!iaExists) {
     const iaFiles = IA.files.map((f) => path.join(root, 'web', 'vendor', 'transformers', f.name));
     execFileSync('gh', ['release', 'create', IA.tag, ...iaFiles, '--repo', REPO, '--title', `Pacote de IA ${IA.version}`, '--latest=false',
-      '--notes', `O pacote de IA do safelayer editor (transformers.js ${IA.version} e o motor WebAssembly do ONNX Runtime, licença MIT e Apache 2.0). O app baixa sozinho na primeira vez que alguém usa a legenda automática, a tradução ou o Remover fundo, e confere cada arquivo antes de usar. Não é para baixar à mão.`], { stdio: 'inherit' });
+      '--notes', `O pacote de IA da Safelayer Creatives (transformers.js ${IA.version} e o motor WebAssembly do ONNX Runtime, licença MIT e Apache 2.0). O app baixa sozinho na primeira vez que alguém usa a legenda automática, a tradução ou o Remover fundo, e confere cada arquivo antes de usar. Não é para baixar à mão.`], { stdio: 'inherit' });
   }
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
-  /* título "SFL Softwares X.Y.Z" (o modelo da v1.0.45) e o Full Changelog contra a versão anterior */
+  /* título "Safelayer Creatives X.Y.Z" (o modelo da v1.0.45) e o Full Changelog contra a versão anterior */
   /* a versão anterior do app (as releases do pacote de IA ficam de fora) */
   /* pelo número da versão (a maior abaixo desta), não pela data: uma release refeita depois não confunde */
   const num = (t) => t.slice(1).split('.').map(Number), lt = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
@@ -61,7 +61,7 @@ const linux = [`safelayer-editor-${version}-linux.AppImage`, `safelayer-editor-$
   const tag = `v${version}`;
   let exists = true;
   try { execFileSync('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'tagName'], { stdio: 'ignore' }); } catch (e) { exists = false; }
-  if (!exists) execFileSync('gh', ['release', 'create', tag, '--repo', REPO, '--draft', '--title', `SFL Softwares ${version}`, '--notes', notes], { stdio: 'inherit' });
+  if (!exists) execFileSync('gh', ['release', 'create', tag, '--repo', REPO, '--draft', '--title', `Safelayer Creatives ${version}`, '--notes', notes], { stdio: 'inherit' });
   const remote = () => Object.fromEntries(JSON.parse(execFileSync('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'assets'], { encoding: 'utf8' })).assets.map((x) => [x.name, x.size]));
   for (const f of files) {
     const name = path.basename(f), size = fs.statSync(f).size;

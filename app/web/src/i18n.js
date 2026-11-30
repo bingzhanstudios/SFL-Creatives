@@ -1,4 +1,4 @@
-// i18n.js — idiomas do safelayer editor (português, inglês, espanhol).
+// i18n.js — idiomas da Safelayer Creatives (português, inglês, espanhol).
 // O app é escrito em português; o tradutor troca, pelo dicionário abaixo, os textos da página, as dicas
 // (data-title, data-tip), os rótulos de leitor de tela (aria-label) e os placeholders — também o que a página
 // escreve depois (um observador acompanha). Texto que não está no dicionário fica em português.
@@ -16,9 +16,9 @@ const D = [
   ['marque o início e o fim e o efeito anima sozinho; linha do tempo, curvas e exportação em vídeo', 'mark the start and the end and the effect animates itself; timeline, curves and video export', 'marca el inicio y el final y el efecto se anima solo; línea de tiempo, curvas y exportación en vídeo'],
   ['quadros-chave', 'keyframes', 'fotogramas clave'], ['24 · 30 · 60 q/s', '24 · 30 · 60 fps', '24 · 30 · 60 fps'], ['novidades da', "what's new in", 'novedades de la'],
   ['procurar atualização', 'check for updates', 'buscar actualización'],
-  ['· equipe Aurea Sub Studio · softwares para melhorar as edições e criar features para dentro dos games da Bingzhan', '· Aurea Sub Studio team · software to improve editing and build features for Bingzhan games', '· equipo Aurea Sub Studio · programas para mejorar las ediciones y crear funciones para los juegos de Bingzhan'],
+  ['· equipe AUREA Studio · softwares para melhorar as edições e criar features para dentro dos games da Bingzhan', '· AUREA Studio team · software to improve editing and build features for Bingzhan games', '· equipo AUREA Studio · programas para mejorar las ediciones y crear funciones para los juegos de Bingzhan'],
   ['imagem, vídeo', 'image, video', 'imagen, vídeo'], ['e motion', 'and motion', 'y motion'], ['efeitos, packs de presets e animação, do nosso jeito', 'effects, preset packs and animation, our way', 'efectos, packs de presets y animación, a nuestra manera'],
-  ['abrindo…', 'opening…', 'abriendo…'], ['· equipe Aurea Sub Studio', '· Aurea Sub Studio team', '· equipo Aurea Sub Studio'],
+  ['abrindo…', 'opening…', 'abriendo…'], ['· equipe AUREA Studio', '· AUREA Studio team', '· equipo AUREA Studio'],
   ['sem atualizações · clique para procurar de novo', 'no updates · click to check again', 'sin actualizaciones · haz clic para buscar de nuevo'],
   ['reinicia e já abre na versão nova', 'restarts straight into the new version', 'reinicia y abre ya en la versión nueva'], ['baixar a versão nova', 'download the new version', 'descargar la versión nueva'],
   ['atualizações desligadas', 'updates off', 'actualizaciones desactivadas'], ['sem conexão · tentar de novo', 'offline · try again', 'sin conexión · reintentar'],
@@ -35,7 +35,7 @@ const D = [
   ['Biblioteca', 'Library', 'Biblioteca'], ['mídia', 'media', 'medios'], ['efeitos', 'effects', 'efectos'], ['transições', 'transitions', 'transiciones'], ['+ importar', '+ import', '+ importar'],
   ['vídeos, fotos e músicas · ou arraste para cá', 'videos, photos and music · or drag here', 'vídeos, fotos y música · o arrastra aquí'], ['Importar por tipo', 'Import by type', 'Importar por tipo'],
   ['+ vídeo', '+ video', '+ vídeo'], ['+ foto', '+ photo', '+ foto'], ['+ áudio', '+ audio', '+ audio'],
-  ['os efeitos do safelayer, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe', 'the effects from safelayer, with every setting, on each clip: click to add to the selected clip or drag onto a clip', 'los efectos de safelayer, con todos los ajustes, en cada clip: haz clic para ponerlo en el clip elegido o arrástralo a un clip'],
+  ['os efeitos da Safelayer, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe', 'the effects from Safelayer, with every setting, on each clip: click to add to the selected clip or drag onto a clip', 'los efectos de Safelayer, con todos los ajustes, en cada clip: haz clic para ponerlo en el clip elegido o arrástralo a un clip'],
   ['clique para aplicar no clipe escolhido, ou arraste até um clipe da linha do tempo', 'click to apply to the selected clip, or drag onto a timeline clip', 'haz clic para aplicarlo al clip elegido, o arrástralo a un clip de la línea de tiempo'],
   ['vale para o clipe escolhido: a entrada (o começo dele) ou a saída', 'applies to the selected clip: the in (its start) or the out', 'vale para el clip elegido: la entrada (su comienzo) o la salida'],
   ['dissolver', 'dissolve', 'disolver'], ['o clipe anterior se mistura com este', 'the previous clip blends into this one', 'el clip anterior se mezcla con este'], ['mergulho no preto', 'dip to black', 'fundido a negro'],
@@ -73,7 +73,7 @@ const D = [
   ['gravando o vídeo…', 'recording the video…', 'grabando el vídeo…'], ['cancelar', 'cancel', 'cancelar'],
   ['som do vídeo', 'video sound', 'sonido del vídeo'], ['áudio', 'audio', 'audio'], ['pan: esquerda ↔ direita · duplo clique centraliza', 'pan: left ↔ right · double-click centers', 'pan: izquierda ↔ derecha · doble clic centra'],
   // editor de imagem e motion
-  ['pular para os ajustes', 'skip to the settings', 'saltar a los ajustes'], ['safelayer editor, início', 'safelayer editor, home', 'safelayer editor, inicio'], ['projeto', 'project', 'proyecto'], ['sem arquivo', 'no file', 'sin archivo'], ['Modo de edição', 'Editing mode', 'Modo de edición'],
+  ['pular para os ajustes', 'skip to the settings', 'saltar a los ajustes'], ['Safelayer Creatives, início', 'Safelayer Creatives, home', 'Safelayer Creatives, inicio'], ['projeto', 'project', 'proyecto'], ['sem arquivo', 'no file', 'sin archivo'], ['Modo de edição', 'Editing mode', 'Modo de edición'],
   ['imagem · Ctrl+1', 'image · Ctrl+1', 'imagen · Ctrl+1'], ['imagem', 'image', 'imagen'], ['vídeo · Ctrl+2', 'video · Ctrl+2', 'vídeo · Ctrl+2'], ['motion · Ctrl+3', 'motion · Ctrl+3', 'motion · Ctrl+3'], ['Efeitos', 'Effects', 'Efectos'],
   ['reiniciar para atualizar', 'restart to update', 'reiniciar para actualizar'], ['arranjo das janelas', 'window layout', 'disposición de ventanas'], ['painel à direita', 'panel on the right', 'panel a la derecha'], ['painel à esquerda', 'panel on the left', 'panel a la izquierda'], ['janelas soltas', 'floating windows', 'ventanas sueltas'],
   ['mostrar ou esconder os ajustes', 'show or hide the settings', 'mostrar u ocultar los ajustes'], ['ajustes · \\', 'settings · \\', 'ajustes · \\'], ['abrir imagem', 'open image', 'abrir imagen'], ['exportar PNG', 'export PNG', 'exportar PNG'], ['Ferramentas', 'Tools', 'Herramientas'],
@@ -107,7 +107,7 @@ const D = [
   ['mover · pincel · conta-gotas · texto', 'move · brush · eyedropper · text', 'mover · pincel · cuentagotas · texto'], ['clique no número', 'click the number', 'clic en el número'], ['digitar o valor exato de um ajuste', 'type the exact value of a setting', 'escribir el valor exacto de un ajuste'],
   ['fecha menu, pincel e esta janela', 'closes menu, brush and this window', 'cierra menú, pincel y esta ventana'], ['esta lista', 'this list', 'esta lista'],
   // menu (esc) e configurações
-  ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair do safelayer editor', 'quit safelayer editor', 'salir de safelayer editor'],
+  ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair da Safelayer Creatives', 'quit Safelayer Creatives', 'salir de Safelayer Creatives'],
   ['Esc abre e fecha este menu', 'Esc opens and closes this menu', 'Esc abre y cierra este menú'], ['geral', 'general', 'general'], ['idioma', 'language', 'idioma'], ['tamanho da interface', 'interface size', 'tamaño de la interfaz'], ['animações', 'animations', 'animaciones'],
   ['normais', 'normal', 'normales'], ['reduzidas', 'reduced', 'reducidas'], ['ao abrir o app', 'when the app opens', 'al abrir la app'], ['tela de abertura', 'splash screen', 'pantalla de inicio'], ['mostrar', 'show', 'mostrar'], ['pular', 'skip', 'omitir'],
   ['procurar sozinho', 'check automatically', 'buscar solo'], ['ao abrir e a cada 6 h', 'on open and every 6 h', 'al abrir y cada 6 h'], ['versão instalada', 'installed version', 'versión instalada'], ['padrões do vídeo', 'video defaults', 'valores del vídeo'],
@@ -122,7 +122,7 @@ const D = [
   ['salvar', 'save', 'guardar'], ['mixer de áudio', 'audio mixer', 'mezclador de audio'], ['abrir arquivo', 'open file', 'abrir archivo'], ['tocar / pausar (motion)', 'play / pause (motion)', 'reproducir / pausar (motion)'], ['ferramenta mover', 'move tool', 'herramienta mover'],
   ['pincel de desmanchar', 'smudge brush', 'pincel de deshacer'], ['lista de atalhos', 'shortcut list', 'lista de atajos'], ['também usada por', 'also used by', 'también la usa'],
   ['fechar', 'close', 'cerrar'],
-  ['arquivo', 'file', 'archivo'], ['editar', 'edit', 'editar'], ['clipe', 'clip', 'clip'], ['marcar', 'mark', 'marcar'], ['ver', 'view', 'ver'], ['janela', 'window', 'ventana'], ['ajuda', 'help', 'ayuda'], ['novo projeto', 'new project', 'nuevo proyecto'], ['projetos…', 'projects…', 'proyectos…'], ['importar mídia…', 'import media…', 'importar medios…'], ['exportar vídeo…', 'export video…', 'exportar vídeo…'], ['exportar projeto (.effvideo)', 'export project (.effvideo)', 'exportar proyecto (.effvideo)'], ['sair do safelayer editor', 'quit safelayer editor', 'salir de safelayer editor'], ['escrever no texto', 'write in the text', 'escribir en el texto'], ['encaixar no quadro', 'fit in frame', 'encajar en el cuadro'], ['preencher o quadro', 'fill the frame', 'rellenar el cuadro'], ['esticar até as bordas', 'stretch to the edges', 'estirar hasta los bordes'], ['zerar transformar', 'reset transform', 'restablecer transformación'], ['zerar cor', 'reset color', 'restablecer color'], ['tirar o efeito', 'remove the effect', 'quitar el efecto'], ['seleção ligada (vínculo)', 'linked selection', 'selección vinculada'], ['modo inserir', 'insert mode', 'modo insertar'], ['faixas baixas', 'short tracks', 'pistas bajas'], ['faixas médias', 'medium tracks', 'pistas medias'], ['faixas altas', 'tall tracks', 'pistas altas'], ['ir para o início', 'go to start', 'ir al inicio'], ['ir para o fim', 'go to end', 'ir al final'], ['ferramenta mover (na tela)', 'move tool (on screen)', 'herramienta mover (en pantalla)'], ['ferramenta texto (na tela)', 'text tool (on screen)', 'herramienta texto (en pantalla)'], ['ferramenta texto na tela', 'text tool on screen', 'herramienta texto en pantalla'], ['biblioteca', 'library', 'biblioteca'], ['inspetor e mixer', 'inspector and mixer', 'inspector y mezclador'], ['trocar os lados', 'swap sides', 'intercambiar lados'], ['linha do tempo em cima', 'timeline on top', 'línea de tiempo arriba'], ['restaurar o layout', 'restore layout', 'restablecer el diseño'], ['layout restaurado', 'layout restored', 'diseño restablecido'], ['sobre e privacidade', 'about and privacy', 'acerca de y privacidad'], ['mover', 'move', 'mover'], ['estilo', 'style', 'estilo'], ['itálico', 'italic', 'cursiva'], ['tudo em maiúsculas', 'all caps', 'todo en mayúsculas'], ['espaçamento', 'spacing', 'espaciado'], ['espaçamento entre letras', 'letter spacing', 'espaciado entre letras'], ['entrelinha', 'line height', 'interlineado'], ['margem da caixa', 'box padding', 'margen de la caja'], ['cantos da caixa', 'box corners', 'esquinas de la caja'], ['arredondar os cantos da caixa', 'round the box corners', 'redondear las esquinas de la caja'], ['sombra', 'shadow', 'sombra'], ['desfoque da sombra', 'shadow blur', 'desenfoque de la sombra'], ['seu texto', 'your text', 'tu texto'], ['seu título aqui', 'your title here', 'tu título aquí'], ['ferramentas do visualizador', 'viewer tools', 'herramientas del visor'], ['dica: clique duas vezes no texto, na tela, para escrever direto nele; arraste para mudar de lugar.', 'tip: double-click the text on screen to type right into it; drag it to move.', 'consejo: haz doble clic en el texto, en la pantalla, para escribir directo en él; arrástralo para moverlo.'], ['mover, girar e mudar o tamanho direto na tela · V', 'move, rotate and resize right on screen · V', 'mover, girar y cambiar el tamaño en la pantalla · V'], ['texto: clique na tela para escrever ali · T', 'text: click on screen to type there · T', 'texto: haz clic en la pantalla para escribir ahí · T'], ['arraste para mudar a largura · duplo clique volta ao padrão', 'drag to change the width · double-click resets', 'arrastra para cambiar el ancho · doble clic restablece'], ['arraste para mudar a altura · duplo clique volta ao padrão', 'drag to change the height · double-click resets', 'arrastra para cambiar la altura · doble clic restablece'], ['menu principal', 'main menu', 'menú principal'], ['largura da biblioteca', 'library width', 'ancho de la biblioteca'], ['largura do inspetor', 'inspector width', 'ancho del inspector'], ['altura da linha do tempo', 'timeline height', 'altura de la línea de tiempo'], ['privacidade', 'privacy', 'privacidad'],
+  ['arquivo', 'file', 'archivo'], ['editar', 'edit', 'editar'], ['clipe', 'clip', 'clip'], ['marcar', 'mark', 'marcar'], ['ver', 'view', 'ver'], ['janela', 'window', 'ventana'], ['ajuda', 'help', 'ayuda'], ['novo projeto', 'new project', 'nuevo proyecto'], ['projetos…', 'projects…', 'proyectos…'], ['importar mídia…', 'import media…', 'importar medios…'], ['exportar vídeo…', 'export video…', 'exportar vídeo…'], ['exportar projeto (.effvideo)', 'export project (.effvideo)', 'exportar proyecto (.effvideo)'], ['sair da Safelayer Creatives', 'quit Safelayer Creatives', 'salir de Safelayer Creatives'], ['escrever no texto', 'write in the text', 'escribir en el texto'], ['encaixar no quadro', 'fit in frame', 'encajar en el cuadro'], ['preencher o quadro', 'fill the frame', 'rellenar el cuadro'], ['esticar até as bordas', 'stretch to the edges', 'estirar hasta los bordes'], ['zerar transformar', 'reset transform', 'restablecer transformación'], ['zerar cor', 'reset color', 'restablecer color'], ['tirar o efeito', 'remove the effect', 'quitar el efecto'], ['seleção ligada (vínculo)', 'linked selection', 'selección vinculada'], ['modo inserir', 'insert mode', 'modo insertar'], ['faixas baixas', 'short tracks', 'pistas bajas'], ['faixas médias', 'medium tracks', 'pistas medias'], ['faixas altas', 'tall tracks', 'pistas altas'], ['ir para o início', 'go to start', 'ir al inicio'], ['ir para o fim', 'go to end', 'ir al final'], ['ferramenta mover (na tela)', 'move tool (on screen)', 'herramienta mover (en pantalla)'], ['ferramenta texto (na tela)', 'text tool (on screen)', 'herramienta texto (en pantalla)'], ['ferramenta texto na tela', 'text tool on screen', 'herramienta texto en pantalla'], ['biblioteca', 'library', 'biblioteca'], ['inspetor e mixer', 'inspector and mixer', 'inspector y mezclador'], ['trocar os lados', 'swap sides', 'intercambiar lados'], ['linha do tempo em cima', 'timeline on top', 'línea de tiempo arriba'], ['restaurar o layout', 'restore layout', 'restablecer el diseño'], ['layout restaurado', 'layout restored', 'diseño restablecido'], ['sobre e privacidade', 'about and privacy', 'acerca de y privacidad'], ['mover', 'move', 'mover'], ['estilo', 'style', 'estilo'], ['itálico', 'italic', 'cursiva'], ['tudo em maiúsculas', 'all caps', 'todo en mayúsculas'], ['espaçamento', 'spacing', 'espaciado'], ['espaçamento entre letras', 'letter spacing', 'espaciado entre letras'], ['entrelinha', 'line height', 'interlineado'], ['margem da caixa', 'box padding', 'margen de la caja'], ['cantos da caixa', 'box corners', 'esquinas de la caja'], ['arredondar os cantos da caixa', 'round the box corners', 'redondear las esquinas de la caja'], ['sombra', 'shadow', 'sombra'], ['desfoque da sombra', 'shadow blur', 'desenfoque de la sombra'], ['seu texto', 'your text', 'tu texto'], ['seu título aqui', 'your title here', 'tu título aquí'], ['ferramentas do visualizador', 'viewer tools', 'herramientas del visor'], ['dica: clique duas vezes no texto, na tela, para escrever direto nele; arraste para mudar de lugar.', 'tip: double-click the text on screen to type right into it; drag it to move.', 'consejo: haz doble clic en el texto, en la pantalla, para escribir directo en él; arrástralo para moverlo.'], ['mover, girar e mudar o tamanho direto na tela · V', 'move, rotate and resize right on screen · V', 'mover, girar y cambiar el tamaño en la pantalla · V'], ['texto: clique na tela para escrever ali · T', 'text: click on screen to type there · T', 'texto: haz clic en la pantalla para escribir ahí · T'], ['arraste para mudar a largura · duplo clique volta ao padrão', 'drag to change the width · double-click resets', 'arrastra para cambiar el ancho · doble clic restablece'], ['arraste para mudar a altura · duplo clique volta ao padrão', 'drag to change the height · double-click resets', 'arrastra para cambiar la altura · doble clic restablece'], ['menu principal', 'main menu', 'menú principal'], ['largura da biblioteca', 'library width', 'ancho de la biblioteca'], ['largura do inspetor', 'inspector width', 'ancho del inspector'], ['altura da linha do tempo', 'timeline height', 'altura de la línea de tiempo'], ['privacidade', 'privacy', 'privacidad'],
   ['Não coletamos nenhum dado seu. Não temos conta, nuvem, anúncios nem telemetria: o que você cria (projetos, mídias, presets e configurações) fica só no seu computador.', 'We do not collect any of your data. There is no account, cloud, ads or telemetry: what you create (projects, media, presets and settings) stays only on your computer.', 'No recopilamos ningún dato tuyo. No hay cuenta, nube, anuncios ni telemetría: lo que creas (proyectos, medios, presets y configuración) queda solo en tu computadora.'],
   ['O app só se conecta à internet em dois casos: na busca de atualizações, no GitHub, e na primeira legenda automática, para baixar o modelo de voz do Hugging Face (uma vez só). As duas usam conexão segura (HTTPS) e nenhuma envia nada sobre você ou seus projetos: a fala é ouvida no seu computador. A busca de atualizações pode ser desligada em Atualizações.', 'The app only connects to the internet in two cases: the update check, on GitHub, and the first automatic caption, to download the voice model from Hugging Face (just once). Both use a secure connection (HTTPS) and neither sends anything about you or your projects: speech is heard on your computer. The update check can be turned off in Updates.', 'La app solo se conecta a internet en dos casos: la búsqueda de actualizaciones, en GitHub, y el primer subtítulo automático, para descargar el modelo de voz de Hugging Face (una sola vez). Las dos usan conexión segura (HTTPS) y ninguna envía nada sobre ti o tus proyectos: el habla se escucha en tu computadora. La búsqueda de actualizaciones se puede desactivar en Actualizaciones.'],
   ['Se um dia tivermos login ou nuvem, vamos avisar antes e pedir a sua permissão.', 'If we ever add login or cloud, we will tell you first and ask for your permission.', 'Si algún día tenemos login o nube, avisaremos antes y pediremos tu permiso.'],
@@ -401,7 +401,12 @@ const D = [
   ['21 transições', '21 transitions', '21 transiciones'],
   ['ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.', 'Professional-grade creative tools, free: no subscription, no watermark and no data collection.', 'Herramientas creativas de nivel profesional, gratuitas: sin suscripción, sin marca de agua y sin recopilar tus datos.'],
   ['créditos', 'credits', 'créditos'],
-  ['o safelayer editor é nosso, com arquitetura própria. Ele também usa ferramentas abertas de terceiros, que agradecemos:', 'safelayer editor is ours, with its own architecture. It also uses open third-party tools, which we thank:', 'safelayer editor es nuestro, con arquitectura propia. También usa herramientas abiertas de terceros, que agradecemos:'],
+  ['licença', 'license', 'licencia'],
+  ['O código é aberto, sob a licença GPL-3.0: você pode usar, estudar, mudar e compartilhar, desde que a sua versão também saia com o código aberto. O app vem sem garantia de nenhum tipo.', 'The code is open source, under the GPL-3.0 license: you can use, study, change and share it, as long as your version is also released with open source code. The app comes with no warranty of any kind.', 'El código es abierto, bajo la licencia GPL-3.0: puedes usarlo, estudiarlo, modificarlo y compartirlo, siempre que tu versión también salga con el código abierto. La app viene sin garantía de ningún tipo.'],
+  ['O nome, os logos e a arte não fazem parte da licença: uma versão modificada precisa de nome e visual próprios.', 'The name, logos and artwork are not part of the license: a modified version needs its own name and look.', 'El nombre, los logos y el arte no forman parte de la licencia: una versión modificada necesita nombre y aspecto propios.'],
+  ['Ver o código-fonte', 'View the source code', 'Ver el código fuente'],
+  ['Ler a GPL-3.0', 'Read the GPL-3.0', 'Leer la GPL-3.0'],
+  ['a Safelayer Creatives é nossa, com arquitetura própria. Ela também usa ferramentas abertas de terceiros, que agradecemos:', 'Safelayer Creatives is ours, with its own architecture. It also uses open third-party tools, which we thank:', 'Safelayer Creatives es nuestra, con arquitectura propia. También usa herramientas abiertas de terceros, que agradecemos:'],
   /* tradução de vídeo e layouts de texto (1.0.17) */
   ['traduzir legendas', 'translate captions', 'traducir subtítulos'],
   ['traduzir para', 'translate to', 'traducir a'],
@@ -461,7 +466,7 @@ const D = [
   ["três softwares, o mesmo motor de efeitos e packs de presets prontos · gratuito, sem assinatura e sem marca d'água", 'Three apps, one effects engine and ready-made preset packs · free, no subscription and no watermark', 'Tres programas, el mismo motor de efectos y packs de presets listos · gratis, sin suscripción y sin marca de agua'],
   ['linha do tempo de verdade, com efeitos, looks e transições em cada clipe, legenda automática, tradução e MP4 com som', 'A real timeline, with effects, looks and transitions on every clip, auto captions, translation and MP4 with sound', 'Línea de tiempo de verdad, con efectos, looks y transiciones en cada clip, subtítulos automáticos, traducción y MP4 con sonido'],
   ['marque o início e o fim e o efeito anima sozinho; curvas e exportação em vídeo', 'Mark the start and the end and the effect animates itself; curves and video export', 'Marca el inicio y el final y el efecto se anima solo; curvas y exportación en video'],
-  ['os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique.', 'Your safelayer vídeo projects show up here, one click away.', 'Los proyectos de safelayer vídeo aparecen aquí, a un clic.'],
+  ['os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique.', 'Your Safelayer Cut projects show up here, one click away.', 'Los proyectos de Safelayer Cut aparecen aquí, a un clic.'],
   /* sinais no clipe e vínculo (1.0.22) */
   ['desvincular', 'unlink', 'desvincular'],
   ['desvincular áudio e vídeo', 'unlink audio and video', 'desvincular audio y video'],
@@ -484,7 +489,7 @@ const D = [
   ['a aparência que você mudar aqui vale para todos os textos escolhidos. O que está escrito em cada um não muda.', 'Changes to the look here apply to all selected texts. What each one says stays the same.', 'Lo que cambies aquí en la apariencia vale para todos los textos elegidos. Lo que dice cada uno no cambia.'],
   ['nada para desvincular', 'nothing to unlink', 'nada para desvincular'],
   ['já está desvinculado', 'already unlinked', 'ya está desvinculado'],
-  /* safelayer marca (1.0.28) */
+  /* Safelayer Mark (1.0.28) */
   ['abrir SVG', 'open SVG', 'abrir SVG'],
   ['material', 'material', 'material'],
   ['luz e fundo', 'light and background', 'luz y fondo'],
@@ -523,7 +528,7 @@ const D = [
   ['assets de marca: o logo em 3D com chanfro, cromo, ouro e brilho, girando em laço; exporta PNG e vídeo', 'Brand assets: your logo in 3D with bevel, chrome, gold and sparkle, spinning in a loop; exports PNG and video', 'Assets de marca: el logo en 3D con chaflán, cromo, oro y brillo, girando en bucle; exporta PNG y video'],
   ['solte um SVG em qualquer lugar ou cole com Ctrl+V · arraste para girar, role para aproximar', 'Drop an SVG anywhere or paste with Ctrl+V · drag to rotate, scroll to zoom', 'Suelta un SVG en cualquier lugar o pega con Ctrl+V · arrastra para girar, desplaza para acercar'],
   ['o vídeo fecha em laço: o fim emenda no começo. PNG e vídeo respeitam o fundo transparente (o vídeo com fundo só no WebM).', 'The video loops: the end joins the start. PNG and video respect the transparent background (transparent video only in WebM).', 'El video cierra en bucle: el final empalma con el inicio. PNG y video respetan el fondo transparente (el video sin fondo solo en WebM).'],
-  /* safelayer marca: modelos e carrossel (1.0.28) */
+  /* Safelayer Mark: modelos e carrossel (1.0.28) */
   ['modelos', 'templates', 'plantillas'],
   ['modelo', 'template', 'plantilla'],
   ['carrossel de criativos', 'creatives carousel', 'carrusel de creatividades'],
@@ -554,7 +559,7 @@ const D = [
   ['centralizar a câmera do 3D', 'center the 3D camera', 'centrar la cámara 3D'],
   ['solte fotos em qualquer lugar para pôr no carrossel', 'Drop photos anywhere to add them to the carousel', 'Suelta fotos en cualquier lugar para ponerlas en el carrusel'],
   ['escolha as fotos no painel', 'Choose the photos in the panel', 'Elige las fotos en el panel'],
-  /* safelayer marca: cenas (1.0.28) */
+  /* Safelayer Mark: cenas (1.0.28) */
   ['reel de criativos', 'creatives reel', 'reel de creatividades'],
   ['pilha rápida, clique que transforma e explosão em colagem, em sequência', 'Fast stack, click to transform and collage burst, in sequence', 'Pila rápida, clic que transforma y explosión en collage, en secuencia'],
   ['pilha rápida', 'fast stack', 'pila rápida'],
@@ -571,7 +576,7 @@ const D = [
   ['mostrar o cursor', 'show the cursor', 'mostrar el cursor'],
   ['solte fotos em qualquer lugar · a primeira foto é a principal', 'Drop photos anywhere · the first photo is the main one', 'Suelta fotos en cualquier lugar · la primera foto es la principal'],
   ['gerar vídeo', 'generate video', 'generar video'],
-  /* safelayer marca: oito modelos (1.0.29) */
+  /* Safelayer Mark: oito modelos (1.0.29) */
   ['revelação de logo', 'logo reveal', 'revelación de logo'],
   ['um círculo da marca abre a tela, o logo entra com mola e a luz passa', 'A brand circle opens the screen, the logo springs in and light sweeps', 'Un círculo de la marca abre la pantalla, el logo entra con rebote y pasa la luz'],
   ['texto cinético', 'kinetic type', 'texto cinético'],
@@ -614,7 +619,7 @@ const D = [
   ['fotos (opcional)', 'photos (optional)', 'fotos (opcional)'],
   ['escreva no painel à direita', 'Type in the panel on the right', 'Escribe en el panel de la derecha'],
   ['em breve: kit da marca (cores, fontes e logos guardados por cliente) e mais modelos em 3D', 'Coming soon: brand kit (colors, fonts and logos saved per client) and more 3D templates', 'Próximamente: kit de marca (colores, fuentes y logos guardados por cliente) y más plantillas 3D'],
-  /* safelayer marca: sanfona e mockups (1.0.30) */
+  /* Safelayer Mark: sanfona e mockups (1.0.30) */
   ['mockups', 'mockups', 'mockups'],
   ['sanfona', 'accordion', 'acordeón'],
   ['uma fila de cartões: um de cada vez se abre, os outros viram fatias', 'A row of cards: one opens at a time, the others become slivers', 'Una fila de tarjetas: una se abre a la vez, las otras quedan como franjas'],
@@ -653,7 +658,7 @@ const D = [
   ['cor da capa sem imagem', 'cover color without image', 'color de la portada sin imagen'],
   ['cursor clicando em Seguir', 'cursor clicking Follow', 'cursor haciendo clic en Seguir'],
   ['em breve: mais mockups (post, story, site, celular)', 'Coming soon: more mockups (post, story, website, phone)', 'Próximamente: más mockups (post, story, sitio, celular)'],
-  /* safelayer marca: órbita e lista de palavras (1.0.30) */
+  /* Safelayer Mark: órbita e lista de palavras (1.0.30) */
   ['órbita de fotos', 'photo orbit', 'órbita de fotos'],
   ['um anel de fotos quadradas girando com bounce; resolução fixa 1:1', 'A ring of square photos spinning with bounce; fixed 1:1 resolution', 'Un anillo de fotos cuadradas girando con rebote; resolución fija 1:1'],
   ['tempo de cada passo', 'time per step', 'tiempo de cada paso'],
@@ -669,7 +674,7 @@ const D = [
   ['logo à esquerda: a primeira foto (sem ela, a marca de pixels)', 'Logo on the left: the first photo (without it, the pixel mark)', 'Logo a la izquierda: la primera foto (sin ella, la marca de píxeles)'],
   ['cor das apagadas', 'dimmed color', 'color de las apagadas'],
   ['este modelo tem resolução fixa', 'This template has a fixed resolution', 'Esta plantilla tiene resolución fija'],
-  /* safelayer marca: mockup só imagem e a marca por padrão (1.0.31) */
+  /* Safelayer Mark: mockup só imagem e a marca por padrão (1.0.31) */
   ['perfil de rede social animado', 'animated social profile', 'perfil de red social animado'],
   ['só imagem: a marca num perfil de rede social, pronto para PNG', 'Image only: the brand on a social profile, ready for PNG', 'Solo imagen: la marca en un perfil de red social, listo para PNG'],
   ['o mesmo perfil entrando animado, com os números contando e o clique em Seguir', 'The same profile animating in, with numbers counting and a click on Follow', 'El mismo perfil entrando animado, con los números contando y el clic en Seguir'],
@@ -688,7 +693,7 @@ const D = [
   ['ex.: Ingressou em março de 2026', 'e.g.: Joined March 2026', 'ej.: Se unió en marzo de 2026'],
   ['ex.: 97', 'e.g.: 97', 'ej.: 97'],
   ['ex.: o que a marca faz · @menções e #tags ficam azuis', 'e.g.: what the brand does · @mentions and #tags turn blue', 'ej.: qué hace la marca · las @menciones y #etiquetas quedan azules'],
-  /* safelayer marca: mockup da carteirinha no plástico */
+  /* Safelayer Mark: mockup da carteirinha no plástico */
   ['carteirinha no plástico', 'ID card in plastic sleeve', 'Credencial en funda de plástico'],
   ['só imagem: o seu cartão dentro do protetor transparente, no ângulo que você escolher', 'Image only: your card inside the clear sleeve, at the angle you choose', 'Solo imagen: tu tarjeta dentro de la funda transparente, en el ángulo que elijas'],
   ['carteirinha girando', 'Spinning ID card', 'Credencial girando'],
@@ -703,7 +708,7 @@ const D = [
   ['estúdio', 'Studio', 'Estudio'],
   ['ao ar livre', 'Outdoors', 'Al aire libre'],
   ['tempo da volta', 'Turn duration', 'Duración de la vuelta'],
-  /* safelayer vídeo: aparar o começo e o fim */
+  /* Safelayer Cut: aparar o começo e o fim */
   ['puxe para aparar o começo', 'Drag to trim the start', 'Arrastra para recortar el inicio'],
   ['puxe para aparar o fim', 'Drag to trim the end', 'Arrastra para recortar el final'],
   ['aparar o começo', 'Trim start', 'Recortar inicio'],
@@ -722,7 +727,7 @@ const D = [
   ['clique duas vezes no texto, na tela, para escrever direto nele; arraste para mudar de lugar', 'Double-click the text on screen to type right into it; drag it to move', 'Haz doble clic en el texto, en la pantalla, para escribir directo en él; arrástralo para moverlo'],
   ['encaixar, Preencher e Esticar decidem como a imagem ocupa o quadro. O losango ao lado de cada ajuste grava um quadro-chave no cursor: com dois ou mais, o valor anima entre eles ([ e ] vão ao anterior e ao próximo)', 'Fit, Fill and Stretch decide how the image fills the frame. The diamond next to each setting adds a keyframe at the playhead: with two or more, the value animates between them ([ and ] jump to the previous and next)', 'Encajar, Rellenar y Estirar deciden cómo la imagen ocupa el cuadro. El rombo junto a cada ajuste graba un fotograma clave en el cursor: con dos o más, el valor se anima entre ellos ([ y ] van al anterior y al siguiente)'],
   ['temperatura e verde/magenta acertam o branco da cena; exposição, realces e sombras acertam a luz. As rodas dão cor às sombras, aos meios e às luzes: arraste o ponto, dois cliques zeram. A forma de onda mostra a luz da imagem, da esquerda para a direita', 'Temperature and green/magenta fix the white of the scene; exposure, highlights and shadows fix the light. The wheels add color to shadows, midtones and highlights: drag the dot, double-click resets. The waveform shows the light of the image, from left to right', 'Temperatura y verde/magenta corrigen el blanco de la escena; exposición, luces y sombras corrigen la luz. Las ruedas dan color a sombras, medios y luces: arrastra el punto, doble clic restablece. La forma de onda muestra la luz de la imagen, de izquierda a derecha'],
-  ['um efeito do safelayer neste clipe, com os mesmos ajustes do safelayer imagem. Os looks são combinações prontas', 'A safelayer effect on this clip, with the same settings as safelayer image. Looks are ready-made combinations', 'Un efecto de safelayer en este clip, con los mismos ajustes de safelayer imagen. Los looks son combinaciones listas'],
+  ['um efeito da Safelayer neste clipe, com os mesmos ajustes do Safelayer Stroke. Os looks são combinações prontas', 'A Safelayer effect on this clip, with the same settings as Safelayer Stroke. Looks are ready-made combinations', 'Un efecto de Safelayer en este clip, con los mismos ajustes de Safelayer Stroke. Los looks son combinaciones listas'],
   ['brilho faz a luz vazar das partes claras, grão imita filme, cromático separa as cores nas bordas e vinheta escurece os cantos', 'Glow makes light bleed from bright areas, grain imitates film, chromatic splits colors at the edges and vignette darkens the corners', 'Brillo hace que la luz se escape de las zonas claras, grano imita película, cromático separa los colores en los bordes y viñeta oscurece las esquinas'],
   ['a entrada é como este clipe aparece; as que misturam duas imagens usam o clipe encostado antes dele. A saída escurece o fim. Também dá para puxar as bolinhas nos cantos do clipe', 'The entry is how this clip appears; the ones that blend two images use the clip right before it. The exit darkens the end. You can also drag the dots on the clip corners', 'La entrada es cómo aparece este clip; las que mezclan dos imágenes usan el clip pegado antes. La salida oscurece el final. También puedes arrastrar los puntos en las esquinas del clip'],
   ['jPG, PNG, WebP ou GIF, até 40. Arraste a miniatura para mudar a ordem; o × tira a foto. Também dá para soltar ou colar fotos em qualquer lugar da janela', 'JPG, PNG, WebP or GIF, up to 40. Drag a thumbnail to change the order; × removes the photo. You can also drop or paste photos anywhere in the window', 'JPG, PNG, WebP o GIF, hasta 40. Arrastra la miniatura para cambiar el orden; la × quita la foto. También puedes soltar o pegar fotos en cualquier lugar de la ventana'],
@@ -738,13 +743,13 @@ const D = [
   ['armazenamento', 'Storage', 'Almacenamiento'],
   ['o que cada software guardou no computador', 'What each software stored on the computer', 'Lo que cada software guardó en la computadora'],
   ['modelos de voz', 'Voice models', 'Modelos de voz'],
-  ['safelayer vídeo · legenda automática. Baixam de novo na próxima legenda', 'safelayer video · auto captions. They download again on the next caption', 'safelayer vídeo · subtítulos automáticos. Se descargan de nuevo en el próximo subtítulo'],
+  ['Safelayer Cut · legenda automática. Baixam de novo na próxima legenda', 'Safelayer Cut · auto captions. They download again on the next caption', 'Safelayer Cut · subtítulos automáticos. Se descargan de nuevo en el próximo subtítulo'],
   ['tradutor', 'Translator', 'Traductor'],
-  ['safelayer vídeo · tradução das legendas. Baixa de novo na próxima tradução', 'safelayer video · caption translation. It downloads again on the next translation', 'safelayer vídeo · traducción de subtítulos. Se descarga de nuevo en la próxima traducción'],
+  ['Safelayer Cut · tradução das legendas. Baixa de novo na próxima tradução', 'Safelayer Cut · caption translation. It downloads again on the next translation', 'Safelayer Cut · traducción de subtítulos. Se descarga de nuevo en la próxima traducción'],
   ['projetos e mídias importadas', 'Projects and imported media', 'Proyectos y medios importados'],
-  ['safelayer vídeo · para liberar, exclua projetos em Projetos', 'safelayer video · to free space, delete projects in Projects', 'safelayer vídeo · para liberar, elimina proyectos en Proyectos'],
+  ['Safelayer Cut · para liberar, exclua projetos em Projetos', 'Safelayer Cut · to free space, delete projects in Projects', 'Safelayer Cut · para liberar, elimina proyectos en Proyectos'],
   ['fotos e imagens dos modelos', 'Photos and template images', 'Fotos e imágenes de las plantillas'],
-  ['safelayer marca · as fotos que você pôs nos modelos e mockups', 'safelayer brand · the photos you added to templates and mockups', 'safelayer marca · las fotos que pusiste en las plantillas y mockups'],
+  ['Safelayer Mark · as fotos que você pôs nos modelos e mockups', 'safelayer brand · the photos you added to templates and mockups', 'Safelayer Mark · las fotos que pusiste en las plantillas y mockups'],
   ['apagar', 'Delete', 'Borrar'],
   ['apagar mesmo?', 'Delete for real?', '¿Borrar de verdad?'],
   ['apagando…', 'Deleting…', 'Borrando…'],
@@ -795,7 +800,7 @@ const D = [
   ['youTube', 'YouTube', 'YouTube'],
   ['post', 'Post', 'Post'],
   ['feed', 'Feed', 'Feed'],
-  ['os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique', 'safelayer video projects show up here, so you can come back to them in one click', 'Los proyectos de safelayer vídeo aparecen aquí, para volver a ellos con un clic'],
+  ['os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique', 'Safelayer Cut projects show up here, so you can come back to them in one click', 'Los proyectos de Safelayer Cut aparecen aquí, para volver a ellos con un clic'],
   /* fundo verde */
   ['fundo verde', 'Green screen', 'Pantalla verde'],
   ['tirar o fundo', 'Remove background', 'Quitar el fondo'],
@@ -884,10 +889,10 @@ const D = [
   ['próximo →', 'Next →', 'Siguiente →'],
   ['entendi', 'Got it', 'Entendido'],
   ['fazer o tour', 'Take the tour', 'Hacer el tour'],
-  ['boas-vindas ao safelayer vídeo', 'Welcome to safelayer vídeo', 'Te damos la bienvenida a safelayer vídeo'],
-  ['boas-vindas ao safelayer imagem', 'Welcome to safelayer imagem', 'Te damos la bienvenida a safelayer imagem'],
-  ['boas-vindas ao safelayer motion', 'Welcome to safelayer motion', 'Te damos la bienvenida a safelayer motion'],
-  ['boas-vindas ao safelayer marca', 'Welcome to safelayer marca', 'Te damos la bienvenida a safelayer marca'],
+  ['boas-vindas ao Safelayer Cut', 'Welcome to Safelayer Cut', 'Te damos la bienvenida a Safelayer Cut'],
+  ['boas-vindas ao Safelayer Stroke', 'Welcome to Safelayer Stroke', 'Te damos la bienvenida a Safelayer Stroke'],
+  ['boas-vindas ao Safelayer Motion', 'Welcome to Safelayer Motion', 'Te damos la bienvenida a Safelayer Motion'],
+  ['boas-vindas ao Safelayer Mark', 'Welcome to Safelayer Mark', 'Te damos la bienvenida a Safelayer Mark'],
   ['um tour rápido pelo editor, uns 30 segundos. Dá para pular quando quiser.', 'A quick tour of the editor, about 30 seconds. Skip it whenever you like.', 'Un recorrido rápido por el editor, unos 30 segundos. Puedes saltarlo cuando quieras.'],
   ['um tour rápido pela ferramenta, uns 20 segundos. Dá para pular quando quiser.', 'A quick tour of the tool, about 20 seconds. Skip it whenever you like.', 'Un recorrido rápido por la herramienta, unos 20 segundos. Puedes saltarlo cuando quieras.'],
   ['um tour rápido pelos assets de marca, uns 20 segundos. Dá para pular quando quiser.', 'A quick tour of the brand assets, about 20 seconds. Skip it whenever you like.', 'Un recorrido rápido por los assets de marca, unos 20 segundos. Puedes saltarlo cuando quieras.'],
@@ -928,7 +933,7 @@ const D = [
   ['textos, fotos, cores e o movimento do modelo ficam aqui.', 'The template texts, photos, colors and motion are here.', 'Los textos, fotos, colores y el movimiento de la plantilla están aquí.'],
   ['guarde o logo, as cores, as fontes e os textos de cada cliente. Todos os modelos se preenchem sozinhos.', 'Keep each client\'s logo, colors, fonts and texts. Every template fills itself in.', 'Guarda el logo, los colores, las fuentes y los textos de cada cliente. Todas las plantillas se rellenan solas.'],
   ['em PNG o quadro atual, em vídeo o movimento em laço.', 'PNG for the current frame, video for the looping motion.', 'En PNG el fotograma actual, en vídeo el movimiento en bucle.'],
-  /* vitrines do safelayer marca */
+  /* vitrines do Safelayer Mark */
   ['vitrines', 'Showcases', 'Vitrinas'],
   ['deslize', 'Glide', 'Desliz'],
   ['cada peça entra por uma borda, para no centro e sai pela outra', 'Each piece comes in one edge, stops at the center and leaves by the other', 'Cada pieza entra por un borde, se detiene en el centro y sale por el otro'],

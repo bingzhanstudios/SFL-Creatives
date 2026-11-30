@@ -1,4 +1,4 @@
-// audio.js — o som do safelayer vídeo: mixer e forma de onda.
+// audio.js — o som do Safelayer Cut: mixer e forma de onda.
 // Caminho do som (WebAudio):
 //   clipe (elemento de vídeo/áudio) → ganho do clipe (volume, fades) → canal da faixa (fader, EQ de 3 bandas,
 //   compressor, pan, mudo/solo, medidor) → master (fader, medidor L/R) → caixa de som e gravação da exportação.

@@ -1,4 +1,4 @@
-// cenas.js — três cenas de apresentação de criativos do safelayer marca, e o reel que encadeia as três:
+// cenas.js — três cenas de apresentação de criativos do Safelayer Mark, e o reel que encadeia as três:
 //   · pilha: as fotos trocam rápido no centro, empilhadas (as anteriores aparecem atrás);
 //   · clique: um cursor seleciona a foto principal, um botão com o texto da marca aparece, o cursor clica e a
 //     imagem se transforma (luz passando e um leve zoom), como numa demonstração de produto;

@@ -1,4 +1,4 @@
-/* safelayer marca: o palco do logo em 3D e o painel de ajustes à direita. Usa os tokens e os componentes de
+/* Safelayer Mark: o palco do logo em 3D e o painel de ajustes à direita. Usa os tokens e os componentes de
    styles.css (barra de menus, barra do arquivo, segmentos, sliders) */
 body.marca{ display:flex; flex-direction:column; height:100vh; overflow:hidden; background:var(--bg) }
 .mk{ flex:1; min-height:0; display:grid; grid-template-columns:236px minmax(0, 1fr) 320px }

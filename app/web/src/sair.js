@@ -4,7 +4,7 @@
 // Sair, se está tudo salvo). Para onde vai depende de como saiu: fechar a janela do editor volta ao início; sair do
 // app (menu, fechar o início) vai para a área de trabalho.
 // Cada software diz o que é "salvo" para ele:
-//   initExit({ app: 'safelayer vídeo', state(): { dirty, what }, save(): Promise<boolean>, discard(): Promise })
+//   initExit({ app: 'Safelayer Cut', state(): { dirty, what }, save(): Promise<boolean>, discard(): Promise })
 //   · state: há alterações? e o que é (nome do projeto ou do arquivo);
 //   · save: salva (no vídeo, o projeto; no imagem e no motion, exporta) e diz se deu certo;
 //   · discard: o que fazer ao sair sem salvar (no vídeo, voltar o projeto ao último salvo).

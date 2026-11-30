@@ -19,7 +19,7 @@ const POST = `#version 300 es
 precision highp float;
 uniform sampler2D uSrc; uniform vec2 uRes;
 uniform float uBloom, uGrain, uChroma, uLines, uVig, uTime;
-/* correção de cor (safelayer vídeo): temperatura, matiz, exposição, realces, sombras, vibração e rodas de cor */
+/* correção de cor (Safelayer Cut): temperatura, matiz, exposição, realces, sombras, vibração e rodas de cor */
 uniform float uGrade, uTemp, uTint, uExpo, uHigh, uShad, uVib; uniform vec3 uLift, uGamma, uGain;
 /* LUT 3D (.cube): o look do Resolve/Premiere/câmera, misturado pela força */
 uniform highp sampler3D uLut; uniform float uLutMix, uLutSize; uniform vec3 uLutMin, uLutMax;

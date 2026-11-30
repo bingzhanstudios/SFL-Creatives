@@ -1,4 +1,4 @@
-/* safelayer editor (app) — ferramenta profissional escura: superfícies grafite em camadas sobre quase preto, cantos de
+/* Safelayer Creatives (app) — ferramenta profissional escura: superfícies grafite em camadas sobre quase preto, cantos de
    10 a 14 px, controles em cartões, segmentados com o item escolhido preenchido, sliders de bolinha branca,
    fonte Inter com números alinhados. Verde-limão é o destaque (escolhido, ligado, principal); violeta é o tempo
    (quadros-chave e cursor do motion). Sem sombras: a profundidade vem das camadas de cor */
@@ -505,7 +505,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 @keyframes breathe{ 50%{ opacity:.6 } }
 @media (prefers-reduced-motion:reduce){ *, *::before, *::after{ transition:none !important; animation:none !important } }
 
-/* ---------- caixa de progresso (exportar, baixar, ouvir): progresso.js e o safelayer vídeo ---------- */
+/* ---------- caixa de progresso (exportar, baixar, ouvir): progresso.js e o Safelayer Cut ---------- */
 .busy[hidden]{ display:none }
 .busy{ position:fixed; inset:0; z-index:80; display:grid; place-items:center; background:rgba(11,11,12,.72) }
 .busy__box{ display:grid; gap:12px; width:min(460px, 90vw); padding:24px 24px 22px; background:linear-gradient(135deg, var(--panel) 0%, var(--panel) 45%, var(--raise) 100%); border:1px solid var(--line-2); border-radius:14px }
@@ -556,7 +556,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .winctl__b--close:hover{ background:#e5484d; color:#fff }
 .winctl__b:focus-visible{ outline:2px solid var(--lime); outline-offset:-2px }
 
-/* ---------- moldura dos três softwares (a mesma do safelayer vídeo): barra de menus e barra do projeto ---------- */
+/* ---------- moldura dos três softwares (a mesma do Safelayer Cut): barra de menus e barra do projeto ---------- */
 .menubar{ display:flex; align-items:center; gap:0; margin:0 4px; -webkit-app-region:no-drag }
 .menubar__btn{ height:28px; padding:0 9px; border:0; border-radius:7px; background:transparent; color:var(--muted); font:500 12.5px Inter, sans-serif; cursor:pointer; transition:background var(--fast), color var(--fast) }
 .menubar__btn:hover, .menubar__btn[aria-expanded="true"]{ background:var(--raise); color:var(--ink) }
@@ -579,7 +579,7 @@ button, input, select, textarea{ font:inherit; color:inherit }
 .top .brand__logo{ width:17px; height:20px }
 .top .brand__word{ width:66px; height:auto }
 .projbar .fxmenu__btn{ height:32px }
-.projbar #arrange, .projbar #panelBtn{ display:none }   /* no menu Janela, como no safelayer vídeo */
+.projbar #arrange, .projbar #panelBtn{ display:none }   /* no menu Janela, como no Safelayer Cut */
 .ico{ width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 .ico .f{ fill:currentColor; stroke:none }
 .chip .ico{ width:14px; height:14px; margin-right:5px }

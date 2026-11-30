@@ -80,7 +80,7 @@ const isVideo = () => state.media === 'video';
 /* modos: imagem = efeitos de foto e texto; vídeo = os que rodam em vídeo; motion = os de GPU (animam no tempo) */
 const MODES = ['imagem', 'video', 'motion'];
 /* o software aberto pelo launcher (index.html?app=…): o editor fica travado nesse modo, sem as abas */
-const APP_NAMES = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion' };
+const APP_NAMES = { imagem: 'Safelayer Stroke', video: 'Safelayer Cut', motion: 'Safelayer Motion' };
 const APP_LOCK = MODES.includes(new URLSearchParams(location.search).get('app')) ? new URLSearchParams(location.search).get('app') : null;
 const inMode = (id, mode = state.mode) => { const f = fxInfo(id); return !!f && !f.soon && (mode === 'video' ? f.takes.includes('video') : mode === 'motion' ? !!f.gpu : f.takes.includes('imagem')); };
 const PAL_NAMES = { rosa: 'Rosa', acido: 'Ácido', gelo: 'Gelo', fogo: 'Fogo' };
@@ -197,7 +197,7 @@ async function load(file) {
   if (chk.kind === 'video') { if (wrongApp('video')) return; setMode('video', true); loadVideo(file); }
   else { if (wrongApp('imagem')) return; if (state.mode === 'video') setMode('imagem', true); state.src = { id: crypto.randomUUID(), blob: file, name: file.name }; loadImage(file); }
 }
-/* arquivo do outro software (vídeo no safelayer imagem, imagem no safelayer vídeo): avisa e oferece abrir lá */
+/* arquivo do outro software (vídeo no Safelayer Stroke, imagem no Safelayer Cut): avisa e oferece abrir lá */
 function wrongApp(kind) {
   if (!APP_LOCK || (kind === 'video') === (APP_LOCK === 'video')) return false;
   const target = kind === 'video' ? 'video' : 'imagem';
@@ -925,7 +925,7 @@ function sync() {
   ui.pick.setAttribute('aria-pressed', String(state.picking));
   ui.dropTitle.textContent = video ? 'Solte um vídeo aqui' : mode === 'motion' ? 'Solte uma imagem para animar' : 'Solte uma imagem aqui';
   ui.dropSub.textContent = video ? 'Ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto · ou clique para escolher' : 'Ou clique para escolher · também dá para colar (Ctrl+V)';
-  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'safelayer editor'} · ${fxLabel(state.fx)}`;
+  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'Safelayer Creatives'} · ${fxLabel(state.fx)}`;
   ui.panel.setAttribute('aria-label', `Ajustes do ${fxLabel(state.fx)}`);
   ui.view.setAttribute('aria-label', `${state.source === 'texto' ? 'Texto' : 'Imagem'} com o efeito ${fxLabel(state.fx)}`);
   /* fora do vídeo, ele para de tocar */
@@ -1153,7 +1153,7 @@ function placeGizmo() {
 syncGizmo();
 syncSpin();
 
-/* ---------- recolher: o título de cada bloco abre e fecha (paineis.js, o mesmo do safelayer vídeo) ---------- */
+/* ---------- recolher: o título de cada bloco abre e fecha (paineis.js, o mesmo do Safelayer Cut) ---------- */
 initFolds({ key: 'effects-dae:recolhidos', all: $('foldAll'), none: $('unfoldAll') });
 
 /* ---------- modos de edição ---------- */
@@ -1415,12 +1415,12 @@ function noteOpened(ready) {
 }
 function markSaved() { savedKey = workKey(); savedWait?.(true); savedWait = null; }
 initExit({
-  app: APP_NAMES[APP_LOCK] || 'safelayer editor',
+  app: APP_NAMES[APP_LOCK] || 'Safelayer Creatives',
   state: () => ({ dirty: projects.dirty(), what: `O projeto "${projects.name}"` }),
   save: () => projects.saveMark(),
   discard: () => projects.discard(),
 });
-/* barra de menus do app, a mesma do safelayer vídeo (menubar.js): cada item aciona o botão que já existe na tela,
+/* barra de menus do app, a mesma do Safelayer Cut (menubar.js): cada item aciona o botão que já existe na tela,
    então os menus e os botões fazem sempre a mesma coisa */
 function buildMenubar() {
   const el = (id) => document.getElementById(id), on = (id) => !!el(id) && !el(id).disabled && !el(id).hidden;
@@ -1523,7 +1523,7 @@ addEventListener('keydown', (e) => {
 function editorTour(force = false) {
   const app = APP_LOCK || 'imagem', motion = app === 'motion';
   startTour(app, [
-    { icon: 'ola', title: `Boas-vindas ao ${APP_NAMES[app] || 'safelayer editor'}`, text: 'Um tour rápido pela ferramenta, uns 20 segundos. Dá para pular quando quiser.' },
+    { icon: 'ola', title: `Boas-vindas ao ${APP_NAMES[app] || 'Safelayer Creatives'}`, text: 'Um tour rápido pela ferramenta, uns 20 segundos. Dá para pular quando quiser.' },
     { target: '#stage', icon: 'midia', title: motion ? 'Abra uma imagem ou um texto' : 'Abra uma imagem', text: 'Arraste o arquivo para o palco ou use o botão Abrir. O efeito aparece na hora, no tamanho real.' },
     { target: '#fxBtn', icon: 'efeito', title: 'Escolha o efeito', text: 'Threshold, retícula, neon, glifos, térmico e os outros: cada um muda a imagem inteira, com os looks do pack prontos.' },
     { target: '#panel', icon: 'ajuste', title: 'Ajuste do seu jeito', text: 'Os controles do efeito escolhido ficam aqui, em blocos que abrem e fecham.', tip: 'Clique num número para digitar o valor exato.' },
@@ -1564,7 +1564,7 @@ const installUpd = () => (upd.state === 'manual' ? window.effectsApp?.open(upd.u
 function renderUpd() {
   const cur = state.appVersion || PATCHES[0].version;
   const [title, text] = {
-    idle: [`safelayer editor ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
+    idle: [`Safelayer Creatives ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
     checking: ['Procurando atualização…', `Você está na versão ${cur}`],
     current: ['Tudo em dia', `Você está na versão mais nova (${cur})`],
     progress: [`Baixando o patch ${upd.version}`, `${upd.percent}% · pode seguir editando`],
@@ -1844,7 +1844,7 @@ if (APP_LOCK) {   /* software do launcher: o modo dele, sem abas; o logo volta a
   document.querySelector('.modes').hidden = true;
   $('sampleBtn').hidden = APP_LOCK === 'video';   /* o exemplo é uma imagem */
   document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
-  document.querySelector('.brand').setAttribute('aria-label', 'safelayer editor, voltar ao início');
+  document.querySelector('.brand').setAttribute('aria-label', 'Safelayer Creatives, voltar ao início');
   document.querySelector('.brand').dataset.title = 'Voltar ao início';
 }
 buildMenu();
@@ -1855,7 +1855,7 @@ syncPlayback();
 sync();
 initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
 
-/* ---------- projetos (projetos.js): cada trabalho num projeto, como no safelayer vídeo ----------
+/* ---------- projetos (projetos.js): cada trabalho num projeto, como no Safelayer Cut ----------
    O projeto guarda a imagem aberta (ou o exemplo, ou o texto), todos os ajustes, os quadros-chave do motion e o que
    foi desmanchado com o pincel. Exportar continua sendo só exportar: o "salvo" agora é o do projeto. */
 function clearSource() {
@@ -1863,7 +1863,7 @@ function clearSource() {
   state.warp.field = newField(1); state.file.sx = state.file.sy = 1;
 }
 projects = initProjects({
-  app: APP_LOCK || 'imagem', appName: APP_NAMES[APP_LOCK] || 'safelayer imagem', notice: ({ title, text }) => notice({ title, text, timeout: 6000 }),
+  app: APP_LOCK || 'imagem', appName: APP_NAMES[APP_LOCK] || 'Safelayer Stroke', notice: ({ title, text }) => notice({ title, text, timeout: 6000 }),
   top: () => document.querySelector('.top').getBoundingClientRect().bottom,
   bar: { btn: $('projectsBtn'), name: $('projName'), edit: $('projNameEdit'), save: $('saveState') },
   snapshot: () => {

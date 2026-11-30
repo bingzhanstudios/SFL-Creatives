@@ -66,7 +66,7 @@ if (!js.includes(`"${ort}"`)) { console.error(`vendor: o onnxruntime-web ${ort} 
   if (!fs.existsSync(iaFile) || fs.readFileSync(iaFile, 'utf8') !== txt) fs.writeFileSync(iaFile, txt);
 }
 
-/* ---------- Three.js (MIT), o 3D do safelayer marca ----------
+/* ---------- Three.js (MIT), o 3D do Safelayer Mark ----------
    O núcleo vai como está; os complementos (ler SVG, girar com o mouse, luz de estúdio) importam "three" pelo
    nome do pacote, o que só funciona com um empacotador: aqui trocamos pelo arquivo local, e o app segue sem build */
 const T_OUT = path.join(__dirname, '..', 'web', 'vendor', 'three');

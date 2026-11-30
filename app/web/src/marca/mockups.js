@@ -1,4 +1,4 @@
-// mockups.js — a aba Mockups do safelayer marca: a marca do cliente aplicada em telas conhecidas, animada.
+// mockups.js — a aba Mockups do Safelayer Mark: a marca do cliente aplicada em telas conhecidas, animada.
 // Cada mockup tem a ESTRUTURA travada (posições, proporções, raios: medidas tiradas da referência e guardadas aqui,
 // sem ajuste no painel, para ninguém quebrar o mockup) e o CONTEÚDO todo editável (imagens, textos, números,
 // cores, tema). Puro: desenha o instante t num contexto 2D; `slots` são as imagens escolhidas (capa, logo…).

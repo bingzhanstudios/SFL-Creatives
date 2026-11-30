@@ -1,4 +1,4 @@
-// app.js — o safelayer marca: modelos animados para assets de marca. Escolha um modelo na galeria (carrossel de
+// app.js — o Safelayer Mark: modelos animados para assets de marca. Escolha um modelo na galeria (carrossel de
 // criativos, logo em 3D…), troque o conteúdo pelo da marca (fotos, textos, cores, o logo) e exporte em vídeo
 // (laço perfeito) ou PNG. Cada modelo diz o que tem no painel (GROUPS) e como desenha um instante (render);
 // a prévia e a exportação usam o mesmo desenho, então o vídeo sai igual ao que se vê.
@@ -499,7 +499,7 @@ initMenubar($('menubar'), [
 /* o tour guiado da primeira vez (tour.js) */
 function marcaTour(force = false) {
   startTour('marca', [
-    { icon: 'ola', title: 'Boas-vindas ao safelayer marca', text: 'Um tour rápido pelos assets de marca, uns 20 segundos. Dá para pular quando quiser.' },
+    { icon: 'ola', title: 'Boas-vindas ao Safelayer Mark', text: 'Um tour rápido pelos assets de marca, uns 20 segundos. Dá para pular quando quiser.' },
     { target: '.mk__lib', icon: 'modelo', title: 'Escolha um modelo', text: 'Cada modelo é uma peça da marca: logo em 3D, carrossel, perfil de rede social e outros.' },
     { target: '#stage', icon: 'play', title: 'Veja a peça', text: 'A prévia toca aqui, no formato escolhido logo abaixo.' },
     { target: '#panel', icon: 'ajuste', title: 'Troque o conteúdo', text: 'Textos, fotos, cores e o movimento do modelo ficam aqui.' },
@@ -520,7 +520,7 @@ addEventListener('keydown', (e) => {
 document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
 initMenu({ app: 'marca' });
 initWindowControls(document.querySelector('.top'));
-/* ---------- projetos (projetos.js): cada trabalho num projeto, como no safelayer vídeo ----------
+/* ---------- projetos (projetos.js): cada trabalho num projeto, como no Safelayer Cut ----------
    O projeto guarda o modelo, o formato, os ajustes de todos os modelos, o logo do 3D, o kit e as fotos dele. */
 const STATE_KEYS = ['model', 'ratio', 'car', 'cena', 'pc', 'mk', 'vt', 'cat', 'secs3d'];
 const fresh = () => ({ model: 'carrossel', ratio: '16:9', car: { ...CARROSSEL.defaults }, cena: { ...CENAS_DEFAULTS }, pc: Object.fromEntries(Object.entries(PECAS).map(([k, P]) => [k, { ...P.defaults }])), mk: Object.fromEntries(Object.entries(MOCKUPS).map(([k, M]) => [k, { ...M.defaults }])), vt: Object.fromEntries(Object.entries(VITRINES_DEFAULTS).map(([k, d]) => [k, { ...d }])), cat: 'modelos', secs3d: 6 });
@@ -535,7 +535,7 @@ async function applyState(d) {
   if (logo) { logo.set({ ...LOGO_DEFAULTS, ...d.o }); if (!(d.svg && loadSVG(d.svg, d.name || 'Logo'))) loadSVG(SAMPLE(), 'Logo safelayer'); }
 }
 projects = initProjects({
-  app: 'marca', appName: 'safelayer marca', notice: ({ title, text }) => notice(`${title}. ${text}`),
+  app: 'marca', appName: 'Safelayer Mark', notice: ({ title, text }) => notice(`${title}. ${text}`),
   top: () => document.querySelector('.top').getBoundingClientRect().bottom,
   bar: { btn: $('projectsBtn'), name: $('projName'), edit: $('projNameEdit'), save: $('saveState') },
   snapshot: () => ({
@@ -558,7 +558,7 @@ projects = initProjects({
   onState: (s) => { if (s.open && !s.list) setTimeout(() => marcaTour(), 700); },
 });
 initExit({
-  app: 'safelayer marca',
+  app: 'Safelayer Mark',
   state: () => ({ dirty: projects.dirty(), what: `O projeto "${projects.name}"` }),
   save: projects.saveMark,
   discard: projects.discard,

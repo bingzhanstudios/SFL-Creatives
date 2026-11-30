@@ -1,4 +1,4 @@
-// projeto.js — o modelo do editor de vídeo (safelayer vídeo): faixas, clipes e as operações de montagem.
+// projeto.js — o modelo do editor de vídeo (Safelayer Cut): faixas, clipes e as operações de montagem.
 // Funções puras (sem DOM), no estilo dos editores não lineares (DaVinci, Premiere):
 //   · faixas de vídeo (V2 em cima de V1; dá para criar mais) e de áudio (A1, A2…); a de cima cobre a de baixo.
 //     Cada faixa tem o seu canal no mixer: fader (dB), pan, mudo, solo; as de vídeo também escondem a imagem;

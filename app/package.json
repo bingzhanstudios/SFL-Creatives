@@ -2,12 +2,13 @@
   "name": "effects-dae",
   "productName": "safelayer editor",
   "version": "1.0.57",
-  "description": "Editor de imagens, vídeos e motion feito de efeitos.",
+  "description": "Suíte gratuita para criativos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações.",
+  "license": "GPL-3.0-only",
   "homepage": "https://github.com/bingzhanstudios/effects-dae-atualizacoes",
   "desktopName": "safelayer-editor.desktop",
-  "author": "Bingzhan Studios",
+  "author": "Bingzhan Studio®",
   "contributors": [
-    "Aurea Sub Studio (equipe)",
+    "AUREA Studio (equipe)",
     "Renato Sousa (dono)"
   ],
   "private": true,
@@ -45,7 +46,7 @@
       "grantFileProtocolExtraPrivileges": false
     },
     "productName": "safelayer editor",
-    "copyright": "© 2026 SFL Creative, da Safelayer Inc. · Bingzhan Studios · Aurea Sub Studio",
+    "copyright": "© 2026 Bingzhan Studio® · AUREA Studio",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -66,6 +67,14 @@
           "!vendor/transformers/*.mjs",
           "!vendor/transformers/*.wasm"
         ]
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE-safelayer.txt"
+      },
+      {
+        "from": "../MARCAS.md",
+        "to": "MARCAS-safelayer.md"
       }
     ],
     "win": {
@@ -75,7 +84,7 @@
       ],
       "icon": "build/icon.png",
       "signAndEditExecutable": true,
-      "legalTrademarks": "safelayer editor é uma marca da SFL Creative, da Safelayer Inc. · software da Bingzhan Studios (equipe Aurea Sub Studio)"
+      "legalTrademarks": "Safelayer Creatives é uma marca da Bingzhan Studio® (equipe AUREA Studio)"
     },
     "nsis": {
       "oneClick": true,
@@ -110,7 +119,7 @@
       ],
       "icon": "build/icon.png",
       "category": "Graphics",
-      "synopsis": "Editor de imagens, vídeos e motion feito de efeitos.",
+      "synopsis": "Suíte gratuita para criativos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações.",
       "maintainer": "Renato Sousa <170044799+myangdae@users.noreply.github.com>",
       "executableName": "safelayer-editor",
       "syncDesktopName": true

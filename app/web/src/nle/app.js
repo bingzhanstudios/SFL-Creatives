@@ -1,4 +1,4 @@
-// app.js — o safelayer vídeo: editor não linear (como a página Edit do DaVinci), do nosso jeito.
+// app.js — o Safelayer Cut: editor não linear (como a página Edit do DaVinci), do nosso jeito.
 // Projetos (gerenciador na abertura; salvos sozinhos no banco do app, banco.js) →
 // biblioteca de mídia (vídeo, foto, áudio) → linha do tempo com faixas (V…, A…; dá para criar mais): arrastar, mover, aparar,
 // cortar com a lâmina, excluir (com ou sem fechar o buraco), ímã e zoom → visualizador que toca a montagem
@@ -60,7 +60,7 @@ function notice({ title, text = '', actions = [], timeout = 0 }) {
 }
 const announce = (m) => { $('status').textContent = ''; requestAnimationFrame(() => { $('status').textContent = m; }); };
 const hideTip = initTips();   /* dicas e o "?" das funções difíceis (dicas.js) */
-/* o inspetor como o painel do safelayer imagem (paineis.js): setinha para recolher cada bloco e número que se digita */
+/* o inspetor como o painel do Safelayer Stroke (paineis.js): setinha para recolher cada bloco e número que se digita */
 initFolds({ key: 'safelayer:video:recolhidos', root: $('inspBody'), all: $('foldAll'), none: $('unfoldAll') });
 initValueEdit();
 
@@ -2569,7 +2569,7 @@ $('pmImportFile').addEventListener('change', async () => {
     const num = (n) => (Number.isFinite(+n) ? +n : 0);
     head.project.thumb = thumbOk(head.project.thumb); head.project.format = String(head.project.format || '16:9').slice(0, 8);
     head.media = head.media.filter((m) => ['video', 'image', 'audio'].includes(m.kind)).map((m) => ({ ...m, id: String(m.id), name: String(m.name).slice(0, 200), thumb: thumbOk(m.thumb), duration: num(m.duration), w: num(m.w), h: num(m.h), size: num(m.size), type: String(m.type || '') }));
-    if (head.app !== 'safelayer vídeo' && head.app !== 'effects vídeo') throw new Error('formato');   /* o nome antigo também abre */
+    if (!['safelayer vídeo', 'Safelayer Cut', 'effects vídeo'].includes(head.app)) throw new Error('formato');   /* o identificador do formato continua 'safelayer vídeo' (não aparece na tela), para o projeto abrir também em quem ainda não atualizou; os nomes antigos e o novo também abrem */
     let off = nl + 1;
     for (const m of head.media) {
       const blob = f.slice(off, off + m.size, m.type); off += m.size;
@@ -2581,7 +2581,7 @@ $('pmImportFile').addEventListener('change', async () => {
     if (exists) { const data = JSON.parse(pr.data); pr.id = data.id = crypto.randomUUID(); pr.name = data.name = `${pr.name} (importado)`; pr.data = JSON.stringify(data); }
     pr.updated = Date.now(); await B.putProject(pr);
     notice({ title: 'Projeto importado', text: pr.name, timeout: 4000 }); renderProjects();
-  } catch (e) { notice({ title: 'Não deu para importar', text: 'O arquivo não é um projeto do safelayer vídeo (.effvideo)', timeout: 6000 }); }
+  } catch (e) { notice({ title: 'Não deu para importar', text: 'O arquivo não é um projeto do Safelayer Cut (.effvideo)', timeout: 6000 }); }
 });
 function showProjects() {
   if (st.open) { play(false); saveNow(); closeProject(); }
@@ -2656,7 +2656,7 @@ function unsaved() { return st.open && !!st.checkpoint && JSON.stringify(p) !== 
 function showSaved() { if (!st.open) return; const u = unsaved(); $('saveState').textContent = u ? 'Não salvo · Ctrl+S' : 'Salvo'; $('saveState').className = `savestate${u ? ' is-unsaved' : ''}`; }
 const saveAll = () => saveNow().then((ok) => { if (ok) mark(); return ok; });
 initExit({
-  app: 'safelayer vídeo',
+  app: 'Safelayer Cut',
   state: () => ({ dirty: unsaved(), what: st.open ? `O projeto "${p.name}"` : '' }),
   save: saveAll,
   async discard() {   /* volta o projeto gravado ao ponto salvo e não grava mais nada até a janela fechar */
@@ -3163,7 +3163,7 @@ function duckMusic() {
 /* ---------- o tour guiado da primeira vez (tour.js) ---------- */
 function videoTour(force = false) {
   startTour('video', [
-    { icon: 'ola', title: 'Boas-vindas ao safelayer vídeo', text: 'Um tour rápido pelo editor, uns 30 segundos. Dá para pular quando quiser.' },
+    { icon: 'ola', title: 'Boas-vindas ao Safelayer Cut', text: 'Um tour rápido pelo editor, uns 30 segundos. Dá para pular quando quiser.' },
     { target: '.nle__pool', icon: 'midia', title: 'Comece pela sua mídia', text: 'Importe vídeos, fotos e músicas pelo botão ou arrastando os arquivos para cá. Efeitos, looks e transições ficam nas outras abas.', tip: 'Dois cliques num cartão põem a mídia no fim da linha do tempo.' },
     { target: '.nle__tl', icon: 'tempo', title: 'Monte na linha do tempo', text: 'Arraste os clipes para as faixas, apare puxando as pontas e mude a ordem arrastando.', tip: 'S corta no cursor. Segure Shift ao arrastar para soltar o ímã.' },
     { target: '.nle__viewer', icon: 'play', title: 'Veja na hora', text: 'A montagem toca aqui enquanto você edita. Cada mudança aparece na prévia, sem renderizar.', tip: 'Espaço toca e pausa.' },
@@ -3196,7 +3196,7 @@ const MENUS = [
     { label: 'Exportar legendas em WebVTT', enabled: () => has() && !!captionTrack(), run: () => exportCaptions('vtt') },
     { sep: true },
     { label: 'Voltar ao início', enabled: () => !!app, run: () => saveNow().then(() => app.home()) },
-    { label: 'Sair do safelayer editor', enabled: () => !!app, run: () => saveNow().then(() => app.quit()) },
+    { label: 'Sair da Safelayer Creatives', enabled: () => !!app, run: () => saveNow().then(() => app.quit()) },
   ] },
   { label: 'Editar', items: [
     { label: 'Desfazer', key: keyOf('undo'), enabled: () => has() && hist.canUndo, run: () => travel(-1) },

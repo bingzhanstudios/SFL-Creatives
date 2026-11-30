@@ -1,4 +1,4 @@
-// launcher.js — o início: abre os softwares (safelayer imagem, vídeo e motion) e mostra a atualização, com a
+// launcher.js — o início: abre os softwares (Safelayer Stroke, vídeo e motion) e mostra a atualização, com a
 // porcentagem do download e as notas do que mudou (da versão nova, quando há; senão, da instalada).
 import { PATCHES } from './patches.js';
 import { initMenu, openMenu } from './menu.js';
@@ -19,7 +19,7 @@ document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click
    O código dos quatro já vem no app (é pequeno: o peso do instalador é o motor, que todos usam igual), então
    adicionar e tirar é na hora, sem baixar nada. As teclas 1 a 4 seguem a ordem dos que estão no início */
 const ALL = ['imagem', 'video', 'motion', 'marca'];
-const NAMES = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
+const NAMES = { imagem: 'Safelayer Stroke', video: 'Safelayer Cut', motion: 'Safelayer Motion', marca: 'Safelayer Mark' };
 const mine = () => { const a = C.get().apps; return Array.isArray(a) && a.length ? ALL.filter((k) => a.includes(k)) : ALL; };
 const cardOf = (k) => document.querySelector(`.appcard [data-app="${k}"]`)?.closest('.appcard');
 function renderApps() {
@@ -101,7 +101,7 @@ if (app) {
 initMenu({ app: 'launcher' });
 $('navConfig').addEventListener('click', () => openMenu());
 
-/* projetos recentes do safelayer vídeo (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido
+/* projetos recentes do Safelayer Cut (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido
    vai pelo localStorage, que o editor lê ao abrir ou, se já estiver aberto, pelo evento storage */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
@@ -117,7 +117,7 @@ $('quick').addEventListener('click', (e) => {
 async function recents() {
   const list = (await listProjects().catch(() => [])).slice(0, 4);
   if (!list.length) {
-    $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do safelayer vídeo aparecem aqui, para voltar a eles num clique</span></div>';
+    $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique</span></div>';
     return;
   }
   $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)} · ${mmss(+pr.dur || 0)} · ${esc(pr.format)}</span></button>`).join('');

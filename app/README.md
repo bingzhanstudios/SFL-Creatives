@@ -1,6 +1,6 @@
-# safelayer editor — app para computador
+# Safelayer Creatives — app para computador
 
-Software da **Bingzhan Studios**, feito pela equipe **Aurea Sub Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan (dono: Renato Sousa). No `.exe`, a empresa aparece como fabricante (`author`), no copyright e no menu ajuda → sobre.
+Software da **Bingzhan Studio®**, feito pela equipe **AUREA Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan (dono: Renato Sousa). No `.exe`, a empresa aparece como fabricante (`author`), no copyright e no menu ajuda → sobre.
 
 O editor numa janela própria, empacotado como `.exe` para Windows e como AppImage e `.deb` para Linux, com **Electron**. Não há versão web: o editor mora em **`app/web`** (`index.html`, `src/`, `assets/`).
 
@@ -90,5 +90,5 @@ Para testar sem publicar: `EFFECTS_UPDATE_URL=http://localhost:5190` antes de ab
 
 ## O que falta
 
-- **Assinatura do .exe:** sem certificado de assinatura de código, o Windows SmartScreen avisa "editor desconhecido" na primeira vez. Para distribuir, a **Bingzhan Studios** precisa de um certificado em nome dela (OV ou EV, de uma autoridade como DigiCert, Sectigo ou SSL.com; EV tira o aviso logo de cara). Com o arquivo `.pfx`, basta definir `CSC_LINK` (caminho do .pfx) e `CSC_KEY_PASSWORD` antes do `npm run dist`; o electron-builder assina sozinho. Isso não dá para fazer daqui: o certificado é emitido para a empresa, com verificação de documentos.
+- **Assinatura do .exe:** sem certificado de assinatura de código, o Windows SmartScreen avisa "editor desconhecido" na primeira vez. Para distribuir, a **Bingzhan Studio®** precisa de um certificado em nome dela (OV ou EV, de uma autoridade como DigiCert, Sectigo ou SSL.com; EV tira o aviso logo de cara). Com o arquivo `.pfx`, basta definir `CSC_LINK` (caminho do .pfx) e `CSC_KEY_PASSWORD` antes do `npm run dist`; o electron-builder assina sozinho. Isso não dá para fazer daqui: o certificado é emitido para a empresa, com verificação de documentos.
 - **Atualização automática** (electron-updater) e versão para macOS (`electron-builder --mac`, precisa de um Mac).
