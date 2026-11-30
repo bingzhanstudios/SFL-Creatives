@@ -18,7 +18,7 @@
     "dist": "node scripts/notas.js && node scripts/vendor.js && electron-builder --win",
     "dist:portatil": "node scripts/notas.js && node scripts/vendor.js && electron-builder --win portable",
     "dist:linux": "node scripts/notas.js && node scripts/vendor.js && electron-builder --linux",
-    "dist:mac": "node scripts/vendor.js && electron-builder --mac",
+    "dist:mac": "node scripts/notas.js && node scripts/vendor.js && electron-builder --mac",
     "publicar": "node scripts/publicar.js"
   },
   "atualizacoes": {
@@ -110,6 +110,7 @@
       "icon": "build/icon.png",
       "category": "public.app-category.graphics-design",
       "identity": null,
+      "hardenedRuntime": false,
       "artifactName": "sfl-creatives-${version}-macos-${arch}.${ext}"
     },
     "linux": {

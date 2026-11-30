@@ -60,6 +60,9 @@ Depois de instalar, a primeira abertura mostra **o que mudou** (as notas de `web
 
 Em poucos minutos, quem tem o app instalado recebe o aviso e o patch baixa sozinho.
 
+### Os instaladores gerados pelo GitHub
+O workflow **Instaladores** (`.github/workflows/instaladores.yml`) gera os instaladores nas máquinas do GitHub, um sistema por máquina: Windows (instalador e portátil), Linux (AppImage e `.deb`) e Mac (um `.zip` para chip Apple e outro para Intel). Roda sozinho quando sobe uma tag `v*` e também à mão, em **Actions → Instaladores → Run workflow**. Os arquivos ficam por 30 dias na execução, em **Artifacts**; o workflow não publica nada. Serve para conferir que os três sistemas continuam gerando e para pegar o Mac, que só sai assinado (ad-hoc) quando é gerado num Mac de verdade. Como o repositório é público, os minutos não custam nada.
+
 ### O servidor de atualizações
 São as **Releases do GitHub** do repositório público `bingzhanstudios/effects-dae-atualizacoes` (só instaladores, sem código; o código fica no repositório privado). O app procura em `https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases/latest/download` (`atualizacoes.url` no `package.json`), lendo o `latest.yml` (Windows) ou o `latest-linux.yml` (Linux) da última release. Grátis e sem servidor para manter. (O Supabase foi descartado: o plano gratuito limita arquivos a 50 MB, e o instalador tem ~82 MB.)
 
