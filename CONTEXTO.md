@@ -19,7 +19,7 @@ O que a ferramenta é, o que ela tem e como o código está organizado. Leia ant
 
 ## O que é
 
-Uma suíte gratuita para criativos, feita de efeitos. Cada efeito pega uma imagem, um vídeo ou um texto, oferece controles finos e exporta o resultado. Tudo roda no computador de quem usa: a prévia é desenhada na placa de vídeo, e a IA (legenda automática, tradução e Remover fundo) também roda local.
+Uma suíte gratuita e de código aberto para criativos, feita de efeitos e mantida por doações. Por que ela existe está na [nossa visão](https://github.com/sfl-creatives). Cada efeito pega uma imagem, um vídeo ou um texto, oferece controles finos e exporta o resultado. Tudo roda no computador de quem usa: a prévia é desenhada na placa de vídeo, e a IA (legenda automática, tradução e Remover fundo) também roda local.
 
 - App de computador para Windows, Linux e Mac (em teste).
 - Em português, inglês e espanhol.
