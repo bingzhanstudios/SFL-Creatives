@@ -115,7 +115,7 @@ function exportar(main) {
   head(main, 'Exportações', 'Vale para os quatro softwares');
   choice(main, 'Salvar em', 'exportDir', [['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']]);
   choice(main, 'Depois de exportar', 'openAfter', [[false, 'Só avisar'], [true, 'Abrir a pasta']]);
-  choice(main, 'Qualidade do vídeo', 'video.quality', [['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
+  choice(main, 'Qualidade do vídeo', 'video.quality', [['maxima', 'Máxima'], ['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
   choice(main, 'Arquivo de vídeo', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
   main.append(h('<p class="emenu__note">Os arquivos vão direto para a pasta escolhida, sem perguntar. Nome repetido ganha (2), (3)…</p>'));
 }
@@ -188,7 +188,7 @@ function video(main) {
   choice(main, 'Quadros por segundo', 'video.fps', [[24, '24'], [25, '25'], [30, '30'], [60, '60']]);
   choice(main, 'Duração da foto nova', 'video.photo', [[3, '3 s'], [5, '5 s'], [8, '8 s'], [10, '10 s']]);
   choice(main, 'Ímã ao abrir', 'video.snap', onOff);
-  choice(main, 'Qualidade da exportação', 'video.quality', [['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
+  choice(main, 'Qualidade da exportação', 'video.quality', [['maxima', 'Máxima'], ['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
   choice(main, 'Arquivo exportado', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
   foot(main, 'video');
 }

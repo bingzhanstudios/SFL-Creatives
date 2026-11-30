@@ -79,12 +79,13 @@ $('redoBtn').addEventListener('click', () => travel(1));
 const kindOf = (f) => (f.type.startsWith('video/') ? 'video' : f.type.startsWith('audio/') ? 'audio' : f.type.startsWith('image/') ? 'image' : null);
 const fmtDur = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${s.toFixed(1).replace('.', ',')} s`);
 async function importFiles(files) {
-  if (!st.open) return;
+  if (!st.open) return [];
   const list = [...files].filter((f) => kindOf(f) || !f.type);   /* sem tipo (o Linux às vezes não diz): a conferência pelo conteúdo decide */
-  if (!list.length) return;
+  if (!list.length) return [];
+  const added = [];   /* as mídias que entraram, na ordem: quem soltou o arquivo na linha do tempo põe elas lá */
   for (const f of list) {
     const got = await mediaFrom(f); if (!got) continue;
-    const { m, rec } = got;
+    const { m, rec } = got; added.push(m);
     media.set(m.id, m);
     p.pool.push(m.id); st.allMedia.add(m.id);
     await B.putMedia(rec).catch(() => notice({ title: 'Não deu para guardar', text: `${f.name} fica só nesta sessão (falta espaço?)`, timeout: 6000 }));
@@ -98,6 +99,7 @@ async function importFiles(files) {
     });
   }
   commit(); announce(`${list.length} ${list.length > 1 ? 'arquivos importados' : 'arquivo importado'}`);
+  return added;
 }
 /* um arquivo vira mídia do app (id novo, ou o de uma mídia que sumiu e foi reencontrada); null se não abrir */
 async function mediaFrom(f, id = crypto.randomUUID(), want = null) {
@@ -171,7 +173,19 @@ addEventListener('drop', (e) => {
   if (!st.open) return;
   /* foto solta no visualizador: entra por cima, no cursor (sobreposição, logo, figurinha) */
   const onScreen = !!e.target.closest?.('#screen'), files = [...e.dataTransfer.files];
-  importFiles(files).then(() => {
+  /* arquivo solto na linha do tempo (do Explorador): entra na faixa onde caiu, no ponto do mouse; se a faixa não
+     aceita o tipo (música numa faixa de vídeo), vai para a faixa certa mais perto. Antes ele só ia para a biblioteca */
+  const row = rowAt(e.clientX, e.clientY), onTl = !!(row || e.target.closest?.('#tlScroll')), x = e.clientX;
+  importFiles(files).then((added) => {
+    if (onTl && added.length) {
+      let t = timeAtX(x); if (st.snap) t = P.snap(p, t, 8 / st.pps, { playhead: st.t });
+      for (const m of added) {
+        const tid = trackFor(row?.dataset.track, m); if (!tid) continue;
+        if (P.trackOf(p, tid).locked) { locked(tid); continue; }
+        const c = P.addClip(p, m, tid, t); photoDur(c); withAudio(c); st.sel = c.id; t = P.clipEnd(c);
+      }
+      commit(); return;
+    }
     if (!onScreen) return;
     for (const f of files.filter((x) => kindOf(x) === 'image' || !x.type)) {
       const m = [...media.values()].reverse().find((x) => x.name === f.name && x.kind === 'image'); if (!m) continue;
@@ -234,6 +248,14 @@ function beyondRows(y) {
 }
 /* a faixa nova segue o arquivo: vídeo, foto, título e gerador ganham faixa de vídeo; áudio ganha faixa de áudio */
 const kindFor = (k) => (k === 'audio' ? 'audio' : 'video');
+/* a faixa onde a mídia entra: a que recebeu o soltar, se aceita o tipo; senão a mais perto dela que aceita (áudio
+   solto numa faixa de vídeo vai para a faixa de áudio); sem nenhuma que aceite, nasce uma faixa nova */
+function trackFor(tid, m) {
+  if (tid && P.fits(p, tid, m)) return tid;
+  const i = Math.max(0, p.tracks.findIndex((t) => t.id === tid));
+  const ok = p.tracks.map((t, j) => [t, Math.abs(j - i)]).filter(([t]) => P.fits(p, t.id, m)).sort((a, b) => a[1] - b[1]);
+  return ok.length ? ok[0][0].id : P.addTrack(p, kindFor(m.kind)).id;
+}
 const timeAtX = (x) => Math.max(0, (x - $('rows').getBoundingClientRect().left) / st.pps);
 function dragFromPool(e, item) {
   if (e.button !== 0) return;
@@ -265,6 +287,8 @@ function dragFromPool(e, item) {
     let r = rowAt(ev.clientX, ev.clientY);
     const out = !r && ev.target.closest?.('#tlScroll') ? beyondRows(ev.clientY) : null;
     if (out && (item.media || item.gen)) { const nt = P.addTrackAt(p, kindFor(item.media ? item.media.kind : 'image'), out); renderTimeline(); r = document.querySelector(`.tl__row[data-track="${nt.id}"]`); }
+    /* áudio solto numa faixa de vídeo (ou vídeo numa de áudio): vai para a faixa certa mais perto, no mesmo ponto */
+    if (r && item.media && !P.fits(p, r.dataset.track, item.media)) { const tid = trackFor(r.dataset.track, item.media); renderTimeline(); r = document.querySelector(`.tl__row[data-track="${tid}"]`); }
     if (r && P.fits(p, r.dataset.track, item.media || { kind: 'image' })) {
       let t = timeAtX(ev.clientX); if (st.snap) t = P.snap(p, t, 8 / st.pps, { playhead: st.t });
       if (P.trackOf(p, r.dataset.track).locked) { locked(r.dataset.track); return; }
@@ -1571,7 +1595,7 @@ async function exportFrames(o) {
       $('busyTitle').textContent = 'Gravando o vídeo…';
       blob = await encodeMp4({
         w: W, h: H, fps, frames, audio, kind: o.codec || 'h264', cancelled: () => r.cancel,
-        bitrate: (W * H > 2e6 ? (W * H > 4e6 ? 28e6 : 16e6) : 10e6) * (BITRATE[o.quality] || 1),
+        bitrate: videoRate(W, H, fps, o.quality),
         draw: async (i) => {
           const t = a0 + i / fps; st.t = t;
           await exactMedia(t);
@@ -1703,7 +1727,17 @@ function stretch(ctx, buf, from, dur, rate) {
 /* h.264 high (o baseline 3.0 não grava 1080p), depois webm */
 const MP4 = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2'], WEBM = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 let MIMES = [...MP4, ...WEBM];
-const BITRATE = { alta: 1, media: 0.55, leve: 0.28 };
+/* quantos dados por segundo o vídeo leva (bitrate). A "Alta" é a base por tamanho do quadro; 60 q/s pedem uns 40% a
+   mais. Grão, ruído e retícula são o pior caso da compressão (cada grão muda a cada quadro): com 9 Mbps em 1080p eles
+   viravam lama (30/11/2026), daí a "Máxima" (40 Mbps em 1080p, 80 em 4K) e a "Alta" que subiu de 16 para 24 */
+const QUALITY = { maxima: 1.67, alta: 1, media: 0.5, leve: 0.25 };
+const RATE_OF = { h264: 1, h265: 0.6, av1: 0.5 };   /* o mesmo do mp4.js: codecs novos guardam o mesmo com menos */
+function videoRate(W, H, fps, q) {
+  const px = W * H, base = px > 4.2e6 ? 48e6 : px > 2.2e6 ? 32e6 : px > 1.2e6 ? 24e6 : 16e6;
+  return base * Math.sqrt(Math.max(1, fps / 30)) * (QUALITY[q] || 1);
+}
+/* o projeto tem efeito, look ou grão: o que mais sofre na compressão */
+const hasDetail = () => p.clips.some((c) => c.fx || c.post?.grain > 0);
 function exportRealtime(o = xopts, skip = 0) {
   if (!p.clips.length || st.rec) return;
   const audioOnly = o.what === 'a', range = o.range === 'io' && p.range ? { ...p.range } : null;
@@ -1717,7 +1751,7 @@ function exportRealtime(o = xopts, skip = 0) {
   const W = st.out?.w || p.w, H = st.out?.h || p.h;
   const tracks = audioOnly ? recDest.stream.getAudioTracks() : [...$('comp').captureStream(p.fps).getVideoTracks(), ...recDest.stream.getAudioTracks()];
   const stream = new MediaStream(tracks);
-  const rec = new MediaRecorder(stream, audioOnly ? { mimeType: mime, audioBitsPerSecond: 192000 } : { mimeType: mime, videoBitsPerSecond: (W * H > 2e6 ? (W * H > 4e6 ? 28e6 : 16e6) : 10e6) * (BITRATE[o.quality] || 1) });
+  const rec = new MediaRecorder(stream, audioOnly ? { mimeType: mime, audioBitsPerSecond: 192000 } : { mimeType: mime, videoBitsPerSecond: videoRate(W, H, p.fps, o.quality) });
   const r = st.rec = { rec, chunks: [], mime, stream, cancel: false, err: null, range, audioOnly };
   rec.ondataavailable = (e) => { if (e.data.size) r.chunks.push(e.data); };
   rec.onerror = (e) => { r.err = e.error || true; play(false); };
@@ -1771,11 +1805,18 @@ function renderExport() {
   dlg.querySelectorAll('[data-xpng]').forEach((x) => { x.hidden = !av || xopts.container !== 'png'; });
   dlg.querySelectorAll('[data-xenc]').forEach((x) => { x.hidden = !av || xopts.container === 'png'; });
   const d = xopts.range === 'io' && p.range ? p.range.out - p.range.in : P.projectDur(p), k = +xopts.res ? +xopts.res / Math.min(p.w, p.h) : 1;
+  /* o tamanho do arquivo antes de exportar (vídeo pelo bitrate escolhido + o som em 192 kbps), e o aviso de qualidade
+     quando o projeto tem efeito ou grão e a qualidade não é a Máxima */
+  const enc = av && xopts.container !== 'png', { w: ow, h: oh } = outSize(xopts);
+  const bps = !av ? 1536e3 : (videoRate(ow, oh, p.fps, xopts.quality) * (xopts.container === 'mp4' ? RATE_OF[xopts.codec] || 1 : 1) + 192e3);
+  $('xSizeRow').hidden = !(enc || !av); $('xSize').textContent = `≈ ${Math.max(1, Math.round(bps * d / 8 / 1e6)).toLocaleString('pt-BR')} MB`;
+  $('xHint').hidden = !enc || xopts.quality === 'maxima' || !hasDetail();
   $('xSum').textContent = `${P.timecode(d, p.fps)}, ${xopts.what === 'a' ? 'WAV, 48 kHz estéreo' : `${Math.round(p.w * k / 2) * 2} × ${Math.round(p.h * k / 2) * 2}, ${p.fps} q/s, ${xopts.container === 'mp4' ? `MP4 ${CODEC_NAME[xopts.codec]}` : xopts.container === 'png' ? `${Math.max(1, Math.round(d * p.fps))} PNG num ZIP${xopts.bg === 'transparente' ? ', fundo transparente' : ''}` : 'WebM'}`}${xopts.what === 'a' ? '' : xopts.container === 'webm' ? ', grava em tempo real' : xopts.container === 'png' ? ', som em WAV junto' : ', quadro a quadro, com som'}`;
 }
 $('exportDlg').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'), g = b?.closest('[data-x]');
   if (b && g && !b.disabled) { xopts[g.dataset.x] = b.dataset.v; renderExport(); }
+  if (e.target.closest('#xUseMax')) { xopts.quality = 'maxima'; renderExport(); }
   if (e.target === $('exportDlg')) $('exportDlg').hidden = true;
 });
 $('exportDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); $('exportDlg').hidden = true; } });

@@ -327,6 +327,10 @@ body.nle.th-p{ --vh:34px; --ah:30px; --xh:22px } body.nle.th-g{ --vh:76px; --ah:
 .xdlg__name{ min-height:0; height:34px; padding:0 10px; resize:none; outline:none }
 .xdlg__name:focus{ border-color:var(--lime) }
 .xdlg__sum{ margin:10px 0 0; font-size:12px; color:var(--muted) }
+.xdlg__hint{ margin:10px 0 0; padding:10px 12px; border-radius:10px; background:var(--card); font-size:12px; color:var(--ink) }
+.xdlg__hint .link{ margin-left:4px }
+.xdlg__size{ margin:4px 0 0; font-size:12px; color:var(--muted) } .xdlg__size b{ color:var(--ink); font-weight:600 }
+.xdlg__hint[hidden], .xdlg__size[hidden]{ display:none }
 .xdlg__box--ask{ width:min(420px, 100%) }
 /* ---------- correção de cor: réguas com a cor do ajuste, rodas e forma de onda ---------- */
 .range--temp{ background:linear-gradient(90deg, #4fa3ff, #9aa0a6 50%, #ffb347) !important }
