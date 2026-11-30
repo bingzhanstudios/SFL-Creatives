@@ -954,6 +954,15 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* transições novas */
+  ['quadrados', 'Squares', 'Cuadrados'], ['quadrados viram a imagem nova, fora de ordem', 'Squares turn into the new image, out of order', 'Cuadrados se vuelven la imagen nueva, en desorden'],
+  ['pontos', 'Dots', 'Puntos'], ['dissolve em pontinhos, como grão', 'Dissolves in tiny dots, like grain', 'Se disuelve en puntitos, como grano'],
+  ['barras', 'Bars', 'Barras'], ['barras em pé que se abrem juntas', 'Standing bars that open together', 'Barras de pie que se abren juntas'],
+  ['onda', 'Wave', 'Onda'], ['uma cortina de borda ondulada', 'A curtain with a wavy edge', 'Una cortina con borde ondulado'],
+  ['cantos', 'Corners', 'Esquinas'], ['a nova cresce dos quatro cantos', 'The new one grows from the four corners', 'La nueva crece desde las cuatro esquinas'],
+  ['chicote', 'Whip', 'Látigo'], ['a câmera chicoteia para o lado, com rastro', 'The camera whips to the side, with a trail', 'La cámara da un latigazo hacia el lado, con estela'],
+  ['zoom com giro', 'Spin zoom', 'Zoom con giro'], ['aproxima girando, com desfoque', 'Zooms in while spinning, with blur', 'Se acerca girando, con desenfoque'],
+  ['vazamento de luz', 'Light leak', 'Fuga de luz'], ['um clarão quente de luz de filme', 'A warm flash of film light', 'Un destello cálido de luz de película'],
   /* fontes */
   ['buscar fonte', 'Search fonts', 'Buscar fuente'], ['tipo de fonte', 'Font type', 'Tipo de fuente'], ['sem serifa', 'Sans serif', 'Sin serifa'], ['com serifa', 'Serif', 'Con serifa'], ['manuscrita', 'Handwriting', 'Manuscrita'],
   ['do Windows', 'From Windows', 'De Windows'], ['mostrar mais', 'Show more', 'Mostrar más'], ['nenhuma fonte com esse nome', 'No font with that name', 'Ninguna fuente con ese nombre'],

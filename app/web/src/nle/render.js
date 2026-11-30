@@ -60,7 +60,9 @@ export class Compositor {
           else if (kind === 'zoom') { po = { s: 1 + sq * 0.6 }; pa *= 1 - q; }
           else if (kind === 'zoomrapido') { po = { s: 1 + sq * 1.4, blur: mid * 18 }; pa *= 1 - sq; }
           else if (kind === 'desfoque') po = { blur: sq * 24 };
-          else if (kind === 'giro') { po = { rot: sq * 180, s: 1 - sq * 0.7 }; pa *= 1 - sq; }
+          else if (kind === 'giro') { po = { s: 1 + sq * 0.5, blur: sq * 12 }; pa *= 1 - sq * 0.6; }   /* afasta desfocado (girar deixava o fundo preto) */
+          else if (kind === 'chicote') po = { dx: -vx * sq, dy: -vy * sq, blur: mid * 30 };
+          else if (kind === 'zoomgiro') { po = { s: 1 + sq * 0.8, rot: sq * 30, blur: mid * 10 }; pa *= 1 - sq; }
           else if (kind === 'tremor') { const amp = mid * 0.05; po = { dx: (hash(k * 61) - 0.5) * amp, dy: (hash(k * 97) - 0.5) * amp }; }
           else if (kind === 'clarao' && q >= 0.5) pa = 0;
           this.clip(pe, this.srcOf(prev, p, t, src), p, pa, now, t, po);
@@ -73,6 +75,19 @@ export class Compositor {
         else if (kind === 'zoom') { off = { s: 1.35 - 0.35 * sq }; a *= q; }
         else if (kind === 'zoomrapido') { off = { s: 0.4 + 0.6 * sq, blur: mid * 18 }; a *= sq; }
         else if (kind === 'giro') { off = { rot: (sq - 1) * 180, s: 0.3 + 0.7 * sq }; a *= Math.min(1, sq * 2); }
+        else if (kind === 'chicote') off = { dx: vx * (1 - sq), dy: vy * (1 - sq), blur: mid * 30 };
+        else if (kind === 'zoomgiro') { off = { s: 1 + (1 - sq) * 0.9, rot: (sq - 1) * 30, blur: mid * 10 }; a *= sq; }   /* grande o bastante para cobrir o quadro girado (sem canto preto) */
+        else if (kind === 'vazamento') a *= q;
+        else if (kind === 'barras') off = { mask: (g) => { const n = 10, w = p.w / n; for (let i = 0; i < n; i++) g.rect(i * w, 0, w * sq + 0.5, p.h); } };
+        else if (kind === 'onda') off = { mask: (g) => {   /* a borda: uma senoide que atravessa da esquerda para a direita */
+          const e = sq * p.w * 1.24 - p.w * 0.12, amp = p.w * 0.05;
+          g.moveTo(0, 0); for (let y = 0; y <= p.h; y += p.h / 24) g.lineTo(e + Math.sin(y / p.h * Math.PI * 4 + q * 6) * amp, y); g.lineTo(0, p.h); g.closePath();
+        } };
+        else if (kind === 'cantos') off = { mask: (g) => { const w = p.w / 2 * sq, h = p.h / 2 * sq; g.rect(0, 0, w, h); g.rect(p.w - w, 0, w, h); g.rect(0, p.h - h, w, h); g.rect(p.w - w, p.h - h, w, h); } };
+        else if (kind === 'quadrados' || kind === 'pontos') off = { mask: (g) => {   /* cada célula vira quando o sorteio dela passa */
+          const nx = kind === 'pontos' ? 96 : 16, ny = kind === 'pontos' ? 54 : 9, w = p.w / nx, h = p.h / ny;
+          for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (hash(i * 7.13 + j * 91.7 + 3.1) < sq) g.rect(i * w, j * h, w + 0.5, h + 0.5);
+        } };
         else if (kind === 'tremor') { const amp = mid * 0.05; off = { dx: (hash(k * 71) - 0.5) * amp, dy: (hash(k * 83) - 0.5) * amp }; a *= sq; }
         else if (kind === 'cortina') off = { mask: (g) => {   /* a imagem nova cresce a partir do lado de onde vem */
           const w = p.w * (vx ? sq : 1), h = p.h * (vy ? sq : 1);
@@ -90,6 +105,12 @@ export class Compositor {
       if (c.trans.fadeOut > 0 && d - k < c.trans.fadeOut) a *= Math.max(0, (d - k) / c.trans.fadeOut);
       this.clip(e, this.srcOf(c, p, t, src), p, a, now, t, off);
       if (white > 0) { x.save(); x.globalAlpha = white; x.fillStyle = '#fff'; x.fillRect(0, 0, p.w, p.h); x.restore(); }   /* do branco / clarão */
+      if (c.trans.in === 'vazamento' && k < c.trans.inDur) {   /* vazamento de luz: um clarão quente que atravessa o quadro */
+        const q = k / c.trans.inDur, m = 1 - Math.abs(2 * q - 1), cx = p.w * (0.1 + 0.8 * q), cy = p.h * (0.3 + 0.2 * Math.sin(q * 3));
+        const gr = x.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(p.w, p.h) * 0.6);
+        gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(0.35, 'rgba(255,150,60,0.75)'); gr.addColorStop(1, 'rgba(255,60,20,0)');
+        x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = m * 0.9; x.fillStyle = gr; x.fillRect(0, 0, p.w, p.h); x.restore();
+      }
       if (post) this.post(p, post);
     }
   }
