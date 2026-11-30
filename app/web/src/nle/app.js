@@ -3386,6 +3386,7 @@ const MENUS = [
     { label: 'Inspetor e mixer', checked: () => layout.slot('insp') !== 'oculto', run: () => layout.toggle('insp') },
     { sep: true },
     { label: 'Trocar os lados', run: () => layout.swap() },
+    { label: 'Linha do tempo no segundo monitor', checked: () => !!st.dual, run: () => setDual(!st.dual) },
     { sep: true },
     { label: 'Biblioteca em janela solta', checked: () => layout.slot('lib') === 'janela', run: () => layout.float('lib') },
     { label: 'Inspetor em janela solta', checked: () => layout.slot('insp') === 'janela', run: () => layout.float('insp') },
@@ -3475,6 +3476,17 @@ function clipMenu(x, y) {
     { label: many ? `Excluir ${st.multi.size + 1} clipes` : 'Excluir', key: keyOfV('del'), run: () => removeSel(false) },
     { label: 'Excluir e fechar o buraco', key: keyOfV('ripple'), run: () => removeSel(true) },
   ]);
+}
+/* modo dois monitores: a janela cobre os dois e a linha do tempo fica sozinha, inteira, no segundo (main.js) */
+async function setDual(on) {
+  const api = window.effectsApp?.win?.dual; if (!api) return;
+  const r = await api(on);
+  if (on && !r?.ok) { notice({ title: 'Só um monitor ligado', text: 'Ligue o segundo monitor e escolha de novo', timeout: 5000 }); return; }
+  st.dual = on;
+  document.body.classList.toggle('is-dual', on); document.body.classList.toggle('dual-left', on && r.side === 'esquerda');
+  if (on) document.body.style.setProperty('--dual-w', `${r.width}px`); else document.body.style.removeProperty('--dual-w');
+  if (on && r.scale) notice({ title: 'Escalas diferentes', text: 'Os dois monitores têm escalas diferentes no Windows: deixe as duas iguais para tudo ficar alinhado', timeout: 7000 });
+  st.dirty = true; renderTimeline();
 }
 /* a cor de cada faixa: organiza o projeto (voz, efeitos sonoros, música, textura…); os clipes da faixa ficam nela.
    Automática = a cor do tipo do clipe (vídeo, foto, áudio, título) */

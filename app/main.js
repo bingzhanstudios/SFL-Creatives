@@ -178,6 +178,27 @@ function syncShortcuts(choiceChanged) {
 }
 ipcMain.on('app:quit', () => app.quit());
 /* botões da janela desenhados pelo app (minimizar, maximizar ou restaurar, fechar): valem para a janela que pediu */
+/* modo dois monitores (Safelayer Cut): a janela cresce e cobre o monitor onde está e o vizinho; a página põe a linha
+   do tempo inteira no vizinho. Uma janela só: arrastar, atalhos e menus seguem funcionando como sempre.
+   Desligar devolve o tamanho e o lugar de antes */
+const dualPrev = new Map();
+ipcMain.handle('win:dual', (e, on) => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w) return { ok: false };
+  if (!on) {
+    const prev = dualPrev.get(w.id); dualPrev.delete(w.id);
+    if (prev) { w.setBounds(prev.bounds); if (prev.max) w.maximize(); } else w.maximize();
+    return { ok: true };
+  }
+  const ds = screen.getAllDisplays(); if (ds.length < 2) return { ok: false, why: 'um' };
+  const here = screen.getDisplayMatching(w.getBounds());
+  /* o vizinho: o monitor mais perto, de preferência ao lado (direita ou esquerda) */
+  const other = ds.filter((d) => d.id !== here.id).sort((a, b) => Math.abs(a.workArea.y - here.workArea.y) - Math.abs(b.workArea.y - here.workArea.y) || Math.abs(a.workArea.x - here.workArea.x) - Math.abs(b.workArea.x - here.workArea.x))[0];
+  const A = here.workArea, B = other.workArea, x = Math.min(A.x, B.x), y = Math.min(A.y, B.y);
+  dualPrev.set(w.id, { bounds: w.getBounds(), max: w.isMaximized() });
+  if (w.isMaximized()) w.unmaximize();
+  w.setBounds({ x, y, width: Math.max(A.x + A.width, B.x + B.width) - x, height: Math.max(A.y + A.height, B.y + B.height) - y });
+  return { ok: true, side: B.x >= A.x ? 'direita' : 'esquerda', width: B.width, scale: here.scaleFactor !== other.scaleFactor };
+});
 ipcMain.on('win:min', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize());
 ipcMain.on('win:max', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) (w.isMaximized() ? w.unmaximize() : w.maximize()); });
 ipcMain.on('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close());

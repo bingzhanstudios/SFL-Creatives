@@ -20,7 +20,7 @@ body.nle .top{ grid-column:auto; grid-row:auto }
 .split--l, .split--r{ cursor:col-resize } .split--h{ cursor:row-resize }
 .split::after{ content:""; position:absolute; inset:-4px }
 .split:hover, .split.is-drag{ background:var(--lime) }
-body.is-resizing{ cursor:col-resize; user-select:none } body.is-resizing.row{ cursor:row-resize }
+body.is-resizing{ cursor:col-resize; user-select:none } body.is-resizing.is-resizing-row{ cursor:row-resize }   /* não usar "row": é o estilo das linhas do Inspetor e virava a página toda numa grade */
 body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 
 /* biblioteca */
@@ -640,3 +640,12 @@ body.is-docking .dockzone{ transition:background var(--fast), border-color var(-
 .tl__mode:hover{ color:var(--ink) }
 .tl__mode[aria-pressed="true"]{ background:var(--raise); color:var(--lime) }
 .tl__mode .ico{ width:16px; height:16px }
+
+/* modo dois monitores: a linha do tempo sai da grade e ocupa a altura inteira do segundo monitor; barras, biblioteca,
+   visualizador e inspetor ficam no primeiro (o espaço do segundo é reservado com o padding) */
+body.nle.is-dual{ padding-right:var(--dual-w) }
+body.nle.is-dual.dual-left{ padding-right:0; padding-left:var(--dual-w) }
+body.is-dual .nle__grid{ grid-template-rows:minmax(200px, 1fr) 0px 0px }
+body.is-dual .split--h{ display:none }
+body.is-dual .nle__grid > .nle__tl{ position:fixed; top:0; bottom:0; right:0; width:var(--dual-w); border-left:1px solid var(--line); z-index:5 }
+body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0; border-right:1px solid var(--line) }

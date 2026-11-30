@@ -954,6 +954,10 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* dois monitores */
+  ['linha do tempo no segundo monitor', 'Timeline on the second monitor', 'Línea de tiempo en el segundo monitor'], ['só um monitor ligado', 'Only one monitor connected', 'Solo hay un monitor conectado'],
+  ['ligue o segundo monitor e escolha de novo', 'Connect the second monitor and choose again', 'Conecta el segundo monitor y elige de nuevo'], ['escalas diferentes', 'Different scales', 'Escalas diferentes'],
+  ['os dois monitores têm escalas diferentes no Windows: deixe as duas iguais para tudo ficar alinhado', 'The two monitors have different scales in Windows: set them equal so everything lines up', 'Los dos monitores tienen escalas distintas en Windows: iguálalas para que todo quede alineado'],
   /* cor da faixa e brilho do texto */
   ['cor da faixa', 'Track color', 'Color de la pista'], ['cor da faixa…', 'Track color…', 'Color de la pista…'], ['automática', 'Automatic', 'Automático'],
   ['vermelho', 'Red', 'Rojo'], ['laranja', 'Orange', 'Naranja'], ['amarelo', 'Yellow', 'Amarillo'], ['verde', 'Green', 'Verde'], ['turquesa', 'Teal', 'Turquesa'], ['azul', 'Blue', 'Azul'], ['roxo', 'Purple', 'Morado'], ['rosa', 'Pink', 'Rosa'], ['cinza', 'Gray', 'Gris'],

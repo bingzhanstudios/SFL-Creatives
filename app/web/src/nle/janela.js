@@ -145,13 +145,13 @@ export function initLayout(opts) {
   function stackDrag(e, d, c, here, i) {
     e.preventDefault();
     const r = d.getBoundingClientRect(), fr = [...stackOf(c, here.length)], pair = fr[i] + fr[i + 1], before = fr.slice(0, i).reduce((a, b) => a + b, 0);
-    document.body.classList.add('is-resizing', 'row');
+    document.body.classList.add('is-resizing', 'is-resizing-row');
     const mv = (ev) => {
       const k = Math.max(0.1, Math.min(pair - 0.1, (ev.clientY - r.top) / r.height - before));
       fr[i] = k; fr[i + 1] = pair - k; lay.stack[c] = fr;
       here.forEach((p, j) => { panels[p].style.flex = `${fr[j]} 1 0`; }); changed();
     };
-    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); document.body.classList.remove('is-resizing', 'row'); save(); opts.onChange(); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); document.body.classList.remove('is-resizing', 'is-resizing-row'); save(); opts.onChange(); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   }
 
@@ -171,9 +171,9 @@ export function initLayout(opts) {
       }
       if (!keys.length) return;
       const v0 = which === 'tl' ? lay.tl : Math.max(...keys.map(widthOf));
-      sp.setPointerCapture(e.pointerId); sp.classList.add('is-drag'); document.body.classList.add('is-resizing'); if (which === 'tl') document.body.classList.add('row');
+      sp.setPointerCapture(e.pointerId); sp.classList.add('is-drag'); document.body.classList.add('is-resizing'); if (which === 'tl') document.body.classList.add('is-resizing-row');
       const mv = (ev) => { const v = v0 + sign * (which === 'tl' ? ev.clientY - y0 : ev.clientX - x0); for (const k of keys) lay[k] = clampW(k, v); sizes(); changed(); };
-      const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.classList.remove('is-drag'); document.body.classList.remove('is-resizing', 'row'); sizes(); save(); opts.onChange(); };   /* soltar só guarda: nada se remonta */
+      const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.classList.remove('is-drag'); document.body.classList.remove('is-resizing', 'is-resizing-row'); sizes(); save(); opts.onChange(); };   /* soltar só guarda: nada se remonta */
       sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up);
     });
     sp.addEventListener('dblclick', () => { if (sp.dataset.split === 'tl') lay.tl = L0.tl; else for (const k of ['lib', 'view', 'insp']) lay[k] = L0[k]; apply(); });

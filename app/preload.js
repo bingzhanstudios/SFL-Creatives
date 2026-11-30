@@ -32,7 +32,7 @@ contextBridge.exposeInMainWorld('effectsApp', {
   closeAck: () => ipcRenderer.send('app:close-ack'),
   onDownload: (fn) => { ipcRenderer.on('download:done', (_e, d) => fn(d)); },
   showFile: (file) => ipcRenderer.send('download:show', file),
-  win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close'), aspect: (r, extra) => ipcRenderer.send('win:aspect', r, extra) },
+  win: { dual: (on) => ipcRenderer.invoke('win:dual', on), min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close'), aspect: (r, extra) => ipcRenderer.send('win:aspect', r, extra) },
   onWin: (fn) => { ipcRenderer.on('win:state', (_e, d) => fn(d)); },
   /* fontes do Google Fonts: get(família, pesos retos, pesos itálicos) baixa na primeira vez e devolve os arquivos;
      have() lista as que já estão no computador */
