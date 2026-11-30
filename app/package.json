@@ -17,6 +17,7 @@
     "dist": "node scripts/notas.js && node scripts/vendor.js && electron-builder --win",
     "dist:portatil": "node scripts/notas.js && node scripts/vendor.js && electron-builder --win portable",
     "dist:linux": "node scripts/notas.js && node scripts/vendor.js && electron-builder --linux",
+    "dist:mac": "node scripts/vendor.js && electron-builder --mac",
     "publicar": "node scripts/publicar.js"
   },
   "atualizacoes": {
@@ -86,6 +87,21 @@
     },
     "portable": {
       "artifactName": "safelayer-editor-${version}-windows-10-e-11-portatil.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.graphics-design",
+      "identity": null,
+      "artifactName": "safelayer-editor-${version}-macos-${arch}.${ext}"
     },
     "linux": {
       "target": [

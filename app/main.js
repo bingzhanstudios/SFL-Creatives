@@ -18,6 +18,9 @@ const WEB = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join
 const FEED = (process.env.EFFECTS_UPDATE_URL || pkg.atualizacoes?.url || '').replace(/\/+$/, '');
 /* a versão portátil não se instala sozinha: avisa e manda para o download */
 const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_DIR;
+/* Mac: versão de teste, sem assinatura da Apple; o macOS não deixa um app sem assinatura se atualizar sozinho, então
+   ele só avisa da versão nova (como o portátil) e leva para a página da release */
+const MAC = process.platform === 'darwin';
 const ICON = path.join(__dirname, 'build', 'icon.png');
 const APPS = { imagem: 'safelayer imagem', video: 'safelayer vídeo', motion: 'safelayer motion', marca: 'safelayer marca' };
 /* um atalho por software (menu Iniciar e área de trabalho) abre direto nele: --app=video. O motor é um só para os
@@ -187,6 +190,7 @@ function frameless(opts) {
     webPreferences: prefs, ...opts,
   });
   w.setMenuBarVisibility(false);   /* nada de barra de menu nativa (os atalhos do menu continuam valendo) */
+  if (MAC) w.setWindowButtonVisibility(false);   /* no Mac some o semáforo nativo: os botões são os do app */
   const state = () => { if (!w.isDestroyed()) w.webContents.send('win:state', { max: w.isMaximized() }); };
   w.on('maximize', state); w.on('unmaximize', state); w.webContents.on('did-finish-load', state);
   /* links para fora do app: no navegador do sistema */
@@ -203,6 +207,7 @@ function frameless(opts) {
   });
   w.webContents.on('did-create-window', (child) => {
     child.setMenuBarVisibility(false);
+    if (MAC) child.setWindowButtonVisibility(false);
     const st = () => { if (!child.isDestroyed()) child.webContents.send('win:state', { max: child.isMaximized() }); };
     child.on('maximize', st); child.on('unmaximize', st);
     child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -367,14 +372,14 @@ async function checkPortable() {   /* lê o latest.yml do servidor e, se houver 
     const yml = await (await net.fetch(`${FEED}/latest.yml`)).text();
     const version = (yml.match(/^version:\s*(.+)$/m) || [])[1]?.trim(), file = (yml.match(/^path:\s*(.+)$/m) || [])[1]?.trim();
     if (version && newer(version, app.getVersion())) {
-      tell('manual', { version, url: `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova do safelayer editor' });
+      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova do safelayer editor' });
     } else tell('current', { version: app.getVersion(), quiet: !asked });
   } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
   asked = false;
 }
 function setupUpdates() {
   if (!FEED) return;
-  if (PORTABLE || !app.isPackaged) {   /* portátil (ou rodando do código): só avisa */
+  if (PORTABLE || MAC || !app.isPackaged) {   /* portátil, Mac (ou rodando do código): só avisa */
     const auto = () => { if (conf.updates?.auto !== false) checkPortable(); };
     setTimeout(auto, 4000); setInterval(auto, 6 * 3600e3);
     return;
@@ -432,7 +437,7 @@ app.whenReady().then(() => {
     { label: 'editar', submenu: [
       { label: 'desfazer', accelerator: 'CmdOrCtrl+Z', registerAccelerator: false, click: () => page('effects.undo()') },
       { label: 'refazer', accelerator: 'CmdOrCtrl+Shift+Z', registerAccelerator: false, click: () => page('effects.redo()') },
-      { type: 'separator' }, { role: 'cut', label: 'recortar' }, { role: 'copy', label: 'copiar' }, { role: 'paste', label: 'colar' }] },
+      { type: 'separator' }, { role: 'cut', label: 'recortar' }, { role: 'copy', label: 'copiar' }, { role: 'paste', label: 'colar' }, ...(MAC ? [{ role: 'selectAll', label: 'selecionar tudo' }] : [])] },
     { label: 'janela', submenu: [
       { label: 'painel à direita', click: () => page("effects.arrange('direita')") },
       { label: 'painel à esquerda', click: () => page("effects.arrange('esquerda')") },
