@@ -14,9 +14,9 @@ const REPO = 'bingzhanstudios/effects-dae-atualizacoes';
 const root = path.join(__dirname, '..');
 const { version } = require(path.join(root, 'package.json'));
 const dist = path.join(root, 'dist');
-const files = [`safelayer-editor-${version}-windows-10-e-11-instalador.exe`, `safelayer-editor-${version}-windows-10-e-11-instalador.exe.blockmap`, `safelayer-editor-${version}-windows-10-e-11-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
+const files = [`sfl-creatives-${version}-windows-10-e-11-instalador.exe`, `sfl-creatives-${version}-windows-10-e-11-instalador.exe.blockmap`, `sfl-creatives-${version}-windows-10-e-11-portatil.exe`, 'latest.yml'].map((f) => path.join(dist, f));
 /* Linux (npm run dist:linux): vai junto só se foi gerado; o AppImage se atualiza pelo latest-linux.yml */
-const linux = [`safelayer-editor-${version}-linux.AppImage`, `safelayer-editor-${version}-linux-ubuntu-e-debian.deb`, 'latest-linux.yml'].map((f) => path.join(dist, f));
+const linux = [`sfl-creatives-${version}-linux.AppImage`, `sfl-creatives-${version}-linux-ubuntu-e-debian.deb`, 'latest-linux.yml'].map((f) => path.join(dist, f));
 
 (async () => {
   const missing = files.filter((f) => !fs.existsSync(f));
@@ -44,7 +44,7 @@ const linux = [`safelayer-editor-${version}-linux.AppImage`, `safelayer-editor-$
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);
   if (!p) { console.error(`escreva as notas da versão ${version} em web/src/patches.js antes de publicar`); process.exit(1); }
-  /* título "Safelayer Creatives X.Y.Z" (o modelo da v1.0.45) e o Full Changelog contra a versão anterior */
+  /* título "SFL Creatives X.Y.Z" (SFL: a abreviação de Safelayer) (o modelo da v1.0.45) e o Full Changelog contra a versão anterior */
   /* a versão anterior do app (as releases do pacote de IA ficam de fora) */
   /* pelo número da versão (a maior abaixo desta), não pela data: uma release refeita depois não confunde */
   const num = (t) => t.slice(1).split('.').map(Number), lt = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
@@ -61,7 +61,7 @@ const linux = [`safelayer-editor-${version}-linux.AppImage`, `safelayer-editor-$
   const tag = `v${version}`;
   let exists = true;
   try { execFileSync('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'tagName'], { stdio: 'ignore' }); } catch (e) { exists = false; }
-  if (!exists) execFileSync('gh', ['release', 'create', tag, '--repo', REPO, '--draft', '--title', `Safelayer Creatives ${version}`, '--notes', notes], { stdio: 'inherit' });
+  if (!exists) execFileSync('gh', ['release', 'create', tag, '--repo', REPO, '--draft', '--title', `SFL Creatives ${version}`, '--notes', notes], { stdio: 'inherit' });
   const remote = () => Object.fromEntries(JSON.parse(execFileSync('gh', ['release', 'view', tag, '--repo', REPO, '--json', 'assets'], { encoding: 'utf8' })).assets.map((x) => [x.name, x.size]));
   for (const f of files) {
     const name = path.basename(f), size = fs.statSync(f).size;
