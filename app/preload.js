@@ -34,6 +34,9 @@ contextBridge.exposeInMainWorld('effectsApp', {
   showFile: (file) => ipcRenderer.send('download:show', file),
   win: { min: () => ipcRenderer.send('win:min'), max: () => ipcRenderer.send('win:max'), close: () => ipcRenderer.send('win:close'), aspect: (r, extra) => ipcRenderer.send('win:aspect', r, extra) },
   onWin: (fn) => { ipcRenderer.on('win:state', (_e, d) => fn(d)); },
+  /* fontes do Google Fonts: get(família, pesos retos, pesos itálicos) baixa na primeira vez e devolve os arquivos;
+     have() lista as que já estão no computador */
+  fonts: { get: (family, up, it) => ipcRenderer.invoke('fonts:get', family, up, it), have: () => ipcRenderer.invoke('fonts:have') },
   /* o pacote de IA (baixa na primeira vez que alguém usa legenda, tradução ou Remover fundo) */
   ia: {
     status: () => ipcRenderer.invoke('ia:status'),

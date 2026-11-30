@@ -79,6 +79,57 @@ async function iaDownload(wc) {
   })();
   return job.promise;
 }
+/* ---------- fontes do Google Fonts, sob demanda ----------
+   A lista vem no app (web/assets/fontes-google.json). Quando alguém escolhe uma fonte, ela baixa daqui (a página
+   não fala com a internet: a política de segurança dela não deixa) só nos alfabetos latino e latino estendido e nos
+   pesos que o editor usa, e fica em <dados>/fontes/<família>/. Depois funciona sem internet, inclusive ao exportar */
+const fontsDir = () => path.join(app.getPath('userData'), 'fontes');
+const fontSlug = (f) => String(f).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const FONT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';   /* sem um navegador moderno, o Google não manda woff2 */
+const fontsBusy = new Map();
+/* os pesos mais perto de Normal (400), Médio (600) e Forte (800) que a família tem */
+const nearest = (have, want) => [...new Set(want.map((w) => have.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a))))].sort((a, b) => a - b);
+async function fontGet(family, up, it) {
+  const fs = require('node:fs'), dir = path.join(fontsDir(), fontSlug(family)), man = path.join(dir, 'fontes.json');
+  if (!fs.existsSync(man)) {
+    const U = nearest(up.length ? up : [400], [400, 600, 800]), I = it.length ? nearest(it, [400, 800]) : [];
+    const spec = up.length > 1 || it.length ? `:ital,wght@${[...U.map((w) => `0,${w}`), ...I.map((w) => `1,${w}`)].join(';')}` : '';
+    const css = await (await net.fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}${spec}&display=swap`, { headers: { 'User-Agent': FONT_UA } })).text();
+    const faces = [], seen = new Set();
+    for (const m of css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g)) {
+      if (!['latin', 'latin-ext'].includes(m[1])) continue;
+      const b = m[2], url = b.match(/url\((https:[^)]+\.woff2)\)/)?.[1]; if (!url) continue;
+      const face = { style: b.match(/font-style:\s*(\w+)/)?.[1] || 'normal', weight: b.match(/font-weight:\s*([\d ]+)/)?.[1].trim() || '400', range: b.match(/unicode-range:\s*([^;]+)/)?.[1].trim() || '', url };
+      const k = `${face.style}|${face.weight}|${face.range}`; if (seen.has(k)) continue; seen.add(k); faces.push(face);
+    }
+    if (!faces.length) throw new Error('a fonte não veio do Google Fonts');
+    fs.mkdirSync(dir, { recursive: true });
+    const files = new Map();
+    for (const f of faces) {
+      if (!files.has(f.url)) {
+        const buf = Buffer.from(await (await net.fetch(f.url, { headers: { 'User-Agent': FONT_UA } })).arrayBuffer());
+        if (buf.length < 100 || buf.toString('latin1', 0, 4) !== 'wOF2') throw new Error('arquivo de fonte inválido');
+        const name = `${files.size}.woff2`; fs.writeFileSync(path.join(dir, name), buf); files.set(f.url, name);
+      }
+      f.file = files.get(f.url); delete f.url;
+    }
+    fs.writeFileSync(man, JSON.stringify({ family, faces }));
+  }
+  const { faces } = JSON.parse(fs.readFileSync(man, 'utf8'));
+  return faces.map((f) => ({ ...f, data: fs.readFileSync(path.join(dir, f.file)) }));
+}
+ipcMain.handle('fonts:get', async (_e, family, up = [], it = []) => {
+  if (typeof family !== 'string' || !family || family.length > 80) return { ok: false, error: 'nome inválido' };
+  try {
+    if (!fontsBusy.has(family)) fontsBusy.set(family, fontGet(family, up.map(Number).filter(Boolean), it.map(Number).filter(Boolean)).finally(() => fontsBusy.delete(family)));
+    return { ok: true, faces: await fontsBusy.get(family) };
+  } catch (e) { return { ok: false, error: String(e?.message || e) }; }
+});
+/* as famílias que já estão no computador */
+ipcMain.handle('fonts:have', () => {
+  const fs = require('node:fs'), d = fontsDir(); if (!fs.existsSync(d)) return [];
+  return fs.readdirSync(d).map((s) => { try { return JSON.parse(fs.readFileSync(path.join(d, s, 'fontes.json'), 'utf8')).family; } catch (e) { return null; } }).filter(Boolean);
+});
 ipcMain.handle('ia:status', () => ({ ready: iaReady(), size: IA ? IA.files.reduce((a, f) => a + f.size, 0) : 0 }));
 ipcMain.handle('ia:baixar', (e) => iaDownload(e.sender));
 ipcMain.on('ia:cancelar', () => { iaJob?.abort.abort(); });

@@ -954,6 +954,10 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* fontes */
+  ['buscar fonte', 'Search fonts', 'Buscar fuente'], ['tipo de fonte', 'Font type', 'Tipo de fuente'], ['sem serifa', 'Sans serif', 'Sin serifa'], ['com serifa', 'Serif', 'Con serifa'], ['manuscrita', 'Handwriting', 'Manuscrita'],
+  ['do Windows', 'From Windows', 'De Windows'], ['mostrar mais', 'Show more', 'Mostrar más'], ['nenhuma fonte com esse nome', 'No font with that name', 'Ninguna fuente con ese nombre'],
+  ['não deu para baixar a fonte', 'Could not download the font', 'No se pudo descargar la fuente'], ['ela baixa uma vez, pela internet. Confira a conexão e escolha de novo', 'It downloads once, over the internet. Check the connection and pick it again', 'Se descarga una vez, por internet. Revisa la conexión y elígela de nuevo'],
   /* texto com tremor (wiggle) */
   ['tremor', 'Wiggle', 'Temblor'], ['ritmo', 'Rhythm', 'Ritmo'], ['tremor do contorno', 'Outline wiggle', 'Temblor del contorno'], ['ritmo do tremor', 'Wiggle rhythm', 'Ritmo del temblor'],
   ['como desenho à mão', 'Like hand drawing', 'Como dibujo a mano'], ['mais liso', 'Smoother', 'Más suave'],

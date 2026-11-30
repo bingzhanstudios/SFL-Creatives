@@ -31,6 +31,7 @@ import { canEncodeMp4, canEncodeAac, encodeMp4, encodeWav } from '../mp4.js';
 import { FrameReader } from './quadros.js';
 import { Zip } from '../zip.js';
 import { startTour } from '../tour.js';
+import { OWN, SYSTEM, CATS, catalogFonts, ensureFont, isLoaded, isGoogle, onFont, loadHaveFonts } from '../fontes.js';
 import { initExit } from '../sair.js';
 import { initMotion } from '../movimento.js';
 
@@ -2667,6 +2668,7 @@ function enterProject(np) {
   document.body.classList.remove('pm-on');
   $('projName').textContent = p.name; $('fmtLabel').textContent = p.format;
   commit(); setZoom(40, 0);
+  for (const f of new Set(p.clips.filter((c) => c.title).map((c) => c.title.font))) ensureFont(f);   /* fontes do Google que o projeto usa */
   mark();   /* o projeto aberto é o ponto salvo (Não salvar, ao sair, volta para cá) */
 }
 function closeProject() {
@@ -2897,12 +2899,49 @@ $('stageEdit').addEventListener('keydown', (e) => {
 $('stageEdit').addEventListener('blur', () => endEdit(true));
 
 /* ---------- opções de texto novas: fonte em lista, estilo, espaçamento, entrelinha, caixa, sombra ---------- */
-const FONTS = ['Inter', 'Space Grotesk', 'Space Mono', 'Georgia', 'Arial', 'Impact', 'Times New Roman', 'Courier New', 'Trebuchet MS', 'Verdana', 'Segoe UI', 'Comic Sans MS'];
-$('tFont').innerHTML = FONTS.map((f) => `<button class="dd__opt" type="button" role="option" data-v="${f}" style="font-family:'${f}'">${f}</button>`).join('');
-const fontOpen = (on) => { $('tFont').hidden = !on; $('tFontBtn').setAttribute('aria-expanded', String(on)); };
+/* a lista de fontes: busca e tipo no topo; Safelayer, Do Windows e o catálogo do Google Fonts (fontes.js). As do
+   Google que já estão no computador aparecem escritas nelas mesmas; as outras baixam ao escolher (a seta) */
+const fontUI = { q: '', cat: '', shown: 80 };
+$('tFont').innerHTML = `<div class="fpick__top"><input class="pm__search fpick__q" type="search" placeholder="Buscar fonte" aria-label="Buscar fonte"><button class="chip fpick__type" type="button" data-ftype aria-haspopup="menu" aria-label="Tipo de fonte">Todas ▾</button></div><div class="fpick__list"></div>`;
+const fontOpt = (f) => `<button class="dd__opt fpick__opt" type="button" role="option" data-v="${esc(f)}"${isLoaded(f) ? ` style="font-family:'${esc(f)}'"` : ''}>${esc(f)}${isLoaded(f) ? '' : '<span class="fpick__dl" aria-hidden="true">↓</span>'}</button>`;
+async function renderFonts() {
+  const q = fontUI.q.trim().toLowerCase(), hit = (f) => !q || f.toLowerCase().includes(q);
+  const cat = await catalogFonts(), google = cat.filter((f) => (!fontUI.cat || f.cat === fontUI.cat) && hit(f.family));
+  const groups = [];
+  if (!fontUI.cat) {
+    const own = OWN.filter(hit), sys = SYSTEM.filter(hit);
+    if (own.length) groups.push(`<p class="fpick__group">Safelayer</p>${own.map(fontOpt).join('')}`);
+    if (sys.length) groups.push(`<p class="fpick__group">Do Windows</p>${sys.map(fontOpt).join('')}`);
+  }
+  if (google.length) groups.push(`<p class="fpick__group">Google Fonts <span>${google.length.toLocaleString('pt-BR')}</span></p>${google.slice(0, fontUI.shown).map((f) => fontOpt(f.family)).join('')}${google.length > fontUI.shown ? '<button class="link fpick__more" type="button" data-fmore>Mostrar mais</button>' : ''}`);
+  $('tFont').querySelector('.fpick__list').innerHTML = groups.join('') || '<p class="fpick__none">Nenhuma fonte com esse nome</p>';
+}
+const fontOpen = (on) => {
+  $('tFont').hidden = !on; $('tFontBtn').setAttribute('aria-expanded', String(on));
+  if (on) { renderFonts(); setTimeout(() => $('tFont').querySelector('.fpick__q').focus(), 0); }
+};
 $('tFontBtn').addEventListener('click', () => fontOpen($('tFont').hidden));
-$('tFont').addEventListener('click', () => fontOpen(false));
-addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd')) fontOpen(false); });
+$('tFont').querySelector('.fpick__q').addEventListener('input', (e) => { fontUI.q = e.target.value; fontUI.shown = 80; renderFonts(); });
+$('tFont').querySelector('.fpick__q').addEventListener('keydown', (e) => e.stopPropagation());   /* digitar não aciona os atalhos */
+$('tFont').addEventListener('click', (e) => {
+  const ty = e.target.closest('[data-ftype]');
+  if (ty) {   /* o tipo (Sem serifa, Com serifa…) numa lista presa ao botão */
+    popupMenu(0, 0, CATS.map(([v, l]) => ({ label: l, checked: () => fontUI.cat === v, run: () => { fontUI.cat = v; fontUI.shown = 80; ty.textContent = `${l} ▾`; ty.setAttribute('aria-pressed', String(!!v)); renderFonts(); } })), { anchor: ty });
+    return;
+  }
+  if (e.target.closest('[data-fmore]')) { fontUI.shown += 120; renderFonts(); return; }
+  const o = e.target.closest('[data-v]'); if (!o) return;
+  fontOpen(false);
+  const f = o.dataset.v;
+  if (isGoogle(f) && !isLoaded(f)) {   /* baixa (uma vez) e o texto redesenha quando ela chega */
+    $('tFontLabel').textContent = `${f}…`;
+    ensureFont(f).then((ok) => { if (!ok) notice({ title: 'Não deu para baixar a fonte', text: 'Ela baixa uma vez, pela internet. Confira a conexão e escolha de novo', timeout: 6000 }); renderTextExtras(selClip()); });
+  }
+});
+/* fonte que chega (escolhida agora ou aberta com o projeto): a prévia redesenha os textos com ela */
+onFont(() => { comp.genCache?.clear(); comp.wigCache?.clear(); st.dirty = true; });
+loadHaveFonts();
+addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd, .menubar__list')) fontOpen(false); });   /* a lista do tipo é parte da escolha */
 for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; const v = !c.title[k]; eachTitle((t) => { t[k] = v; }); commit(); });
 const TXT_RANGES = [['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {

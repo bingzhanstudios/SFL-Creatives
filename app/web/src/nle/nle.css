@@ -419,8 +419,18 @@ textarea.xdlg__note:focus{ border-color:var(--lime) }
 .sec__tip{ margin:0 0 10px; font-size:11.5px; line-height:1.45; color:var(--faint) }
 .dd--full{ position:relative; width:100% }
 .dd--full .dd__btn{ width:100%; text-align:left }
-.dd__list--fonts{ left:0; right:auto; max-height:300px; overflow:auto }
-.dd__list--fonts .dd__opt{ font-size:14px }
+.dd__list--fonts{ left:0; right:auto; width:300px; max-height:420px; display:flex; flex-direction:column; padding:0; overflow:hidden }
+.dd__list--fonts[hidden]{ display:none }
+.fpick__top{ flex:none; display:flex; gap:8px; padding:8px; border-bottom:1px solid var(--line) }
+.fpick__q{ flex:1; min-width:0 }
+.fpick__type{ flex:none; white-space:nowrap }
+.fpick__list{ flex:1; min-height:0; overflow-y:auto; padding:4px }
+.fpick__group{ margin:8px 8px 4px; font-size:10.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--faint) }
+.fpick__group span{ font-weight:500; color:var(--faint) }
+.fpick__opt{ display:flex; align-items:center; justify-content:flex-start; gap:8px; width:100%; font-size:14px; text-align:left }
+.fpick__dl{ margin-left:auto; font-size:11px; color:var(--faint) }
+.fpick__more{ display:block; margin:6px auto 8px; font-size:12px }
+.fpick__none{ margin:16px; font-size:12px; color:var(--muted); text-align:center }
 
 /* ---------- camada sobre o vídeo: caixa de transformar e texto na tela ---------- */
 .vstage{ position:absolute; inset:0; pointer-events:none }
