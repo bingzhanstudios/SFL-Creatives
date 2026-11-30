@@ -85,7 +85,7 @@ Ferramenta profissional escura. Quem contribui segue estas regras:
 > O app instalado depende destes nomes para se atualizar e para achar os dados de quem usa. Trocar qualquer um deles deixa as pessoas sem atualização ou sem os projetos.
 
 - O `appId` (`com.bingzhanstudios.effects`), o `name` (`effects-dae`) e o `productName` (`safelayer editor`) do `app/package.json`.
-- O repositório de atualizações (`sfl-creatives/effects-dae-atualizacoes`) e o link fixo `safelayer-editor-instalador.exe`.
+- O repositório de atualizações (`sfl-creatives/atualizacoes`) e o link fixo `safelayer-editor-instalador.exe`.
 - As chaves de dados `effects-dae:*` e a pasta de dados `effects dae`.
 - O identificador do projeto do vídeo (`app: 'safelayer vídeo'`).
 
@@ -93,4 +93,4 @@ Ferramenta profissional escura. Quem contribui segue estas regras:
 
 ## Atualizações
 
-O app procura versão nova ao abrir e a cada 6 horas, nas releases de [`sfl-creatives/effects-dae-atualizacoes`](https://github.com/sfl-creatives/effects-dae-atualizacoes/releases). O instalado baixa sozinho; o portátil, o `.deb` e o Mac só avisam. As versões são publicadas pela equipe.
+O app procura versão nova ao abrir e a cada 6 horas, nas releases de [`sfl-creatives/atualizacoes`](https://github.com/sfl-creatives/atualizacoes/releases). O instalado baixa sozinho; o portátil, o `.deb` e o Mac só avisam. As versões são publicadas pela equipe.

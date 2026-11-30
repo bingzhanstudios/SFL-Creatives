@@ -34,7 +34,7 @@ const appArg = (argv) => { const a = (argv || []).find((x) => x.startsWith('--ap
    "pacote-ia-<versão>" do repositório de atualizações, para a pasta de dados. ia.json (no asar) diz o sha256 de cada
    arquivo: o que não bater é apagado e não é usado. No desenvolvimento (npm start) os arquivos estão em web/vendor */
 let IA = null; try { IA = require('./ia.json'); } catch (e) { /* sem a lista: o pacote só vale se estiver em web/vendor */ }
-const IA_REPO = 'sfl-creatives/effects-dae-atualizacoes';
+const IA_REPO = 'sfl-creatives/atualizacoes';
 const iaDir = () => path.join(app.getPath('userData'), 'pacotes', 'ia', IA?.version || '0');
 const iaLocal = (name) => path.join(WEB, 'vendor', 'transformers', name);
 function iaReady() {

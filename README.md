@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sfl-creatives/effects-dae-atualizacoes/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/sfl-creatives/effects-dae-atualizacoes?label=vers%C3%A3o&style=flat-square&labelColor=0b0b0c&color=c6ff00"></a>
+  <a href="https://github.com/sfl-creatives/atualizacoes/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/sfl-creatives/atualizacoes?label=vers%C3%A3o&style=flat-square&labelColor=0b0b0c&color=c6ff00"></a>
   <a href="LICENSE"><img alt="Licença GPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-8b5cf6?style=flat-square&labelColor=0b0b0c"></a>
   <a href="https://github.com/sfl-creatives/SFL-Creatives/actions/workflows/instaladores.yml"><img alt="Instaladores" src="https://img.shields.io/github/actions/workflow/status/sfl-creatives/SFL-Creatives/instaladores.yml?label=instaladores&style=flat-square&labelColor=0b0b0c"></a>
   <img alt="Electron" src="https://img.shields.io/badge/Electron-44-informational?style=flat-square&labelColor=0b0b0c">
@@ -13,7 +13,7 @@
 
 # Safelayer Creatives©
 
-Suíte gratuita para criativos, feita de efeitos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/sfl-creatives/effects-dae-atualizacoes](https://github.com/sfl-creatives/effects-dae-atualizacoes/releases).
+Suíte gratuita para criativos, feita de efeitos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/sfl-creatives/atualizacoes](https://github.com/sfl-creatives/atualizacoes/releases).
 
 A Safelayer é a marca própria do projeto. Software da **Bingzhan Studio®**, feito pela equipe **AUREA Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan. **Dono:** Renato Sousa.
 
@@ -33,7 +33,7 @@ A Safelayer é a marca própria do projeto. Software da **Bingzhan Studio®**, f
 </details>
 
 > [!NOTE]
-> Este é o repositório do **código**. Para baixar o app, contar um problema ou sugerir uma função, vá ao [repositório dos instaladores](https://github.com/sfl-creatives/effects-dae-atualizacoes). Para programar com a gente, leia o [contexto da ferramenta](CONTEXTO.md) e o [guia de contribuição](CONTRIBUTING.md).
+> Este é o repositório do **código**. Para baixar o app, contar um problema ou sugerir uma função, vá ao [repositório dos instaladores](https://github.com/sfl-creatives/atualizacoes). Para programar com a gente, leia o [contexto da ferramenta](CONTEXTO.md) e o [guia de contribuição](CONTRIBUTING.md).
 
 ## O que é
 Cada efeito pega uma imagem (ou vídeo, ou texto), oferece controles finos e exporta o resultado. A prévia é desenhada na GPU sempre que dá, para a edição não pesar.
