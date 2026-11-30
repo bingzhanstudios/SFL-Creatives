@@ -1,0 +1,21 @@
+name: Tarefa de desenvolvimento
+description: Algo para fazer no código (para a equipe e para quem contribui com código).
+labels: [tarefa]
+body:
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que fazer
+      description: O que muda no app e em qual software (Stroke, Cut, Motion, Mark ou todos).
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Por quê
+      description: O problema que isto resolve ou a issue de origem.
+  - type: textarea
+    id: onde
+    attributes:
+      label: Onde mexer
+      description: Arquivos ou partes do código, se você já sabe.
