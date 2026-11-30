@@ -710,3 +710,9 @@ body.pm-on .crumb__name{ cursor:default; background:transparent }
 .crumb__edit{ width:200px; height:26px; padding:0 8px; border:1px solid var(--lime); border-radius:6px; background:var(--well); color:var(--ink); font:inherit; outline:none }
 .savestate{ font-size:11.5px; color:var(--faint); white-space:nowrap }
 .savestate.is-saving, .savestate.is-unsaved{ color:var(--muted) }
+
+/* Configurações → Exportações: o caminho da pasta escolhida, numa linha só */
+.emenu__lbl{ display:flex; align-items:center; gap:6px }
+.emenu__lbl .help{ margin:0 }
+.emenu__pick{ display:block; margin-top:4px; font-size:11.5px }
+.emenu__path{ display:block; max-width:220px; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; font-size:11px; color:var(--faint) }

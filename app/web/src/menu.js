@@ -113,11 +113,26 @@ function atualizacoes(main) {
 }
 function exportar(main) {
   head(main, 'Exportações', 'Vale para os quatro softwares');
-  choice(main, 'Salvar em', 'exportDir', [['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']]);
+  saveIn(main);
   choice(main, 'Depois de exportar', 'openAfter', [[false, 'Só avisar'], [true, 'Abrir a pasta']]);
   choice(main, 'Qualidade do vídeo', 'video.quality', [['maxima', 'Máxima'], ['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
   choice(main, 'Arquivo de vídeo', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
-  main.append(h('<p class="emenu__note">Os arquivos vão direto para a pasta escolhida, sem perguntar. Nome repetido ganha (2), (3)…</p>'));
+}
+/* Salvar em: as pastas do sistema e "Outra pasta…" (o seletor de pastas); o caminho escolhido aparece embaixo */
+function saveIn(main) {
+  const c = C.get(), own = c.exportDir === 'pasta' && c.exportPath;
+  const opts = [['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']];
+  const row = h(`<div class="emenu__row"><span><span class="emenu__lbl">Salvar em<button class="help" type="button" aria-label="O que é isso?" data-title="Os arquivos vão direto para esta pasta, sem perguntar. Nome repetido ganha (2), (3)…">?</button></span>${own ? '<small class="emenu__path"></small>' : ''}<button class="link emenu__pick" type="button" data-pickdir>${own ? 'Trocar pasta…' : 'Outra pasta…'}</button></span><div class="seg" role="group" aria-label="Salvar em">${opts.map(([v, l]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${c.exportDir === v}">${l}</button>`).join('')}</div></div>`);
+  if (own) { const s = row.querySelector('.emenu__path'); s.textContent = c.exportPath; s.dataset.title = c.exportPath; }
+  row.addEventListener('click', async (e) => {
+    if (e.target.closest('.help')) return;
+    if (e.target.closest('[data-pickdir]')) {
+      const dir = await window.effectsApp?.pickFolder?.(); if (!dir) return;
+      C.set('exportPath', dir); C.set('exportDir', 'pasta'); return;
+    }
+    const b = e.target.closest('[data-v]'); if (b) C.set('exportDir', b.dataset.v);
+  });
+  main.append(row);
 }
 /* ---------- armazenamento: o que cada software guardou no computador, e o que dá para apagar ----------
    O código dos quatro softwares é pequeno; o que pesa é o que se baixa ao usar (modelos de voz, o tradutor) e o

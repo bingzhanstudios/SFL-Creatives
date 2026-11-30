@@ -13,7 +13,8 @@ export const DEFAULTS = {
   start: 'launcher',          /* o que abre com o app: launcher, imagem, video, motion */
   splash: true,               /* tela de abertura */
   updates: { auto: true },    /* procurar atualização sozinho */
-  exportDir: 'downloads',     /* para onde vão as exportações: downloads, videos, imagens, mesa */
+  exportDir: 'downloads',     /* para onde vão as exportações: downloads, videos, imagens, mesa ou pasta (a escolhida) */
+  exportPath: '',             /* exportDir 'pasta': o caminho dela */
   openAfter: false,           /* abrir a pasta depois de exportar */
   video: { format: '16:9', fps: 30, photo: 5, snap: true, quality: 'alta', container: 'mp4', layout: 'padrao', splitAudio: true },   /* splitAudio: vídeo com som entra com o áudio numa faixa de áudio, vinculado */
   layouts: [],                /* layouts de texto salvos pelo usuário (nle/layouts.js) */
@@ -49,7 +50,7 @@ export function reset(section) {
 }
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* sem armazenamento: vale só nesta janela */ }
-  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang, exportDir: cfg.exportDir, openAfter: cfg.openAfter, apps: cfg.apps });
+  window.effectsApp?.saveConfig?.({ start: cfg.start, splash: cfg.splash, updates: cfg.updates, lang: cfg.lang, exportDir: cfg.exportDir, exportPath: cfg.exportPath, openAfter: cfg.openAfter, apps: cfg.apps });
   for (const fn of subs) fn(cfg);
 }
 export const onChange = (fn) => { subs.add(fn); return () => subs.delete(fn); };

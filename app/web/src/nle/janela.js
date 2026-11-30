@@ -84,7 +84,7 @@ export function initLayout(opts) {
     e.preventDefault(); e.stopPropagation();
     const r = lay.win[k], x0 = e.clientX, y0 = e.clientY, w0 = r.w, h0 = r.h;
     document.body.classList.add('is-resizing');
-    const mv = (ev) => { r.w = w0 + ev.clientX - x0; r.h = h0 + ev.clientY - y0; placeWin(k); opts.onChange(); };
+    const mv = (ev) => { r.w = w0 + ev.clientX - x0; r.h = h0 + ev.clientY - y0; placeWin(k); changed(); };
     const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); document.body.classList.remove('is-resizing'); save(); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   }
@@ -101,7 +101,6 @@ export function initLayout(opts) {
       else if (wins[k]) wins[k].hidden = true;
     }
     /* cada coluna: os painéis empilhados na ordem biblioteca, visualizador, inspetor, com divisórias */
-    const cols = [];
     for (const c of COLS) {
       const d = docks[c], here = inCol(c);
       d.querySelectorAll('.split--v').forEach((x) => x.remove());
@@ -116,17 +115,26 @@ export function initLayout(opts) {
       const fr = stackOf(c, here.length);
       here.forEach((k, i) => { panels[k].style.flex = `${fr[i]} 1 0`; });
       d.dataset.n = String(here.length);
-      cols.push(!here.length ? '0px' : here.includes('view') ? 'minmax(360px, 1fr)' : `${Math.max(...here.map(widthOf))}px`);
     }
+    sizes();
+    if (store) save();
+    opts.onChange();
+  }
+  /* só as medidas da grade (larguras das colunas e altura da linha do tempo), sem mexer nos painéis: é o que roda
+     enquanto se arrasta uma divisória. Antes o arrasto remontava a tela inteira a cada movimento do mouse, e os
+     painéis piscavam vazios (30/11/2026) */
+  function sizes() {
+    const cols = COLS.map((c) => { const here = inCol(c); return !here.length ? '0px' : here.includes('view') ? 'minmax(360px, 1fr)' : `${Math.max(...here.map(widthOf))}px`; });
     /* sem o visualizador encaixado, o meio estica (ou a coluna mais à direita que tiver painel) */
     if (!cols.some((x) => x.includes('fr'))) { const i = cols[1] !== '0px' ? 1 : cols.findLastIndex((x) => x !== '0px'); if (i >= 0) cols[i] = 'minmax(240px, 1fr)'; }
     const on = cols.map((x) => x !== '0px');
     grid.style.gridTemplateColumns = `${cols[0]} ${on[0] && (on[1] || on[2]) ? '5px' : '0px'} ${cols[1]} ${on[2] && on[1] ? '5px' : '0px'} ${cols[2]}`;
     grid.classList.toggle('no-l', !(on[0] && (on[1] || on[2]))); grid.classList.toggle('no-r', !(on[2] && on[1]));
     grid.style.setProperty('--tl-h', `${clampW('tl', lay.tl)}px`);
-    if (store) save();
-    opts.onChange();
   }
+  /* o resto do app (prévia, linha do tempo) redesenha no máximo uma vez por quadro da tela durante o arrasto */
+  let raf = 0;
+  const changed = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; opts.onChange(); }); };
   /* as alturas de uma coluna empilhada (frações que somam 1) */
   function stackOf(c, n) {
     const v = lay.stack[c];
@@ -141,7 +149,7 @@ export function initLayout(opts) {
     const mv = (ev) => {
       const k = Math.max(0.1, Math.min(pair - 0.1, (ev.clientY - r.top) / r.height - before));
       fr[i] = k; fr[i + 1] = pair - k; lay.stack[c] = fr;
-      here.forEach((p, j) => { panels[p].style.flex = `${fr[j]} 1 0`; });
+      here.forEach((p, j) => { panels[p].style.flex = `${fr[j]} 1 0`; }); changed();
     };
     const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); document.body.classList.remove('is-resizing', 'row'); save(); opts.onChange(); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
@@ -164,8 +172,8 @@ export function initLayout(opts) {
       if (!keys.length) return;
       const v0 = which === 'tl' ? lay.tl : Math.max(...keys.map(widthOf));
       sp.setPointerCapture(e.pointerId); sp.classList.add('is-drag'); document.body.classList.add('is-resizing'); if (which === 'tl') document.body.classList.add('row');
-      const mv = (ev) => { const v = v0 + sign * (which === 'tl' ? ev.clientY - y0 : ev.clientX - x0); for (const k of keys) lay[k] = clampW(k, v); apply(false); };
-      const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.classList.remove('is-drag'); document.body.classList.remove('is-resizing', 'row'); apply(); };
+      const mv = (ev) => { const v = v0 + sign * (which === 'tl' ? ev.clientY - y0 : ev.clientX - x0); for (const k of keys) lay[k] = clampW(k, v); sizes(); changed(); };
+      const up = () => { sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.classList.remove('is-drag'); document.body.classList.remove('is-resizing', 'row'); sizes(); save(); opts.onChange(); };   /* soltar só guarda: nada se remonta */
       sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up);
     });
     sp.addEventListener('dblclick', () => { if (sp.dataset.split === 'tl') lay.tl = L0.tl; else for (const k of ['lib', 'view', 'insp']) lay[k] = L0[k]; apply(); });

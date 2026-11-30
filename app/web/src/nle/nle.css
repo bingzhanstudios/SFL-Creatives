@@ -383,8 +383,8 @@ body.texto-on .insp__head .panel__title{ display:none }
 .xdlg__box--mark{ width:min(460px, 100%); gap:12px }
 .xdlg__tc{ margin-left:auto; margin-right:8px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums }
 .xdlg__field{ display:grid; gap:6px; font-size:12px; color:var(--muted) }
-.xdlg__note{ min-height:96px; padding:8px 10px; resize:vertical; outline:none; font:inherit; font-size:13px; color:var(--ink); line-height:1.5 }
-.xdlg__note:focus{ border-color:var(--lime) }
+textarea.xdlg__note{ min-height:96px; padding:8px 10px; resize:vertical; outline:none; font:inherit; font-size:13px; color:var(--ink); line-height:1.5 }
+textarea.xdlg__note:focus{ border-color:var(--lime) }
 .xdlg__gap{ flex:1 }
 /* marcador com nome: a etiqueta aparece ao lado da bandeirinha; com anotação, um pontinho */
 .tl__marker .tl__mname{ position:absolute; left:13px; top:0; max-width:160px; padding:0 5px; border-radius:4px; background:var(--raise); color:var(--ink); font-size:10.5px; font-weight:600; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none }
@@ -392,7 +392,13 @@ body.texto-on .insp__head .panel__title{ display:none }
 .xdlg__note{ margin:6px 0 0; font-size:12px; line-height:1.5; color:var(--muted) }
 .capcard{ margin-bottom:10px; cursor:pointer; border-color:var(--line-2) }
 .capcard i{ background:var(--lime); color:#0b0b0c; font-size:13px; letter-spacing:.04em }
-.xdlg__acts{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px }
+.xdlg__acts{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px }
+/* legenda e tradução: larga o bastante para cada linha de escolhas caber sem quebrar; o "?" ao lado do título */
+.xdlg__box--cap{ width:min(700px, 100%) }
+.xdlg__box--cap .xdlg__row{ grid-template-columns:132px minmax(0, 1fr) }
+.xdlg__box--cap .seg{ flex-wrap:nowrap }
+.xdlg__head h2{ display:flex; align-items:center; gap:8px }
+.xdlg__help{ margin:0 auto 0 8px }
 .chip[disabled]{ opacity:.35; cursor:not-allowed }
 .tl__trackhead > span{ min-width:0; overflow:hidden; white-space:nowrap }
 .tl__trackhead > span, .tl__trackhead > span small{ text-overflow:ellipsis }

@@ -8,7 +8,7 @@
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
 // Safelayer Creatives©, a marca própria do projeto: software da Bingzhan Studio®, feito pela equipe AUREA Studio. Gratuito, sem assinatura, mantido por doações e sem coletar dados.
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen, dialog } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const pkg = require('./package.json');
@@ -157,7 +157,9 @@ function uniquePath(dir, name) {
 function handleDownloads() {
   session.defaultSession.on('will-download', (_e, item, wc) => {
     const where = { downloads: 'downloads', videos: 'videos', imagens: 'pictures', mesa: 'desktop' }[conf.exportDir] || 'downloads';   /* Configurações → pasta das exportações */
-    const file = uniquePath(process.env.EFFECTS_DOWNLOADS || app.getPath(where), item.getFilename());   /* a variável é só para os testes */
+    /* "Outra pasta…": a que a pessoa escolheu; se ela sumiu (pendrive tirado, pasta apagada), volta para Downloads */
+    const own = conf.exportDir === 'pasta' && typeof conf.exportPath === 'string' && conf.exportPath && require('node:fs').existsSync(conf.exportPath) ? conf.exportPath : null;
+    const file = uniquePath(process.env.EFFECTS_DOWNLOADS || own || app.getPath(conf.exportDir === 'pasta' ? 'downloads' : where), item.getFilename());   /* a variável é só para os testes */
     item.setSavePath(file);
     item.once('done', (_ev, state) => {
       if (state === 'completed') { saved.add(file); if (conf.openAfter) shell.showItemInFolder(file); }
@@ -165,6 +167,13 @@ function handleDownloads() {
     });
   });
 }
+/* Configurações → Exportações → Outra pasta…: o seletor de pastas do sistema (o mesmo tipo do Importar) */
+ipcMain.handle('export:pick-dir', async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const start = conf.exportPath && require('node:fs').existsSync(conf.exportPath) ? conf.exportPath : app.getPath('downloads');
+  const r = await dialog.showOpenDialog(win, { title: 'Pasta das exportações', defaultPath: start, properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled || !r.filePaths?.[0] ? null : r.filePaths[0];
+});
 ipcMain.on('download:show', (_e, file) => { if (typeof file === 'string' && saved.has(file)) shell.showItemInFolder(file); });
 
 /* uma só Safelayer Creatives© aberta: abrir de novo traz a janela que já está aberta para a frente.

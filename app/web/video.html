@@ -380,15 +380,15 @@
     <div class="xdlg__row" data-xvideo><span>Formato</span><div class="seg" data-x="container"><button class="chip" type="button" data-v="mp4">MP4</button><button class="chip" type="button" data-v="webm">WebM</button><button class="chip" type="button" data-v="png" data-title="Sequência de imagens: um PNG por quadro, todos num ZIP (com o som em WAV junto)">PNG</button></div></div>
     <div class="xdlg__row" data-xcodec><span>Codec</span><div class="seg" data-x="codec"><button class="chip" type="button" data-v="h264" data-title="H.264: abre em qualquer computador, celular e rede social">H.264</button><button class="chip" type="button" data-v="h265" data-title="H.265: o mesmo visual num arquivo bem menor. Alguns computadores precisam de uma extensão para abrir">H.265</button><button class="chip" type="button" data-v="av1" data-title="AV1: o arquivo mais leve, bom para a internet. Grava mais devagar">AV1</button></div></div>
     <div class="xdlg__row" data-xpng><span>Fundo</span><div class="seg" data-x="bg"><button class="chip" type="button" data-v="preto">Preto</button><button class="chip" type="button" data-v="transparente" data-title="Onde não há nada nas faixas, a imagem fica transparente (para títulos e sobreposições)">Transparente</button></div></div>
-    <p class="xdlg__hint" id="xHint" hidden><span>Este projeto tem efeitos com grão, ruído ou retícula. Para não borrar, exporte em Máxima.</span> <button class="link" type="button" id="xUseMax">Usar Máxima</button></p>
+    <p class="xdlg__hint" id="xHint" hidden><span>Grão e retícula borram fora da Máxima.</span> <button class="link" type="button" id="xUseMax">Usar Máxima</button></p>
     <p class="xdlg__sum" id="xSum"></p>
     <p class="xdlg__size" id="xSizeRow"><span>Tamanho estimado</span> <b id="xSize"></b></p>
     <div class="xdlg__acts"><button class="btn" type="button" id="xCancel">Cancelar</button><button class="btn btn--lime" type="submit">Exportar</button></div>
   </form>
 </div>
 <div class="xdlg emenu-block" id="capDlg" role="dialog" aria-modal="true" aria-labelledby="capTitle" hidden>
-  <form class="xdlg__box" id="capForm" autocomplete="off">
-    <div class="xdlg__head"><h2 id="capTitle">Legenda automática</h2><button class="iconbtn" type="button" id="capClose" aria-label="Fechar">×</button></div>
+  <form class="xdlg__box xdlg__box--cap" id="capForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="capTitle">Legenda automática</h2><button class="help xdlg__help" type="button" aria-label="O que é isso?" data-title="Ouve a fala e escreve as legendas no seu computador: o áudio nunca vai para a internet. Os modelos de voz e de tradução baixam uma vez, no primeiro uso">?</button><button class="iconbtn" type="button" id="capClose" aria-label="Fechar">×</button></div>
     <div class="xdlg__row"><span>Idioma da fala</span><div class="seg" data-c="lang"><button class="chip" type="button" data-v="">Detectar</button><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-v="es">Espanhol</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
     <div class="xdlg__row"><span>Precisão</span><div class="seg" data-c="model"><button class="chip" type="button" data-v="base">Normal</button><button class="chip" type="button" data-v="small">Alta</button></div></div>
     <div class="xdlg__row"><span>Trecho</span><div class="seg" data-c="range"><button class="chip" type="button" data-v="tudo">Tudo</button><button class="chip" type="button" data-v="io">Entrada → saída</button></div></div>
@@ -396,17 +396,15 @@
     <div class="xdlg__row" id="capKeep"><span>Legenda original</span><div class="seg" data-c="keep"><button class="chip" type="button" data-v="sim">Manter junto</button><button class="chip" type="button" data-v="nao">Só a tradução</button></div></div>
     <div class="xdlg__row"><span>Estilo</span><div class="seg" data-c="style"><button class="chip" type="button" data-v="layout">Do layout</button><button class="chip" type="button" data-v="caixa">Com caixa</button><button class="chip" type="button" data-v="contorno">Contorno</button><button class="chip" type="button" data-v="limao">Destaque</button><button class="chip" type="button" data-v="karaoke">Karaokê</button></div></div>
     <p class="xdlg__sum" id="capSum"></p>
-    <p class="xdlg__note">O áudio é ouvido e traduzido aqui no seu computador e nunca vai para a internet. Só os modelos de voz e de tradução são baixados, uma vez, no primeiro uso.</p>
     <div class="xdlg__acts"><button class="btn" type="button" id="capCancel">Cancelar</button><button class="btn btn--lime" type="submit">Criar legendas</button></div>
   </form>
 </div>
 <div class="xdlg emenu-block" id="trDlg" role="dialog" aria-modal="true" aria-labelledby="trTitle" hidden>
-  <form class="xdlg__box" id="trForm" autocomplete="off">
-    <div class="xdlg__head"><h2 id="trTitle">Traduzir legendas</h2><button class="iconbtn" type="button" id="trClose" aria-label="Fechar">×</button></div>
+  <form class="xdlg__box xdlg__box--cap" id="trForm" autocomplete="off">
+    <div class="xdlg__head"><h2 id="trTitle">Traduzir legendas</h2><button class="help xdlg__help" type="button" aria-label="O que é isso?" data-title="A tradução vai para uma faixa nova, no lugar Tradução do layout, com o mesmo tempo das legendas. Tudo no seu computador">?</button><button class="iconbtn" type="button" id="trClose" aria-label="Fechar">×</button></div>
     <div class="xdlg__row"><span>Idioma das legendas</span><div class="seg" data-c="from"><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-v="es">Espanhol</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
     <div class="xdlg__row"><span>Traduzir para</span><div class="seg" data-c="to"><button class="chip" type="button" data-v="orig">Original</button><button class="chip" type="button" data-v="pt">Português</button><button class="chip" type="button" data-v="en">Inglês</button><button class="chip" type="button" data-more aria-haspopup="menu">Outro ▾</button></div></div>
     <p class="xdlg__sum" id="trSum"></p>
-    <p class="xdlg__note">A tradução vai para uma faixa nova, no lugar "Tradução" do layout, com o mesmo tempo das legendas. Tudo no seu computador.</p>
     <div class="xdlg__acts"><button class="btn" type="button" id="trCancel">Cancelar</button><button class="btn btn--lime" type="submit">Traduzir</button></div>
   </form>
 </div>

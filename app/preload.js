@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('effectsApp', {
   openApp: (kind) => ipcRenderer.send('open:app', kind),
   home: () => ipcRenderer.send('show:launcher'),
   saveConfig: (c) => ipcRenderer.send('config:save', c),
+  pickFolder: () => ipcRenderer.invoke('export:pick-dir'),
   setZoom: (f) => { if (f > 0.5 && f < 2) webFrame.setZoomFactor(f); },
   quit: () => ipcRenderer.send('app:quit'),
   onAskClose: (fn) => { ipcRenderer.on('app:ask-close', (_e, d) => fn(d)); },

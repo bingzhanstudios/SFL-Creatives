@@ -954,10 +954,13 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* exportação: outra pasta */
+  ['outra pasta…', 'Other folder…', 'Otra carpeta…'], ['trocar pasta…', 'Change folder…', 'Cambiar carpeta…'], ['pasta das exportações', 'Exports folder', 'Carpeta de exportaciones'],
+  ['os arquivos vão direto para esta pasta, sem perguntar. Nome repetido ganha (2), (3)…', 'Files go straight to this folder, without asking. A repeated name gets (2), (3)…', 'Los archivos van directo a esta carpeta, sin preguntar. Un nombre repetido recibe (2), (3)…'],
   /* exportação: qualidade Máxima, aviso de grão e tamanho estimado */
   ['máxima', 'Maximum', 'Máxima'], ['usar Máxima', 'Use Maximum', 'Usar Máxima'], ['tamanho estimado', 'Estimated size', 'Tamaño estimado'],
   ['para efeitos com grão, ruído e retícula: o arquivo fica maior, mas nada borra', 'For effects with grain, noise and halftone: the file gets bigger, but nothing blurs', 'Para efectos con grano, ruido y trama: el archivo pesa más, pero nada se emborrona'],
-  ['este projeto tem efeitos com grão, ruído ou retícula. Para não borrar, exporte em Máxima.', 'This project has effects with grain, noise or halftone. To keep them sharp, export at Maximum.', 'Este proyecto tiene efectos con grano, ruido o trama. Para que no se emborronen, exporta en Máxima.'],
+  ['grão e retícula borram fora da Máxima.', 'Grain and halftone blur below Maximum.', 'El grano y la trama se emborronan fuera de Máxima.'],
   /* Modo guia */
   ['modo guia', 'Guide mode', 'Modo guía'],
   ['o tour guiado aparece na próxima vez que você abrir um projeto; no fim, ele se desliga sozinho', 'The guided tour shows the next time you open a project; when it ends, it turns itself off', 'El tour guiado aparece la próxima vez que abras un proyecto; al terminar, se apaga solo'],

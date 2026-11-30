@@ -44,12 +44,23 @@ addEventListener('keydown', (e) => {
 }, true);
 addEventListener('resize', () => current?.close());
 
-export function popupMenu(x, y, items) {
+/* anchor: o botão que abriu (a lista fica presa a ele: embaixo, ou em cima se não couber); maxHeight: a lista rola
+   em vez de ocupar a tela inteira (as de idioma têm mais de 30 itens) */
+export function popupMenu(x, y, items, { anchor, maxHeight } = {}) {
   current?.close();
   const close = () => { list.remove(); if (current?.list === list) current = null; };
   const list = buildList(items, close);
-  current = { list, close };
-  place(list, x, y);
+  current = { list, close, owner: anchor };
+  if (maxHeight) list.style.maxHeight = `${maxHeight}px`;
+  if (anchor) {
+    document.body.append(list);
+    const r = anchor.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12;
+    const h = Math.min(list.scrollHeight, maxHeight || Infinity, Math.max(below, above));
+    list.style.maxHeight = `${h}px`;
+    list.style.left = `${Math.max(8, Math.min(r.left, innerWidth - list.offsetWidth - 8))}px`;
+    list.style.top = `${below >= h || below >= above ? r.bottom + 4 : r.top - 4 - h}px`;
+    list.querySelector('[aria-checked="true"]')?.scrollIntoView({ block: 'nearest' });
+  } else place(list, x, y);
   list.querySelector('.menubar__item:not([disabled])')?.focus({ preventScroll: true });
 }
 

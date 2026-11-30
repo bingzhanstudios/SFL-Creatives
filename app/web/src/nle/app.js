@@ -1863,7 +1863,7 @@ function paintChoices(dlg, opts) {
 /* a lista dos 39 idiomas, no menu do app */
 function pickLang(btn, opts, key, after) {
   const r = btn.getBoundingClientRect();
-  popupMenu(r.left, r.bottom + 4, SPEECH.map((l) => ({ label: l.name, checked: () => opts[key] === l.id, run: () => { opts[key] = l.id; after(); } })));
+  popupMenu(r.left, r.bottom + 4, SPEECH.map((l) => ({ label: l.name, checked: () => opts[key] === l.id, run: () => { opts[key] = l.id; after(); } })), { anchor: btn, maxHeight: 320 });
 }
 async function renderCaptions() {
   paintChoices($('capDlg'), cap.opts);
@@ -1871,8 +1871,9 @@ async function renderCaptions() {
   $('capKeep').hidden = !cap.opts.to;
   const [a, b] = capRange(), m = cap.opts.model, o = cap.opts;
   const ready = await modelCached(m), mtReady = o.to ? await hasModel(MT_MODEL) : true;
-  $('capSum').textContent = [`${P.timecode(b - a, p.fps)} de áudio`, `modelo de voz ${m === 'base' ? 'normal' : 'de alta precisão'}: ${ready ? 'já está no computador' : `baixa uma vez, cerca de ${MODEL_MB[m]} MB`}`,
-    o.to && `tradutor: ${mtReady ? 'já está no computador' : `baixa uma vez, cerca de ${MT_MB} MB`}`].filter(Boolean).join(', ');
+  /* uma linha só: quanto áudio e, se falta algo, quanto baixa na primeira vez (o resto está no "?" do título) */
+  const dl = (ready ? 0 : MODEL_MB[m]) + (mtReady ? 0 : MT_MB), len = b - a;
+  $('capSum').textContent = `${Math.floor(len / 60)}:${String(Math.round(len % 60)).padStart(2, '0')} de áudio${dl ? `, baixa ${dl >= 1000 ? `${(dl / 1000).toFixed(1).replace('.', ',')} GB` : `${dl} MB`} na primeira vez` : ''}`;
 }
 const capRange = () => (cap.opts.range === 'io' && p.range ? [p.range.in, p.range.out] : [0, P.projectDur(p)]);
 $('capDlg').addEventListener('click', (e) => {
