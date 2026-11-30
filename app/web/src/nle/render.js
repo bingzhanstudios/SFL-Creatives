@@ -259,6 +259,11 @@ export class Compositor {
       const y = p.h / 2 - total / 2 + lh * (i + 0.5);
       if (tt.shadow) { x.shadowColor = tt.shadowColor; x.shadowBlur = (tt.shadowBlur ?? 30) / 100 * size; x.shadowOffsetY = size * 0.06; }
       if (lit < 0) {
+        if (tt.glow > 0) {   /* brilho: a própria letra, borrada em volta, duas vezes (o halo e o miolo) */
+          x.save(); x.shadowOffsetX = 0; x.shadowOffsetY = 0; x.shadowColor = tt.color; x.fillStyle = tt.color;
+          x.shadowBlur = tt.glow / 100 * size * 0.9; x.globalAlpha = 0.85; x.fillText(l, ax, y);
+          x.shadowBlur = tt.glow / 100 * size * 0.3; x.globalAlpha = 0.9; x.fillText(l, ax, y); x.restore();
+        }
         if (tt.stroke > 0) { x.lineJoin = 'round'; x.lineWidth = tt.stroke / 100 * size; x.strokeStyle = tt.strokeColor; x.strokeText(l, ax, y); }
         x.fillStyle = tt.color; x.fillText(l, ax, y);
       } else {   /* cada palavra na sua cor: as já faladas na cor do destaque */

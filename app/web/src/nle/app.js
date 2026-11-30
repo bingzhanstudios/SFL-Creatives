@@ -308,6 +308,7 @@ const TITLES = [
   { id: 'legenda', label: 'Legenda', desc: 'Embaixo, com caixa', o: { size: 5, weight: 600, box: true, anim: 'fade' }, y: 36 },
   { id: 'letreiro', label: 'Letreiro', desc: 'Nome no canto, subindo', o: { size: 5, weight: 700, box: true, align: 'esquerda', boxColor: '#c6ff00', color: '#0b0b0c', anim: 'subir' }, y: 30 },
   { id: 'digitado', label: 'Digitado', desc: 'Máquina de escrever', o: { font: 'Space Mono', size: 6, weight: 400, anim: 'digitar' } },
+  { id: 'brilho', label: 'Brilho', desc: 'Letra grossa e colada, com brilho suave', o: { size: 13, weight: 800, spacing: -6, line: 0.9, color: '#fff1b0', glow: 55, anim: 'fade' } },
   { id: 'tremido', label: 'Tremido', desc: 'Contorno fervendo, como desenho à mão', o: { size: 12, weight: 800, anim: 'fade', wig: 45, wigFps: 12 } },
   { id: 'contorno', label: 'Contorno', desc: 'Letra vazada em limão', o: { size: 12, weight: 800, color: '#c6ff00', stroke: 14, strokeColor: '#0b0b0c', anim: 'subir' } },
 ];
@@ -788,7 +789,8 @@ function renderTimeline() {
     const txt = P.isTextTrack(p, tr), h = Object.assign(document.createElement('div'), { className: `tl__trackhead tl__trackhead--${tr.kind}${txt ? ' tl__trackhead--text' : ''}` });
     const eye = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
     const lock = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-    h.innerHTML = `<span class="th__name" data-title="Duplo clique: renomear">${esc(tr.name || tr.id)}${tr.gain ? `<small>${tr.gain > 0 ? '+' : ''}${Math.round(tr.gain)} dB</small>` : tr.name ? `<small>${tr.id}</small>` : ''}</span>`
+    if (tr.color) h.style.setProperty('--tc', tr.color); else h.style.removeProperty('--tc');
+    h.innerHTML = `<button class="th__color" type="button" data-color aria-label="cor da faixa ${tr.id}" data-title="Cor da faixa"></button><span class="th__name" data-title="Duplo clique: renomear">${esc(tr.name || tr.id)}${tr.gain ? `<small>${tr.gain > 0 ? '+' : ''}${Math.round(tr.gain)} dB</small>` : tr.name ? `<small>${tr.id}</small>` : ''}</span>`
       + `<button class="iconbtn" type="button" data-l aria-pressed="${!!tr.locked}" aria-label="travar a faixa ${tr.id}" data-title="Travar: nada nesta faixa mexe">${lock}</button>`
       + (tr.kind === 'video' ? `<button class="iconbtn" type="button" data-h aria-pressed="${tr.hidden}" aria-label="esconder a imagem da faixa ${tr.id}" data-title="Esconder a imagem">${eye}</button>` : '')
       + (!trackSound(tr) ? '' : `<button class="iconbtn" type="button" data-m aria-pressed="${tr.muted}" aria-label="silenciar a faixa ${tr.id}" data-title="Mudo">M</button>`
@@ -796,6 +798,7 @@ function renderTimeline() {
       + (P.canRemoveTrack(p, tr.id) && !['V1', 'A1'].includes(tr.id) ? `<button class="iconbtn" type="button" data-x aria-label="remover a faixa ${tr.id}" data-title="Remover a faixa (vazia)">×</button>` : '');
     h.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-color')) { pickTrackColor(tr, b); return; }
       if (b.hasAttribute('data-h')) tr.hidden = !tr.hidden;
       else if (b.hasAttribute('data-m')) tr.muted = !tr.muted;
       else if (b.hasAttribute('data-s')) tr.solo = !tr.solo;
@@ -885,6 +888,7 @@ function clipEl(c) {
   const m = media.get(c.media), lost = P.hasMedia(c) && !m, el = Object.assign(document.createElement('div'), { className: `clip clip--${c.kind}${isSel(c) ? ' is-sel' : ''}${c.off ? ' is-off' : ''}${lost ? ' is-missing' : ''}${st.tool === 'blade' ? ' is-blade' : ''}${st.tool === 'unlink' ? ' is-unlink' : ''}` });
   if (lost) { el.dataset.title = 'Mídia não encontrada: o arquivo saiu do app, dois cliques para encontrar'; }
   el.dataset.clip = c.id;
+  const tcol = P.trackOf(p, c.track)?.color; if (tcol) el.style.backgroundColor = tcol;   /* a cor da faixa, se escolhida */
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
   el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${c.fx ? `<span class="clip__fx">${fxLabel(c.fx)}</span>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim"></span>`
@@ -2943,7 +2947,7 @@ onFont(() => { comp.genCache?.clear(); comp.wigCache?.clear(); st.dirty = true; 
 loadHaveFonts();
 addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd, .menubar__list')) fontOpen(false); });   /* a lista do tipo é parte da escolha */
 for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; const v = !c.title[k]; eachTitle((t) => { t[k] = v; }); commit(); });
-const TXT_RANGES = [['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
+const TXT_RANGES = [['tGlow', 'glow', (v) => `${v}`], ['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {
   const c = selClip(); if (!c?.title) return;
   eachTitle((t) => { t[k] = +$(id).value; }); $(`${id}Val`).textContent = show(+$(id).value); fill($(id)); st.dirty = true;
@@ -3472,6 +3476,12 @@ function clipMenu(x, y) {
     { label: 'Excluir e fechar o buraco', key: keyOfV('ripple'), run: () => removeSel(true) },
   ]);
 }
+/* a cor de cada faixa: organiza o projeto (voz, efeitos sonoros, música, textura…); os clipes da faixa ficam nela.
+   Automática = a cor do tipo do clipe (vídeo, foto, áudio, título) */
+const TRACK_COLORS = [['', 'Automática'], ['#c2334d', 'Vermelho'], ['#c9651e', 'Laranja'], ['#b3951c', 'Amarelo'], ['#2f8f4e', 'Verde'], ['#1f8a8a', 'Turquesa'], ['#2a6fc9', 'Azul'], ['#6a3fc9', 'Roxo'], ['#c23f8e', 'Rosa'], ['#5a5a63', 'Cinza']];
+function pickTrackColor(tr, anchor, x, y) {
+  popupMenu(x, y, TRACK_COLORS.map(([v, l]) => ({ label: l, swatch: v || null, checked: () => (tr.color || '') === v, run: () => { if (v) tr.color = v; else delete tr.color; commit(); } })), anchor ? { anchor } : {});
+}
 /* botão direito no cabeçalho da faixa */
 $('heads').addEventListener('contextmenu', (e) => {
   const h = e.target.closest('.tl__trackhead'); if (!h) return;
@@ -3479,6 +3489,7 @@ $('heads').addEventListener('contextmenu', (e) => {
   const tr = p.tracks[[...$('heads').children].indexOf(h)]; if (!tr) return;
   popupMenu(e.clientX, e.clientY, [
     { label: 'Renomear a faixa', run: () => h.querySelector('.th__name')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })) },
+    { label: 'Cor da faixa…', run: () => pickTrackColor(tr, null, e.clientX, e.clientY) },
     { label: 'Travar', checked: () => !!tr.locked, run: () => { tr.locked = !tr.locked; commit(); } },
     tr.kind === 'video' ? { label: 'Esconder a imagem', checked: () => !!tr.hidden, run: () => { tr.hidden = !tr.hidden; commit(); } } : null,
     trackSound(tr) ? { label: 'Mudo', checked: () => !!tr.muted, run: () => { tr.muted = !tr.muted; commit(); } } : null,

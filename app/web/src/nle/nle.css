@@ -577,6 +577,11 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 .tl__trackhead .iconbtn:not([aria-pressed="true"]){ opacity:.45; transition:opacity var(--fast) }
 .tl__trackhead:hover .iconbtn, .tl__trackhead .iconbtn:focus-visible{ opacity:1 }
 .th__name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+/* a cor da faixa: a bolinha no cabeçalho (vazia = automática) e um filete na borda esquerda */
+.th__color{ flex:none; width:12px; height:12px; margin-right:6px; padding:0; border:1.5px solid var(--line-2); border-radius:50%; background:var(--tc, transparent); cursor:pointer }
+.th__color:hover{ border-color:var(--ink) }
+.tl__trackhead{ box-shadow:none }
+.tl__trackhead[style*="--tc"]{ background-image:linear-gradient(90deg, var(--tc) 0 3px, transparent 3px) }
 .tl__trackhead--text{ background:rgba(255,255,255,.015) }
 .tl__trackhead--text .th__name small{ display:none }
 .tl__trackhead--text .th__name::before{ content:"T"; display:inline-grid; place-items:center; width:14px; height:14px; margin-right:6px; border-radius:4px; background:var(--raise); color:var(--muted); font-size:9.5px; font-weight:700 }

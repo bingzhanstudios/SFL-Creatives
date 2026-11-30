@@ -954,6 +954,10 @@ const D = [
   ['salvar o projeto', 'Save the project', 'Guardar el proyecto'],
   ['nenhum projeto com esse nome', 'No project with that name', 'Ningún proyecto con ese nombre'],
   ['não deu para salvar o projeto', 'Could not save the project', 'No se pudo guardar el proyecto'],
+  /* cor da faixa e brilho do texto */
+  ['cor da faixa', 'Track color', 'Color de la pista'], ['cor da faixa…', 'Track color…', 'Color de la pista…'], ['automática', 'Automatic', 'Automático'],
+  ['vermelho', 'Red', 'Rojo'], ['laranja', 'Orange', 'Naranja'], ['amarelo', 'Yellow', 'Amarillo'], ['verde', 'Green', 'Verde'], ['turquesa', 'Teal', 'Turquesa'], ['azul', 'Blue', 'Azul'], ['roxo', 'Purple', 'Morado'], ['rosa', 'Pink', 'Rosa'], ['cinza', 'Gray', 'Gris'],
+  ['brilho', 'Glow', 'Brillo'], ['brilho em volta das letras', 'Glow around the letters', 'Brillo alrededor de las letras'], ['letra grossa e colada, com brilho suave', 'Bold, tight letters with a soft glow', 'Letra gruesa y junta, con brillo suave'],
   /* transições novas */
   ['quadrados', 'Squares', 'Cuadrados'], ['quadrados viram a imagem nova, fora de ordem', 'Squares turn into the new image, out of order', 'Cuadrados se vuelven la imagen nueva, en desorden'],
   ['pontos', 'Dots', 'Puntos'], ['dissolve em pontinhos, como grão', 'Dissolves in tiny dots, like grain', 'Se disuelve en puntitos, como grano'],

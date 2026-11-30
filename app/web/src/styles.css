@@ -716,3 +716,6 @@ body.pm-on .crumb__name{ cursor:default; background:transparent }
 .emenu__lbl .help{ margin:0 }
 .emenu__pick{ display:block; margin-top:4px; font-size:11.5px }
 .emenu__path{ display:block; max-width:220px; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; font-size:11px; color:var(--faint) }
+
+/* menu suspenso: a bolinha de cor dos itens de cor (cor da faixa) */
+.menubar__swatch{ display:inline-block; width:10px; height:10px; margin-right:8px; border:1.5px solid var(--line-2); border-radius:50%; vertical-align:-1px }

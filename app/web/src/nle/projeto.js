@@ -116,7 +116,7 @@ export function addClip(p, media, track, start) {
 /* correção de cor do clipe (gl.js): sliders de -100 a 100, exposição em EV, rodas como pontos (x, y) no círculo */
 export const newGrade = () => ({ temp: 0, tint: 0, expo: 0, high: 0, shad: 0, vib: 0, wheels: { lift: [0, 0], gamma: [0, 0], gain: [0, 0] } });
 export const TITLE = { text: 'Seu título aqui', font: 'Inter', weight: 700, italic: false, upper: false, size: 9, spacing: 0, line: 1.18, wrap: 86, color: '#ffffff', align: 'center',
-  box: false, boxColor: '#0b0b0c', boxPad: 45, boxRad: 18, stroke: 0, strokeColor: '#000000', shadow: false, shadowColor: '#000000', shadowBlur: 30, anim: 'fade', wig: 0, wigFps: 12 };   /* wig: tremor do contorno (0 a 100); wigFps: quantas vezes ele muda por segundo */
+  box: false, boxColor: '#0b0b0c', boxPad: 45, boxRad: 18, stroke: 0, strokeColor: '#000000', shadow: false, shadowColor: '#000000', shadowBlur: 30, anim: 'fade', wig: 0, wigFps: 12, glow: 0 };   /* glow: brilho suave em volta das letras, na cor delas (0 a 100) */   /* wig: tremor do contorno (0 a 100); wigFps: quantas vezes ele muda por segundo */
 /* transições de entrada (ideias das pastas de transição do DaVinci e do FilmCraft, MIT/Apache):
    two = precisa do clipe anterior encostado na mesma faixa (ele continua por baixo durante a transição);
    dir = tem direção (de onde a imagem nova chega: trans.dir); shape = tem forma (trans.shape);
