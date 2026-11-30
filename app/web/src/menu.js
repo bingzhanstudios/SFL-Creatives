@@ -297,6 +297,6 @@ function sobre(main) {
   const lic = h(`<div class="emenu__privacy"><h3>Licença</h3>
     <p>O código é aberto, sob a licença GPL-3.0: você pode usar, estudar, mudar e compartilhar, desde que a sua versão também saia com o código aberto. O app vem sem garantia de nenhum tipo.</p>
     <p>O nome, os logos e a arte não fazem parte da licença: uma versão modificada precisa de nome e visual próprios.</p>
-    <p><a href="https://github.com/bingzhanstudios/SFL-Creatives">Ver o código-fonte</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">Ler a GPL-3.0</a></p></div>`);
+    <p><a href="https://github.com/sfl-creatives/SFL-Creatives">Ver o código-fonte</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">Ler a GPL-3.0</a></p></div>`);
   main.append(box, priv, cred, lic);
 }

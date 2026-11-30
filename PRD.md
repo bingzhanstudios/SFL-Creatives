@@ -108,7 +108,7 @@ O que já funciona, commit `f66f7bf` mais as mudanças de 23/10/2026 (neon, tons
 | Bitmap | método (difusão Floyd–Steinberg, Atkinson, ordenado Bayer 8×8) e tamanho do pixel (1 a 24 px da imagem original) |
 
 **O que ainda não existe:**
-- deploy (o repositório já existe: github.com/bingzhanstudios/SFL-Creatives, privado, da organização Bingzhan Studios; até 22/11/2026 se chamava myangdae/effects-dae);
+- deploy (o repositório já existe: github.com/sfl-creatives/SFL-Creatives, público, da organização da Safelayer desde 30/11/2026 (antes bingzhanstudios/SFL-Creatives, privado); até 22/11/2026 se chamava myangdae/effects-dae);
 - assinatura do .exe (certificado em nome da Bingzhan Studios);
 - testes automatizados;
 - efeitos além do threshold, do bitmap, do relevo, do neon e do tubo.
