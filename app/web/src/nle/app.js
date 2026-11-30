@@ -3196,7 +3196,7 @@ const MENUS = [
     { label: 'Exportar legendas em WebVTT', enabled: () => has() && !!captionTrack(), run: () => exportCaptions('vtt') },
     { sep: true },
     { label: 'Voltar ao início', enabled: () => !!app, run: () => saveNow().then(() => app.home()) },
-    { label: 'Sair da Safelayer Creatives', enabled: () => !!app, run: () => saveNow().then(() => app.quit()) },
+    { label: 'Sair da Safelayer Creatives©', enabled: () => !!app, run: () => saveNow().then(() => app.quit()) },
   ] },
   { label: 'Editar', items: [
     { label: 'Desfazer', key: keyOf('undo'), enabled: () => has() && hist.canUndo, run: () => travel(-1) },

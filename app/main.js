@@ -7,7 +7,7 @@
 //   · no desenvolvimento (npm start), lê de app/web;  · no .exe, o electron-builder copia app/web para resources/web.
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
-// Safelayer Creatives, a marca própria do projeto: software da Bingzhan Studio®, feito pela equipe AUREA Studio. Gratuito, sem assinatura, mantido por doações e sem coletar dados.
+// Safelayer Creatives©, a marca própria do projeto: software da Bingzhan Studio®, feito pela equipe AUREA Studio. Gratuito, sem assinatura, mantido por doações e sem coletar dados.
 const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -114,7 +114,7 @@ function syncShortcuts(choiceChanged) {
   const some = chosen.length < Object.keys(APPS).length;
   const menu = T ? path.join(T, 'menu') : path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'), desk = T ? path.join(T, 'mesa') : app.getPath('desktop');
   if (T) { fs.mkdirSync(menu, { recursive: true }); fs.mkdirSync(desk, { recursive: true }); }
-  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]} · Safelayer Creatives`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
+  const link = (file, k) => { try { shell.writeShortcutLink(file, fs.existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]} · Safelayer Creatives©`, icon: process.execPath, iconIndex: 0, appUserModelId: pkg.build?.appId }); } catch (e) { /* sem permissão: segue sem o atalho */ } };
   const drop = (file) => { try { fs.rmSync(file, { force: true }); } catch (e) { /* já não estava lá */ } };
   for (const k of Object.keys(APPS)) {
     const m = path.join(menu, `${APPS[k]}.lnk`), d = path.join(desk, `${APPS[k]}.lnk`);
@@ -167,7 +167,7 @@ function handleDownloads() {
 }
 ipcMain.on('download:show', (_e, file) => { if (typeof file === 'string' && saved.has(file)) shell.showItemInFolder(file); });
 
-/* uma só Safelayer Creatives aberta: abrir de novo traz a janela que já está aberta para a frente.
+/* uma só Safelayer Creatives© aberta: abrir de novo traz a janela que já está aberta para a frente.
    A cópia que perde a trava sai na hora (app.exit, não app.quit): com app.quit ela ainda seguia a inicialização,
    criava a abertura e o launcher no meio do fechamento e ficava presa na abertura — acontecia ao fim da
    atualização, quando o instalador abre o app enquanto a versão antiga ainda está fechando */
@@ -263,7 +263,7 @@ const showLauncher = (ref) => showCentered(launcher, ref);
 let launcher = null;
 function createLauncher() {
   /* o início tem tamanho fixo: tudo cabe numa tela, sem sobrar espaço vazio nem rolar */
-  launcher = frameless({ width: 1120, height: 700, resizable: false, maximizable: false, fullscreenable: false, title: 'Safelayer Creatives' });
+  launcher = frameless({ width: 1120, height: 700, resizable: false, maximizable: false, fullscreenable: false, title: 'Safelayer Creatives©' });
   launcher.loadURL('app://effects/launcher.html');
   const shown = Date.now();
   launcher.once('ready-to-show', () => {
@@ -377,7 +377,7 @@ async function checkPortable() {   /* lê o latest.yml do servidor e, se houver 
     const yml = await (await net.fetch(`${FEED}/latest.yml`)).text();
     const version = (yml.match(/^version:\s*(.+)$/m) || [])[1]?.trim(), file = (yml.match(/^path:\s*(.+)$/m) || [])[1]?.trim();
     if (version && newer(version, app.getVersion())) {
-      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova da Safelayer Creatives' });
+      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova da Safelayer Creatives©' });
     } else tell('current', { version: app.getVersion(), quiet: !asked });
   } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
   asked = false;
@@ -396,7 +396,7 @@ function setupUpdates() {
   updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
   updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
   updater.on('download-progress', (p) => tell('progress', { percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie a Safelayer Creatives para atualizar' }));
+  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie a Safelayer Creatives© para atualizar' }));
   updater.on('error', (e) => { tell('error', { message: 'não deu para buscar a atualização', quiet: !asked }); asked = false; console.warn('atualização:', e.message); });
   /* procurar sozinho pode ser desligado nas configurações (o "procurar agora" continua) */
   const auto = () => { if (conf.updates?.auto !== false) updater.checkForUpdates().catch(() => {}); };

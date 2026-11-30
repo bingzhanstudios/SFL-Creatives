@@ -1,6 +1,6 @@
 # Nome, marcas e arte
 
-O **código** da Safelayer Creatives é aberto, sob a [GPL-3.0](LICENSE): você pode usar, estudar, mudar e compartilhar, desde que a versão que você distribuir também saia com o código aberto e sob a mesma licença.
+O **código** da Safelayer Creatives© é aberto, sob a [GPL-3.0](LICENSE): você pode usar, estudar, mudar e compartilhar, desde que a versão que você distribuir também saia com o código aberto e sob a mesma licença.
 
 A **Safelayer** é a marca própria do projeto, com nome e identidade dela. Quem faz o projeto é a equipe da **Bingzhan Studio®**, a empresa que responde por ele e que detém os direitos sobre a marca.
 
@@ -8,7 +8,7 @@ O **nome e a arte não fazem parte da licença do código.** A Bingzhan Studio®
 
 ## O que fica de fora da GPL-3.0
 
-- **Os nomes:** Safelayer, Safelayer Creatives, Safelayer Cut, Safelayer Stroke, Safelayer Motion, Safelayer Mark, SFL, Bingzhan Studio® e AUREA Studio, além dos nomes antigos (safelayer editor, safelayer imagem, safelayer vídeo, safelayer motion, safelayer marca, SFL Creative, Bingzhan Studios e Aurea Sub Studio).
+- **Os nomes:** Safelayer, Safelayer Creatives©, Safelayer Cut, Safelayer Stroke, Safelayer Motion, Safelayer Mark, SFL, Bingzhan Studio® e AUREA Studio, além dos nomes antigos (safelayer editor, safelayer imagem, safelayer vídeo, safelayer motion, safelayer marca, SFL Creative, Bingzhan Studios e Aurea Sub Studio).
 - **Os logos, os símbolos e o ícone do app:**
   - `app/build/icon.png` e `app/build/icon.svg`
   - `app/web/assets/logo.svg` e `app/web/assets/favicon.svg`
@@ -22,7 +22,7 @@ As fontes em `app/web/assets/fonts/` não são nossas: seguem a licença SIL Ope
 ## O que você pode fazer
 
 - Falar do projeto pelo nome, escrever sobre ele, ensinar a usar e indicar o download oficial.
-- Dizer que a sua versão é "baseada na Safelayer Creatives".
+- Dizer que a sua versão é "baseada na Safelayer Creatives©".
 
 ## O que você não pode fazer sem a nossa autorização por escrito
 

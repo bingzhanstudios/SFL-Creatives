@@ -84,7 +84,7 @@
       ],
       "icon": "build/icon.png",
       "signAndEditExecutable": true,
-      "legalTrademarks": "Safelayer Creatives é uma marca da Bingzhan Studio® (equipe AUREA Studio)"
+      "legalTrademarks": "Safelayer Creatives© é uma marca da Bingzhan Studio® (equipe AUREA Studio)"
     },
     "nsis": {
       "oneClick": true,

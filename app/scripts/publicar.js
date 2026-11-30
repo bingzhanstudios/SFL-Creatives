@@ -39,7 +39,7 @@ const linux = [`sfl-creatives-${version}-linux.AppImage`, `sfl-creatives-${versi
   if (!iaExists) {
     const iaFiles = IA.files.map((f) => path.join(root, 'web', 'vendor', 'transformers', f.name));
     execFileSync('gh', ['release', 'create', IA.tag, ...iaFiles, '--repo', REPO, '--title', `Pacote de IA ${IA.version}`, '--latest=false',
-      '--notes', `O pacote de IA da Safelayer Creatives (transformers.js ${IA.version} e o motor WebAssembly do ONNX Runtime, licença MIT e Apache 2.0). O app baixa sozinho na primeira vez que alguém usa a legenda automática, a tradução ou o Remover fundo, e confere cada arquivo antes de usar. Não é para baixar à mão.`], { stdio: 'inherit' });
+      '--notes', `O pacote de IA da Safelayer Creatives© (transformers.js ${IA.version} e o motor WebAssembly do ONNX Runtime, licença MIT e Apache 2.0). O app baixa sozinho na primeira vez que alguém usa a legenda automática, a tradução ou o Remover fundo, e confere cada arquivo antes de usar. Não é para baixar à mão.`], { stdio: 'inherit' });
   }
   const { PATCHES } = await import(pathToFileURL(path.join(root, 'web', 'src', 'patches.js')).href);
   const p = PATCHES.find((x) => x.version === version);

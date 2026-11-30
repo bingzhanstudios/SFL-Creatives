@@ -1,4 +1,4 @@
-// menu.js — o menu do Esc (como o de pausa dos games) com as configurações da Safelayer Creatives.
+// menu.js — o menu do Esc (como o de pausa dos games) com as configurações da Safelayer Creatives©.
 // Esc abre e fecha, em qualquer janela (launcher e os três softwares), quando a página não usou o Esc para
 // outra coisa (fechar uma lista, sair do pincel…: essas chamam preventDefault). Dentro:
 //   · ações: continuar, as do software (ex.: projetos), voltar ao início, sair;
@@ -55,7 +55,7 @@ function render() {
   const side = root.querySelector('.emenu__side');
   const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
   if (opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
-  if (fx) acts.push(['Sair da Safelayer Creatives', () => fx.quit()]);
+  if (fx) acts.push(['Sair da Safelayer Creatives©', () => fx.quit()]);
   side.innerHTML = `<p class="emenu__title">Menu <small>Esc abre e fecha este menu</small></p><div class="emenu__acts">${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
     + `<p class="emenu__label">Configurações</p>${SECS.map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
@@ -274,7 +274,7 @@ function mapa(main) {
 }
 function sobre(main) {
   head(main, 'Sobre');
-  const box = h('<div class="emenu__about"><p class="emenu__brand">Safelayer Creatives <span>…</span></p><p>Feita pela <b>Bingzhan Studio®</b> · equipe AUREA Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
+  const box = h('<div class="emenu__about"><p class="emenu__brand">Safelayer Creatives© <span>…</span></p><p>Feita pela <b>Bingzhan Studio®</b> · equipe AUREA Studio · Renato Sousa</p><p>Ferramentas criativas de nível profissional, gratuitas: sem assinatura, sem marca d\'água e sem coletar seus dados.</p></div>');
   fx?.info().then((i) => { box.querySelector('span').textContent = i.version; });
   /* nota de privacidade (LGPD / GDPR): o que o app faz e não faz com os dados de quem usa */
   const priv = h(`<div class="emenu__privacy"><h3>Privacidade</h3>
@@ -283,7 +283,7 @@ function sobre(main) {
     <p>Se um dia tivermos login ou nuvem, vamos avisar antes e pedir a sua permissão.</p></div>`);
   /* créditos: o que é de terceiros no app, com a licença (os textos completos vão junto, ao lado dos arquivos) */
   const cred = h(`<div class="emenu__privacy emenu__credits"><h3>Créditos</h3>
-    <p>A Safelayer Creatives é nossa, com arquitetura própria. Ela também usa ferramentas abertas de terceiros, que agradecemos:</p>
+    <p>A Safelayer Creatives© é nossa, com arquitetura própria. Ela também usa ferramentas abertas de terceiros, que agradecemos:</p>
     <ul>
       <li><b>Electron</b> (MIT): a base do app no Windows.</li>
       <li><b>transformers.js</b> (Apache-2.0, Hugging Face) e <b>ONNX Runtime</b> (MIT, Microsoft): rodam a legenda automática e a edição pelo texto no seu computador.</li>

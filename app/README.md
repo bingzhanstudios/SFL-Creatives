@@ -1,4 +1,4 @@
-# Safelayer Creatives — app para computador
+# Safelayer Creatives© — app para computador
 
 Software da **Bingzhan Studio®**, feito pela equipe **AUREA Studio**, que faz softwares para melhorar as edições e criar features de software para dentro dos games da Bingzhan (dono: Renato Sousa). No `.exe`, a empresa aparece como fabricante (`author`), no copyright e no menu ajuda → sobre.
 

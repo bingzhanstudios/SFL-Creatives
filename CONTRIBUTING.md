@@ -1,4 +1,4 @@
-# Como contribuir com o código da Safelayer Creatives
+# Como contribuir com o código da Safelayer Creatives©
 
 Que bom que você quer ajudar. Este guia é para quem quer mexer no **código**. Para contar um problema ou sugerir uma função sem programar, use as [issues do repositório dos instaladores](https://github.com/bingzhanstudios/effects-dae-atualizacoes/issues/new/choose).
 

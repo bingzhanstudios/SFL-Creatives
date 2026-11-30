@@ -925,7 +925,7 @@ function sync() {
   ui.pick.setAttribute('aria-pressed', String(state.picking));
   ui.dropTitle.textContent = video ? 'Solte um vídeo aqui' : mode === 'motion' ? 'Solte uma imagem para animar' : 'Solte uma imagem aqui';
   ui.dropSub.textContent = video ? 'Ou clique para escolher' : mode === 'motion' ? 'Ou anime um texto: origem → texto · ou clique para escolher' : 'Ou clique para escolher · também dá para colar (Ctrl+V)';
-  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'Safelayer Creatives'} · ${fxLabel(state.fx)}`;
+  document.title = `${APP_LOCK ? APP_NAMES[APP_LOCK] : 'Safelayer Creatives©'} · ${fxLabel(state.fx)}`;
   ui.panel.setAttribute('aria-label', `Ajustes do ${fxLabel(state.fx)}`);
   ui.view.setAttribute('aria-label', `${state.source === 'texto' ? 'Texto' : 'Imagem'} com o efeito ${fxLabel(state.fx)}`);
   /* fora do vídeo, ele para de tocar */
@@ -1415,7 +1415,7 @@ function noteOpened(ready) {
 }
 function markSaved() { savedKey = workKey(); savedWait?.(true); savedWait = null; }
 initExit({
-  app: APP_NAMES[APP_LOCK] || 'Safelayer Creatives',
+  app: APP_NAMES[APP_LOCK] || 'Safelayer Creatives©',
   state: () => ({ dirty: projects.dirty(), what: `O projeto "${projects.name}"` }),
   save: () => projects.saveMark(),
   discard: () => projects.discard(),
@@ -1523,7 +1523,7 @@ addEventListener('keydown', (e) => {
 function editorTour(force = false) {
   const app = APP_LOCK || 'imagem', motion = app === 'motion';
   startTour(app, [
-    { icon: 'ola', title: `Boas-vindas ao ${APP_NAMES[app] || 'Safelayer Creatives'}`, text: 'Um tour rápido pela ferramenta, uns 20 segundos. Dá para pular quando quiser.' },
+    { icon: 'ola', title: `Boas-vindas ao ${APP_NAMES[app] || 'Safelayer Creatives©'}`, text: 'Um tour rápido pela ferramenta, uns 20 segundos. Dá para pular quando quiser.' },
     { target: '#stage', icon: 'midia', title: motion ? 'Abra uma imagem ou um texto' : 'Abra uma imagem', text: 'Arraste o arquivo para o palco ou use o botão Abrir. O efeito aparece na hora, no tamanho real.' },
     { target: '#fxBtn', icon: 'efeito', title: 'Escolha o efeito', text: 'Threshold, retícula, neon, glifos, térmico e os outros: cada um muda a imagem inteira, com os looks do pack prontos.' },
     { target: '#panel', icon: 'ajuste', title: 'Ajuste do seu jeito', text: 'Os controles do efeito escolhido ficam aqui, em blocos que abrem e fecham.', tip: 'Clique num número para digitar o valor exato.' },
@@ -1564,7 +1564,7 @@ const installUpd = () => (upd.state === 'manual' ? window.effectsApp?.open(upd.u
 function renderUpd() {
   const cur = state.appVersion || PATCHES[0].version;
   const [title, text] = {
-    idle: [`Safelayer Creatives ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
+    idle: [`Safelayer Creatives© ${cur}`, 'O app procura patches ao abrir e a cada 6 horas'],
     checking: ['Procurando atualização…', `Você está na versão ${cur}`],
     current: ['Tudo em dia', `Você está na versão mais nova (${cur})`],
     progress: [`Baixando o patch ${upd.version}`, `${upd.percent}% · pode seguir editando`],
@@ -1844,7 +1844,7 @@ if (APP_LOCK) {   /* software do launcher: o modo dele, sem abas; o logo volta a
   document.querySelector('.modes').hidden = true;
   $('sampleBtn').hidden = APP_LOCK === 'video';   /* o exemplo é uma imagem */
   document.querySelector('.brand').addEventListener('click', (e) => { if (window.effectsApp) { e.preventDefault(); window.effectsApp.home(); } });
-  document.querySelector('.brand').setAttribute('aria-label', 'Safelayer Creatives, voltar ao início');
+  document.querySelector('.brand').setAttribute('aria-label', 'Safelayer Creatives©, voltar ao início');
   document.querySelector('.brand').dataset.title = 'Voltar ao início';
 }
 buildMenu();

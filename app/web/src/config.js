@@ -1,4 +1,4 @@
-// config.js — as configurações da Safelayer Creatives, iguais para o launcher e os três softwares.
+// config.js — as configurações da Safelayer Creatives©, iguais para o launcher e os três softwares.
 // Ficam no localStorage do app (app://effects, o mesmo para todas as janelas): mudar numa janela vale nas
 // outras na hora (evento storage). O que o processo principal precisa antes de abrir janela (tela de abertura,
 // software do início, buscar atualização) vai também para ele, num config.json (preload → config:save).

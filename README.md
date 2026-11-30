@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/web/assets/abertura.webp" alt="Safelayer Creatives: a arte de abertura" width="100%">
+  <img src="app/web/assets/abertura.webp" alt="Safelayer Creatives©: a arte de abertura" width="100%">
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   <img alt="Gratuito" src="https://img.shields.io/badge/pre%C3%A7o-gratuito-8b5cf6?style=flat-square&labelColor=0b0b0c">
 </p>
 
-# Safelayer Creatives
+# Safelayer Creatives©
 
 Suíte gratuita para criativos, feita de efeitos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações. É um **software para Windows** (`.exe`) **e Linux** (AppImage e `.deb`), em `app/`; o editor mora em `app/web`. Não há versão web. Os instaladores e patches ficam em [github.com/bingzhanstudios/effects-dae-atualizacoes](https://github.com/bingzhanstudios/effects-dae-atualizacoes/releases).
 
