@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.66', date: '2026-12-01',
+    notes: [
+      "Ao arrastar um texto, foto ou vídeo no visualizador, as linhas do centro aparecem quando ele encaixa no meio da tela",
+      "Corrigimos a prévia, que perdia quadros quando entrava um texto com Tremido",
+    ],
+  },
+  {
     version: '1.0.65', date: '2026-12-01',
     notes: [],   /* patch sem nota: o glitch volta a não travar a reprodução */
   },
