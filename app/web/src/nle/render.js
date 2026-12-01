@@ -23,6 +23,7 @@ function shapePath(g, shape, cx, cy, r) {
 const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 import { EFFECTS, settings } from './efeitos.js';
 import { Keyer } from './chave.js';
+import { Tremor } from './tremor.js';
 /* modos de mesclagem do clipe com as faixas de baixo (os nomes do Photoshop e do Premiere) */
 export const BLEND = { normal: 'source-over', multiplicar: 'multiply', tela: 'screen', sobrepor: 'overlay', luzsuave: 'soft-light', luzforte: 'hard-light', clarear: 'lighten', escurecer: 'darken', somar: 'lighter', diferenca: 'difference', cor: 'color', luminosidade: 'luminosity' };
 
@@ -204,7 +205,15 @@ export class Compositor {
     const x0 = Math.max(0, Math.floor(b.x - m)), y0 = Math.max(0, Math.floor(b.y - m)), x1 = Math.min(W, Math.ceil(b.x + b.w + m)), y1 = Math.min(H, Math.ceil(b.y + b.h + m));
     if (!out || out.width !== W || out.height !== H) { out = new OffscreenCanvas(W, H); this.wigCache.set(c.id, out); }
     out.key = key; out.box = base.box;
-    const g = out.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, W, H);
+    /* na placa de vídeo (tremor.js); sem WebGL2, cai no cálculo abaixo, na CPU */
+    if (this.tremor !== false) try {
+      this.tremor ??= new Tremor();
+      const id = c.id.split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 997, 7);
+      const gl = this.tremor.render(base, W, H, Math.max(6, size * 0.22), amp, (id + step * 1.618) % 1000);
+      const g2 = out.getContext('2d'); g2.clearRect(0, 0, W, H); g2.drawImage(gl, 0, 0);
+      return out;
+    } catch (e) { this.tremor = false; }
+    const g = out.getContext('2d'); g.clearRect(0, 0, W, H);
     const bw = x1 - x0, bh = y1 - y0; if (bw <= 0 || bh <= 0) return out;
     const src = base.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, bw, bh).data, img = g.createImageData(bw, bh), dst = img.data;
     /* o ruído: uma grade com células do tamanho de um pedaço de letra; cada ponto ganha um deslocamento sorteado pelo passo */
