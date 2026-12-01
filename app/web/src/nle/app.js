@@ -3052,7 +3052,10 @@ $('screen').addEventListener('pointerdown', (e) => {
   const k = keyOf2(c), was = k.on; k.on = false;
   comp.draw(p, st.t, srcOf, performance.now() / 1000);   /* um quadro sem tirar o fundo, para ler a cor de verdade */
   const r = $('comp').getBoundingClientRect(), x = Math.round((e.clientX - r.left) / r.width * $('comp').width), y = Math.round((e.clientY - r.top) / r.height * $('comp').height);
-  const d = $('comp').getContext('2d').getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data;
+  /* lê os pixels numa cópia pequena: ler direto do quadro faz o navegador tirá-lo da placa de vídeo e tudo fica lento */
+  const pk = new OffscreenCanvas(5, 5), pg = pk.getContext('2d', { willReadFrequently: true });
+  pg.drawImage($('comp'), Math.max(0, x - 2), Math.max(0, y - 2), 5, 5, 0, 0, 5, 5);
+  const d = pg.getImageData(0, 0, 5, 5).data;
   const avg = [0, 1, 2].map((j) => { let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i + j]; return Math.round(s / (d.length / 4)); });
   k.color = '#' + avg.map((v) => v.toString(16).padStart(2, '0')).join(''); k.picked = true; k.on = was || true;
   commit(); announce('Cor do fundo escolhida');

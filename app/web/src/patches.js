@@ -8,6 +8,10 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.65', date: '2026-12-01',
+    notes: [],   /* patch sem nota: o glitch volta a não travar a reprodução */
+  },
+  {
     version: '1.0.64', date: '2026-12-01',
     notes: [],   /* patch sem nota: glitch mais leve, VHS sem riscos e resoluções exatas na exportação */
   },
