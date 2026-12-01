@@ -100,7 +100,7 @@ export function addClip(p, media, track, start) {
   const c = {
     id: `c${p.nextId++}`, media: media.id, kind: media.kind, name: media.name, track,
     start: 0, in: 0, out: dur, speed: 1,
-    vol: 1, opacity: 1, scale: 1, x: 0, y: 0, rot: 0,
+    vol: 1, opacity: 1, scale: 1, x: 0, y: 0, rot: 0, jit: 0, jitFps: 12,
     color: { b: 0, c: 0, s: 0, h: 0 },
     fit: 'encaixar', move: 'nenhum', kf: {},   /* encaixe no quadro, movimento de foto (render.js), quadros-chave */
     fx: null, post: { bloom: 0, grain: 0, chroma: 0, vig: 0 }, grade: newGrade(),

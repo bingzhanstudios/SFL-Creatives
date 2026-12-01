@@ -155,7 +155,10 @@ body.is-resizing iframe, body.is-resizing canvas{ pointer-events:none }
 .clip.is-sel{ outline:2px solid var(--lime); outline-offset:-2px }
 .clip.is-drag{ opacity:.85; z-index:5; cursor:grabbing }
 .clip__label{ position:absolute; z-index:1; left:8px; right:8px; bottom:4px; font-size:11px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none }
-.clip__fx{ position:absolute; z-index:1; top:4px; left:8px; padding:0 5px; border-radius:4px; background:rgba(11,11,12,.6); font-size:10px; color:var(--lime); pointer-events:none }
+.clip__fx{ position:absolute; z-index:2; top:4px; left:8px; padding:0 5px; border:0; border-radius:4px; background:rgba(11,11,12,.6); font-weight:700; font-size:10px; line-height:16px; font-family:inherit; letter-spacing:.04em; color:var(--lime); cursor:pointer }
+.clip__fx:hover{ background:rgba(11,11,12,.85) }
+.sec.is-flash{ animation:secFlash .9s ease-out }
+@keyframes secFlash{ from{ background:color-mix(in srgb, var(--lime) 14%, transparent) } to{ background:transparent } }
 .clip__h{ position:absolute; z-index:2; top:0; bottom:0; width:12px; cursor:ew-resize }
 .clip__h--l{ left:0 } .clip__h--r{ right:0 }
 /* as duas pontas sempre à vista no clipe: um colchete em cada lado, que acende ao passar o mouse */
@@ -419,7 +422,7 @@ textarea.xdlg__note:focus{ border-color:var(--lime) }
 .sec__tip{ margin:0 0 10px; font-size:11.5px; line-height:1.45; color:var(--faint) }
 .dd--full{ position:relative; width:100% }
 .dd--full .dd__btn{ width:100%; text-align:left }
-.dd__list--fonts{ left:0; right:auto; width:300px; max-height:420px; display:flex; flex-direction:column; padding:0; overflow:hidden }
+.dd__list--fonts{ position:fixed; z-index:200; right:auto; width:300px; min-width:0; max-height:420px; display:flex; flex-direction:column; padding:0; overflow:hidden }
 .dd__list--fonts[hidden]{ display:none }
 .fpick__top{ flex:none; display:flex; gap:8px; padding:8px; border-bottom:1px solid var(--line) }
 .fpick__q{ flex:1; min-width:0 }
@@ -649,3 +652,7 @@ body.is-dual .nle__grid{ grid-template-rows:minmax(200px, 1fr) 0px 0px }
 body.is-dual .split--h{ display:none }
 body.is-dual .nle__grid > .nle__tl{ position:fixed; top:0; bottom:0; right:0; width:var(--dual-w); border-left:1px solid var(--line); z-index:5 }
 body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0; border-right:1px solid var(--line) }
+
+/* ritmo do tremido (clipe e texto): três escolhas numa linha só */
+#jitFps, #tWigFps{ flex-wrap:nowrap }
+#jitFps .chip, #tWigFps .chip{ padding:0 8px; white-space:nowrap }

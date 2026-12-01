@@ -46,6 +46,11 @@ export class Compositor {
       if (!c || c.off) continue;   /* clipe desativado não aparece */
       const k = t - c.start, d = clipEnd(c) - c.start;
       const e = { ...at(c, t) };
+      if (c.jit > 0 && c.kind !== 'title') {   /* tremido do clipe (o do texto é outro, no Texto): o quadro pula de lugar a cada passo */
+        const j = c.jit / 100, n = Math.floor(k * (c.jitFps || 12)) + c.start * 13.7;
+        e.x += (hash(n * 7.3 + 1) - 0.5) * 3 * j; e.y += (hash(n * 3.1 + 2) - 0.5) * 3 * j;
+        e.rot += (hash(n * 5.7 + 3) - 0.5) * 5 * j; e.scale *= 1 + 0.05 * j;
+      }
       let a = e.opacity;
       if (c.kind === 'title') a *= this.anim(e, k, d);
       let off = null, white = 0, post = null;
@@ -142,7 +147,22 @@ export class Compositor {
     }
   }
 
-  srcOf(c, p, t, src) { return c.kind === 'title' || c.kind === 'solid' ? this.gen(c, p, t) : src(c, t); }
+  srcOf(c, p, t, src) {
+    if (c.kind === 'title' || c.kind === 'solid') return this.gen(c, p, t);
+    const s = src(c, t);
+    if (!(c.jit > 0) || !s || c.kind !== 'video') return s;
+    /* tremido: o vídeo segura o quadro no mesmo ritmo do pulo, o jeito quadro a quadro do desenho animado */
+    const step = Math.floor((t - c.start) * (c.jitFps || 12)), sw = s.videoWidth || s.width, sh = s.videoHeight || s.height;
+    if (!sw || !sh) return s;
+    this.holdCache ??= new Map();
+    let h = this.holdCache.get(c.id);
+    if (!h) { h = { step: -1, cv: document.createElement('canvas') }; this.holdCache.set(c.id, h); }
+    if (h.step !== step || h.cv.width !== sw || h.cv.height !== sh) {
+      if (h.cv.width !== sw || h.cv.height !== sh) { h.cv.width = sw; h.cv.height = sh; }
+      h.cv.getContext('2d').drawImage(s, 0, 0, sw, sh); h.step = step;
+    }
+    return h.cv;
+  }
 
   /* animação de entrada e saída do título: devolve a opacidade e mexe em posição/escala da cópia */
   anim(e, k, d) {

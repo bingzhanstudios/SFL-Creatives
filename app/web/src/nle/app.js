@@ -891,7 +891,7 @@ function clipEl(c) {
   const tcol = P.trackOf(p, c.track)?.color; if (tcol) el.style.backgroundColor = tcol;   /* a cor da faixa, se escolhida */
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
-  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${c.fx ? `<span class="clip__fx">${fxLabel(c.fx)}</span>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim"></span>`
+  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${hasFx(c) ? `<button class="clip__fx" type="button" aria-label="Abrir os efeitos" data-title="${c.fx ? fxLabel(c.fx) : 'Abrir os efeitos'}">FX</button>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim"></span>`
     /* alças de fade: puxar o canto de cima faz a entrada e a saída */
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Puxe para a direita: entrada com fade"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Puxe para a esquerda: saída com fade"></span>`;
@@ -1030,9 +1030,22 @@ $('rows').addEventListener('pointerdown', (e) => {
 });
 
 /* clipe: lâmina corta; seleção move (inclusive para outra faixa do mesmo tipo) ou apara pelas pontas */
+/* o clipe tem algum efeito: efeito, acabamento ou tremido (o selo FX aparece) */
+const hasFx = (c) => c.kind !== 'audio' && c.kind !== 'title' && (!!c.fx || !!c.jit || Object.values(c.post || {}).some((v) => v > 0));
+/* abre os efeitos do clipe: escolhe o clipe, abre o bloco Efeito no Inspetor e a aba Efeitos da biblioteca */
+function openFx(c) {
+  if (st.side !== 'insp') setSide('insp');
+  st.sel = c.id; renderAll();
+  const sec = $('fxSec'); if (sec.classList.contains('is-folded')) sec.querySelector('.sec__fold')?.click();
+  document.querySelector('[data-tab="efeitos"]')?.click();
+  requestAnimationFrame(() => {
+    const top = $('foldAll').closest('.insp__titlerow').getBoundingClientRect().bottom;   /* abaixo do cabeçalho do Inspetor, que fica preso no topo */
+    $('insp').scrollBy({ top: sec.getBoundingClientRect().top - top - 8, behavior: 'smooth' }); sec.classList.remove('is-flash'); void sec.offsetWidth; sec.classList.add('is-flash'); });
+}
 function clipDown(e, c, el0) {
   let el = el0;
   if (e.button !== 0) return;
+  if (e.target.closest('.clip__fx')) { e.stopPropagation(); play(false); openFx(c); return; }   /* o selo FX abre os efeitos do clipe */
   e.stopPropagation(); play(false);
   /* mídia sumida: dois cliques no clipe abrem a escolha do arquivo (no pointerdown o detail vem 0: contamos à mão) */
   const now = performance.now(), dbl = st.lastDown?.id === c.id && now - st.lastDown.t < 400; st.lastDown = { id: c.id, t: now };
@@ -1304,6 +1317,7 @@ const BIND = {
   py: { get: (c) => kv(c, 'y'), set: (c, v) => kset(c, 'y', v), show: (v) => `${Math.round(v)}`, out: 'yVal' },
   rot: { get: (c) => kv(c, 'rot'), set: (c, v) => kset(c, 'rot', v), show: (v) => `${Math.round(v)}°` },
   op: { get: (c) => kv(c, 'opacity') * 100, set: (c, v) => kset(c, 'opacity', v / 100), show: (v) => `${Math.round(v)}%` },
+  jit: { get: (c) => c.jit || 0, set: (c, v) => { c.jit = v; $('jitRow').hidden = !(v > 0); }, show: (v) => `${Math.round(v)}` },
   cb: { get: (c) => c.color.b, set: (c, v) => { c.color.b = v; }, show: (v) => `${Math.round(v)}` },
   cc: { get: (c) => c.color.c, set: (c, v) => { c.color.c = v; }, show: (v) => `${Math.round(v)}` },
   cs: { get: (c) => c.color.s, set: (c, v) => { c.color.s = v; }, show: (v) => `${Math.round(v)}` },
@@ -1366,6 +1380,7 @@ for (const box of document.querySelectorAll('.swatches')) {   /* inclui a sombra
   });
 }
 const segPick = (id, k, num) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c?.title) return; eachTitle((t) => { t[k] = num ? +b.dataset.v : b.dataset.v; }); commit(); });
+$('jitFps').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c) return; c.jitFps = +b.dataset.v; $('jitFps').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); commit(); });
 segPick('tFont', 'font'); segPick('tWeight', 'weight', true); segPick('tAlign', 'align'); segPick('tAnim', 'anim'); segPick('tWigFps', 'wigFps', true);
 let textTimer = 0;
 $('tText').addEventListener('input', () => { const c = selClip(); if (!c?.title) return; c.title.text = $('tText').value; c.name = c.title.text.split('\n')[0] || 'título'; st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 400); });
@@ -1408,7 +1423,7 @@ for (const [id, b] of Object.entries(BIND)) {
 }
 document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => {
   const c = selClip(); if (!c) return;
-  if (b.dataset.reset === 'xform') Object.assign(c, { scale: 1, x: 0, y: 0, rot: 0, opacity: 1 });
+  if (b.dataset.reset === 'xform') Object.assign(c, { scale: 1, x: 0, y: 0, rot: 0, opacity: 1, jit: 0 });
   if (b.dataset.reset === 'color') c.color = { b: 0, c: 0, s: 0, h: 0 };
   if (b.dataset.reset === 'grade') c.grade = P.newGrade();
   if (b.dataset.reset === 'post') c.post = { bloom: 0, grain: 0, chroma: 0, vig: 0 };
@@ -1441,6 +1456,8 @@ function renderInspector() {
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
   document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
+  $('jitLine').hidden = c.kind === 'title';   /* o texto tem o tremido dele, no Texto */
+  $('jitRow').hidden = c.kind === 'title' || !(c.jit > 0); $('jitFps').querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (c.jitFps || 12))));
   renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c); renderLook(c);
   document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
   if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave, ligado' : 'Suave'; }
@@ -2922,7 +2939,16 @@ async function renderFonts() {
 }
 const fontOpen = (on) => {
   $('tFont').hidden = !on; $('tFontBtn').setAttribute('aria-expanded', String(on));
-  if (on) { renderFonts(); setTimeout(() => $('tFont').querySelector('.fpick__q').focus(), 0); }
+  if (on) {
+    /* presa ao botão e fixa na tela: o Inspetor rola e cortava a lista */
+    const r = $('tFontBtn').getBoundingClientRect(), l = $('tFont'), w = 300;
+    const below = innerHeight - r.bottom - 12, above = r.top - 12, down = below >= 260 || below >= above;
+    l.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
+    l.style.top = down ? `${r.bottom + 6}px` : 'auto';
+    l.style.bottom = down ? 'auto' : `${innerHeight - r.top + 6}px`;
+    l.style.maxHeight = `${Math.min(420, down ? below : above)}px`;
+    renderFonts(); setTimeout(() => $('tFont').querySelector('.fpick__q').focus({ preventScroll: true }), 0);
+  }
 };
 $('tFontBtn').addEventListener('click', () => fontOpen($('tFont').hidden));
 $('tFont').querySelector('.fpick__q').addEventListener('input', (e) => { fontUI.q = e.target.value; fontUI.shown = 80; renderFonts(); });
@@ -2946,6 +2972,8 @@ $('tFont').addEventListener('click', (e) => {
 onFont(() => { comp.genCache?.clear(); comp.wigCache?.clear(); st.dirty = true; });
 loadHaveFonts();
 addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.closest('#tFontDd, .menubar__list')) fontOpen(false); });   /* a lista do tipo é parte da escolha */
+addEventListener('resize', () => { if (!$('tFont').hidden) fontOpen(false); });
+$('insp').addEventListener('scroll', (e) => { if (!$('tFont').hidden && !$('tFont').contains(e.target)) fontOpen(false); }, true);   /* fixa na tela: rolar o Inspetor fecha */
 for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; const v = !c.title[k]; eachTitle((t) => { t[k] = v; }); commit(); });
 const TXT_RANGES = [['tGlow', 'glow', (v) => `${v}`], ['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {

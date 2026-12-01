@@ -978,6 +978,7 @@ const D = [
   /* texto com tremor (wiggle) */
   ['tremor', 'Wiggle', 'Temblor'], ['ritmo', 'Rhythm', 'Ritmo'], ['tremor do contorno', 'Outline wiggle', 'Temblor del contorno'], ['ritmo do tremor', 'Wiggle rhythm', 'Ritmo del temblor'],
   ['como desenho à mão', 'Like hand drawing', 'Como dibujo a mano'], ['mais liso', 'Smoother', 'Más suave'],
+  ['ritmo do tremido', 'Wiggle rhythm', 'Ritmo del temblor'], ['abrir os efeitos', 'Open the effects', 'Abrir los efectos'],
   ['tremido', 'Wiggly', 'Tembloroso'], ['contorno fervendo, como desenho à mão', 'Boiling outline, like hand drawing', 'Contorno hirviendo, como dibujo a mano'],
   /* exportação: outra pasta */
   ['outra pasta…', 'Other folder…', 'Otra carpeta…'], ['trocar pasta…', 'Change folder…', 'Cambiar carpeta…'], ['pasta das exportações', 'Exports folder', 'Carpeta de exportaciones'],

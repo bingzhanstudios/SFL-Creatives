@@ -261,6 +261,8 @@
         <label class="row"><span>Posição y<button class="kfbtn" type="button" data-kf="y" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="yVal">0</output><input class="range" type="range" id="py" min="-100" max="100" value="0" aria-label="Posição vertical"></label>
         <label class="row"><span>Rotação<button class="kfbtn" type="button" data-kf="rot" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="rotVal">0°</output><input class="range range--ruler" type="range" id="rot" min="-180" max="180" value="0" aria-label="Rotação"></label>
         <label class="row"><span>Opacidade<button class="kfbtn" type="button" data-kf="opacity" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="opVal">100%</output><input class="range" type="range" id="op" min="0" max="100" value="100" aria-label="Opacidade"></label>
+        <label class="row" id="jitLine"><span>Tremido</span><output class="val" id="jitVal">0</output><input class="range" type="range" id="jit" min="0" max="100" value="0" aria-label="Tremido"></label>
+        <div class="fxrow" id="jitRow" hidden><span>Ritmo</span><div class="seg" role="group" aria-label="Ritmo do tremido" id="jitFps"><button class="chip" type="button" data-v="8">8 q/s</button><button class="chip" type="button" data-v="12">12 q/s</button><button class="chip" type="button" data-v="24">24 q/s</button></div></div>
               <div class="fxrow"><span>Mesclagem</span><div><button class="ddbtn ddbtn--txt" type="button" id="blendBtn" aria-haspopup="menu" data-title="Como o clipe se mistura com o que está nas faixas de baixo"><span id="blendLabel">Normal</span></button></div></div>
       </section>
       <section class="sec" data-visual data-notitle>
@@ -302,7 +304,7 @@
           <div class="fxrow"><span>Máscara</span><div class="seg"><button class="chip" type="button" id="cutView" aria-pressed="false">Ver a máscara</button><button class="chip" type="button" id="cutRedo">Analisar de novo</button></div></div>
         </div>
       </section>
-      <section class="sec" data-visual data-notitle>
+      <section class="sec" id="fxSec" data-visual data-notitle>
         <div class="sec__head"><h2>Efeito</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Um efeito da Safelayer neste clipe, com os mesmos ajustes do Safelayer Stroke. Os looks são combinações prontas">?</button><output class="val" id="lookVal">Sem efeito</output></div>
         <div class="seg fxpick" id="fxPick" role="group" aria-label="Efeito do clipe"></div>
         <div class="fxctl" id="fxCtl"></div>
