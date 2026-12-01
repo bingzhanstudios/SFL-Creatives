@@ -8,6 +8,10 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.64', date: '2026-12-01',
+    notes: [],   /* patch sem nota: glitch mais leve, VHS sem riscos e resoluções exatas na exportação */
+  },
+  {
     version: '1.0.63', date: '2026-11-30',
     destaque: "O vídeo agora também treme no jeito de desenho animado, e os efeitos de cada clipe abrem num clique no selo FX.",
     notes: [

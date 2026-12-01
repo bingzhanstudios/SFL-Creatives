@@ -3,7 +3,7 @@
 //     é borrada na horizontal e chega atrasada, então vaza para a direita das formas;
 //   - a imagem ondula devagar (fita esticada) e treme linha a linha;
 //   - uma faixa de desalinho (tracking) desce pela tela, empurrando as linhas e trazendo chuvisco;
-//   - as últimas linhas de baixo entortam (troca de cabeça); chuvisco e riscos brancos por cima;
+//   - as últimas linhas de baixo entortam (troca de cabeça); chuvisco por cima (os riscos brancos saíram: atrapalhavam);
 //   - o preto não é preto nem o branco é branco: a fita tira o contraste das pontas.
 
 export const VHS_PRESETS = {
@@ -46,11 +46,9 @@ void main(){
   IQ *= 1.12 / 8.0;
   vec3 col = TO_RGB * vec3(Y, IQ);
 
-  /* chuvisco, riscos brancos curtos e o ruído da faixa */
+  /* chuvisco e o ruído da faixa */
   float n = hash(gl_FragCoord.xy + fract(uTime) * 311.0);
   col += (n - 0.5) * 0.22 * uNoise + band * (n - 0.3) * 0.6;
-  float streak = step(0.997 - uNoise * 0.004, hash(vec2(line, frame))) * step(0.6, hash(vec2(floor(gl_FragCoord.x / 60.0), line + frame)));
-  col = mix(col, vec3(1.0), streak * 0.75);
   col = mix(col, vec3(0.0), head * 0.4);
   /* contraste de fita: preto levantado, branco amolecido e quente */
   col = mix(vec3(0.035, 0.03, 0.045), vec3(0.96, 0.94, 0.9), clamp(col, 0.0, 1.0));

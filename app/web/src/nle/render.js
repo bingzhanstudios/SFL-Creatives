@@ -129,20 +129,30 @@ export class Compositor {
     if (o.pixel > 1) {
       const w = Math.max(1, Math.round(p.w / o.pixel)), h = Math.max(1, Math.round(p.h / o.pixel));
       tmp.width = w; tmp.height = h;
-      const tx = tmp.getContext('2d'); tx.imageSmoothingEnabled = true; tx.drawImage(cv, 0, 0, w, h);
+      const tx = tmp.getContext('2d', { willReadFrequently: true }); tx.imageSmoothingEnabled = true; tx.drawImage(cv, 0, 0, w, h);
       x.save(); x.imageSmoothingEnabled = false; x.drawImage(tmp, 0, 0, p.w, p.h); x.restore();
     }
     if (o.glitch > 0.02) {
-      tmp.width = p.w; tmp.height = p.h; tmp.getContext('2d').drawImage(cv, 0, 0);
-      const n = 14, amp = o.glitch * p.w * 0.12;
+      /* canvas próprios, na CPU como o quadro (willReadFrequently): um canvas na placa de vídeo obrigava o quadro a voltar
+         da placa a cada faixa e travava a reprodução (16 ms → 0,8 ms por quadro em 1080p) */
+      this.gl1 ??= new OffscreenCanvas(1, 1);
+      const g1 = this.gl1;
+      if (g1.width !== p.w || g1.height !== p.h) { g1.width = p.w; g1.height = p.h; }
+      const c1 = g1.getContext('2d', { willReadFrequently: true }); c1.globalCompositeOperation = 'copy'; c1.drawImage(cv, 0, 0);
+      const n = 14, amp = o.glitch * p.w * 0.12, bands = [];
       x.save();
-      for (let i = 0; i < n; i++) {
-        const y = Math.floor(hash(o.seed * 31 + i) * p.h), h = Math.ceil((0.02 + hash(o.seed * 17 + i * 3) * 0.08) * p.h), dx = (hash(o.seed * 7 + i * 13) - 0.5) * 2 * amp;
-        x.drawImage(tmp, 0, y, p.w, h, dx, y, p.w, h);
+      for (let i = 0; i < n; i++) {   /* deslocamento inteiro: fracionado obriga a suavizar e custa o dobro */
+        const y = Math.floor(hash(o.seed * 31 + i) * p.h), h = Math.ceil((0.02 + hash(o.seed * 17 + i * 3) * 0.08) * p.h), dx = Math.round((hash(o.seed * 7 + i * 13) - 0.5) * 2 * amp);
+        x.drawImage(g1, 0, y, p.w, h, dx, y, p.w, h); bands.push([y, h, dx]);
       }
-      /* cor separada: um vermelho deslocado por cima, em "lighter" */
-      x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.35 * o.glitch;
-      x.filter = 'saturate(4) hue-rotate(-30deg)'; x.drawImage(tmp, amp * 0.25, 0);
+      /* cor separada: a faixa repetida mais adiante, clareando, e um véu vermelho por cima ("multiply" para tingir
+         custava 18 ms por quadro na CPU) */
+      const off = Math.round(amp * 0.25);
+      x.globalCompositeOperation = 'lighter';
+      for (const [y, h, dx] of bands) {
+        x.globalAlpha = 0.18 * o.glitch; x.drawImage(g1, 0, y, p.w, h, dx + off, y, p.w, h);
+        x.globalAlpha = 0.22 * o.glitch; x.fillStyle = '#ff2a3c'; x.fillRect(dx + off, y, p.w, h);
+      }
       x.restore();
     }
   }

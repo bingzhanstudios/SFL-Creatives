@@ -1817,7 +1817,15 @@ function openExport() {
     renderExport();
   });
 }
+/* resoluções de saída, pelo lado menor do quadro (vale também para vídeo em pé). As baixas dão o visual de vídeo antigo */
+const XRES = [['0', 'Do projeto'], ['240', '240p'], ['360', '360p'], ['480', '480p'], ['720', '720p HD'], ['1080', '1080p Full HD'], ['1440', '1440p 2K'], ['2160', '2160p 4K']];
+const xResName = (v) => (v === '0' ? `Do projeto, ${Math.min(p.w, p.h)}p` : XRES.find(([k]) => k === v)?.[1] || `${v}p`);
+$('xResBtn').addEventListener('click', () => {
+  const r = $('xResBtn').getBoundingClientRect();
+  popupMenu(r.left, r.bottom + 4, XRES.map(([v]) => ({ label: xResName(v), checked: () => xopts.res === v, run: () => { xopts.res = v; renderExport(); } })), { anchor: $('xResBtn'), maxHeight: 320 });
+});
 function renderExport() {
+  $('xResLabel').textContent = xResName(xopts.res);
   for (const g of $('exportDlg').querySelectorAll('[data-x]')) g.querySelectorAll('[data-v]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.v === xopts[g.dataset.x]));
     if (g.dataset.x === 'range' && b.dataset.v === 'io') b.disabled = !p.range;

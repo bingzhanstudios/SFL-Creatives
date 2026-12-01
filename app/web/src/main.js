@@ -1626,6 +1626,7 @@ function showPatches(on = true) {
   renderUpd();
   $('patchList').innerHTML = '';
   for (const p of PATCHES) {
+    if (!p.notes.length) continue;   /* patch só de correção, sem nota */
     const h = document.createElement('h3'); h.textContent = p.version;
     h.append(Object.assign(document.createElement('span'), { textContent: `${p.date.split('-').reverse().join('/')}${p.version === state.appVersion ? ', instalada' : ''}` }));
     const ul = document.createElement('ul'); ul.append(...p.notes.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
