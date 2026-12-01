@@ -2809,6 +2809,15 @@ function visualAt(fx, fy) {
   return null;
 }
 $('tbox').addEventListener('pointerdown', (e) => xformDown(e, e.target.dataset.h || 'move'));
+/* linhas do centro do quadro, enquanto um elemento arrastado está encaixado nele */
+function guides(v, h) {
+  const r = compRect(), w = p.w * r.k, hh = p.h * r.k;
+  /* um pixel da tela, encaixado na grade dela: com escala de tela fracionada, 1 px de CSS cai entre pixels e a linha some */
+  const d = devicePixelRatio || 1, R = (v) => Math.round(v * d) / d, t = `${1 / d}px`;
+  Object.assign($('guideV').style, { left: `${R(r.x + w / 2)}px`, top: `${R(r.y)}px`, height: `${R(hh)}px`, width: t });
+  Object.assign($('guideH').style, { left: `${R(r.x)}px`, top: `${R(r.y + hh / 2)}px`, width: `${R(w)}px`, height: t });
+  $('guideV').hidden = !v; $('guideH').hidden = !h;
+}
 function xformDown(e, mode) {
   const c = selClip(); if (!c || e.button !== 0) return;
   e.preventDefault(); e.stopPropagation(); play(false);
@@ -2822,6 +2831,7 @@ function xformDown(e, mode) {
       let nx = x0 + (ev.clientX - px0) / r.k / p.w * 100, ny = y0 + (ev.clientY - py0) / r.k / p.h * 100;
       if (!ev.shiftKey) { if (Math.abs(nx) < 1.2) nx = 0; if (Math.abs(ny) < 1.2) ny = 0; }   /* gruda no centro (shift solta) */
       kset(c, 'x', nx); kset(c, 'y', ny);
+      guides(nx === 0, ny === 0);   /* as linhas do centro aparecem quando encaixa */
     } else if (mode === 'scale') kset(c, 'scale', Math.max(0.05, Math.min(5, s0 * Math.hypot(ev.clientX - cxs, ev.clientY - cys) / d0)));
     else if (mode === 'wrap') {   /* largura do texto: distância da alça ao centro, no eixo do texto (girado) */
       const ang = rot0 * Math.PI / 180, lx = Math.abs((ev.clientX - cxs) * Math.cos(ang) + (ev.clientY - cys) * Math.sin(ang));
@@ -2837,7 +2847,7 @@ function xformDown(e, mode) {
   };
   let moved = false;
   const mv2 = (ev) => { if (!moved && Math.hypot(ev.clientX - px0, ev.clientY - py0) < 3) return; moved = true; mv(ev); };
-  const up = () => { removeEventListener('pointermove', mv2); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (moved) commit(); };
+  const up = () => { guides(false, false); removeEventListener('pointermove', mv2); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (moved) commit(); };
   addEventListener('pointermove', mv2); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 $('tbox').addEventListener('dblclick', () => { const c = selClip(); if (c?.kind === 'title') startEdit(c); });

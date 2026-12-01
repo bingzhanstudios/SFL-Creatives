@@ -438,6 +438,10 @@ textarea.xdlg__note:focus{ border-color:var(--lime) }
 /* ---------- camada sobre o vídeo: caixa de transformar e texto na tela ---------- */
 .vstage{ position:absolute; inset:0; pointer-events:none }
 .vstage.is-text{ cursor:text; pointer-events:auto }
+.vguide{ position:absolute; z-index:3; pointer-events:none; background:#ff3dcb }
+.vguide--v{ width:1px }
+.vguide--h{ height:1px }
+.vguide[hidden]{ display:none }
 .tbox{ position:absolute; outline:1.5px solid var(--lime); outline-offset:0; pointer-events:auto; cursor:move; transform-origin:center }
 .tbox__h{ position:absolute; width:11px; height:11px; margin:-6px 0 0 -6px; border-radius:3px; background:var(--ink); outline:1.5px solid var(--lime) }
 .tbox__h--nw{ left:0; top:0; cursor:nwse-resize } .tbox__h--ne{ left:100%; top:0; cursor:nesw-resize }
