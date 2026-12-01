@@ -8,6 +8,14 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.67', date: '2026-12-01',
+    notes: [
+      "Os textos agora têm largura fixa, como no Figma: puxe uma alça do lado e o texto quebra para baixo, com a caixa acompanhando a altura",
+      "Clique na bolinha do canto de cima de um clipe para criar um fade; depois é só trocar o efeito em Transição",
+      "Corrigimos os textos grandes ou sem espaços (como chinês e japonês), que eram cortados nas bordas do vídeo",
+    ],
+  },
+  {
     version: '1.0.66', date: '2026-12-01',
     notes: [
       "Ao arrastar um texto, foto ou vídeo no visualizador, as linhas do centro aparecem quando ele encaixa no meio da tela",
