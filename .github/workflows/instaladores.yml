@@ -5,6 +5,8 @@
 # custam nada.
 #
 # Roda sozinho quando sobe uma tag v* (ex.: v1.0.58) e também à mão, em Actions → Instaladores → Run workflow.
+# O Mac só é montado quando pedido (entrada "mac"): ele sai em lote, com muitas mudanças juntas. Os patches saem só
+# com Windows e Linux. À mão: gh workflow run instaladores.yml -f mac=true
 # Ele só gera e guarda os arquivos (em Actions, na execução, em "Artifacts", por 30 dias): não publica nada.
 # O lançamento continua com o npm run publicar (app/README.md → Patches).
 name: Instaladores
@@ -13,6 +15,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Montar também o Mac
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,17 +31,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - nome: Windows
-            maquina: windows-latest
-            comando: npm run dist -- --publish never
-          - nome: Linux
-            maquina: ubuntu-latest
-            comando: npm run dist:linux -- --publish never
-          - nome: Mac
-            maquina: macos-latest
-            # "-" assina no próprio Mac, sem certificado da Apple (ad-hoc)
-            comando: npm run dist:mac -- --publish never -c.mac.identity=-
+        # Windows e Linux sempre; o Mac só com mac=true. No Mac, "-" assina no próprio Mac, sem certificado da Apple (ad-hoc)
+        include: ${{ fromJSON(inputs.mac && '[{"nome":"Windows","maquina":"windows-latest","comando":"npm run dist -- --publish never"},{"nome":"Linux","maquina":"ubuntu-latest","comando":"npm run dist:linux -- --publish never"},{"nome":"Mac","maquina":"macos-latest","comando":"npm run dist:mac -- --publish never -c.mac.identity=-"}]' || '[{"nome":"Windows","maquina":"windows-latest","comando":"npm run dist -- --publish never"},{"nome":"Linux","maquina":"ubuntu-latest","comando":"npm run dist:linux -- --publish never"}]') }}
     defaults:
       run:
         working-directory: app
