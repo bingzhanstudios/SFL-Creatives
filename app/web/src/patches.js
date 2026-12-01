@@ -8,6 +8,15 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.63', date: '2026-11-30',
+    destaque: "O vídeo agora também treme no jeito de desenho animado, e os efeitos de cada clipe abrem num clique no selo FX.",
+    notes: [
+      "Criamos o Tremido para clipes de vídeo e foto, em Transformar: a imagem pula e segura cada quadro, no ritmo de 8, 12 ou 24 quadros por segundo. É separado do Tremido dos textos",
+      "Os clipes com efeito agora mostram o selo FX na linha do tempo: clique nele e os efeitos daquele clipe abrem no Inspetor",
+      "Corrigimos a lista de fontes, que ficava cortada na borda do Inspetor",
+    ],
+  },
+  {
     version: '1.0.62', date: '2026-11-30',
     destaque: "Por um tempo, a Safelayer Creatives© é só o Safelayer Cut: concentramos tudo no editor de vídeo, que ganhou mais de 1.600 fontes, oito transições novas e cores nas faixas.",
     notes: [
