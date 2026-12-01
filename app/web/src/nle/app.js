@@ -2776,10 +2776,10 @@ function compRect() {
 function clipBox(c) {
   const e = P.at(c, st.t);
   let sw, sh, bx = 0, by = 0, bw, bh;
-  if (c.kind === 'title') { const g = comp.genCache?.get(c.id); if (!g?.box) return null; sw = p.w; sh = p.h; ({ x: bx, y: by, w: bw, h: bh } = g.box); }
+  if (c.kind === 'title') { const g = comp.genCache?.get(c.id); if (!g?.box) return null; sw = g.width; sh = g.height; ({ x: bx, y: by, w: bw, h: bh } = g.box); }
   else if (c.kind === 'solid') { sw = p.w; sh = p.h; bw = sw; bh = sh; }
   else { const m = media.get(c.media); if (!m?.w) return null; sw = m.w; sh = m.h; bw = sw; bh = sh; }
-  const mode = e.fit || 'encaixar';
+  const mode = c.kind === 'title' ? 'preencher' : e.fit || 'encaixar';
   let fx = (mode === 'preencher' ? Math.max(p.w / sw, p.h / sh) : Math.min(p.w / sw, p.h / sh)) * e.scale, fy = fx;
   if (mode === 'esticar') { fx = p.w / sw * e.scale; fy = p.h / sh * e.scale; }
   const ox = p.w / 2 + e.x / 100 * p.w, oy = p.h / 2 + e.y / 100 * p.h;
@@ -2825,6 +2825,10 @@ function xformDown(e, mode) {
   const cxs = r.left + b.cx * r.k, cys = r.top + b.cy * r.k;
   const x0 = kv(c, 'x'), y0 = kv(c, 'y'), s0 = kv(c, 'scale'), rot0 = kv(c, 'rot');
   const d0 = Math.hypot(e.clientX - cxs, e.clientY - cys) || 1, a0 = Math.atan2(e.clientY - cys, e.clientX - cxs), px0 = e.clientX, py0 = e.clientY;
+  /* largura: o eixo do texto (girado), o lado puxado (dir) e a borda oposta, que fica parada (ax, ay); padPct: a folga
+     da caixa em volta do texto, em % do quadro (a caixa é a largura do texto mais essa folga) */
+  const ux = Math.cos(rot0 * Math.PI / 180), uy = Math.sin(rot0 * Math.PI / 180), dir = e.target.classList?.contains('tbox__h--l') ? -1 : 1;
+  const ax = cxs - ux * dir * b.w * r.k / 2, ay = cys - uy * dir * b.w * r.k / 2, padPct = c.kind === 'title' ? Math.max(0, b.w / s0 / p.w * 100 - (c.title.wrap ?? 86)) : 0;
   $('tbox').setPointerCapture(e.pointerId);
   const mv = (ev) => {
     if (mode === 'move') {
@@ -2833,10 +2837,13 @@ function xformDown(e, mode) {
       kset(c, 'x', nx); kset(c, 'y', ny);
       guides(nx === 0, ny === 0);   /* as linhas do centro aparecem quando encaixa */
     } else if (mode === 'scale') kset(c, 'scale', Math.max(0.05, Math.min(5, s0 * Math.hypot(ev.clientX - cxs, ev.clientY - cys) / d0)));
-    else if (mode === 'wrap') {   /* largura do texto: distância da alça ao centro, no eixo do texto (girado) */
-      const ang = rot0 * Math.PI / 180, lx = Math.abs((ev.clientX - cxs) * Math.cos(ang) + (ev.clientY - cys) * Math.sin(ang));
-      c.title.wrap = Math.round(Math.max(15, Math.min(100, (2 * lx / r.k / s0) / p.w * 100)));
-      $('tWrap').value = c.title.wrap; $('tWrapVal').textContent = `${c.title.wrap}%`; fill($('tWrap'));
+    else if (mode === 'wrap') {   /* largura do texto, como no Figma: o lado oposto fica parado e o texto quebra para baixo */
+      const k = r.k * s0 * p.w / 100;   /* pixels da tela por 1% de largura */
+      const wpct = Math.max(10, Math.min(100, ((ev.clientX - ax) * ux + (ev.clientY - ay) * uy) * dir / k - padPct));
+      c.title.wrap = Math.round(wpct * 10) / 10;
+      const half = (wpct + padPct) * k / 2, ncx = ax + ux * dir * half, ncy = ay + uy * dir * half;   /* o centro novo da caixa */
+      kset(c, 'x', x0 + (ncx - cxs) / r.k / p.w * 100); kset(c, 'y', y0 + (ncy - cys) / r.k / p.h * 100);
+      $('tWrap').value = c.title.wrap; $('tWrapVal').textContent = `${Math.round(c.title.wrap)}%`; fill($('tWrap'));
     }
     else {
       let a = rot0 + (Math.atan2(ev.clientY - cys, ev.clientX - cxs) - a0) * 180 / Math.PI;

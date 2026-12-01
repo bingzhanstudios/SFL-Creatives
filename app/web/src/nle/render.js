@@ -200,7 +200,7 @@ export class Compositor {
     this.wigCache ??= new Map();
     let out = this.wigCache.get(c.id);
     if (out && out.key === key) return out;
-    const W = p.w, H = p.h, size = tt.size / 100 * p.h, amp = tt.wig / 100 * size * 0.07;
+    const W = base.width, H = base.height, size = tt.size / 100 * p.h, amp = tt.wig / 100 * size * 0.07;
     const b = base.box || { x: 0, y: 0, w: W, h: H }, m = Math.ceil(amp * 2 + size * 0.15);
     const x0 = Math.max(0, Math.floor(b.x - m)), y0 = Math.max(0, Math.floor(b.y - m)), x1 = Math.min(W, Math.ceil(b.x + b.w + m)), y1 = Math.min(H, Math.ceil(b.y + b.h + m));
     if (!out || out.width !== W || out.height !== H) { out = new OffscreenCanvas(W, H); this.wigCache.set(c.id, out); }
@@ -272,30 +272,49 @@ export class Compositor {
     x.font = `${tt.italic ? 'italic ' : ''}${tt.weight} ${size}px "${tt.font}", Inter, sans-serif`; x.textBaseline = 'middle';
     x.letterSpacing = `${(tt.spacing || 0) / 100 * size}px`;
     x.textAlign = tt.align === 'esquerda' ? 'left' : tt.align === 'direita' ? 'right' : 'center';
-    /* frase longa: quebra por palavras na largura escolhida (wrap, % do quadro); palavra maior que a largura fica inteira */
-    const maxW = Math.max(size * 2, (tt.wrap ?? 86) / 100 * p.w), all = [];
+    /* largura fixa, como no Figma: o texto quebra dentro da largura escolhida (wrap, % do quadro) e a altura acompanha.
+       Quebra nos espaços; palavra maior que a largura (ou texto sem espaços, como chinês e japonês) quebra por letra.
+       Nunca passa do quadro: o título é desenhado num canvas do tamanho dele, e o que passava da borda sumia */
+    const maxW = Math.min(p.w, Math.max(size, (tt.wrap ?? 86) / 100 * p.w)), all = [], gap = [];
+    const fits = (s) => x.measureText(s).width <= maxW;
     for (const para of text.split('\n')) {
       let cur = '';
       for (const word of para.split(' ')) {
         const t = cur ? `${cur} ${word}` : word;
-        if (cur && x.measureText(t).width > maxW) { all.push(cur); cur = word; } else cur = t;
+        if (fits(t)) { cur = t; continue; }
+        if (cur) { all.push(cur); gap.push(1); cur = ''; }
+        if (fits(word)) { cur = word; continue; }
+        for (const ch of word) {   /* por letra (os pares de UTF-16, como emoji, ficam juntos) */
+          if (cur && !fits(cur + ch)) { all.push(cur); gap.push(0); cur = ch; } else cur += ch;
+        }
       }
-      all.push(cur);
+      all.push(cur); gap.push(1);
     }
     /* digitando: as letras aparecem em ordem pelas linhas já quebradas (o texto não pula de linha no meio) */
     const lines = []; let left = chars;
-    for (const l of all) { if (left <= 0) break; lines.push(l.slice(0, left)); left -= l.length + 1; }
-    const lh = size * (tt.line || 1.18), total = lh * all.length, ax = tt.align === 'esquerda' ? p.w / 2 - maxW / 2 : tt.align === 'direita' ? p.w / 2 + maxW / 2 : p.w / 2;
+    all.forEach((l, i) => { if (left <= 0) return; lines.push(l.slice(0, left)); left -= l.length + gap[i]; });
+    const lh = size * (tt.line || 1.18), total = lh * all.length;
+    /* texto mais alto que o quadro (caixa estreita, letra grande): o canvas cresce na altura, para nada ser cortado em cima
+       e embaixo. Redimensionar zera o contexto, então a fonte é posta de novo */
+    const H2 = Math.max(p.h, 2 * Math.ceil((total + size * 1.6 + (tt.glow || 0) / 100 * size * 1.8 + (tt.stroke || 0) / 100 * size) / 2));
+    if (cv.height !== H2) {
+      cv.height = H2;
+      x.font = `${tt.italic ? 'italic ' : ''}${tt.weight} ${size}px "${tt.font}", Inter, sans-serif`; x.textBaseline = 'middle';
+      x.letterSpacing = `${(tt.spacing || 0) / 100 * size}px`;
+      x.textAlign = tt.align === 'esquerda' ? 'left' : tt.align === 'direita' ? 'right' : 'center';
+    }
+    const cy = H2 / 2, ax = tt.align === 'esquerda' ? p.w / 2 - maxW / 2 : tt.align === 'direita' ? p.w / 2 + maxW / 2 : p.w / 2;
     /* área do texto inteiro (a caixa de manipulação na tela usa), mesmo durante a animação de digitar */
     const wmax = Math.max(1, ...all.map((l) => x.measureText(l).width)), pad = (tt.box ? (tt.boxPad ?? 45) / 100 : 0.08) * size;
-    const bx = tt.align === 'esquerda' ? ax - pad : tt.align === 'direita' ? ax - wmax - pad : ax - wmax / 2 - pad, by = p.h / 2 - total / 2 - pad * 0.6;
-    cv.box = { x: bx, y: by, w: wmax + pad * 2, h: total + pad * 1.2 };
+    const bx = tt.align === 'esquerda' ? ax - pad : tt.align === 'direita' ? ax - wmax - pad : ax - wmax / 2 - pad, by = cy - total / 2 - pad * 0.6;
+    /* a caixa de manipulação na tela tem a largura escolhida (as alças dos lados mudam ela); o fundo colorido abraça o texto */
+    cv.box = { x: p.w / 2 - maxW / 2 - pad, y: by, w: maxW + pad * 2, h: total + pad * 1.2 };
     if (tt.box && text.trim()) {   /* caixa atrás do texto */
       x.fillStyle = tt.boxColor; x.beginPath(); x.roundRect(bx, by, wmax + pad * 2, total + pad * 1.2, (tt.boxRad ?? 18) / 100 * size); x.fill();
     }
     let wi = 0;   /* karaokê: o número da palavra, contando pelas linhas */
     lines.forEach((l, i) => {
-      const y = p.h / 2 - total / 2 + lh * (i + 0.5);
+      const y = cy - total / 2 + lh * (i + 0.5);
       if (tt.shadow) { x.shadowColor = tt.shadowColor; x.shadowBlur = (tt.shadowBlur ?? 30) / 100 * size; x.shadowOffsetY = size * 0.06; }
       if (lit < 0) {
         if (tt.glow > 0) {   /* brilho: a própria letra, borrada em volta, duas vezes (o halo e o miolo) */
@@ -336,7 +355,7 @@ export class Compositor {
       try { this.keyer ??= new Keyer(); s = this.keyer.render(s, sw, sh, c.key); } catch (e) { /* sem WebGL2: segue sem tirar o fundo */ }
     }
     const frame = this.look(c, s, sw, sh, now);
-    const { x } = this, mode = c.fit || 'encaixar';
+    const { x } = this, mode = c.kind === 'title' ? 'preencher' : c.fit || 'encaixar';   /* o título tem a largura do quadro (e às vezes mais altura): preencher dá escala 1 */
     /* movimento (ken burns): u vai de 0 a 1 ao longo do clipe */
     const u = Math.max(0, Math.min(1, (t - c.start) / Math.max(1e-3, clipEnd(c) - c.start)));
     const kb = { aproximar: [1 + 0.18 * u, 0], afastar: [1.18 - 0.18 * u, 0], panoramica: [1.15, (u - 0.5) * 0.12] }[c.move] || [1, 0];
