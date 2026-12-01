@@ -893,8 +893,8 @@ function clipEl(c) {
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
   el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${hasFx(c) ? `<button class="clip__fx" type="button" aria-label="Abrir os efeitos" data-title="${c.fx ? fxLabel(c.fx) : 'Abrir os efeitos'}">FX</button>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim"></span>`
     /* alças de fade: puxar o canto de cima faz a entrada e a saída */
-    + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Puxe para a direita: entrada com fade"></span>`
-    + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Puxe para a esquerda: saída com fade"></span>`;
+    + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Clique: fade de entrada. Puxe para mudar a duração"></span>`
+    + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Clique: fade de saída. Puxe para mudar a duração"></span>`;
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!isSel(c)) { st.sel = c.id; st.multi.clear(); renderAll(); } clipMenu(e.clientX, e.clientY); });
   el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? `, ${Math.round(c.speed * 100)}%` : ''}${(c.link || c.detached) && !c.unlinked ? ', vinculado' : ''}`;
   clipFlags(c, el, m);
@@ -1033,11 +1033,12 @@ $('rows').addEventListener('pointerdown', (e) => {
 /* o clipe tem algum efeito: efeito, acabamento ou tremido (o selo FX aparece) */
 const hasFx = (c) => c.kind !== 'audio' && c.kind !== 'title' && (!!c.fx || !!c.jit || Object.values(c.post || {}).some((v) => v > 0));
 /* abre os efeitos do clipe: escolhe o clipe, abre o bloco Efeito no Inspetor e a aba Efeitos da biblioteca */
-function openFx(c) {
+function openFx(c) { document.querySelector('[data-tab="efeitos"]')?.click(); openSec(c, 'fxSec'); }
+/* escolhe o clipe e abre um bloco do Inspetor (Efeito, Transição), rolando até ele com um realce rápido */
+function openSec(c, id) {
   if (st.side !== 'insp') setSide('insp');
   st.sel = c.id; renderAll();
-  const sec = $('fxSec'); if (sec.classList.contains('is-folded')) sec.querySelector('.sec__fold')?.click();
-  document.querySelector('[data-tab="efeitos"]')?.click();
+  const sec = $(id); if (sec.classList.contains('is-folded')) sec.querySelector('.sec__fold')?.click();
   requestAnimationFrame(() => {
     const top = $('foldAll').closest('.insp__titlerow').getBoundingClientRect().bottom;   /* abaixo do cabeçalho do Inspetor, que fica preso no topo */
     $('insp').scrollBy({ top: sec.getBoundingClientRect().top - top - 8, behavior: 'smooth' }); sec.classList.remove('is-flash'); void sec.offsetWidth; sec.classList.add('is-flash'); });
@@ -1167,6 +1168,11 @@ function clipDown(e, c, el0) {
   }
   const up = () => {
     end();
+    if (!moved && (mode === 'fadein' || mode === 'fadeout')) {   /* clique na bolinha do canto: um fade simples de 0,5 s, e a Transição abre para trocar o efeito */
+      if (mode === 'fadein' && c.trans.in === 'nenhuma') { const v = Math.min(0.5, fadeRoom(c, c.trans.fadeOut || 0)); if (v >= 1 / p.fps) { c.trans.in = 'preto'; c.trans.inDur = Math.round(v * p.fps) / p.fps; } }
+      if (mode === 'fadeout' && !(c.trans.fadeOut > 0)) { const v = Math.min(0.5, fadeRoom(c, c.trans.in !== 'nenhuma' ? c.trans.inDur : 0)); if (v >= 1 / p.fps) c.trans.fadeOut = Math.round(v * p.fps) / p.fps; }
+      st.multi.clear(); commit(); openSec(c, 'transSec'); return;
+    }
     if (!moved) { st.sel = c.id; st.multi.clear(); renderAll(); return; }   /* clique sem arrastar num grupo: fica só este (arrastando, o grupo vai junto) */
     if (mode === 'fadein' || mode === 'fadeout' || mode === 'roll' || mode === 'slip') { commit(); return; }
     if (mode === 'move') {

@@ -141,6 +141,7 @@ const D = [
   ['copiar', 'copy', 'copiar'], ['recortar', 'cut', 'cortar'], ['colar no cursor', 'paste at playhead', 'pegar en el cursor'],
   ['ativar o clipe', 'enable clip', 'activar el clip'], ['desativar o clipe', 'disable clip', 'desactivar el clip'],
   ['entrada com fade', 'fade in', 'entrada con fundido'], ['saída com fade', 'fade out', 'salida con fundido'],
+  ['clique: fade de entrada. Puxe para mudar a duração', 'Click: fade in. Drag to change the length', 'Clic: fundido de entrada. Arrastra para cambiar la duración'], ['clique: fade de saída. Puxe para mudar a duração', 'Click: fade out. Drag to change the length', 'Clic: fundido de salida. Arrastra para cambiar la duración'],
   ['puxe para a direita: entrada com fade', 'drag right: fade in', 'arrastra a la derecha: entrada con fundido'],
   ['puxe para a esquerda: saída com fade', 'drag left: fade out', 'arrastra a la izquierda: salida con fundido'],
   ['escolher todos os clipes', 'select all clips', 'seleccionar todos los clips'], ['escolher todos os clipes da faixa', 'select all clips on track', 'seleccionar todos los clips de la pista'],

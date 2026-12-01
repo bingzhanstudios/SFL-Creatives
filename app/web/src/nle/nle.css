@@ -462,6 +462,7 @@ textarea.xdlg__note:focus{ border-color:var(--lime) }
 .clip__fade{ position:absolute; z-index:3; top:2px; width:10px; height:10px; border-radius:50%; background:#fff; outline:2px solid rgba(11,11,12,.55); opacity:0; cursor:ew-resize; transition:opacity var(--fast) }
 .clip:hover .clip__fade, .clip.is-sel .clip__fade{ opacity:1 }
 .clip__fade:hover{ background:var(--lime) }
+.clip__fade::before{ content:''; position:absolute; inset:-6px }   /* área de clique maior que a bolinha: o canto não cai na alça de aparar */
 .clip.is-off{ filter:grayscale(1) brightness(.55) }
 .clip.is-off .clip__label::after{ content:", desativado"; font-weight:500 }
 
@@ -595,7 +596,6 @@ body.mixer-on .insp__head .panel__title{ display:none }   /* "Nenhum clipe" não
 .tl__row--text .clip{ top:3px; bottom:3px; border-radius:5px }
 .tl__row--text .clip__label{ top:50%; bottom:auto; transform:translateY(-50%); left:8px; right:22px }
 .tl__row--text .clip__kind{ top:50%; transform:translateY(-50%) }
-.tl__row--text .clip__fade{ display:none }
 .clip--title{ background-color:#1f5f6e } .clip--title::after{ background:linear-gradient(180deg, rgba(0,25,30,.05), rgba(0,25,30,.45)) }
 /* layouts do usuário: × para excluir no próprio botão */
 .chip--mine{ display:inline-flex; align-items:center; gap:6px; padding-right:6px }
