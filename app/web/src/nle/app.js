@@ -3720,6 +3720,9 @@ const KEYS = {
 addEventListener('keydown', (e) => {
   if (st.rec || typing(e.target)) return;
   const id = C.actionOf('video', e); if (!id) return;
+  /* segurar a tecla repete o evento: tocar, pausar e J/L ligavam e desligavam em sequência (a travadinha, como um
+     remix rápido). Essas só valem na primeira descida; o resto (setas, quadros) continua repetindo */
+  if (e.repeat && ['play', 'pause', 'fwd', 'back', 'stopBack', 'replay'].includes(id)) { e.preventDefault(); return; }
   if (!st.open && id !== 'projects') return;   /* no gerenciador de projetos, só o atalho de projetos */
   if (!$('exportDlg').hidden || !$('capDlg').hidden || !$('askDlg').hidden || !$('markDlg').hidden || $('palDlg')?.hidden === false) return;
   e.preventDefault(); KEYS[id]();
