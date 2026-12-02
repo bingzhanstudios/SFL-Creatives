@@ -8,6 +8,16 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.74', date: '2026-12-02',
+    notes: [
+      "Criamos o Vai e volta, como o Boomerang: o trecho toca indo e voltando, liso nos dois sentidos, uma, duas ou três vezes (Inspetor → Clipe)",
+      "Criamos o Suporte (Ajuda → Suporte): fale com a equipe por e-mail ou relate no GitHub, com os dados do computador se você quiser",
+      "Organizamos os menus Ver e Janela: Ver mostra e esconde os painéis, Janela cuida de onde eles ficam",
+      "Corrigimos a rolagem da linha do tempo, que descia sem fim depois da última faixa",
+      "Corrigimos a Câmera lenta, que sumia do Inspetor nos vídeos com o áudio separado",
+    ],
+  },
+  {
     version: '1.0.73', date: '2026-12-02',
     notes: [
       "Criamos o menu Visuais: efeitos, looks e transições numa biblioteca grande, com busca, para explorar e aplicar com um clique ou arrastando até o clipe",
