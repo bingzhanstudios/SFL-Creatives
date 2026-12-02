@@ -980,6 +980,7 @@ const D = [
   ['tremor', 'Wiggle', 'Temblor'], ['ritmo', 'Rhythm', 'Ritmo'], ['tremor do contorno', 'Outline wiggle', 'Temblor del contorno'], ['ritmo do tremor', 'Wiggle rhythm', 'Ritmo del temblor'],
   ['como desenho à mão', 'Like hand drawing', 'Como dibujo a mano'], ['mais liso', 'Smoother', 'Más suave'],
   ['ritmo do tremido', 'Wiggle rhythm', 'Ritmo del temblor'], ['abrir os efeitos', 'Open the effects', 'Abrir los efectos'],
+  ['olho de peixe', 'Fisheye', 'Ojo de pez'], ['extras', 'Extras', 'Extras'], ['intensidade', 'Strength', 'Intensidad'], ['efeito do texto', 'Text effect', 'Efecto del texto'], ['o meio do texto cresce, como numa lente', 'The middle of the text grows, like a lens', 'El centro del texto crece, como una lente'], ['o efeito muda a forma do bloco de texto: um por vez. Os extras somam por cima dele, sem brigar', 'The effect changes the shape of the text block, one at a time. Extras add on top of it without clashing', 'El efecto cambia la forma del bloque de texto, uno a la vez. Los extras se suman encima sin chocar'], ['intensidade do efeito', 'Effect strength', 'Intensidad del efecto'],
   ['tremido', 'Wiggly', 'Tembloroso'], ['contorno fervendo, como desenho à mão', 'Boiling outline, like hand drawing', 'Contorno hirviendo, como dibujo a mano'],
   /* exportação: outra pasta */
   ['outra pasta…', 'Other folder…', 'Otra carpeta…'], ['trocar pasta…', 'Change folder…', 'Cambiar carpeta…'], ['pasta das exportações', 'Exports folder', 'Carpeta de exportaciones'],

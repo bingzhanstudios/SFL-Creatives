@@ -187,8 +187,28 @@ export class Compositor {
   /* título (texto) e gerador (cor, degradê) desenhados num canvas do tamanho do quadro; o texto com tremor passa pelo
      wiggle, que distorce o contorno com um ruído que muda no ritmo escolhido */
   gen(c, p, t) {
-    const base = this.genBase(c, p, t);
-    return c.kind === 'title' && c.title.wig > 0 ? this.wiggle(c, base, p, t) : base;
+    /* a hierarquia dos efeitos do texto (tremor.js): o texto, o efeito principal (forma) e os extras por cima */
+    let base = this.genBase(c, p, t);
+    if (c.kind !== 'title') return base;
+    if (c.title.shape === 'olho' && (c.title.shapeAmt ?? 60) > 0) base = this.shapeOf(c, base);
+    return c.title.wig > 0 ? this.wiggle(c, base, p, t) : base;
+  }
+  /* efeito principal: olho de peixe no bloco do texto, centrado na caixa dele. Guardado até o texto mudar */
+  shapeOf(c, base) {
+    const amt = c.title.shapeAmt ?? 60, key = `${base.key}|olho|${amt}`;
+    this.shapeCache ??= new Map();
+    let out = this.shapeCache.get(c.id);
+    if (out && out.key === key) return out;
+    if (this.tremor === false) return base;   /* sem WebGL2: o texto sai sem a forma */
+    try {
+      this.tremor ??= new Tremor();
+      const b = base.box || { x: 0, y: 0, w: base.width, h: base.height };
+      const gl = this.tremor.lens(base, b.x + b.w / 2, b.y + b.h / 2, Math.hypot(b.w, b.h) / 2 * 1.02, amt / 100 * 0.65);
+      if (!out || out.width !== base.width || out.height !== base.height) { out = new OffscreenCanvas(base.width, base.height); this.shapeCache.set(c.id, out); }
+      const g = out.getContext('2d'); g.clearRect(0, 0, out.width, out.height); g.drawImage(gl, 0, 0);
+      out.key = key; out.box = base.box;
+      return out;
+    } catch (e) { this.tremor = false; return base; }
   }
   /* tremor (wiggle/jitter): como o Turbulent Displace com posterizeTime do After Effects. Um campo de ruído suave
      (grade de pontos com deslocamento aleatório, interpolada) empurra cada pixel do texto; o campo é sorteado de novo

@@ -1427,7 +1427,7 @@ for (const box of document.querySelectorAll('.swatches')) {   /* inclui a sombra
 }
 const segPick = (id, k, num) => $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c?.title) return; eachTitle((t) => { t[k] = num ? +b.dataset.v : b.dataset.v; }); commit(); });
 $('jitFps').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c) return; c.jitFps = +b.dataset.v; $('jitFps').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); commit(); });
-segPick('tFont', 'font'); segPick('tWeight', 'weight', true); segPick('tAlign', 'align'); segPick('tAnim', 'anim'); segPick('tWigFps', 'wigFps', true);
+segPick('tFont', 'font'); segPick('tWeight', 'weight', true); segPick('tAlign', 'align'); segPick('tAnim', 'anim'); segPick('tWigFps', 'wigFps', true); segPick('tShape', 'shape');
 let textTimer = 0;
 $('tText').addEventListener('input', () => { const c = selClip(); if (!c?.title) return; c.title.text = $('tText').value; c.name = c.title.text.split('\n')[0] || 'título'; st.dirty = true; clearTimeout(textTimer); textTimer = setTimeout(commit, 400); });
 $('tText').addEventListener('keydown', (e) => e.stopPropagation());
@@ -1440,8 +1440,8 @@ function renderGenControls(c) {
   if (c.title) {
     const t = c.title;
     if (document.activeElement !== $('tText')) $('tText').value = t.text;
-    $('tWigRow').hidden = !(t.wig > 0);
-    for (const [id, v] of [['tFont', t.font], ['tWeight', t.weight], ['tAlign', t.align], ['tAnim', t.anim], ['tWigFps', t.wigFps ?? 12]]) $(id).querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+    $('tWigRow').hidden = !(t.wig > 0); $('tShapeRow').hidden = !t.shape;
+    for (const [id, v] of [['tFont', t.font], ['tWeight', t.weight], ['tAlign', t.align], ['tAnim', t.anim], ['tWigFps', t.wigFps ?? 12], ['tShape', t.shape || '']]) $(id).querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     $('tSize').value = t.size; $('tSizeVal').textContent = t.size; fill($('tSize'));
     $('tStroke').value = t.stroke; $('tStrokeVal').textContent = t.stroke; fill($('tStroke'));
     $('tKRow').hidden = t.anim !== 'karaoke';
@@ -3048,7 +3048,7 @@ addEventListener('pointerdown', (e) => { if (!$('tFont').hidden && !e.target.clo
 addEventListener('resize', () => { if (!$('tFont').hidden) fontOpen(false); });
 $('insp').addEventListener('scroll', (e) => { if (!$('tFont').hidden && !$('tFont').contains(e.target)) fontOpen(false); }, true);   /* fixa na tela: rolar o Inspetor fecha */
 for (const [id, k] of [['tItalic', 'italic'], ['tUpper', 'upper']]) $(id).addEventListener('click', () => { const c = selClip(); if (!c?.title) return; const v = !c.title[k]; eachTitle((t) => { t[k] = v; }); commit(); });
-const TXT_RANGES = [['tGlow', 'glow', (v) => `${v}`], ['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
+const TXT_RANGES = [['tShapeAmt', 'shapeAmt', (v) => `${v}`], ['tGlow', 'glow', (v) => `${v}`], ['tWig', 'wig', (v) => `${v}`], ['tWrap', 'wrap', (v) => `${v}%`], ['tSpacing', 'spacing', (v) => `${v}`], ['tLine', 'line', (v) => v.toFixed(2).replace('.', ',')], ['tBoxPad', 'boxPad', (v) => `${v}`], ['tBoxRad', 'boxRad', (v) => `${v}`], ['tShadowBlur', 'shadowBlur', (v) => `${v}`]];
 for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {
   const c = selClip(); if (!c?.title) return;
   eachTitle((t) => { t[k] = +$(id).value; }); $(`${id}Val`).textContent = show(+$(id).value); fill($(id)); st.dirty = true;
@@ -3066,7 +3066,7 @@ function renderTextExtras(c) {
   const t = c.title;
   $('tFontLabel').textContent = t.font; $('tFontLabel').style.fontFamily = `'${t.font}'`;
   $('tItalic').setAttribute('aria-pressed', String(!!t.italic)); $('tUpper').setAttribute('aria-pressed', String(!!t.upper));
-  for (const [id, k, show] of TXT_RANGES) { $(id).value = t[k]; $(`${id}Val`).textContent = show(+t[k]); fill($(id)); }
+  for (const [id, k, show] of TXT_RANGES) { const v = t[k] ?? +$(id).getAttribute('value'); $(id).value = v; $(`${id}Val`).textContent = show(+v); fill($(id)); }   /* título antigo sem o campo: o padrão do controle */
   $('tShadow').querySelectorAll('[data-sw]').forEach((b) => b.setAttribute('aria-pressed', String(!t.shadow ? b.dataset.sw === '' : b.dataset.sw === t.shadowColor)));
 }
 
