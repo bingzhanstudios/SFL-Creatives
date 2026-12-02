@@ -8,6 +8,16 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.68', date: '2026-12-01',
+    notes: [
+      "Criamos o Olho de peixe para textos: o meio do bloco cresce como numa lente, o visual dos vídeos curtos e reels",
+      "Os efeitos do texto agora têm ordem: um efeito principal, que muda a forma, e os extras por cima, como Brilho e Tremido",
+      "A linha do tempo ficou livre: o cursor passa do fim do projeto, a tela acompanha e rola sozinha quando você arrasta até a borda",
+      "Corrigimos os projetos com muitos clipes, que travavam a prévia e a música e faziam as mídias pararem de aparecer",
+      "Corrigimos as transições no fim de um vídeo sem trecho sobrando, que travavam a prévia: agora o último quadro fica parado",
+    ],
+  },
+  {
     version: '1.0.67', date: '2026-12-01',
     notes: [
       "Os textos agora têm largura fixa, como no Figma: puxe uma alça do lado e o texto quebra para baixo, com a caixa acompanhando a altura",
