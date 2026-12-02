@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.70', date: '2026-12-01',
+    notes: [
+      "Criamos a ferramenta Cortar no visualizador, ao lado de Mover e Texto: isole uma área do vídeo ou da foto em retângulo, elipse ou contornando à mão livre com o Laço, como um recorte de colagem",
+      "Selecionar clipes arrastando uma caixa até a borda agora faz a linha do tempo correr junto",
+    ],
+  },
+  {
     version: '1.0.69', date: '2026-12-01',
     notes: [
       "Agora dá para recortar vídeos e fotos: em Transformar, clique em Cortar e puxe as bordas no visualizador, como no Figma",
