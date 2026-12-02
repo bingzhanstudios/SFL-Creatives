@@ -7,6 +7,7 @@
 // O modelo e as operações ficam em projeto.js (puro); o desenho do quadro em render.js.
 import * as P from './projeto.js';
 import { Compositor } from './render.js';
+import { Fluxo } from './fluxo.js';
 import { EFFECTS, LOOKS, lookById, makeFx, fxLabel } from './efeitos.js';
 import * as B from './banco.js';
 import { checkFile } from '../arquivos.js';
@@ -619,12 +620,16 @@ function smoothSrc(el, c) {
   if (!st.playing || !sm.a || !sm.b || sm.a.width !== sm.b.width) return el;
   /* o relógio da montagem anda a cada quadro (o currentTime do vídeo atualiza aos saltos) */
   const k = Math.max(0, Math.min(1, (mediaTime(c, st.t) - sm.tb) / sm.fd));
+  const fl = flowOf(); if (fl) try { return fl.interp(sm.a, sm.b, k, `${c.id}:${sm.tb}`); } catch (e) { fluxo = false; }   /* fluxo óptico: o quadro do meio, de verdade */
   const out = sm.out && sm.out.width === sm.b.width && sm.out.height === sm.b.height ? sm.out : (sm.out = new OffscreenCanvas(sm.b.width, sm.b.height));
   const x = out.getContext('2d');
   x.globalAlpha = 1; x.drawImage(sm.a, 0, 0);
   x.globalAlpha = k; x.drawImage(sm.b, 0, 0); x.globalAlpha = 1;
   return out;
 }
+/* o fluxo óptico (fluxo.js), criado na primeira câmera lenta; sem WebGL2 com float, fica a mistura de quadros */
+let fluxo;
+function flowOf() { if (fluxo === undefined) { try { fluxo = new Fluxo(); } catch (e) { fluxo = false; } } return fluxo || null; }
 const mediaTime = (c, t) => Math.max(0, Math.min((media.get(c.media)?.duration || 0) - 0.04, c.in + (t - c.start) * c.speed));
 /* o clipe está "vivo" no tempo t (tocando, ou servindo de fundo para o dissolver do próximo) */
 function live(c, t) {
@@ -928,7 +933,7 @@ function clipEl(c) {
   const tcol = P.trackOf(p, c.track)?.color; if (tcol) el.style.backgroundColor = tcol;   /* a cor da faixa, se escolhida */
   el.style.left = `${c.start * st.pps}px`; el.style.width = `${Math.max(6, P.clipDur(c) * st.pps)}px`;
   if (m?.thumb && c.kind !== 'audio') el.style.backgroundImage = `url(${m.thumb})`;
-  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${hasFx(c) ? `<button class="clip__fx" type="button" aria-label="Abrir os efeitos" data-title="${c.fx ? fxLabel(c.fx) : 'Abrir os efeitos'}">FX</button>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim"></span>`
+  el.innerHTML = `${c.trans.in !== 'nenhuma' ? `<span class="clip__tin" style="width:${c.trans.inDur * st.pps}px">${FADE_SVG.in}</span>` : ''}${c.trans.fadeOut ? `<span class="clip__tout" style="width:${c.trans.fadeOut * st.pps}px">${FADE_SVG.out}</span>` : ''}${hasFx(c) ? `<button class="clip__fx" type="button" aria-label="Abrir os efeitos" data-title="${c.fx ? fxLabel(c.fx) : 'Abrir os efeitos'}">FX</button>` : ''}<span class="clip__label"></span><span class="clip__h clip__h--l" data-title="Puxe para aparar o começo. Com Ctrl, muda a velocidade"></span><span class="clip__h clip__h--r" data-title="Puxe para aparar o fim. Com Ctrl, muda a velocidade"></span>`
     /* alças de fade: puxar o canto de cima faz a entrada e a saída */
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Clique: fade de entrada. Puxe para mudar a duração"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Clique: fade de saída. Puxe para mudar a duração"></span>`;
@@ -1092,6 +1097,34 @@ function openSec(c, id) {
     const top = $('foldAll').closest('.insp__titlerow').getBoundingClientRect().bottom;   /* abaixo do cabeçalho do Inspetor, que fica preso no topo */
     $('insp').scrollBy({ top: sec.getBoundingClientRect().top - top - 8, behavior: 'smooth' }); sec.classList.remove('is-flash'); void sec.offsetWidth; sec.classList.add('is-flash'); });
 }
+/* Ctrl + puxar a ponta do clipe: muda a velocidade em vez de aparar (o Rate Stretch dos editores profissionais).
+   O trecho do arquivo continua o mesmo; puxar para fora deixa mais lento (câmera lenta), para dentro, mais rápido.
+   O outro lado fica parado e o áudio vinculado vai junto. Abaixo de 100%, o Suave (fluxo óptico) liga sozinho */
+function rateStretch(e, c, left) {
+  e.preventDefault(); e.stopPropagation(); play(false);
+  st.sel = c.id; st.multi.clear();
+  const pr = partner(c), span = c.out - c.in, start0 = c.start, end0 = P.clipEnd(c), smooth0 = !!c.smooth, prOff = pr ? pr.start - c.start : 0;
+  const others = P.onTrack(p, c.track, c.id);
+  const prevEnd = Math.max(0, ...others.filter((o) => P.clipEnd(o) <= start0 + 1e-4).map((o) => P.clipEnd(o)));
+  const nextStart = Math.min(NAV_MAX, ...others.filter((o) => o.start >= end0 - 1e-4).map((o) => o.start));
+  const snap0 = JSON.stringify(p.clips), tip = Object.assign(document.createElement('div'), { className: 'voltip' }); document.body.append(tip);
+  const mv = (ev) => {
+    let t = P.snapFrame(p, timeAtX(ev.clientX));
+    const dur0 = left ? end0 - Math.max(t, prevEnd) : Math.min(t, nextStart) - start0;
+    const speed = Math.max(0.1, Math.min(4, span / Math.max(1 / p.fps, dur0))), dur = span / speed;
+    c.speed = speed; c.start = left ? end0 - dur : start0;
+    if (c.kind === 'video') c.smooth = speed < 1 ? true : smooth0;   /* câmera lenta já sai suave */
+    if (pr) { pr.speed = speed; pr.start = c.start + prOff; }
+    tip.textContent = `Velocidade ${Math.round(speed * 100)}%, ${P.timecode(dur, p.fps)}`;
+    tip.style.left = `${ev.clientX + 14}px`; tip.style.top = `${ev.clientY - 30}px`;
+    renderTimeline(); st.dirty = true; syncMedia(st.t);
+  };
+  const edgeS = edgeScroll(mv), mvF = (ev) => { edgeS.feed(ev); mv(ev); };
+  const esc = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); p.clips = JSON.parse(snap0); end(); renderAll(); };
+  const end = () => { edgeS.stop(); tip.remove(); removeEventListener('pointermove', mvF); removeEventListener('pointerup', up); removeEventListener('keydown', esc, true); };
+  const up = () => { end(); commit(); announce(`Velocidade ${Math.round(c.speed * 100)}%`); };
+  addEventListener('pointermove', mvF); addEventListener('pointerup', up); addEventListener('keydown', esc, true);
+}
 /* arrastando perto da borda (ou fora dela), a linha do tempo rola sozinha, mais rápido quanto mais longe, e o arrasto
    continua no lugar novo (onStep recebe o último evento do mouse). Devolve feed (cada movimento) e stop */
 function edgeScroll(onStep) {
@@ -1122,6 +1155,8 @@ function clipDown(e, c, el0) {
     if (b) { st.sel = b.id; commit(); } return;
   }
   if (st.tool === 'unlink') { unlinkClip(c); return; }
+  const side = e.target.classList.contains('clip__h--l') ? 'l' : e.target.classList.contains('clip__h--r') ? 'r' : null;
+  if ((e.ctrlKey || e.metaKey) && side && (c.kind === 'video' || c.kind === 'audio')) { rateStretch(e, c, side === 'l'); return; }   /* ctrl + ponta: velocidade */
   if (e.ctrlKey || e.metaKey || e.shiftKey) { toggleSel(c); return; }   /* ctrl/shift + clique: põe ou tira da seleção */
   if (!isSel(c)) st.multi.clear(); else if (st.sel !== c.id) { st.multi.add(st.sel); st.multi.delete(c.id); }
   st.sel = c.id; renderInspector(); markSel();
@@ -1509,7 +1544,8 @@ $('idur').addEventListener('input', () => {
   P.setImageDur(p, c, +$('idur').value); fill($('idur')); $('idurVal').textContent = fmtDur(P.clipDur(c));
   st.dirty = true; renderTimeline(); clearTimeout(durTimer); durTimer = setTimeout(commit, 300);
 });
-$('detachBtn').addEventListener('click', () => { const c = selClip(); const a = c && P.detachAudio(p, c); if (a) { st.sel = a.id; commit(); announce(`Áudio separado em ${a.track}`); } });
+/* as ações do clipe (aparar, cortar, duplicar, excluir, separar o áudio) ficam nos atalhos, no menu Clipe e no botão direito: o Inspetor fica limpo */
+function detachSel() { const c = selClip(); const a = c && P.detachAudio(p, c); if (a) { st.sel = a.id; commit(); announce(`Áudio separado em ${a.track}`); } }
 function renderInspector() {
   const c = selClip();
   const nt = selTitles().length;
@@ -1614,11 +1650,6 @@ function duplicateSel() {
   const d = structuredClone(c); d.id = `c${p.nextId++}`; d.start = P.freeStart(p, c.track, P.clipEnd(c), P.clipDur(c));
   p.clips.push(d); st.sel = d.id; commit();
 }
-$('splitBtn').addEventListener('click', splitAtPlayhead);
-$('trimInBtn').addEventListener('click', () => rippleTrim(true));
-$('trimOutBtn').addEventListener('click', () => rippleTrim(false));
-$('delBtn').addEventListener('click', (e) => removeSel(e.shiftKey));
-$('dupBtn').addEventListener('click', duplicateSel);
 
 function renderAll() { renderTimeline(); renderInspector(); renderPool(); if (st.side === 'mixer') renderMixer(); $('exportBtn').disabled = !p.clips.length || !!st.rec; st.dirty = true; }
 
@@ -1765,7 +1796,10 @@ async function blendAt(c, el, mt) {
   }
   if (k < 0.01) { exportBlend.set(c.id, bl.a); return; }
   const out = bl.out && bl.out.width === bl.a.width && bl.out.height === bl.a.height ? bl.out : (bl.out = new OffscreenCanvas(bl.a.width, bl.a.height));
-  const x = out.getContext('2d'); x.globalAlpha = 1; x.drawImage(bl.a, 0, 0); x.globalAlpha = k; x.drawImage(bl.b, 0, 0); x.globalAlpha = 1;
+  const x = out.getContext('2d'), fl = flowOf();
+  let done = false;
+  if (fl) try { x.globalAlpha = 1; x.drawImage(fl.interp(bl.a, bl.b, k, `x${c.id}:${ia}`), 0, 0); done = true; } catch (e) { fluxo = false; }   /* copiado: o canvas do fluxo é um só */
+  if (!done) { x.globalAlpha = 1; x.drawImage(bl.a, 0, 0); x.globalAlpha = k; x.drawImage(bl.b, 0, 0); x.globalAlpha = 1; }
   exportBlend.set(c.id, out);
 }
 /* a mistura do trecho [a0, a0 + len] a 48 kHz estéreo, pelo mesmo mixer do preview (null: nada com som) */
@@ -3538,7 +3572,7 @@ const MENUS = [
   { label: 'Clipe', items: [
     { label: 'Título no cursor', key: keyOf('title'), enabled: has, run: () => KEYS.title() },
     { label: 'Escrever no texto', enabled: () => sel() && selClip().kind === 'title' && onScreenNow(selClip()), run: () => startEdit(selClip()) },
-    { label: 'Separar o áudio', enabled: () => sel() && selClip().kind === 'video' && !selClip().detached, run: () => $('detachBtn').click() },
+    { label: 'Separar o áudio', enabled: () => sel() && selClip().kind === 'video' && !selClip().detached, run: detachSel },
     { label: 'Abaixar a música quando alguém fala', enabled: () => sel() && selClip().kind === 'audio', run: duckMusic },
     { label: 'Desvincular áudio e vídeo', key: keyOf('unlink'), enabled: () => sel() && canUnlink(selClip()), run: () => unlinkClip(selClip()) },
     { label: 'Áudio do vídeo em faixa separada', checked: () => C.get().video.splitAudio !== false, run: () => C.set('video.splitAudio', C.get().video.splitAudio === false) },
@@ -3683,7 +3717,7 @@ function clipMenu(x, y) {
     { label: 'Duplicar', key: keyOfV('dup'), enabled: () => !many, run: duplicateSel },
     { sep: true },
     { label: c.off ? 'Ativar o clipe' : 'Desativar o clipe', key: keyOfV('toggleClip'), run: toggleOff },
-    { label: 'Separar o áudio', enabled: () => !many && c.kind === 'video' && !c.detached, run: () => $('detachBtn').click() },
+    { label: 'Separar o áudio', enabled: () => !many && c.kind === 'video' && !c.detached, run: detachSel },
     { label: 'Desvincular áudio e vídeo', key: keyOf('unlink'), enabled: () => !many && canUnlink(c), run: () => unlinkClip(c) },
     { label: 'Vincular de novo', enabled: () => !many && !!c.unlinked, run: () => { P.relink(p, c); commit(); announce('Vídeo e áudio vinculados de novo'); } },
     { label: 'Escrever no texto', enabled: () => !many && c.kind === 'title' && onScreenNow(c), run: () => startEdit(c) },
