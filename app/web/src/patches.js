@@ -8,6 +8,14 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.73', date: '2026-12-02',
+    notes: [
+      "Criamos o menu Visuais: efeitos, looks e transições numa biblioteca grande, com busca, para explorar e aplicar com um clique ou arrastando até o clipe",
+      "Agora dá para copiar os ajustes de um clipe e colar em outros escolhendo o que vai: efeito, cor, acabamento, transformar, recorte, velocidade, transições, fundo verde e volume",
+      "Os botões da transcrição agora parecem botões, como os outros do app",
+    ],
+  },
+  {
     version: '1.0.72', date: '2026-12-02',
     notes: [
       "Agora abrimos os vídeos MOV das câmeras compactas (Kodak, Canon, Nikon e outras que gravam em Motion JPEG): o app prepara o vídeo uma vez ao importar, com o som junto",

@@ -279,6 +279,7 @@ function dragFromPool(e, item) {
   const sx = e.clientX, sy = e.clientY; let on = false;
   const move = (ev) => {
     if (!on && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+    if (!on && !$('visDlg').hidden && e.target.closest?.('#visDlg')) $('visDlg').classList.add('is-dragging');
     on = true; const g = $('ghost'); g.hidden = false; g.textContent = item.media ? item.media.name : item.gen ? item.gen.label : item.trans ? item.label : item.fx.label;
     g.style.left = `${ev.clientX}px`; g.style.top = `${ev.clientY}px`;
     document.querySelectorAll('.tl__row.is-target').forEach((r) => r.classList.remove('is-target'));
@@ -287,6 +288,8 @@ function dragFromPool(e, item) {
   };
   const up = (ev) => {
     removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    if ($('visDlg').classList.contains('is-dragging')) { $('visDlg').classList.remove('is-dragging'); closeVis(); }
+    if (!on && !$('visDlg').hidden) setTimeout(visFor, 0);
     $('ghost').hidden = true; document.querySelectorAll('.tl__row.is-target').forEach((r) => r.classList.remove('is-target'));
     if (!on) { if (item.fx) applyFx(item.fx.make()); else if (item.gen) addGenAtPlayhead(item.gen); else if (item.trans) { if (selClip()) applyTrans(selClip(), item.trans); else notice({ title: 'Escolha um clipe', text: 'A transição vale para o clipe escolhido, ou arraste até um clipe', timeout: 4000 }); } return; }
     if (item.trans) {   /* transição solta num clipe: a de entrada vai no começo dele, o fade de saída no fim */
@@ -509,9 +512,33 @@ $('fxCtl').addEventListener('click', (e) => {
   else return;
   commit();
 });
+/* ---------- Visuais: a biblioteca de efeitos, looks e transições (como a Effects Library do DaVinci e o Effects &
+   Presets do After Effects), aberta pelo menu Visuais. Clique aplica no clipe escolhido (a janela fica aberta para
+   seguir explorando); arrastar leva até um clipe da linha do tempo (a janela some durante o arrasto) */
+function openVis(cat = 'efeitos') {
+  $('visDlg').hidden = false;
+  document.querySelectorAll('[data-vis]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vis === cat)));
+  document.querySelectorAll('[data-vispane]').forEach((pn) => { pn.hidden = pn.dataset.vispane !== cat; });
+  visFor(); filterVis(); setTimeout(() => $('visSearch').focus(), 0);
+}
+const closeVis = () => { $('visDlg').hidden = true; };
+/* para quem vai o clique: o clipe escolhido, dito no topo (sem clipe, o arrasto ainda funciona) */
+function visFor() { const c = selClip(); $('visFor').textContent = c ? `Aplicar em: ${c.name}` : 'Escolha um clipe, ou arraste até um'; }
+function filterVis() {
+  const q = $('visSearch').value.trim().toLocaleLowerCase('pt-BR');
+  const pane = document.querySelector('[data-vispane]:not([hidden])'); if (!pane) return;
+  pane.querySelectorAll('.fxcard, .look, .transbtn').forEach((x) => { x.hidden = !!q && !x.textContent.toLocaleLowerCase('pt-BR').includes(q); });
+  pane.querySelectorAll('.transgroup').forEach((g) => { g.hidden = ![...g.querySelectorAll('.transbtn')].some((x) => !x.hidden); });   /* pasta sem nada achado some */
+}
+document.querySelectorAll('[data-vis]').forEach((b) => b.addEventListener('click', () => openVis(b.dataset.vis)));
+$('visSearch').addEventListener('input', filterVis);
+$('visSearch').addEventListener('keydown', (e) => e.stopPropagation());
+$('visClose').addEventListener('click', closeVis);
+$('visDlg').addEventListener('pointerdown', (e) => { if (e.target === $('visDlg')) closeVis(); });
+$('visDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeVis(); } });
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  document.querySelectorAll('[data-pane]').forEach((pn) => { pn.hidden = pn.dataset.pane !== b.dataset.tab; });
+  document.querySelectorAll('.nle__pool [data-pane]').forEach((pn) => { pn.hidden = pn.dataset.pane !== b.dataset.tab; });
 }));
 /* ---------- transições: a biblioteca em pastas, com miniaturas desenhadas pelo próprio compositor ----------
    Cada miniatura é a transição pela metade, entre duas imagens de exemplo, então o que se vê é o que acontece. */
@@ -1106,7 +1133,7 @@ $('rows').addEventListener('pointerdown', (e) => {
 /* o clipe tem algum efeito: efeito, acabamento ou tremido (o selo FX aparece) */
 const hasFx = (c) => c.kind !== 'audio' && c.kind !== 'title' && (!!c.fx || !!c.jit || Object.values(c.post || {}).some((v) => v > 0));
 /* abre os efeitos do clipe: escolhe o clipe, abre o bloco Efeito no Inspetor e a aba Efeitos da biblioteca */
-function openFx(c) { document.querySelector('[data-tab="efeitos"]')?.click(); openSec(c, 'fxSec'); }
+function openFx(c) { openSec(c, 'fxSec'); }   /* os ajustes do efeito, no Inspetor (a biblioteca de efeitos fica em Visuais) */
 /* escolhe o clipe e abre um bloco do Inspetor (Efeito, Transição), rolando até ele com um realce rápido */
 function openSec(c, id) {
   if (st.side !== 'insp') setSide('insp');
@@ -3644,6 +3671,12 @@ const MENUS = [
     { label: 'Zerar cor', enabled: vis, run: () => document.querySelector('[data-reset="color"]').click() },
     { label: 'Tirar o efeito', enabled: () => vis() && !!selClip().fx, run: () => applyFx(null) },
     { label: 'Cor automática', key: keyOf('autoColor'), enabled: () => sel() && P.takesFx(selClip()), run: autoColor },
+  ] },
+  /* a biblioteca de visuais: cada um abre na sua categoria */
+  { label: 'Visuais', items: [
+    { label: 'Efeitos…', run: () => openVis('efeitos') },
+    { label: 'Looks…', run: () => openVis('looks') },
+    { label: 'Transições…', run: () => openVis('trans') },
   ] },
   { label: 'Linha do tempo', items: [
     { label: 'Nova faixa de vídeo', enabled: has, run: () => addTrackOf('video') },

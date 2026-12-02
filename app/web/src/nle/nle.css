@@ -702,3 +702,24 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 .pick[aria-checked="true"] .pick__box{ border-color:var(--lime); background:var(--lime) }
 .pick[aria-checked="true"] .pick__box::after{ content:''; width:8px; height:4px; margin-top:-2px; border:2px solid var(--lime-ink); border-top:0; border-right:0; transform:rotate(-45deg) }
 .pick__hint{ margin-left:auto; font-size:11px; color:var(--faint) }
+
+/* Visuais: a biblioteca de efeitos, looks e transições, grande, para explorar (categorias à esquerda, busca no topo) */
+.vislib__box{ display:flex; flex-direction:column; width:min(980px, calc(100vw - 48px)); height:min(680px, calc(100vh - 80px)); border:1px solid var(--line-2); border-radius:16px; background:var(--panel); overflow:hidden }
+.vislib__head{ flex:none; display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line) }
+.vislib__head h2{ margin:0; font-size:15px; font-weight:700 }
+.vislib__search{ width:240px }
+.vislib__for{ flex:1; min-width:0; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right }
+.vislib__body{ flex:1; min-height:0; display:grid; grid-template-columns:170px minmax(0, 1fr) }
+.vislib__nav{ display:grid; align-content:start; gap:2px; padding:10px; border-right:1px solid var(--line) }
+.vislib__cat{ height:34px; padding:0 12px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-size:13px; font-weight:500; text-align:left; cursor:pointer }
+.vislib__cat:hover{ background:var(--raise); color:var(--ink) }
+.vislib__cat[aria-pressed="true"]{ background:var(--raise); color:var(--ink); font-weight:600 }
+.vislib__main{ min-height:0; overflow:auto; padding:14px 16px }
+.vislib__pane[hidden]{ display:none }
+.vislib__main .fxlist{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px }
+.vislib__main .lookgrid{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)) }
+.vislib__main .translist{ display:grid; gap:14px }
+.vislib__main .transgroup{ grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)) }
+.vislib__main .transgroup h3{ grid-column:1 / -1 }
+.vislib.is-dragging{ visibility:hidden }   /* arrastando um visual para a linha do tempo: a janela sai da frente */
+.transgroup[hidden], .fxcard[hidden], .look[hidden], .transbtn[hidden]{ display:none }

@@ -75,9 +75,6 @@
     <div class="pool__top" data-grip><div class="seg nle__tabs" role="tablist" aria-label="Biblioteca">
       <button class="chip" type="button" role="tab" data-tab="midia" aria-pressed="true">Mídia</button>
       <button class="chip" type="button" role="tab" data-tab="titulos" aria-pressed="false">Títulos</button>
-      <button class="chip" type="button" role="tab" data-tab="efeitos" aria-pressed="false">Efeitos</button>
-      <button class="chip" type="button" role="tab" data-tab="looks" aria-pressed="false">Looks</button>
-      <button class="chip" type="button" role="tab" data-tab="trans" aria-pressed="false">Transições</button>
     </div></div>
     <div class="nle__pane" data-pane="midia">
       <div class="pool__bar">
@@ -104,18 +101,6 @@
       <div class="fxlist" id="titleList"></div>
       <p class="pane__hint">Geradores</p>
       <div class="fxlist" id="genList"></div>
-    </div>
-    <div class="nle__pane" data-pane="efeitos" hidden>
-      <p class="pane__hint pane__head">Efeitos<button class="help" type="button" aria-label="O que é isso?" data-title="Os efeitos da Safelayer, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe">?</button></p>
-      <div class="fxlist" id="fxList"></div>
-    </div>
-    <div class="nle__pane" data-pane="looks" hidden>
-      <p class="pane__hint pane__head">Looks<button class="help" type="button" aria-label="O que é isso?" data-title="Clique para aplicar no clipe escolhido, ou arraste até um clipe da linha do tempo">?</button></p>
-      <div class="lookgrid" id="looks"></div>
-    </div>
-    <div class="nle__pane" data-pane="trans" hidden>
-      <p class="pane__hint pane__head">Transições<button class="help" type="button" aria-label="O que é isso?" data-title="Arraste até um clipe, ou clique para pôr no clipe escolhido: vale para a entrada dele">?</button></p>
-      <div class="translist" id="transList"></div>
     </div>
   </aside>
   </div>
@@ -426,6 +411,37 @@
     <div class="xdlg__field"><span>Cor</span><div class="swatches" id="markColors"></div></div>
     <div class="xdlg__acts"><button class="btn chip--danger" type="button" id="markDel">Excluir</button><span class="xdlg__gap"></span><button class="btn" type="button" id="markCancel">Cancelar</button><button class="btn btn--lime" type="submit">Salvar</button></div>
   </form>
+</div>
+<div class="xdlg emenu-block vislib" id="visDlg" role="dialog" aria-modal="true" aria-labelledby="visTitle" hidden>
+  <div class="vislib__box">
+    <div class="vislib__head">
+      <h2 id="visTitle">Visuais</h2>
+      <input class="pm__search vislib__search" id="visSearch" type="search" placeholder="Buscar" aria-label="Buscar nos visuais">
+      <span class="vislib__for" id="visFor"></span>
+      <button class="iconbtn" type="button" id="visClose" aria-label="Fechar">×</button>
+    </div>
+    <div class="vislib__body">
+      <nav class="vislib__nav" role="tablist" aria-label="Visuais">
+        <button class="vislib__cat" type="button" role="tab" data-vis="efeitos" aria-pressed="true">Efeitos</button>
+        <button class="vislib__cat" type="button" role="tab" data-vis="looks" aria-pressed="false">Looks</button>
+        <button class="vislib__cat" type="button" role="tab" data-vis="trans" aria-pressed="false">Transições</button>
+      </nav>
+      <div class="vislib__main">
+    <div class="nle__pane vislib__pane" data-vispane="efeitos">
+      <p class="pane__hint pane__head">Efeitos<button class="help" type="button" aria-label="O que é isso?" data-title="Os efeitos da Safelayer, com todos os ajustes, em cada clipe: clique para pôr no clipe escolhido ou arraste até um clipe">?</button></p>
+      <div class="fxlist" id="fxList"></div>
+    </div>
+    <div class="nle__pane vislib__pane" data-vispane="looks" hidden>
+      <p class="pane__hint pane__head">Looks<button class="help" type="button" aria-label="O que é isso?" data-title="Clique para aplicar no clipe escolhido, ou arraste até um clipe da linha do tempo">?</button></p>
+      <div class="lookgrid" id="looks"></div>
+    </div>
+    <div class="nle__pane vislib__pane" data-vispane="trans" hidden>
+      <p class="pane__hint pane__head">Transições<button class="help" type="button" aria-label="O que é isso?" data-title="Arraste até um clipe, ou clique para pôr no clipe escolhido: vale para a entrada dele">?</button></p>
+      <div class="translist" id="transList"></div>
+    </div>
+      </div>
+    </div>
+  </div>
 </div>
 <div class="xdlg emenu-block" id="attrDlg" role="dialog" aria-modal="true" aria-labelledby="attrTitle" hidden>
   <form class="xdlg__box attrdlg" id="attrForm" autocomplete="off">
