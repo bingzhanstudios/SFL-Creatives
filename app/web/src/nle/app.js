@@ -686,7 +686,24 @@ function play(on) {
   if (!on) syncMedia(st.t);
   st.dirty = true;
 }
-function seek(t) { st.t = Math.max(0, Math.min(P.projectDur(p), t)); syncMedia(st.t); st.dirty = true; if (selClip()) kfRefresh(); }
+/* o cursor anda livre, também depois do último clipe (como nos editores profissionais): a linha do tempo cresce junto e
+   rola até ele quando sai da tela. follow: rolar até o cursor (as setas e os botões); o arrasto rola pela borda */
+const NAV_MAX = 24 * 3600;
+function seek(t, follow = true) {
+  st.t = Math.max(0, Math.min(NAV_MAX, t)); syncMedia(st.t); st.dirty = true; if (selClip()) kfRefresh();
+  tlRoom(); if (follow && !st.playing) showPlayhead();
+}
+/* largura da linha do tempo: o que estiver mais longe (fim do projeto ou cursor) e mais 60 s de folga */
+function tlRoom(render = false) {
+  const sc = $('tlScroll'), w = Math.max(sc.clientWidth, (Math.max(P.projectDur(p), st.t) + 60) * st.pps);
+  if (Math.abs(parseFloat($('tlInner').style.width) - w) > 1) { $('tlInner').style.width = `${w}px`; if (!render) drawRuler(w); }   /* cresceu fora do redesenho: a régua acompanha */
+  return w;
+}
+function showPlayhead() {
+  const sc = $('tlScroll'), x = st.t * st.pps, m = 40;
+  if (x > sc.scrollLeft + sc.clientWidth - m) sc.scrollLeft = x - sc.clientWidth + m * 3;
+  else if (x < sc.scrollLeft + m) sc.scrollLeft = Math.max(0, x - m * 3);
+}
 $('playBtn').addEventListener('click', () => play(!st.playing));
 $('toStart').addEventListener('click', () => seek(0));
 $('toEnd').addEventListener('click', () => seek(P.projectDur(p)));
@@ -783,8 +800,7 @@ function followPlayhead() {
 /* ---------- linha do tempo ---------- */
 const selClip = () => p.clips.find((c) => c.id === st.sel) || null;
 function renderTimeline() {
-  const dur = P.projectDur(p), sc = $('tlScroll'), width = Math.max(sc.clientWidth, (dur + 30) * st.pps);
-  $('tlInner').style.width = `${width}px`;
+  const width = tlRoom(true);
   $('heads').replaceChildren(...p.tracks.map((tr) => {
     const txt = P.isTextTrack(p, tr), h = Object.assign(document.createElement('div'), { className: `tl__trackhead tl__trackhead--${tr.kind}${txt ? ' tl__trackhead--text' : ''}` });
     const eye = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
@@ -989,9 +1005,17 @@ function scrubAt(x) { let t = timeAtX(x); if (st.snap) t = P.snap(p, t, 6 / st.p
 function scrub(e) {
   if (e.button !== 0) return;
   play(false); hideTip();
-  const go = (ev) => { let t = timeAtX(ev.clientX); if (st.snap && !ev.shiftKey) t = P.snap(p, t, 6 / st.pps); seek(P.snapFrame(p, t)); };
-  go(e);
-  const up = () => { removeEventListener('pointermove', go); removeEventListener('pointerup', up); };
+  let last = e, raf = 0;
+  const go = (ev) => { last = ev; let t = timeAtX(ev.clientX); if (st.snap && !ev.shiftKey) t = P.snap(p, t, 6 / st.pps); seek(P.snapFrame(p, t), false); };
+  /* perto da borda (ou fora dela), a linha do tempo rola sozinha e o cursor vai junto, mais rápido quanto mais longe */
+  const edge = () => {
+    const sc = $('tlScroll'), r = sc.getBoundingClientRect(), z = 48, x = last.clientX;
+    const v = x > r.right - z ? (x - (r.right - z)) / z : x < r.left + z ? -((r.left + z) - x) / z : 0;
+    if (v) { sc.scrollLeft = Math.max(0, sc.scrollLeft + Math.sign(v) * Math.min(3, Math.abs(v)) * 14); go(last); }
+    raf = requestAnimationFrame(edge);
+  };
+  go(e); raf = requestAnimationFrame(edge);
+  const up = () => { cancelAnimationFrame(raf); removeEventListener('pointermove', go); removeEventListener('pointerup', up); };
   addEventListener('pointermove', go); addEventListener('pointerup', up);
 }
 $('ruler').addEventListener('pointerdown', scrub);

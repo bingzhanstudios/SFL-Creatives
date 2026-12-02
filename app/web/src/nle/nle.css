@@ -660,3 +660,6 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 /* ritmo do tremido (clipe e texto): três escolhas numa linha só */
 #jitFps, #tWigFps{ flex-wrap:nowrap }
 #jitFps .chip, #tWigFps .chip{ padding:0 8px; white-space:nowrap }
+
+/* a linha do tempo não seleciona texto: arrastar o cursor ou os clipes pintava os nomes das faixas de azul (o renomear usa um campo, que continua selecionável) */
+.tl__trackhead, .tl__ruler, #ruler, .tl__rows, .clip{ user-select:none; -webkit-user-select:none }
