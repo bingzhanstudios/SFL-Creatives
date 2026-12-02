@@ -392,10 +392,14 @@ export class Compositor {
     x.translate(p.w / 2 + (c.x / 100 + kb[1] + (off?.dx || 0)) * p.w, p.h / 2 + (c.y / 100 + (off?.dy || 0)) * p.h);
     if (c.rot || off?.rot) x.rotate((c.rot + (off?.rot || 0)) * Math.PI / 180);
     /* recorte (como no Figma): só a parte escolhida aparece, no mesmo lugar; a imagem não se mexe. Cortando, aparece inteira */
-    const cr = c.crop && this.cropEdit !== c.id && (c.crop.l || c.crop.t || c.crop.r || c.crop.b) ? c.crop : null;
+    const cr = c.crop && this.cropEdit !== c.id && ((c.crop.shape && c.crop.shape !== 'ret') || c.crop.l || c.crop.t || c.crop.r || c.crop.b) ? c.crop : null;
     if (cr) {
       const fw = frame.videoWidth || frame.width, fh = frame.videoHeight || frame.height, kw = 1 - cr.l - cr.r, kh = 1 - cr.t - cr.b;
-      x.drawImage(frame, cr.l * fw, cr.t * fh, kw * fw, kh * fh, -sw * fx / 2 + cr.l * sw * fx, -sh * fy / 2 + cr.t * sh * fy, kw * sw * fx, kh * sh * fy);
+      const X = (u) => -sw * fx / 2 + u * sw * fx, Y = (v) => -sh * fy / 2 + v * sh * fy;   /* fração da imagem → quadro */
+      /* elipse e laço: só o que fica dentro do contorno aparece (o resto some, como um recorte de colagem) */
+      if (cr.shape === 'elipse') { x.beginPath(); x.ellipse(X(cr.l + kw / 2), Y(cr.t + kh / 2), kw * sw * fx / 2, kh * sh * fy / 2, 0, 0, Math.PI * 2); x.clip(); }
+      else if (cr.shape === 'laco' && cr.path?.length > 2) { x.beginPath(); cr.path.forEach(([u, v], i) => (i ? x.lineTo(X(u), Y(v)) : x.moveTo(X(u), Y(v)))); x.closePath(); x.clip(); }
+      x.drawImage(frame, cr.l * fw, cr.t * fh, kw * fw, kh * fh, X(cr.l), Y(cr.t), kw * sw * fx, kh * sh * fy);
     } else x.drawImage(frame, -sw * fx / 2, -sh * fy / 2, sw * fx, sh * fy);
     x.restore();
   }

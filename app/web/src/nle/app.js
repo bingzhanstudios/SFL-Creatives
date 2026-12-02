@@ -1527,6 +1527,7 @@ function renderInspector() {
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
   document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
+  $('cropRow').hidden = !c.crop || c.kind === 'title'; if (c.crop) $('cropVal').textContent = CROP_NAME[c.crop.shape || 'ret'];   /* o recorte se faz no visualizador (Cortar); aqui só o resultado */
   $('jitLine').hidden = c.kind === 'title';   /* o texto tem o tremido dele, no Texto */
   $('jitRow').hidden = c.kind === 'title' || !(c.jit > 0); $('jitFps').querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (c.jitFps || 12))));
   renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c); renderLook(c);
@@ -2861,44 +2862,96 @@ function clipBox(c, full = false) {   /* full: a imagem inteira, sem o recorte (
   return { cx: ox + lx * Math.cos(r) - ly * Math.sin(r), cy: oy + lx * Math.sin(r) + ly * Math.cos(r), w: bw * fx, h: bh * fy, rot: e.rot };
 }
 const onScreenNow = (c) => c && c.kind !== 'audio' && st.t >= c.start && st.t < P.clipEnd(c) && !P.trackOf(p, c.track)?.hidden;
-/* ---------- recorte: o modo Cortar no visualizador ----------
-   A imagem inteira aparece com o que fica de fora escurecido; as alças mexem nas bordas e arrastar por dentro move
-   a janela. Enter, Esc ou o botão Concluir terminam. c.crop guarda as bordas cortadas em fração da imagem */
+/* ---------- recorte: a ferramenta Cortar do visualizador ----------
+   Isola uma área do vídeo ou da foto, como um recorte de colagem. Três formatos: retângulo e elipse (alças nas bordas,
+   arrastar por dentro move) e laço (contorne a área segurando o mouse). A imagem inteira aparece, com o que fica de
+   fora escurecido; Concluir, Enter ou Esc terminam. c.crop: bordas cortadas (l, t, r, b, em fração da imagem), o
+   formato (shape) e, no laço, o contorno (path, pontos em fração da imagem). As bordas abraçam o contorno: a caixa de
+   seleção e o recorte seguem só a área escolhida */
 const CROP_MIN = 0.05;
+const CROP_NAME = { ret: 'Retângulo', elipse: 'Elipse', laco: 'Laço' };
 function setCrop(on) {
-  const c = selClip();
-  st.crop = on && c && (c.kind === 'video' || c.kind === 'image') ? c.id : null;
-  comp.cropEdit = st.crop; $('cropBtn').setAttribute('aria-pressed', String(!!st.crop)); $('cropBtn').textContent = st.crop ? 'Concluir' : 'Cortar';
-  if (!st.crop) commit(); st.dirty = true;
+  const c = selClip(), ok = on && c && (c.kind === 'video' || c.kind === 'image');
+  if (on && !ok) notice({ title: 'Escolha um vídeo ou uma foto', text: 'O Cortar isola uma área de um clipe de vídeo ou de foto', timeout: 4000 });
+  const was = st.crop;
+  st.crop = ok ? c.id : null;
+  comp.cropEdit = st.crop;
+  if (!st.crop && VT.tool === 'cortar') { VT.tool = 'mover'; document.querySelectorAll('[data-vtool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vtool === 'mover'))); }
+  if (was && !st.crop) {   /* laço sem contorno fechado não vale: sai sem recorte */
+    const cc = p.clips.find((x) => x.id === was);
+    if (cc?.crop?.shape === 'laco' && !(cc.crop.path?.length > 2)) delete cc.crop;
+    commit();
+  }
+  st.dirty = true;
 }
+const cropOf = (c) => ({ l: 0, t: 0, r: 0, b: 0, shape: 'ret', ...c.crop });
 function placeCrop() {
   const c = selClip(), f = $('cropFrame');
-  if (!st.crop || !c || c.id !== st.crop || !onScreenNow(c)) { f.hidden = true; if (st.crop && (!c || c.id !== st.crop)) setCrop(false); return; }
+  if (!st.crop || !c || c.id !== st.crop || !onScreenNow(c)) { f.hidden = true; $('cropBar').hidden = true; if (st.crop && (!c || c.id !== st.crop)) setCrop(false); return; }
   const b = clipBox(c, true); if (!b) { f.hidden = true; return; }
-  const r = compRect(), cr = c.crop || { l: 0, t: 0, r: 0, b: 0 };
-  f.hidden = false;
+  const r = compRect(), cr = cropOf(c);
+  f.hidden = false; $('cropBar').hidden = false;
+  f.className = `cropf is-${cr.shape}`;
   Object.assign(f.style, { left: `${r.x + (b.cx - b.w / 2) * r.k}px`, top: `${r.y + (b.cy - b.h / 2) * r.k}px`, width: `${b.w * r.k}px`, height: `${b.h * r.k}px`, transform: `rotate(${b.rot}deg)` });
   Object.assign($('cropWin').style, { left: `${cr.l * 100}%`, top: `${cr.t * 100}%`, right: `${cr.r * 100}%`, bottom: `${cr.b * 100}%` });
+  /* o contorno da elipse e do laço, em SVG (0 a 100 na imagem): o de fora escurecido e a linha */
+  let d = '';
+  if (cr.shape === 'elipse') { const cx = (cr.l + (1 - cr.l - cr.r) / 2) * 100, cy = (cr.t + (1 - cr.t - cr.b) / 2) * 100, rx = (1 - cr.l - cr.r) * 50, ry = (1 - cr.t - cr.b) * 50; d = `M${cx - rx},${cy}A${rx},${ry} 0 1 0 ${cx + rx},${cy}A${rx},${ry} 0 1 0 ${cx - rx},${cy}Z`; }
+  else if (cr.shape === 'laco' && cr.path?.length > 1) d = `M${cr.path.map(([u, v]) => `${(u * 100).toFixed(2)},${(v * 100).toFixed(2)}`).join('L')}${cr.done ? 'Z' : ''}`;
+  if (f.dataset.d !== d) { f.dataset.d = d; $('cropDim').setAttribute('d', cr.shape === 'laco' && !cr.done ? '' : `M-2000,-2000H2100V2100H-2000Z${d}`); $('cropLine').setAttribute('d', d || 'M0,0'); }
+  $('cropShape').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === cr.shape)));
 }
-$('cropBtn').addEventListener('click', () => setCrop(!st.crop));
+$('cropShape').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c) return;
+  const cr = cropOf(c);
+  /* trocar de formato: o laço começa vazio (contorne a área); retângulo e elipse herdam as bordas */
+  c.crop = b.dataset.v === 'laco' ? (cr.shape === 'laco' ? c.crop : { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: null }) : { l: cr.l, t: cr.t, r: cr.r, b: cr.b, shape: b.dataset.v };
+  st.dirty = true;
+});
+$('cropDone').addEventListener('click', () => setCrop(false));
 $('cropReset').addEventListener('click', () => { const c = selClip(); if (!c) return; delete c.crop; commit(); });
+/* um ponto da tela → fração da imagem (girada) */
+function cropPoint(c, ev) {
+  const b = clipBox(c, true), r = compRect(), a = -b.rot * Math.PI / 180;
+  const dx = ev.clientX - (r.left + b.cx * r.k), dy = ev.clientY - (r.top + b.cy * r.k);
+  const u = (dx * Math.cos(a) - dy * Math.sin(a)) / (b.w * r.k) + 0.5, v = (dx * Math.sin(a) + dy * Math.cos(a)) / (b.h * r.k) + 0.5;
+  return [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))];
+}
 $('cropFrame').addEventListener('pointerdown', (e) => {
   const c = selClip(); if (!c || e.button !== 0) return;
   e.preventDefault(); e.stopPropagation();
+  const cr0 = cropOf(c);
+  $('cropFrame').setPointerCapture(e.pointerId);
+  if (cr0.shape === 'laco') {   /* laço: o contorno segue o mouse; ao soltar, fecha */
+    const pts = [cropPoint(c, e)];
+    const mv = (ev) => {
+      const q = cropPoint(c, ev), l = pts.at(-1);
+      if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 0.004) return;
+      pts.push(q); c.crop = { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: pts.slice() }; st.dirty = true;
+    };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      if (pts.length < 3) { c.crop = cr0; st.dirty = true; return; }
+      const us = pts.map((q) => q[0]), vs = pts.map((q) => q[1]);
+      c.crop = { shape: 'laco', done: true, path: pts, l: Math.min(...us), t: Math.min(...vs), r: 1 - Math.max(...us), b: 1 - Math.max(...vs) };   /* as bordas abraçam o contorno */
+      commit();
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    return;
+  }
   const h = e.target.dataset.c || (e.target.closest('#cropWin') ? 'move' : null); if (!h) return;
   const b = clipBox(c, true), r = compRect(), W = b.w * r.k, H = b.h * r.k, a = -b.rot * Math.PI / 180;
-  const c0 = { l: 0, t: 0, r: 0, b: 0, ...c.crop }, x0 = e.clientX, y0 = e.clientY;
-  $('cropFrame').setPointerCapture(e.pointerId);
+  const x0 = e.clientX, y0 = e.clientY;
   const mv = (ev) => {
     const dx0 = ev.clientX - x0, dy0 = ev.clientY - y0;   /* no eixo da imagem (girada), em fração dela */
     const u = (dx0 * Math.cos(a) - dy0 * Math.sin(a)) / W, v = (dx0 * Math.sin(a) + dy0 * Math.cos(a)) / H;
-    const n = { ...c0 };
-    if (h === 'move') { const du = Math.max(-c0.l, Math.min(c0.r, u)), dv = Math.max(-c0.t, Math.min(c0.b, v)); n.l = c0.l + du; n.r = c0.r - du; n.t = c0.t + dv; n.b = c0.b - dv; }
+    const n = { ...cr0 };
+    if (h === 'move') { const du = Math.max(-cr0.l, Math.min(cr0.r, u)), dv = Math.max(-cr0.t, Math.min(cr0.b, v)); n.l = cr0.l + du; n.r = cr0.r - du; n.t = cr0.t + dv; n.b = cr0.b - dv; }
     else {
-      if (h.includes('l')) n.l = Math.max(0, Math.min(1 - c0.r - CROP_MIN, c0.l + u));
-      if (h.includes('r')) n.r = Math.max(0, Math.min(1 - c0.l - CROP_MIN, c0.r - u));
-      if (h.includes('t')) n.t = Math.max(0, Math.min(1 - c0.b - CROP_MIN, c0.t + v));
-      if (h.includes('b')) n.b = Math.max(0, Math.min(1 - c0.t - CROP_MIN, c0.b - v));
+      if (h.includes('l')) n.l = Math.max(0, Math.min(1 - cr0.r - CROP_MIN, cr0.l + u));
+      if (h.includes('r')) n.r = Math.max(0, Math.min(1 - cr0.l - CROP_MIN, cr0.r - u));
+      if (h.includes('t')) n.t = Math.max(0, Math.min(1 - cr0.b - CROP_MIN, cr0.t + v));
+      if (h.includes('b')) n.b = Math.max(0, Math.min(1 - cr0.t - CROP_MIN, cr0.b - v));
     }
     c.crop = n; st.dirty = true;
   };
@@ -2979,10 +3032,10 @@ function xformDown(e, mode) {
   addEventListener('pointermove', mv2); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 $('tbox').addEventListener('dblclick', () => { const c = selClip(); if (c?.kind === 'title') startEdit(c); });
-$('screen').addEventListener('dblclick', (e) => { if (e.target.closest('.tbox, .vstage__edit')) return; const c = selClip(); if (c?.kind === 'title') startEdit(c); });
+$('screen').addEventListener('dblclick', (e) => { if (e.target.closest('.tbox, .vstage__edit, .cropbar, .cropf')) return; const c = selClip(); if (c?.kind === 'title') startEdit(c); });
 /* clicar no quadro: ferramenta Texto escreve ali; ferramenta Mover escolhe o que está por cima */
 $('screen').addEventListener('pointerdown', (e) => {
-  if (!st.open || e.button !== 0 || e.target.closest('.tbox, .vstage__edit') || (e.target.closest('.nle__empty') && (VT.tool !== 'texto' || e.target.closest('button')))) return;
+  if (!st.open || e.button !== 0 || e.target.closest('.tbox, .vstage__edit, .cropbar, .cropf') || (e.target.closest('.nle__empty') && (VT.tool !== 'texto' || e.target.closest('button')))) return;
   const r = compRect(), fx = (e.clientX - r.left) / r.k, fy = (e.clientY - r.top) / r.k;
   if (fx < 0 || fy < 0 || fx > p.w || fy > p.h) return;
   if (VT.tool === 'texto') {
@@ -3000,7 +3053,9 @@ $('screen').addEventListener('pointerdown', (e) => {
   else if (!hit && st.sel) { st.sel = null; renderAll(); }
 });
 function setVTool(t) {
+  if (t === 'cortar' && !st.crop) { setCrop(true); if (!st.crop) return; }   /* sem vídeo ou foto escolhido, não entra */
   VT.tool = t;
+  if (t !== 'cortar' && st.crop) setCrop(false);
   document.querySelectorAll('[data-vtool]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vtool === t)));
   $('stage').classList.toggle('is-text', t === 'texto');
   $('rows').classList.toggle('is-text', t === 'texto');

@@ -949,6 +949,7 @@ const D = [
   ['espaço entre as peças', 'Space between pieces', 'Espacio entre piezas'],
   ['canto arredondado', 'Rounded corner', 'Esquina redondeada'],
   ['tempo parado em cada peça', 'Hold on each piece', 'Tiempo detenido en cada pieza'],
+  ['retângulo', 'Rectangle', 'Rectángulo'], ['elipse', 'Ellipse', 'Elipse'], ['laço', 'Lasso', 'Lazo'], ['contorne a área segurando o mouse', 'Draw around the area holding the mouse', 'Rodea el área manteniendo el ratón'], ['formato do recorte', 'Crop shape', 'Forma del recorte'], ['cortar: isole uma área do vídeo ou da foto, como um recorte', 'Crop: isolate an area of the video or photo, like a cutout', 'Recortar: aísla un área del vídeo o la foto, como un recorte'], ['escolha um vídeo ou uma foto', 'Choose a video or a photo', 'Elige un vídeo o una foto'], ['o Cortar isola uma área de um clipe de vídeo ou de foto', 'Crop isolates an area of a video or photo clip', 'Recortar aísla un área de un clip de vídeo o de foto'],
   ['recorte', 'Crop', 'Recorte'], ['concluir', 'Done', 'Listo'], ['escolha só uma área da imagem, puxando as bordas no visualizador', 'Pick just one area of the image by dragging the edges in the viewer', 'Elige solo un área de la imagen arrastrando los bordes en el visor'],
   ['cortar', 'Crop', 'Recortar'],
   ['em breve: mais vitrines', 'Coming soon: more showcases', 'Próximamente: más vitrinas'],

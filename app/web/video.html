@@ -126,6 +126,7 @@
   <section class="nle__viewer" aria-label="Visualizador">
     <div class="nle__screen" id="screen">
       <canvas id="comp" aria-label="Prévia da montagem"></canvas>
+      <div class="cropbar" id="cropBar" hidden><div class="seg" id="cropShape" role="group" aria-label="Formato do recorte"><button class="chip" type="button" data-v="ret">Retângulo</button><button class="chip" type="button" data-v="elipse">Elipse</button><button class="chip" type="button" data-v="laco" data-title="Contorne a área segurando o mouse">Laço</button></div><button class="btn btn--lime cropbar__done" type="button" id="cropDone">Concluir</button></div>
       <div class="vguide vguide--v" id="guideV" hidden></div><div class="vguide vguide--h" id="guideH" hidden></div>
       <div class="vstage" id="stage" aria-hidden="true">
         <div class="tbox" id="tbox" hidden>
@@ -134,7 +135,7 @@
           <span class="tbox__h tbox__h--w tbox__h--l" data-h="wrap" data-title="Largura do texto: o texto quebra em linhas"></span><span class="tbox__h tbox__h--w tbox__h--r" data-h="wrap" data-title="Largura do texto: o texto quebra em linhas"></span>
           <span class="tbox__rot" data-h="rot"></span>
         </div>
-        <div class="cropf" id="cropFrame" hidden><div class="cropf__win" id="cropWin">
+        <div class="cropf" id="cropFrame" hidden><svg class="cropf__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="cropDim" fill-rule="evenodd"/><path id="cropLine"/></svg><div class="cropf__win" id="cropWin">
           <span class="cropf__h cropf__h--lt" data-c="lt"></span><span class="cropf__h cropf__h--t" data-c="t"></span><span class="cropf__h cropf__h--rt" data-c="rt"></span>
           <span class="cropf__h cropf__h--l" data-c="l"></span><span class="cropf__h cropf__h--r" data-c="r"></span>
           <span class="cropf__h cropf__h--lb" data-c="lb"></span><span class="cropf__h cropf__h--b" data-c="b"></span><span class="cropf__h cropf__h--rb" data-c="rb"></span>
@@ -156,6 +157,7 @@
       <div class="seg nle__vtools" role="group" aria-label="Ferramentas do visualizador">
         <button class="chip" type="button" data-vtool="mover" aria-pressed="true" data-title="Mover, girar e mudar o tamanho direto na tela (V)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 6-5.4 1.9L10.7 17z" class="f"/></svg><span>Mover</span></button>
         <button class="chip" type="button" data-vtool="texto" aria-pressed="false" data-title="Texto: clique na tela para escrever ali (T)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5V4.5h14v2M12 4.5v15M9 19.5h6"/></svg><span>Texto</span></button>
+        <button class="chip" type="button" data-vtool="cortar" aria-pressed="false" data-title="Cortar: isole uma área do vídeo ou da foto, como um recorte"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14"/></svg><span>Cortar</span></button>
       </div>
       <button class="iconbtn" type="button" id="toStart" aria-label="Ir para o início (Home)" data-title="Início (Home)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5.5v13L9 12z" class="f"/></svg></button>
       <button class="iconbtn" type="button" id="stepBack" aria-label="Quadro anterior, seta esquerda" data-title="Quadro anterior (←)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6v12L7 12z" class="f"/></svg></button>
@@ -260,7 +262,7 @@
           <button class="chip" type="button" data-fit="preencher" data-title="Cobre o quadro todo (corta as sobras)">Preencher</button>
           <button class="chip" type="button" data-fit="esticar" data-title="Estica até as bordas">Esticar</button>
         </div>
-        <div class="fxrow" data-media><span>Recorte</span><div class="croprow"><button class="chip" type="button" id="cropBtn" aria-pressed="false" data-title="Escolha só uma área da imagem, puxando as bordas no visualizador">Cortar</button><button class="link" type="button" id="cropReset">Zerar</button></div></div>
+        <div class="fxrow" id="cropRow" hidden><span>Recorte</span><div class="croprow"><span class="croprow__val" id="cropVal">Retângulo</span><button class="link" type="button" id="cropReset">Zerar</button></div></div>
         <div class="seg seg--full" role="group" aria-label="Movimento" data-image>
           <button class="chip" type="button" data-move="nenhum">Parada</button>
           <button class="chip" type="button" data-move="aproximar" data-title="Zoom lento para dentro">Aproximar</button>

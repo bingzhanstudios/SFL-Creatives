@@ -674,3 +674,18 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 .cropf__h--l{ left:0; top:50%; cursor:ew-resize } .cropf__h--r{ left:100%; top:50%; cursor:ew-resize }
 .cropf__h--lb{ left:0; top:100%; cursor:nesw-resize } .cropf__h--b{ left:50%; top:100%; cursor:ns-resize } .cropf__h--rb{ left:100%; top:100%; cursor:nwse-resize }
 .croprow{ display:flex; align-items:center; gap:10px }
+
+/* ferramenta Cortar: a barra dos formatos no alto do visualizador e os contornos de elipse e laço (SVG) */
+.cropbar{ position:absolute; z-index:6; top:10px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:5px; border:1px solid var(--line-2); border-radius:12px; background:var(--panel) }
+.cropbar[hidden]{ display:none }
+.cropbar .seg{ flex-wrap:nowrap }
+.cropbar__done{ height:30px; padding:0 14px }
+.cropf__svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
+#cropDim{ fill:rgba(11,11,12,.6) }
+#cropLine{ fill:none; stroke:var(--lime); stroke-width:1.5px; vector-effect:non-scaling-stroke; stroke-linejoin:round }
+.cropf.is-ret .cropf__svg{ display:none }
+.cropf.is-elipse .cropf__win::before{ outline:none }
+.cropf.is-elipse .cropf__win{ outline:1px dashed rgba(198,255,0,.5) }
+.cropf.is-laco{ pointer-events:auto; cursor:crosshair }
+.cropf.is-laco .cropf__win{ display:none }
+.croprow__val{ font-size:12px; color:var(--ink) }
