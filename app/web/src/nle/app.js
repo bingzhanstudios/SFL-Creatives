@@ -501,6 +501,7 @@ document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click
 /* ---------- transições: a biblioteca em pastas, com miniaturas desenhadas pelo próprio compositor ----------
    Cada miniatura é a transição pela metade, entre duas imagens de exemplo, então o que se vê é o que acontece. */
 const thumbComp = new Compositor(new OffscreenCanvas(176, 100));
+let alphaComp = null;   /* exportação com fundo transparente (criado na primeira vez) */
 function sampleSrc(bg, fg, kind) {
   const cv = new OffscreenCanvas(176, 100), x = cv.getContext('2d');
   x.fillStyle = bg; x.fillRect(0, 0, 176, 100); x.fillStyle = fg;
@@ -645,11 +646,21 @@ function clipGain(c, k) {
   return Math.max(0, g);
 }
 /* sincroniza cada mídia com o tempo da montagem: toca, pausa, salta, volume (com fades) */
+/* libera o vídeo (ou áudio) de um clipe: o decodificador e o buffer voltam para o sistema */
+function dropEl(k, el) { el.pause(); el.removeAttribute('src'); el.load(); el.gainNode.disconnect(); els.delete(k); }
+/* só os clipes perto do cursor têm vídeo aberto: cada <video> 4K segura um decodificador da placa de vídeo, e abrir
+   um por clipe do projeto inteiro esgotava os decodificadores (os vídeos paravam de aparecer e tudo travava, até a
+   música). Abre 3 s antes de o clipe entrar (a troca sai sem pulo) e solta quando o cursor está a mais de 10 s dele */
+const NEAR = 3, FAR = 10;
 function syncMedia(t) {
-  const keep = new Set(p.clips.map((c) => `${c.id}:${c.media}`));
-  for (const [k, el] of els) if (!keep.has(k) && !el.paused) el.pause();   /* clipe excluído não toca mais */
+  const byKey = new Map(p.clips.map((c) => [`${c.id}:${c.media}`, c]));
+  for (const [k, el] of els) {
+    const c = byKey.get(k);
+    if (!c || t < c.start - FAR || t > liveEnd(c) + FAR) dropEl(k, el);   /* excluído ou longe do cursor */
+  }
   for (const c of p.clips) {
     if (c.kind !== 'video' && c.kind !== 'audio') continue;
+    if (!els.has(`${c.id}:${c.media}`) && (t < c.start - NEAR || t > liveEnd(c))) continue;   /* longe: nem abre */
     const el = elOf(c); if (!el) continue;
     if (!live(c, t) || c.off) { if (!el.paused) el.pause(); el.gainNode.gain.value = 0; continue; }   /* mudo e solo ficam no mixer; clipe desativado fica quieto */
     const mt = mediaTime(c, t);
@@ -1631,7 +1642,9 @@ async function exportFrames(o) {
       st.out = W !== p.w || H !== p.h ? { w: W, h: H } : null;
       $('busyTitle').textContent = 'Gravando as imagens…';
       const zip = new Zip(), digits = Math.max(5, String(frames).length);
-      const tc = o.bg === 'transparente' ? new Compositor(new OffscreenCanvas(W, H), { alpha: true }) : null;
+      /* um só compositor transparente, reaproveitado: criar um por exportação deixava um contexto WebGL a mais a cada vez,
+         e passando de uns 16 o navegador derruba os mais velhos (os efeitos da prévia paravam) */
+      const tc = o.bg === 'transparente' ? (alphaComp ??= new Compositor(new OffscreenCanvas(W, H), { alpha: true })) : null;
       if (tc) { tc.cutOf = comp.cutOf; tc.lutOf = comp.lutOf; }
       for (let i = 0; i < frames && !r.cancel; i++) {
         const t = a0 + i / fps; st.t = t;
