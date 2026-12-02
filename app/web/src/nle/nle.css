@@ -360,7 +360,7 @@ body.texto-on .insp__head .panel__title{ display:none }
 .tpane__acts[hidden], .tpane__tools[hidden]{ display:none }
 .tpane__sel{ margin-left:auto; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums }
 .tpane__tools{ display:flex; flex-wrap:wrap; gap:4px }
-.tpane__tools .chip{ height:26px; padding:0 9px; font-size:11.5px; background:var(--well) }
+.tpane__tools .chip{ height:26px; padding:0 10px; font-size:11.5px }   /* o botão cinza padrão (antes, o fundo igual ao painel fazia parecer texto) */
 .tpane__text{ flex:1 1 auto; min-height:0; overflow:auto; padding:2px 6px 30px 2px; outline:none; user-select:none }
 .tclip{ margin:14px 0 4px; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums }
 .tclip:first-child{ margin-top:2px }
@@ -689,3 +689,16 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 .cropf.is-laco{ pointer-events:auto; cursor:crosshair }
 .cropf.is-laco .cropf__win{ display:none }
 .croprow__val{ font-size:12px; color:var(--ink) }
+
+/* colar os ajustes: a lista do que vai, com marcação própria (sem a caixa nativa do sistema) */
+.attrdlg{ width:min(420px, calc(100vw - 32px)) }
+.attrdlg__from{ margin:-4px 0 12px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.attrdlg__list{ display:grid; gap:2px; margin-bottom:14px }
+.attrdlg__none{ font-size:12.5px; color:var(--muted) }
+.attrdlg__all{ margin-right:auto }
+.pick{ display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--ink); font-size:12.5px; text-align:left; cursor:pointer }
+.pick:hover, .pick:focus-visible{ background:var(--raise); outline:none }
+.pick__box{ flex:none; width:16px; height:16px; border:1.5px solid var(--line-2); border-radius:4px; display:grid; place-items:center }
+.pick[aria-checked="true"] .pick__box{ border-color:var(--lime); background:var(--lime) }
+.pick[aria-checked="true"] .pick__box::after{ content:''; width:8px; height:4px; margin-top:-2px; border:2px solid var(--lime-ink); border-top:0; border-right:0; transform:rotate(-45deg) }
+.pick__hint{ margin-left:auto; font-size:11px; color:var(--faint) }

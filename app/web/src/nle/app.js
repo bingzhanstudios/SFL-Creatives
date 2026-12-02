@@ -2345,18 +2345,59 @@ async function saveAs() {
 }
 function rippleCut() { if (!selected().length) return; copySel(false); removeSel(true); announce('Recortado, e o buraco fechou'); }
 /* colar os ajustes (como o Paste Attributes): cor, efeito, acabamento, transformar, encaixe e volume do clipe copiado */
-function pasteAttrs() {
-  const src = st.clip?.[0]; if (!src) return;
-  let n = 0;
-  for (const c of selected()) {
-    if (c.kind === 'audio' || src.kind === 'audio') { if (c.kind !== 'title') { c.vol = src.vol; n++; } continue; }
-    if (P.takesFx(c) && P.takesFx(src)) { c.color = { ...src.color }; c.fx = src.fx ? structuredClone(src.fx) : null; c.post = { ...src.post }; }
-    Object.assign(c, { scale: src.scale, x: src.x, y: src.y, rot: src.rot, opacity: src.opacity, fit: src.fit });
-    if (P.hasMedia(c) && P.hasMedia(src)) c.vol = src.vol;
-    n++;
-  }
-  if (n) { commit(); announce(`Ajustes colados em ${n} clipe(s)`); }
+/* ---------- copiar e colar os ajustes (o "Colar atributos" dos editores profissionais) ----------
+   Copiar os ajustes guarda tudo o que foi feito num clipe; Colar os ajustes… abre uma janela para escolher o que vai
+   para os clipes escolhidos. Vêm marcadas as partes que o clipe de origem usa de fato; as que não servem para o clipe
+   de destino (ex.: efeito num áudio) ficam apagadas. Sem "Copiar os ajustes", vale o clipe copiado com Ctrl+C */
+const visual = (c) => c.kind !== 'audio';
+const ATTRS = [
+  { id: 'fx', name: 'Efeito', ok: P.takesFx, used: (s) => !!s.fx, put: (d, s) => { d.fx = s.fx ? structuredClone(s.fx) : null; } },
+  { id: 'cor', name: 'Cor e correção', ok: P.takesFx, used: (s) => !!(s.color && (s.color.b || s.color.c || s.color.s || s.color.h)) || (!!s.grade && JSON.stringify(s.grade) !== JSON.stringify(P.newGrade())) || !!s.post?.lut,
+    put: (d, s) => { d.color = { ...s.color }; d.grade = structuredClone(s.grade || P.newGrade()); d.post = { ...d.post }; if (s.post?.lut) d.post.lut = structuredClone(s.post.lut); else delete d.post.lut; } },
+  { id: 'acab', name: 'Acabamento', ok: P.takesFx, used: (s) => !!(s.post && (s.post.bloom || s.post.grain || s.post.chroma || s.post.vig)),
+    put: (d, s) => { d.post = { ...d.post, bloom: s.post?.bloom || 0, grain: s.post?.grain || 0, chroma: s.post?.chroma || 0, vig: s.post?.vig || 0 }; } },
+  { id: 'xform', name: 'Transformar', ok: visual, used: (s) => s.scale !== 1 || !!s.x || !!s.y || !!s.rot || s.opacity !== 1 || (s.fit || 'encaixar') !== 'encaixar' || (s.move || 'nenhum') !== 'nenhum' || !!s.blend || !!s.jit,
+    put: (d, s) => { Object.assign(d, { scale: s.scale, x: s.x, y: s.y, rot: s.rot, opacity: s.opacity, fit: s.fit, move: s.move, blend: s.blend, jit: s.jit || 0, jitFps: s.jitFps || 12 }); } },
+  { id: 'crop', name: 'Recorte', ok: (c) => c.kind === 'video' || c.kind === 'image', used: (s) => !!s.crop, put: (d, s) => { if (s.crop) d.crop = structuredClone(s.crop); else delete d.crop; } },
+  { id: 'vel', name: 'Velocidade e câmera lenta', ok: (c) => c.kind === 'video' || c.kind === 'audio', used: (s) => s.speed !== 1 || !!s.smooth,
+    put: (d, s) => { P.setSpeed(p, d, s.speed); if (d.kind === 'video') d.smooth = !!s.smooth; const pr = partner(d); if (pr) P.setSpeed(p, pr, s.speed); } },
+  { id: 'trans', name: 'Transições e fades', ok: () => true, used: (s) => s.trans?.in !== 'nenhuma' || !!s.trans?.fadeOut, put: (d, s) => { d.trans = structuredClone(s.trans); } },
+  { id: 'key', name: 'Fundo verde', ok: (c) => c.kind === 'video' || c.kind === 'image', used: (s) => !!s.key?.on, put: (d, s) => { d.key = s.key ? structuredClone(s.key) : d.key; } },
+  { id: 'vol', name: 'Volume', ok: P.hasMedia, used: (s) => s.vol !== 1, put: (d, s) => { d.vol = s.vol; } },
+];
+function copyAttrs() {
+  const c = selClip(); if (!c) return;
+  st.attrs = structuredClone(c);
+  announce(`Ajustes de ${c.name} copiados`);
 }
+const attrSrc = () => st.attrs || st.clip?.[0] || null;
+function pasteAttrs() {
+  const src = attrSrc(), dst = selected(); if (!src || !dst.length) return;
+  const list = $('attrList'), sum = ATTRS.filter((g) => g.ok(src) && dst.some((d) => g.ok(d)));
+  $('attrFrom').textContent = `De ${src.name} para ${dst.length > 1 ? `${dst.length} clipes` : dst[0].name}`;
+  list.innerHTML = sum.map((g) => `<button class="pick" type="button" role="checkbox" aria-checked="${g.used(src)}" data-attr="${g.id}"><span class="pick__box" aria-hidden="true"></span><span>${g.name}</span>${g.used(src) ? '' : '<span class="pick__hint">sem ajuste</span>'}</button>`).join('')
+    || '<p class="attrdlg__none">Nada para colar nesse tipo de clipe</p>';
+  $('attrDlg').hidden = false; list.querySelector('.pick')?.focus();
+}
+$('attrList').addEventListener('click', (e) => { const b = e.target.closest('.pick'); if (b) b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); });
+$('attrAll').addEventListener('click', () => { const all = [...$('attrList').querySelectorAll('.pick')], on = !all.every((b) => b.getAttribute('aria-checked') === 'true'); all.forEach((b) => b.setAttribute('aria-checked', String(on))); });
+const closeAttr = () => { $('attrDlg').hidden = true; };
+$('attrCancel').addEventListener('click', closeAttr); $('attrClose').addEventListener('click', closeAttr);
+$('attrDlg').addEventListener('pointerdown', (e) => { if (e.target === $('attrDlg')) closeAttr(); });
+$('attrDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAttr(); } });
+$('attrForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const src = attrSrc(), on = new Set([...$('attrList').querySelectorAll('.pick[aria-checked="true"]')].map((b) => b.dataset.attr));
+  let n = 0;
+  if (src && on.size) for (const d of selected()) {
+    if (d.id === src.id) continue;
+    let any = false;
+    for (const g of ATTRS) if (on.has(g.id) && g.ok(d) && g.ok(src)) { g.put(d, src); any = true; }
+    if (any) n++;
+  }
+  closeAttr();
+  if (n) { commit(); announce(`Ajustes colados em ${n} clipe(s)`); }
+});
 function fadeHere(start) {
   const c = workClip(); if (!c || !(st.t > c.start && st.t < P.clipEnd(c))) { notice({ title: 'Ponha o cursor dentro do clipe', text: 'O fade vai da ponta do clipe até o cursor', timeout: 4000 }); return; }
   if (start) { if (c.trans.in === 'nenhuma') c.trans.in = 'preto'; c.trans.inDur = Math.max(1 / p.fps, Math.min(P.snapFrame(p, st.t) - c.start, P.clipDur(c) - (c.trans.fadeOut || 0) - 1 / p.fps)); }
@@ -3582,7 +3623,8 @@ const MENUS = [
     { label: 'Recortar', key: keyOf('cut'), enabled: sel, run: () => copySel(true) },
     { label: 'Recortar e fechar o buraco', key: keyOf('rippleCut'), enabled: sel, run: rippleCut },
     { label: 'Colar no cursor', key: keyOf('paste'), enabled: () => has() && !!st.clip?.length, run: paste },
-    { label: 'Colar os ajustes', key: keyOf('pasteAttrs'), enabled: () => sel() && !!st.clip?.length, run: pasteAttrs },
+    { label: 'Copiar os ajustes', key: keyOf('copyAttrs'), enabled: sel, run: copyAttrs },
+    { label: 'Colar os ajustes…', key: keyOf('pasteAttrs'), enabled: () => sel() && !!attrSrc(), run: pasteAttrs },
     { sep: true },
     { label: 'Excluir', key: keyOf('del'), enabled: sel, run: () => removeSel(false) },
     { label: 'Excluir e fechar o buraco', key: keyOf('ripple'), enabled: sel, run: () => removeSel(true) },
@@ -3735,6 +3777,9 @@ function clipMenu(x, y) {
     { label: 'Colar no cursor', key: keyOfV('paste'), enabled: () => !!st.clip?.length, run: paste },
     { label: 'Duplicar', key: keyOfV('dup'), enabled: () => !many, run: duplicateSel },
     { sep: true },
+    { label: 'Copiar os ajustes', key: keyOfV('copyAttrs'), enabled: () => !many, run: copyAttrs },
+    { label: 'Colar os ajustes…', key: keyOfV('pasteAttrs'), enabled: () => !!attrSrc(), run: pasteAttrs },
+    { sep: true },
     { label: c.off ? 'Ativar o clipe' : 'Desativar o clipe', key: keyOfV('toggleClip'), run: toggleOff },
     { label: 'Separar o áudio', enabled: () => !many && c.kind === 'video' && !c.detached, run: detachSel },
     { label: 'Desvincular áudio e vídeo', key: keyOf('unlink'), enabled: () => !many && canUnlink(c), run: () => unlinkClip(c) },
@@ -3822,7 +3867,7 @@ const KEYS = {
   zin: () => setZoom(Math.min(100, +$('zoom').value + 8)), zout: () => setZoom(Math.max(0, +$('zoom').value - 8)),
   import: () => $('fileInput').click(), export: openExport, save: () => saveAll().then((ok) => ok && announce('Projeto salvo')),
   projects: showProjects, mixer: () => setSide(st.side === 'mixer' ? 'insp' : 'mixer'),
-  saveAs, rippleCut, pasteAttrs, autoColor, playAgain, palette: openPalette, extendEdit, markClip,
+  saveAs, rippleCut, pasteAttrs, copyAttrs, autoColor, playAgain, palette: openPalette, extendEdit, markClip,
   fadeInHere: () => fadeHere(true), fadeOutHere: () => fadeHere(false), clearIn: () => clearEnd(true), clearOut: () => clearEnd(false),
   marker, markerEdit, markerDel, prevMark: () => jumpMarker(-1), nextMark: () => jumpMarker(1), markIn, markOut, clearRange, loop: () => setLoop(!st.loop),
   prevKey: () => jumpKey(-1), nextKey: () => jumpKey(1), title: () => addGenAtPlayhead(textGen()), linked: () => setLinked(!st.linked),
@@ -3836,7 +3881,7 @@ addEventListener('keydown', (e) => {
      remix rápido). Essas só valem na primeira descida; o resto (setas, quadros) continua repetindo */
   if (e.repeat && ['play', 'pause', 'fwd', 'back', 'stopBack', 'replay'].includes(id)) { e.preventDefault(); return; }
   if (!st.open && id !== 'projects') return;   /* no gerenciador de projetos, só o atalho de projetos */
-  if (!$('exportDlg').hidden || !$('capDlg').hidden || !$('askDlg').hidden || !$('markDlg').hidden || $('palDlg')?.hidden === false) return;
+  if (!$('exportDlg').hidden || !$('capDlg').hidden || !$('askDlg').hidden || !$('markDlg').hidden || !$('attrDlg').hidden || $('palDlg')?.hidden === false) return;
   e.preventDefault(); KEYS[id]();
 });
 
