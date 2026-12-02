@@ -8,6 +8,18 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.69', date: '2026-12-01',
+    notes: [
+      "Agora dá para recortar vídeos e fotos: em Transformar, clique em Cortar e puxe as bordas no visualizador, como no Figma",
+      "O Backspace agora toca e pausa, junto com o Espaço; para excluir, use o Delete",
+      "No editor, o Esc tira a seleção; as configurações ficam no menu Configurações",
+      "Organizamos os menus de cima: cada opção aparece num lugar só",
+      "Arrastar um clipe até a borda faz a linha do tempo correr junto",
+      "Corrigimos o fundo da linha do tempo, que acabava depois de alguns segundos",
+      "Corrigimos o play, que travava ao segurar a tecla um pouco mais",
+    ],
+  },
+  {
     version: '1.0.68', date: '2026-12-01',
     notes: [
       "Criamos o Olho de peixe para textos: o meio do bloco cresce como numa lente, o visual dos vídeos curtos e reels",
