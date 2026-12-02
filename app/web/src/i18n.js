@@ -108,6 +108,7 @@ const D = [
   ['fecha menu, pincel e esta janela', 'closes menu, brush and this window', 'cierra menú, pincel y esta ventana'], ['esta lista', 'this list', 'esta lista'],
   // menu (esc) e configurações
   ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair da Safelayer Creatives©', 'quit Safelayer Creatives©', 'salir de Safelayer Creatives©'],
+  ['versão', 'Version', 'Versión'],
   ['Esc fecha', 'Esc closes', 'Esc cierra'], ['geral…', 'General…', 'General…'], ['atualizações…', 'Updates…', 'Actualizaciones…'], ['armazenamento…', 'Storage…', 'Almacenamiento…'],
   ['Esc fecha este menu', 'Esc closes this menu', 'Esc cierra este menú'],
   ['Esc abre e fecha este menu', 'Esc opens and closes this menu', 'Esc abre y cierra este menú'], ['geral', 'general', 'general'], ['idioma', 'language', 'idioma'], ['tamanho da interface', 'interface size', 'tamaño de la interfaz'], ['animações', 'animations', 'animaciones'],
