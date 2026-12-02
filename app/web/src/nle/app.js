@@ -8,6 +8,7 @@
 import * as P from './projeto.js';
 import { Compositor } from './render.js';
 import { Fluxo } from './fluxo.js';
+import { mjpegMov, convertMov } from './mov.js';
 import { EFFECTS, LOOKS, lookById, makeFx, fxLabel } from './efeitos.js';
 import * as B from './banco.js';
 import { checkFile } from '../arquivos.js';
@@ -104,8 +105,21 @@ async function importFiles(files) {
   return added;
 }
 /* um arquivo vira mídia do app (id novo, ou o de uma mídia que sumiu e foi reencontrada); null se não abrir */
+/* vídeo de câmera em MOV com Motion JPEG (Kodak, Canon, Nikon antigas): o Chromium não toca. Converte uma vez para
+   MP4 (mov.js), com a caixa de progresso; o convertido é o que fica guardado no projeto. null: cancelou ou falhou */
+async function fromCamera(f, info) {
+  st.conv = { cancel: false };
+  $('busy').hidden = false; $('busyTitle').textContent = 'Preparando o vídeo da câmera…';
+  setBusy(0, `${f.name}: uma vez só, para o editor tocar`);
+  try {
+    return await convertMov(f, info, { onProgress: (k) => setBusy(k, `${f.name}: uma vez só, para o editor tocar`), cancelled: () => st.conv.cancel });
+  } catch (e) { notice({ title: 'Não deu para preparar o vídeo', text: `${f.name}: ${e.message}`, timeout: 7000 }); return null; }
+  finally { st.conv = null; $('busy').hidden = true; }
+}
 async function mediaFrom(f, id = crypto.randomUUID(), want = null) {
   {
+    const cam = await mjpegMov(f).catch(() => null);
+    if (cam) { f = await fromCamera(f, cam); if (!f) return null; }
     /* confere o conteúdo, o tamanho e a dimensão antes de abrir (arquivos.js) */
     const chk = await checkFile(f);
     if (!chk.ok) { notice({ title: `Não abrimos ${f.name}`, text: chk.reason, timeout: 7000 }); return null; }
@@ -1975,7 +1989,7 @@ function finishRecording() {
   if (r.rec.state !== 'inactive') r.rec.stop();
 }
 $('exportBtn').addEventListener('click', openExport);
-$('busyCancel').addEventListener('click', () => { if (st.rec) { st.rec.cancel = true; if (!st.rec.frames) finishRecording(); } else if (cap.worker) stopCaptions(true); });
+$('busyCancel').addEventListener('click', () => { if (st.conv) { st.conv.cancel = true; return; } if (st.rec) { st.rec.cancel = true; if (!st.rec.frames) finishRecording(); } else if (cap.worker) stopCaptions(true); });
 
 /* ---------- legenda automática: o Whisper ouve a mistura do áudio (no computador) e vira títulos de legenda ----------
    A mistura sai de um OfflineAudioContext a 16 kHz mono (o que o Whisper ouve), com cada clipe no lugar, velocidade

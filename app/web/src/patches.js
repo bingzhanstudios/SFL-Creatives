@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.72', date: '2026-12-02',
+    notes: [
+      "Agora abrimos os vídeos MOV das câmeras compactas (Kodak, Canon, Nikon e outras que gravam em Motion JPEG): o app prepara o vídeo uma vez ao importar, com o som junto",
+      "A câmera lenta Suave ficou mais precisa: menos distorção em volta de quem se mexe e sem a travadinha na primeira vez que toca",
+    ],
+  },
+  {
     version: '1.0.71', date: '2026-12-01',
     notes: [
       "Segure Ctrl e puxe a ponta de um clipe para mudar a velocidade: para fora fica em câmera lenta, para dentro fica mais rápido, com o áudio junto",
