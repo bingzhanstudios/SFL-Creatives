@@ -1,7 +1,7 @@
 // fluxo.js: câmera lenta com fluxo óptico (como o Optical Flow do Premiere e o Speed Warp do DaVinci), em WebGL2.
 // Em vez de só misturar dois quadros (o fantasma da mistura), descobre para onde cada pedaço da imagem andou entre o
 // quadro A e o B e cria o quadro do meio do caminho, de verdade.
-//   1. as duas imagens viram brilho (luma) em três tamanhos: 1/16, 1/8 e 1/4;
+//   1. as duas imagens viram brilho (luma) em quatro tamanhos: 1/16, 1/8, 1/4 e 1/2;
 //   2. busca por blocos, do menor para o maior: no menor, procura longe (movimento rápido); nos outros, só ajusta o
 //      que veio de baixo. A busca é simétrica (A em p - d/2, B em p + d/2), então o fluxo já vale no meio do caminho;
 //   3. o fluxo é alisado, com peso pela qualidade do encaixe de cada bloco;
@@ -22,15 +22,15 @@ void main(){ vec3 c = texture(uSrc, vUv).rgb; o = vec4(dot(c, vec3(0.299, 0.587,
 /* busca simétrica por blocos 5x5: d em pixels deste tamanho; uPrev traz o fluxo do tamanho de baixo (metade) */
 const SEARCH = `#version 300 es
 precision highp float;
-uniform sampler2D uA, uB, uPrev; uniform vec2 uSize; uniform int uR; uniform float uHasPrev;
+uniform sampler2D uA, uB, uPrev; uniform vec2 uSize; uniform int uR; uniform float uHasPrev, uStep, uUp;
 in vec2 vUv; out vec4 o;
 float A(vec2 p){ return texture(uA, p / uSize).r; }
 float B(vec2 p){ return texture(uB, p / uSize).r; }
 void main(){
-  vec2 p = vUv * uSize, d0 = uHasPrev > 0.5 ? texture(uPrev, vUv).rg * 2.0 : vec2(0.0);
+  vec2 p = vUv * uSize, d0 = uHasPrev > 0.5 ? texture(uPrev, vUv).rg * uUp : vec2(0.0);
   vec2 best = d0; float bc = 1e9;
   for (int dy = -uR; dy <= uR; dy++) for (int dx = -uR; dx <= uR; dx++) {
-    vec2 d = d0 + vec2(dx, dy); float c = 0.0;
+    vec2 d = d0 + vec2(dx, dy) * uStep; float c = 0.0;
     for (int qy = -2; qy <= 2; qy++) for (int qx = -2; qx <= 2; qx++) {
       vec2 q = p + vec2(qx, qy);
       c += abs(A(q - d * 0.5) - B(q + d * 0.5));
@@ -41,15 +41,17 @@ void main(){
   o = vec4(best, bc / 25.0, 1.0);
 }`;
 
-/* alisa o fluxo: média 5x5 com peso pela qualidade do encaixe */
+/* alisa o fluxo respeitando as bordas da imagem: só mistura com vizinhos de brilho parecido (o braço não puxa o
+   fundo junto, a distorção em volta de quem se mexe some) e pesa pela qualidade do encaixe de cada um */
 const SMOOTH = `#version 300 es
 precision highp float;
-uniform sampler2D uF; uniform vec2 uSize; in vec2 vUv; out vec4 o;
+uniform sampler2D uF, uL; uniform vec2 uSize; in vec2 vUv; out vec4 o;
 void main(){
-  vec2 s = vec2(0.0); float ws = 0.0; float c0 = texture(uF, vUv).b;
-  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
-    vec4 f = texture(uF, vUv + vec2(x, y) / uSize);
-    float w = 1.0 / (0.02 + f.b) * (x == 0 && y == 0 ? 2.0 : 1.0);
+  vec2 s = vec2(0.0); float ws = 0.0; float c0 = texture(uF, vUv).b, l0 = texture(uL, vUv).r;
+  for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) {
+    vec2 q = vUv + vec2(x, y) / uSize;
+    vec4 f = texture(uF, q); float dl = texture(uL, q).r - l0;
+    float w = exp(-dl * dl * 180.0) * exp(-float(x * x + y * y) * 0.12) / (0.02 + f.b);
     s += f.rg * w; ws += w;
   }
   o = vec4(s / ws, c0, 1.0);
@@ -65,7 +67,7 @@ void main(){
   vec2 d = texture(uF, uv).rg * uScale;   /* fluxo em fração da imagem */
   vec4 a = texture(uA, uv - d * uK), b = texture(uB, uv + d * (1.0 - uK));
   float e = abs(dot(a.rgb - b.rgb, vec3(0.299, 0.587, 0.114)));
-  vec4 m = mix(a, b, uK), near = uK < 0.5 ? a : b;
+  vec4 m = mix(a, b, uK), near = mix(a, b, smoothstep(0.3, 0.7, uK));   /* onde não batem: passa de A para B aos poucos, sem pulo */
   o = mix(m, near, smoothstep(0.08, 0.25, e));
 }`;
 
@@ -109,7 +111,7 @@ export class Fluxo {
   /* os alvos de cada tamanho, refeitos quando a imagem muda de tamanho */
   ensure(w, h) {
     if (this.levels && this.levels.w === w && this.levels.h === h) return;
-    const L = [16, 8, 4].map((s) => {
+    const L = [16, 8, 4, 2].map((s) => {
       const lw = Math.max(8, Math.round(w / s)), lh = Math.max(8, Math.round(h / s));
       return { w: lw, h: lh, a: this.target(lw, lh, false), b: this.target(lw, lh, false), f: this.target(lw, lh, true), g: this.target(lw, lh, true) };
     });
@@ -125,9 +127,19 @@ export class Fluxo {
       for (const [src, dst] of [[this.srcA, lv.a], [this.srcB, lv.b]]) this.draw(this.P.luma, dst, (u) => this.bindTex(u, 'uSrc', 0, src));
       this.draw(this.P.search, lv.f, (u) => {
         this.bindTex(u, 'uA', 0, lv.a.t); this.bindTex(u, 'uB', 1, lv.b.t); this.bindTex(u, 'uPrev', 2, prev ? prev.g.t : lv.g.t);   /* sem nível de baixo: qualquer textura que não seja a do desenho (uHasPrev = 0) */
-        gl.uniform2f(u('uSize'), lv.w, lv.h); gl.uniform1i(u('uR'), i === 0 ? 8 : 2);   /* no menor, procura longe: 8 px a 1/16 = 128 px na imagem cheia */ gl.uniform1f(u('uHasPrev'), prev ? 1 : 0);
+        gl.uniform2f(u('uSize'), lv.w, lv.h); gl.uniform1f(u('uHasPrev'), prev ? 1 : 0);
+        /* no menor, procura longe (8 px a 1/16 = 128 px na imagem cheia); no último, ajuste fino de meio em meio pixel */
+        const last = i === this.levels.L.length - 1;
+        gl.uniform1i(u('uR'), i === 0 ? 8 : 2); gl.uniform1f(u('uStep'), last ? 0.5 : 1); gl.uniform1f(u('uUp'), prev ? lv.w / prev.w : 1);
       });
-      this.draw(this.P.smooth, lv.g, (u) => { this.bindTex(u, 'uF', 0, lv.f.t); gl.uniform2f(u('uSize'), lv.w, lv.h); });
+      this.draw(this.P.smooth, lv.g, (u) => { this.bindTex(u, 'uF', 0, lv.f.t); this.bindTex(u, 'uL', 1, lv.a.t); gl.uniform2f(u('uSize'), lv.w, lv.h); });
+      if (i === this.levels.L.length - 1) {   /* mais uma volta no último: parte do fluxo já alisado */
+        this.draw(this.P.search, lv.f, (u) => {
+          this.bindTex(u, 'uA', 0, lv.a.t); this.bindTex(u, 'uB', 1, lv.b.t); this.bindTex(u, 'uPrev', 2, lv.g.t);
+          gl.uniform2f(u('uSize'), lv.w, lv.h); gl.uniform1f(u('uHasPrev'), 1); gl.uniform1i(u('uR'), 1); gl.uniform1f(u('uStep'), 0.5); gl.uniform1f(u('uUp'), 1);
+        });
+        this.draw(this.P.smooth, lv.g, (u) => { this.bindTex(u, 'uF', 0, lv.f.t); this.bindTex(u, 'uL', 1, lv.a.t); gl.uniform2f(u('uSize'), lv.w, lv.h); });
+      }
       prev = lv;
     }
     this.fine = prev;

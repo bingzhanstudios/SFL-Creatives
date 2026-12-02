@@ -630,6 +630,11 @@ function smoothSrc(el, c) {
 /* o fluxo óptico (fluxo.js), criado na primeira câmera lenta; sem WebGL2 com float, fica a mistura de quadros */
 let fluxo;
 function flowOf() { if (fluxo === undefined) { try { fluxo = new Fluxo(); } catch (e) { fluxo = false; } } return fluxo || null; }
+/* prepara o fluxo antes de tocar (compilar os shaders na placa de vídeo dava uma travadinha na 1ª câmera lenta) */
+function warmFlow() {
+  if (fluxo !== undefined || !p.clips.some((c) => c.kind === 'video' && c.smooth && c.speed < 1)) return;
+  setTimeout(() => { const f = flowOf(); if (!f) return; try { const a = new OffscreenCanvas(64, 36); a.getContext('2d').fillRect(0, 0, 8, 8); f.interp(a, a, 0.5, 'aquecer'); f.key = null; } catch (e) { /* segue sem */ } }, 300);
+}
 const mediaTime = (c, t) => Math.max(0, Math.min((media.get(c.media)?.duration || 0) - 0.04, c.in + (t - c.start) * c.speed));
 /* o clipe está "vivo" no tempo t (tocando, ou servindo de fundo para o dissolver do próximo) */
 function live(c, t) {
@@ -1122,7 +1127,7 @@ function rateStretch(e, c, left) {
   const edgeS = edgeScroll(mv), mvF = (ev) => { edgeS.feed(ev); mv(ev); };
   const esc = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); p.clips = JSON.parse(snap0); end(); renderAll(); };
   const end = () => { edgeS.stop(); tip.remove(); removeEventListener('pointermove', mvF); removeEventListener('pointerup', up); removeEventListener('keydown', esc, true); };
-  const up = () => { end(); commit(); announce(`Velocidade ${Math.round(c.speed * 100)}%`); };
+  const up = () => { end(); commit(); warmFlow(); announce(`Velocidade ${Math.round(c.speed * 100)}%`); };
   addEventListener('pointermove', mvF); addEventListener('pointerup', up); addEventListener('keydown', esc, true);
 }
 /* arrastando perto da borda (ou fora dela), a linha do tempo rola sozinha, mais rápido quanto mais longe, e o arrasto
@@ -2806,7 +2811,7 @@ function enterProject(np) {
   $('projName').textContent = p.name; $('fmtLabel').textContent = p.format;
   commit(); setZoom(40, 0);
   for (const f of new Set(p.clips.filter((c) => c.title).map((c) => c.title.font))) ensureFont(f);   /* fontes do Google que o projeto usa */
-  mark();   /* o projeto aberto é o ponto salvo (Não salvar, ao sair, volta para cá) */
+  warmFlow(); mark();   /* o projeto aberto é o ponto salvo (Não salvar, ao sair, volta para cá) */
 }
 function closeProject() {
   for (const el of els.values()) { el.pause(); el.removeAttribute('src'); el.load(); el.gainNode.disconnect(); }
@@ -3221,7 +3226,7 @@ $('smoothBtn').addEventListener('click', () => {
   const c = selClip(); if (c?.kind !== 'video') return;
   c.smooth = !c.smooth;
   if (c.smooth && c.speed >= 1) notice({ title: 'Suave liga na câmera lenta', text: 'Baixe a velocidade do clipe (abaixo de 100%) para ver a diferença', timeout: 5000 });
-  commit();
+  commit(); warmFlow();
 });
 function renderTextExtras(c) {
   if (!c?.title) return;
