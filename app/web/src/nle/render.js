@@ -391,7 +391,12 @@ export class Compositor {
     if (f) x.filter = f.trim();
     x.translate(p.w / 2 + (c.x / 100 + kb[1] + (off?.dx || 0)) * p.w, p.h / 2 + (c.y / 100 + (off?.dy || 0)) * p.h);
     if (c.rot || off?.rot) x.rotate((c.rot + (off?.rot || 0)) * Math.PI / 180);
-    x.drawImage(frame, -sw * fx / 2, -sh * fy / 2, sw * fx, sh * fy);
+    /* recorte (como no Figma): só a parte escolhida aparece, no mesmo lugar; a imagem não se mexe. Cortando, aparece inteira */
+    const cr = c.crop && this.cropEdit !== c.id && (c.crop.l || c.crop.t || c.crop.r || c.crop.b) ? c.crop : null;
+    if (cr) {
+      const fw = frame.videoWidth || frame.width, fh = frame.videoHeight || frame.height, kw = 1 - cr.l - cr.r, kh = 1 - cr.t - cr.b;
+      x.drawImage(frame, cr.l * fw, cr.t * fh, kw * fw, kh * fh, -sw * fx / 2 + cr.l * sw * fx, -sh * fy / 2 + cr.t * sh * fy, kw * sw * fx, kh * sh * fy);
+    } else x.drawImage(frame, -sw * fx / 2, -sh * fy / 2, sw * fx, sh * fy);
     x.restore();
   }
 

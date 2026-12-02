@@ -30,8 +30,8 @@ function onKey(e) {
     if (e.key === 'Escape') { e.preventDefault(); closeMenu(); }
     return;
   }
-  if (e.key !== 'Escape' || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  /* depois de todos: se ninguém usou o Esc, abre o menu */
+  if (e.key !== 'Escape' || opts.escOpens === false || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  /* depois de todos: se ninguém usou o Esc, abre o menu (no editor de vídeo não: lá o Esc tira a seleção) */
   setTimeout(() => { if (!e.defaultPrevented && !document.querySelector('.emenu-block:not([hidden])')) openMenu(); }, 0);
 }
 
@@ -53,11 +53,14 @@ export function closeMenu() { if (root) root.hidden = true; capture = null; }
 const SECS = [['geral', 'Geral'], ['atualizacoes', 'Atualizações'], ['exportar', 'Exportações'], ['armazenamento', 'Armazenamento'], ['video', 'Padrões do vídeo'], ['imagem', 'Imagem e motion'], ['atalhos', 'Atalhos'], ['mapa', 'Mapa de teclas'], ['sobre', 'Sobre']];
 function render() {
   const side = root.querySelector('.emenu__side');
-  const acts = [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
-  if (opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
-  if (fx) acts.push(['Sair da Safelayer Creatives©', () => fx.quit()]);
-  side.innerHTML = `<p class="emenu__title">Menu <small>Esc abre e fecha este menu</small></p><div class="emenu__acts">${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
-    + `<p class="emenu__label">Configurações</p>${SECS.map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
+  /* no editor com barra de menus (escOpens: false), esta janela é só a das configurações: projetos, início e sair já
+     estão no Arquivo, e nada aparece em dois lugares */
+  const only = opts.escOpens === false;
+  const acts = only ? [] : [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
+  if (!only && opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
+  if (!only && fx) acts.push(['Sair da Safelayer Creatives©', () => fx.quit()]);
+  side.innerHTML = `<p class="emenu__title">${only ? 'Configurações' : 'Menu'} <small>${only ? 'Esc fecha' : 'Esc abre e fecha este menu'}</small></p><div class="emenu__acts"${acts.length ? '' : ' hidden'}>${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
+    + `${only ? '' : '<p class="emenu__label">Configurações</p>'}${SECS.filter(([id]) => id !== 'imagem' || ['imagem', 'motion', 'marca'].some((k) => C.DISPONIVEIS.includes(k))).map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
   side.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { section = b.dataset.sec; capture = null; render(); }));
   const main = root.querySelector('.emenu__main');
@@ -272,7 +275,7 @@ function mapa(main) {
     const k = c.split('+').pop(), name = C.ACTIONS[keysApp].find((a) => a[0] === id)[1];
     if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(`${c}, ${t(name)}`);
   }
-  byKey.set('Esc', ['Esc, Menu']); byKey.set('F1', ['F1, Atalhos']);
+  byKey.set('Esc', [opts.escOpens === false ? 'Esc, Tirar a seleção' : 'Esc, Menu']); byKey.set('F1', [opts.escOpens === false ? 'F1, Mapa de teclas' : 'F1, Atalhos']);
   const kb = h('<div class="kb" data-noi18n></div>'), info = h('<p class="kb__info"></p>');
   for (const row of ROWS) {
     const r = h('<div class="kb__row"></div>');

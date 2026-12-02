@@ -663,3 +663,14 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 
 /* a linha do tempo não seleciona texto: arrastar o cursor ou os clipes pintava os nomes das faixas de azul (o renomear usa um campo, que continua selecionável) */
 .tl__trackhead, .tl__ruler, #ruler, .tl__rows, .clip{ user-select:none; -webkit-user-select:none }
+
+/* recorte: a imagem inteira, com o que fica de fora escurecido (o contorno largo da janela, cortado pela tela) */
+.cropf{ position:absolute; pointer-events:none; transform-origin:center }
+.cropf[hidden]{ display:none }
+.cropf__win{ position:absolute; pointer-events:auto; cursor:move; outline:1.5px solid var(--lime); box-shadow:none; background:transparent }
+.cropf__win::before{ content:''; position:absolute; inset:0; outline:100vmax solid rgba(11,11,12,.6); pointer-events:none }
+.cropf__h{ position:absolute; width:11px; height:11px; margin:-6px 0 0 -6px; background:#fff; border:2px solid var(--lime); border-radius:3px; pointer-events:auto }
+.cropf__h--lt{ left:0; top:0; cursor:nwse-resize } .cropf__h--t{ left:50%; top:0; cursor:ns-resize } .cropf__h--rt{ left:100%; top:0; cursor:nesw-resize }
+.cropf__h--l{ left:0; top:50%; cursor:ew-resize } .cropf__h--r{ left:100%; top:50%; cursor:ew-resize }
+.cropf__h--lb{ left:0; top:100%; cursor:nesw-resize } .cropf__h--b{ left:50%; top:100%; cursor:ns-resize } .cropf__h--rb{ left:100%; top:100%; cursor:nwse-resize }
+.croprow{ display:flex; align-items:center; gap:10px }

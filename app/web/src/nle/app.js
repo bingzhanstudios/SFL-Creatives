@@ -711,10 +711,15 @@ function seek(t, follow = true) {
 }
 /* largura da linha do tempo: o que estiver mais longe (fim do projeto ou cursor) e mais 60 s de folga */
 function tlRoom(render = false) {
-  const sc = $('tlScroll'), w = Math.max(sc.clientWidth, (Math.max(P.projectDur(p), st.t) + 60) * st.pps);
-  if (Math.abs(parseFloat($('tlInner').style.width) - w) > 1) { $('tlInner').style.width = `${w}px`; if (!render) drawRuler(w); }   /* cresceu fora do redesenho: a régua acompanha */
+  const sc = $('tlScroll'), w = Math.max(sc.clientWidth, (Math.max(P.projectDur(p), st.t, st.viewEnd || 0) + 60) * st.pps);
+  if (!(Math.abs(parseFloat($('tlInner').style.width) - w) <= 1)) {   /* sem largura ainda (NaN) também conta como mudou */ $('tlInner').style.width = `${w}px`; if (!render) drawRuler(w); }   /* cresceu fora do redesenho: a régua acompanha */
   return w;
 }
+/* rolar até perto do fim: a linha do tempo cresce mais um pouco (o fundo e a régua nunca acabam) */
+$('tlScroll').addEventListener('scroll', () => {
+  const sc = $('tlScroll');
+  if (sc.scrollLeft + sc.clientWidth > sc.scrollWidth - 120) { st.viewEnd = (sc.scrollLeft + sc.clientWidth) / st.pps; tlRoom(); }
+}, { passive: true });
 function showPlayhead() {
   const sc = $('tlScroll'), x = st.t * st.pps, m = 40;
   if (x > sc.scrollLeft + sc.clientWidth - m) sc.scrollLeft = x - sc.clientWidth + m * 3;
@@ -1083,6 +1088,21 @@ function openSec(c, id) {
     const top = $('foldAll').closest('.insp__titlerow').getBoundingClientRect().bottom;   /* abaixo do cabeçalho do Inspetor, que fica preso no topo */
     $('insp').scrollBy({ top: sec.getBoundingClientRect().top - top - 8, behavior: 'smooth' }); sec.classList.remove('is-flash'); void sec.offsetWidth; sec.classList.add('is-flash'); });
 }
+/* arrastando perto da borda (ou fora dela), a linha do tempo rola sozinha, mais rápido quanto mais longe, e o arrasto
+   continua no lugar novo (onStep recebe o último evento do mouse). Devolve feed (cada movimento) e stop */
+function edgeScroll(onStep) {
+  let last = null, raf = 0;
+  const tick = () => {
+    if (last) {
+      const sc = $('tlScroll'), r = sc.getBoundingClientRect(), z = 48, x = last.clientX;
+      const v = x > r.right - z ? (x - (r.right - z)) / z : x < r.left + z ? -((r.left + z) - x) / z : 0;
+      if (v && !(v < 0 && sc.scrollLeft <= 0)) { sc.scrollLeft = Math.max(0, sc.scrollLeft + Math.sign(v) * Math.min(3, Math.abs(v)) * 14); onStep(last); }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return { feed: (ev) => { last = ev; }, stop: () => cancelAnimationFrame(raf) };
+}
 function clipDown(e, c, el0) {
   let el = el0;
   if (e.button !== 0) return;
@@ -1197,7 +1217,7 @@ function clipDown(e, c, el0) {
       : `${mode === 'left' ? 'Começo' : 'Fim'} ${P.timecode(mode === 'left' ? c.start : P.clipEnd(c), p.fps)}, ${dur}`;
     st.dirty = true; syncMedia(st.t);
   };
-  const end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', esc, true); tip?.remove(); };
+  const end = () => { edge.stop(); removeEventListener('pointermove', moveF); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('keydown', esc, true); tip?.remove(); };
   function esc(ev) {
     if (ev.key !== 'Escape') return;
     ev.preventDefault(); ev.stopPropagation();
@@ -1224,7 +1244,8 @@ function clipDown(e, c, el0) {
     }
     commit();
   };
-  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  const edge = edgeScroll((ev) => { if (moved) move(ev); }), moveF = (ev) => { edge.feed(ev); move(ev); };   /* na borda, a linha do tempo corre junto */
+  addEventListener('pointermove', moveF); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 /* ---------- sinais no clipe: o que está desligando a imagem ou o som dele ----------
    Ícones pequenos no canto de cima, à direita: vermelhos quando algo tira o som ou a imagem (faixa muda, volume
@@ -2739,7 +2760,7 @@ async function openProject(id) {
   if (missing) notice({ title: 'Faltam mídias', text: `${missing} arquivo(s) deste projeto não estão mais no app. Os clipes deles ficam vermelhos: dois cliques num deles para escolher o arquivo de novo`, timeout: 9000 });
 }
 function enterProject(np) {
-  p = np; st.open = true; st.sel = null; st.t = 0;
+  p = np; st.open = true; st.sel = null; st.t = 0; st.viewEnd = 0;
   setTimeout(() => videoTour(), 700);   /* o tour da primeira vez, com o editor já na tela */
   hist.list = []; hist.i = -1;
   document.body.classList.remove('pm-on');
@@ -2821,12 +2842,13 @@ function compRect() {
   return { x: r.left - s.left, y: r.top - s.top, left: r.left, top: r.top, k: r.width / p.w };
 }
 /* onde o clipe está desenhado no quadro (px do projeto): centro, tamanho e giro, no tempo do cursor */
-function clipBox(c) {
+function clipBox(c, full = false) {   /* full: a imagem inteira, sem o recorte (o modo Cortar) */
   const e = P.at(c, st.t);
   let sw, sh, bx = 0, by = 0, bw, bh;
   if (c.kind === 'title') { const g = comp.genCache?.get(c.id); if (!g?.box) return null; sw = g.width; sh = g.height; ({ x: bx, y: by, w: bw, h: bh } = g.box); }
   else if (c.kind === 'solid') { sw = p.w; sh = p.h; bw = sw; bh = sh; }
   else { const m = media.get(c.media); if (!m?.w) return null; sw = m.w; sh = m.h; bw = sw; bh = sh; }
+  const cr = c.crop; if (cr && !full && c.kind !== 'title') { bx = cr.l * sw; by = cr.t * sh; bw = sw * (1 - cr.l - cr.r); bh = sh * (1 - cr.t - cr.b); }
   const mode = c.kind === 'title' ? 'preencher' : e.fit || 'encaixar';
   let fx = (mode === 'preencher' ? Math.max(p.w / sw, p.h / sh) : Math.min(p.w / sw, p.h / sh)) * e.scale, fy = fx;
   if (mode === 'esticar') { fx = p.w / sw * e.scale; fy = p.h / sh * e.scale; }
@@ -2835,8 +2857,55 @@ function clipBox(c) {
   return { cx: ox + lx * Math.cos(r) - ly * Math.sin(r), cy: oy + lx * Math.sin(r) + ly * Math.cos(r), w: bw * fx, h: bh * fy, rot: e.rot };
 }
 const onScreenNow = (c) => c && c.kind !== 'audio' && st.t >= c.start && st.t < P.clipEnd(c) && !P.trackOf(p, c.track)?.hidden;
+/* ---------- recorte: o modo Cortar no visualizador ----------
+   A imagem inteira aparece com o que fica de fora escurecido; as alças mexem nas bordas e arrastar por dentro move
+   a janela. Enter, Esc ou o botão Concluir terminam. c.crop guarda as bordas cortadas em fração da imagem */
+const CROP_MIN = 0.05;
+function setCrop(on) {
+  const c = selClip();
+  st.crop = on && c && (c.kind === 'video' || c.kind === 'image') ? c.id : null;
+  comp.cropEdit = st.crop; $('cropBtn').setAttribute('aria-pressed', String(!!st.crop)); $('cropBtn').textContent = st.crop ? 'Concluir' : 'Cortar';
+  if (!st.crop) commit(); st.dirty = true;
+}
+function placeCrop() {
+  const c = selClip(), f = $('cropFrame');
+  if (!st.crop || !c || c.id !== st.crop || !onScreenNow(c)) { f.hidden = true; if (st.crop && (!c || c.id !== st.crop)) setCrop(false); return; }
+  const b = clipBox(c, true); if (!b) { f.hidden = true; return; }
+  const r = compRect(), cr = c.crop || { l: 0, t: 0, r: 0, b: 0 };
+  f.hidden = false;
+  Object.assign(f.style, { left: `${r.x + (b.cx - b.w / 2) * r.k}px`, top: `${r.y + (b.cy - b.h / 2) * r.k}px`, width: `${b.w * r.k}px`, height: `${b.h * r.k}px`, transform: `rotate(${b.rot}deg)` });
+  Object.assign($('cropWin').style, { left: `${cr.l * 100}%`, top: `${cr.t * 100}%`, right: `${cr.r * 100}%`, bottom: `${cr.b * 100}%` });
+}
+$('cropBtn').addEventListener('click', () => setCrop(!st.crop));
+$('cropReset').addEventListener('click', () => { const c = selClip(); if (!c) return; delete c.crop; commit(); });
+$('cropFrame').addEventListener('pointerdown', (e) => {
+  const c = selClip(); if (!c || e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const h = e.target.dataset.c || (e.target.closest('#cropWin') ? 'move' : null); if (!h) return;
+  const b = clipBox(c, true), r = compRect(), W = b.w * r.k, H = b.h * r.k, a = -b.rot * Math.PI / 180;
+  const c0 = { l: 0, t: 0, r: 0, b: 0, ...c.crop }, x0 = e.clientX, y0 = e.clientY;
+  $('cropFrame').setPointerCapture(e.pointerId);
+  const mv = (ev) => {
+    const dx0 = ev.clientX - x0, dy0 = ev.clientY - y0;   /* no eixo da imagem (girada), em fração dela */
+    const u = (dx0 * Math.cos(a) - dy0 * Math.sin(a)) / W, v = (dx0 * Math.sin(a) + dy0 * Math.cos(a)) / H;
+    const n = { ...c0 };
+    if (h === 'move') { const du = Math.max(-c0.l, Math.min(c0.r, u)), dv = Math.max(-c0.t, Math.min(c0.b, v)); n.l = c0.l + du; n.r = c0.r - du; n.t = c0.t + dv; n.b = c0.b - dv; }
+    else {
+      if (h.includes('l')) n.l = Math.max(0, Math.min(1 - c0.r - CROP_MIN, c0.l + u));
+      if (h.includes('r')) n.r = Math.max(0, Math.min(1 - c0.l - CROP_MIN, c0.r - u));
+      if (h.includes('t')) n.t = Math.max(0, Math.min(1 - c0.b - CROP_MIN, c0.t + v));
+      if (h.includes('b')) n.b = Math.max(0, Math.min(1 - c0.t - CROP_MIN, c0.b - v));
+    }
+    c.crop = n; st.dirty = true;
+  };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); commit(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+addEventListener('keydown', (e) => { if (st.crop && (e.key === 'Enter' || e.key === 'Escape') && !typing(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); setCrop(false); } }, true);
 function placeStage() {
+  placeCrop();
   const tb = $('tbox'), c = selClip();
+  if (st.crop) { tb.hidden = true; return; }   /* cortando: as alças são as do recorte */
   if (!st.open || VT.editing || VT.tool === 'texto' || !onScreenNow(c) || P.trackOf(p, c.track)?.locked) { tb.hidden = true; return; }   /* com a ferramenta Texto, o clique vai para o quadro */
   const b = clipBox(c); if (!b) { tb.hidden = true; return; }
   const r = compRect();
@@ -3406,8 +3475,6 @@ const MENUS = [
     { label: 'Excluir', key: keyOf('del'), enabled: sel, run: () => removeSel(false) },
     { label: 'Excluir e fechar o buraco', key: keyOf('ripple'), enabled: sel, run: () => removeSel(true) },
     { label: 'Tirar a seleção', key: keyOf('deselect'), enabled: sel, run: () => KEYS.deselect() },
-    { sep: true },
-    { label: 'Configurações', key: 'Esc', run: () => openMenu('geral') },
   ] },
   { label: 'Clipe', items: [
     { label: 'Título no cursor', key: keyOf('title'), enabled: has, run: () => KEYS.title() },
@@ -3498,28 +3565,19 @@ const MENUS = [
     { sep: true },
     { label: 'Restaurar o layout', run: () => layout.reset() },
   ] },
-  /* configurações do software, direto na barra (o menu do Esc tem todas, com mais detalhe) */
+  /* configurações: cada seção abre a sua página (idioma, pasta e formato ficam lá dentro, num lugar só) */
   { label: 'Configurações', items: [
-    { label: 'Idioma', enabled: () => false },
-    ...LANGS.map(([k, n]) => ({ label: n, checked: () => C.get().lang === k, run: () => { C.set('lang', k); setLang(k); } })),
-    { sep: true },
-    { label: 'Salvar exportações em', enabled: () => false },
-    ...[['downloads', 'Downloads'], ['videos', 'Vídeos'], ['imagens', 'Imagens'], ['mesa', 'Área de trabalho']].map(([k, n]) => ({ label: n, checked: () => C.get().exportDir === k, run: () => C.set('exportDir', k) })),
-    { label: 'Abrir a pasta depois de exportar', checked: () => !!C.get().openAfter, run: () => C.set('openAfter', !C.get().openAfter) },
-    { sep: true },
-    { label: 'Exportar em MP4', checked: () => C.get().video.container === 'mp4', run: () => C.set('video.container', 'mp4') },
-    { label: 'Exportar em WebM', checked: () => C.get().video.container === 'webm', run: () => C.set('video.container', 'webm') },
-    { sep: true },
+    { label: 'Geral…', run: () => openMenu('geral') },
+    { label: 'Atualizações…', run: () => openMenu('atualizacoes') },
     { label: 'Exportações…', run: () => openMenu('exportar') },
+    { label: 'Armazenamento…', run: () => openMenu('armazenamento') },
     { label: 'Padrões do vídeo…', run: () => openMenu('video') },
     { label: 'Atalhos…', run: () => openMenu('atalhos') },
-    { label: 'Todas as configurações…', key: 'Esc', run: () => openMenu('geral') },
   ] },
   { label: 'Ajuda', items: [
     { label: 'Buscar comando…', key: keyOf('palette'), run: openPalette },
     { sep: true },
-    { label: 'Atalhos', key: 'F1', run: () => openMenu('atalhos') },
-    { label: 'Mapa de teclas', run: () => openMenu('mapa') },
+    { label: 'Mapa de teclas', key: 'F1', run: () => openMenu('mapa') },
     { label: 'Procurar atualização', enabled: () => !!app, run: () => app.check() },
     { label: 'Sobre e privacidade', run: () => openMenu('sobre') },
   ] },
@@ -3674,7 +3732,13 @@ $('brandHome').addEventListener('click', (e) => { if (app) { e.preventDefault();
 app?.onUpdate((d) => { if (d.type === 'ready' && !d.quiet) notice({ title: `Patch ${d.version} pronto`, text: 'Só falta reiniciar: o app atualiza sozinho e abre de novo', actions: [{ label: 'Reiniciar e atualizar', primary: true, run: () => app.install() }, { label: 'Depois' }] }); });
 window.effects = { undo: () => travel(-1), redo: () => travel(1), keys: () => openMenu('atalhos'), patches: () => app?.home(), arrange: () => {} };
 /* menu do Esc com as configurações; o ímã segue o padrão escolhido */
-initMenu({ app: 'video', extra: [{ label: 'Projetos', run: showProjects }] });
+initMenu({ app: 'video', escOpens: false, extra: [{ label: 'Projetos', run: showProjects }] });
+addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); openMenu('mapa'); } });   /* F1: o mapa de teclas */
+/* Esc num editor tira a seleção (clipes, texto em edição já tratam o Esc antes); o menu do app abre pelo botão */
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !st.open || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  setTimeout(() => { if (e.defaultPrevented || document.querySelector('.emenu-block:not([hidden]), .emenu:not([hidden])')) return; if (st.sel || st.multi.size) { st.sel = null; st.multi.clear(); renderAll(); } }, 0);
+});
 initWindowControls(document.querySelector('.top'));   /* minimizar, maximizar e fechar desenhados pelo app */
 setSnap(C.get().video.snap);
 addEventListener('resize', () => renderTimeline());

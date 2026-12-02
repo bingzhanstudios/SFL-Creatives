@@ -108,6 +108,8 @@ const D = [
   ['fecha menu, pincel e esta janela', 'closes menu, brush and this window', 'cierra menú, pincel y esta ventana'], ['esta lista', 'this list', 'esta lista'],
   // menu (esc) e configurações
   ['menu', 'menu', 'menú'], ['continuar', 'continue', 'continuar'], ['configurações', 'settings', 'configuración'], ['mapa de teclas', 'key map', 'mapa de teclas'], ['novidades', "what's new", 'novedades'], ['sair da Safelayer Creatives©', 'quit Safelayer Creatives©', 'salir de Safelayer Creatives©'],
+  ['Esc fecha', 'Esc closes', 'Esc cierra'], ['geral…', 'General…', 'General…'], ['atualizações…', 'Updates…', 'Actualizaciones…'], ['armazenamento…', 'Storage…', 'Almacenamiento…'],
+  ['Esc fecha este menu', 'Esc closes this menu', 'Esc cierra este menú'],
   ['Esc abre e fecha este menu', 'Esc opens and closes this menu', 'Esc abre y cierra este menú'], ['geral', 'general', 'general'], ['idioma', 'language', 'idioma'], ['tamanho da interface', 'interface size', 'tamaño de la interfaz'], ['animações', 'animations', 'animaciones'],
   ['normais', 'normal', 'normales'], ['reduzidas', 'reduced', 'reducidas'], ['ao abrir o app', 'when the app opens', 'al abrir la app'], ['tela de abertura', 'splash screen', 'pantalla de inicio'], ['mostrar', 'show', 'mostrar'], ['pular', 'skip', 'omitir'],
   ['procurar sozinho', 'check automatically', 'buscar solo'], ['ao abrir e a cada 6 h', 'on open and every 6 h', 'al abrir y cada 6 h'], ['versão instalada', 'installed version', 'versión instalada'], ['padrões do vídeo', 'video defaults', 'valores del vídeo'],
@@ -946,6 +948,7 @@ const D = [
   ['espaço entre as peças', 'Space between pieces', 'Espacio entre piezas'],
   ['canto arredondado', 'Rounded corner', 'Esquina redondeada'],
   ['tempo parado em cada peça', 'Hold on each piece', 'Tiempo detenido en cada pieza'],
+  ['recorte', 'Crop', 'Recorte'], ['concluir', 'Done', 'Listo'], ['escolha só uma área da imagem, puxando as bordas no visualizador', 'Pick just one area of the image by dragging the edges in the viewer', 'Elige solo un área de la imagen arrastrando los bordes en el visor'],
   ['cortar', 'Crop', 'Recortar'],
   ['em breve: mais vitrines', 'Coming soon: more showcases', 'Próximamente: más vitrinas'],
   /* projetos no imagem, motion e marca */
