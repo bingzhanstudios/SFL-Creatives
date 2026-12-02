@@ -493,6 +493,25 @@ function checkNow() {
   if (updater) updater.checkForUpdates().catch(() => {}); else checkPortable();
 }
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), updates: !!FEED, portable: PORTABLE }));
+/* ---------- suporte (Ajuda → Suporte) ----------
+   SUPORTE: o e-mail da equipe, num lugar só (vazio: o app não mostra o caminho por e-mail).
+   sys:info: o computador para o relato, sem nada pessoal (sem nome de usuário nem pastas); a pessoa vê o texto e
+   escolhe se manda. Nada sai sozinho: o app só abre o e-mail ou o formulário do GitHub já preenchidos */
+const SUPORTE = 'sfl.creatives@pm.me';
+ipcMain.handle('sys:info', async () => {
+  const os = require('node:os'), cpus = os.cpus();
+  let gpu = null; try { const g = await app.getGPUInfo('basic'); gpu = g?.gpuDevice?.find((d) => d.active) || g?.gpuDevice?.[0] || null; } catch (e) { /* sem informação da placa */ }
+  return {
+    app: app.getVersion(), portable: PORTABLE, platform: process.platform, system: process.getSystemVersion?.() || os.release(), arch: os.arch(),
+    cpu: cpus[0]?.model?.trim() || '', cores: cpus.length, ram: Math.round(os.totalmem() / 1073741824),
+    electron: process.versions.electron, chrome: process.versions.chrome, gpuIds: gpu ? `${gpu.vendorId}:${gpu.deviceId}` : '', support: SUPORTE,
+  };
+});
+ipcMain.on('support:mail', (_e, m) => {
+  if (!SUPORTE || !m) return;
+  const q = new URLSearchParams({ subject: String(m.subject || '').slice(0, 200), body: String(m.body || '').slice(0, 6000) }).toString().replace(/\+/g, '%20');
+  shell.openExternal(`mailto:${SUPORTE}?${q}`);
+});
 ipcMain.handle('update:state', () => lastUpd);
 /* instala em silêncio (sem assistente) e abre o app de novo: para quem usa, é só reiniciar */
 ipcMain.on('update:install', () => updater?.quitAndInstall(true, true));

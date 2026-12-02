@@ -193,6 +193,7 @@
         <div class="sec__head"><h2>Clipe</h2><button class="help" type="button" aria-label="O que é isso?" data-title="Velocidade muda o ritmo do clipe; abaixo de 100%, Suave mistura os quadros para a câmera lenta andar lisa. Aparar tira o pedaço do começo ou do fim até o cursor; também dá para puxar as pontas do clipe na linha do tempo (com Alt, a ponta encostada em outro clipe rola o corte entre os dois)">?</button><output class="val" id="clipLen">0 s</output></div>
         <label class="row" data-media><span>Velocidade</span><output class="val" id="speedVal">100%</output><input class="range" type="range" id="speed" min="10" max="400" step="5" value="100" aria-label="Velocidade"></label>
         <div class="fxrow" data-videoonly data-slow><span>Câmera lenta</span><div><button class="chip" type="button" id="smoothBtn" aria-pressed="false" data-title="Mistura cada quadro com o próximo: o vídeo lento anda liso, sem tranco">Suave</button></div></div>
+        <div class="fxrow" data-videoonly><span>Vai e volta</span><div class="seg" id="boomSeg" role="group" aria-label="Vai e volta" data-title="O trecho toca indo e voltando, como um boomerang (sem som)"><button class="chip" type="button" data-boom="0">Não</button><button class="chip" type="button" data-boom="2">Ida e volta</button><button class="chip" type="button" data-boom="4">2 vezes</button><button class="chip" type="button" data-boom="6">3 vezes</button></div></div>
         <label class="row" data-audio><span>Volume<button class="kfbtn" type="button" data-kf="vol" aria-label="Quadro-chave" data-title="Quadro-chave no cursor, [ ] vão ao anterior e ao próximo"></button></span><output class="val" id="volVal">100%</output><input class="range" type="range" id="vol" min="0" max="200" value="100" aria-label="Volume"></label>
         <label class="row" data-free><span>Duração</span><output class="val" id="idurVal">5 s</output><input class="range" type="range" id="idur" min="0.5" max="60" step="0.5" value="5" aria-label="Duração da foto"></label>
       </section>
@@ -441,6 +442,26 @@
     </div>
       </div>
     </div>
+  </div>
+</div>
+<div class="xdlg emenu-block" id="supDlg" role="dialog" aria-modal="true" aria-labelledby="supTitle" hidden>
+  <div class="xdlg__box supdlg">
+    <div class="xdlg__head"><h2 id="supTitle">Suporte</h2><button class="iconbtn" type="button" id="supClose" aria-label="Fechar">×</button></div>
+    <section class="supdlg__sec" id="supMail">
+      <h3 class="supdlg__h">Falar com a equipe</h3>
+      <div class="seg" id="supKind" role="group" aria-label="Assunto"><button class="chip" type="button" data-v="Problema" aria-pressed="true">Problema</button><button class="chip" type="button" data-v="Dúvida" aria-pressed="false">Dúvida</button><button class="chip" type="button" data-v="Sugestão" aria-pressed="false">Sugestão</button></div>
+      <textarea class="text supdlg__msg" id="supMsg" rows="4" maxlength="3000" placeholder="Conte o que aconteceu" aria-label="Mensagem"></textarea>
+      <button class="btn btn--lime" type="button" id="supMailBtn">Abrir no e-mail</button>
+    </section>
+    <section class="supdlg__sec">
+      <h3 class="supdlg__h">No GitHub<button class="help" type="button" aria-label="O que é isso?" data-title="Para relatos técnicos, abertos para todos. Falha de segurança vai em particular: só a equipe vê">?</button></h3>
+      <div class="supdlg__gh"><button class="chip" type="button" id="supBug">Relatar um bug</button><button class="chip" type="button" id="supIdea">Sugerir uma ideia</button><button class="chip" type="button" id="supSec">Falha de segurança</button></div>
+    </section>
+    <div class="supdlg__info">
+      <button class="pick" type="button" role="checkbox" aria-checked="true" id="supSend"><span class="pick__box" aria-hidden="true"></span><span>Incluir os dados do computador</span></button>
+      <button class="link" type="button" id="supShow">Ver o que vai</button>
+    </div>
+    <pre class="supdlg__pre" id="supInfo" hidden></pre>
   </div>
 </div>
 <div class="xdlg emenu-block" id="attrDlg" role="dialog" aria-modal="true" aria-labelledby="attrTitle" hidden>

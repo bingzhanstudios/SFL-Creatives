@@ -304,7 +304,7 @@ body.nle.th-p{ --vh:34px; --ah:30px; --xh:22px } body.nle.th-g{ --vh:76px; --ah:
 .nle__loop[aria-pressed="true"]{ background:var(--lime); color:#0b0b0c }
 .tl__range{ position:absolute; z-index:1; top:0; bottom:0; background:rgba(198,255,0,.06); border-left:1px solid rgba(198,255,0,.5); border-right:1px solid rgba(198,255,0,.5); pointer-events:none }
 .tl__marker{ position:absolute; z-index:4; top:0; width:12px; height:14px; margin-left:-6px; border-radius:2px 2px 6px 6px; cursor:pointer }
-.tl__marker::after{ content:""; position:absolute; left:5.5px; top:14px; width:1px; height:9999px; background:currentColor; opacity:.35; pointer-events:none }
+.tl__marker::after{ content:""; position:absolute; left:5.5px; top:14px; width:1px; height:calc(var(--tlh, 300px) - 14px);   /* até a última faixa (9999 px deixava rolar para baixo sem fim) */ background:currentColor; opacity:.35; pointer-events:none }
 .tl__row.is-locked{ background-image:repeating-linear-gradient(45deg, transparent 0 8px, rgba(255,255,255,.03) 8px 16px) }
 .tl__row.is-locked .clip{ cursor:not-allowed; filter:saturate(.5) }
 .tl__trackhead .iconbtn[data-l][aria-pressed="true"]{ color:#e8c547 }
@@ -723,3 +723,15 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 .vislib__main .transgroup h3{ grid-column:1 / -1 }
 .vislib.is-dragging{ visibility:hidden }   /* arrastando um visual para a linha do tempo: a janela sai da frente */
 .transgroup[hidden], .fxcard[hidden], .look[hidden], .transbtn[hidden]{ display:none }
+
+/* suporte: e-mail da equipe e GitHub; os dados do computador à vista antes de ir */
+.supdlg{ width:min(480px, calc(100vw - 32px)) }
+.supdlg__sec{ display:grid; gap:10px; padding:4px 0 16px; border-bottom:1px solid var(--line); margin-bottom:12px }
+.supdlg__sec[hidden]{ display:none }
+.supdlg__h{ display:flex; align-items:center; gap:8px; margin:0; font-size:13px; font-weight:600 }
+.supdlg__msg{ width:100%; min-height:88px; resize:vertical; padding:10px 12px; font:inherit; font-size:12.5px; line-height:1.5 }
+#supMailBtn{ justify-self:start }
+.supdlg__gh{ display:flex; flex-wrap:wrap; gap:6px }
+.supdlg__info{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+.supdlg__info .pick{ padding-left:0 }
+.supdlg__pre{ margin:8px 0 0; max-height:180px; overflow:auto; padding:10px 12px; border-radius:10px; background:var(--well); font:11.5px/1.6 ui-monospace, Consolas, monospace; color:var(--muted); white-space:pre-wrap }

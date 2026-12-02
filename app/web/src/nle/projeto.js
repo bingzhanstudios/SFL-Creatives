@@ -69,7 +69,10 @@ export function removeEmptyTracks(p) {
   return n - p.tracks.length;
 }
 
-export const clipDur = (c) => (c.out - c.in) / c.speed;
+/* vai e volta (boom): o trecho toca indo e voltando boom vezes (2 = ida e volta). O tempo da linha do tempo anda
+   boom vezes mais devagar que o trecho, então todas as contas de aparar e cortar usam rate em vez de speed */
+export const rate = (c) => c.speed / (c.boom || 1);
+export const clipDur = (c) => (c.out - c.in) / rate(c);
 export const clipEnd = (c) => c.start + clipDur(c);
 export const projectDur = (p) => p.clips.reduce((m, c) => Math.max(m, clipEnd(c)), 0);
 export const trackOf = (p, id) => p.tracks.find((t) => t.id === id);
@@ -223,7 +226,7 @@ export function pushFrom(p, track, t, d, ignore) {
 /* cortar (lâmina) no tempo t: o clipe vira dois, cada um com a sua parte da mídia */
 export function split(p, c, t) {
   if (t <= c.start + 1 / p.fps || t >= clipEnd(c) - 1 / p.fps) return null;
-  const mt = c.in + (t - c.start) * c.speed;
+  const mt = c.in + (t - c.start) * rate(c);
   const b = structuredClone(c);
   b.id = `c${p.nextId++}`; b.start = t; b.in = mt; b.trans = { ...c.trans, in: 'nenhuma' };
   const d = t - c.start;   /* os quadros-chave seguem no lugar certo da segunda parte */
@@ -244,16 +247,16 @@ export function remove(p, c, ripple = false) {
 /* aparar: mexe na ponta esquerda (start e in juntos) ou na direita (out), dentro da mídia e sem invadir vizinhos */
 export function trimLeft(p, c, t, mediaDur) {
   const minLen = 1 / p.fps, prev = onTrack(p, c.track, c.id).filter((o) => clipEnd(o) <= c.start + 1e-4).pop();
-  const lo = Math.max(prev ? clipEnd(prev) : 0, free(c) ? 0 : c.start - c.in / c.speed), hi = clipEnd(c) - minLen;
+  const lo = Math.max(prev ? clipEnd(prev) : 0, free(c) ? 0 : c.start - c.in / rate(c)), hi = clipEnd(c) - minLen;
   const s = Math.min(hi, Math.max(lo, t)), ds = s - c.start;
-  c.in += ds * c.speed; c.start = s;
+  c.in += ds * rate(c); c.start = s;
   for (const ks of Object.values(c.kf || {})) for (const k of ks) k.t -= ds;   /* quadros-chave ficam no mesmo ponto da imagem */
 }
 export function trimRight(p, c, t, mediaDur) {
   const minLen = 1 / p.fps, next = onTrack(p, c.track, c.id).find((o) => o.start >= clipEnd(c) - 1e-4);
   const maxOut = free(c) ? Infinity : mediaDur;
-  const hi = Math.min(next ? next.start : Infinity, c.start + (maxOut - c.in) / c.speed), lo = c.start + minLen;
-  c.out = c.in + (Math.min(hi, Math.max(lo, t)) - c.start) * c.speed;
+  const hi = Math.min(next ? next.start : Infinity, c.start + (maxOut - c.in) / rate(c)), lo = c.start + minLen;
+  c.out = c.in + (Math.min(hi, Math.max(lo, t)) - c.start) * rate(c);
 }
 
 /* aparar com ripple até o cursor (Q e W, como no FilmCraft e nos editores profissionais): o pedaço entre a ponta
@@ -261,7 +264,7 @@ export function trimRight(p, c, t, mediaDur) {
 export function rippleTrimStart(p, c, t) {
   if (t <= c.start + 1 / p.fps || t >= clipEnd(c) - 1 / p.fps) return 0;
   const d = t - c.start, end0 = clipEnd(c);
-  c.in += d * c.speed;
+  c.in += d * rate(c);
   for (const ks of Object.values(c.kf || {})) for (const k of ks) k.t -= d;
   for (const o of p.clips) if (o.track === c.track && o.id !== c.id && o.start >= end0 - 1e-4) o.start = Math.max(0, o.start - d);
   return d;
@@ -269,7 +272,7 @@ export function rippleTrimStart(p, c, t) {
 export function rippleTrimEnd(p, c, t) {
   if (t <= c.start + 1 / p.fps || t >= clipEnd(c) - 1 / p.fps) return 0;
   const end0 = clipEnd(c), d = end0 - t;
-  c.out = c.in + (t - c.start) * c.speed;
+  c.out = c.in + (t - c.start) * rate(c);
   for (const o of p.clips) if (o.track === c.track && o.id !== c.id && o.start >= end0 - 1e-4) o.start = Math.max(0, o.start - d);
   return d;
 }
@@ -294,18 +297,18 @@ export function rippleRange(p, a, b) {
    começo, e a soma das durações não muda: nada abre buraco nem empurra a faixa. Respeita a mídia dos dois */
 export function roll(p, a, b, t, durA, durB) {
   const minLen = 1 / p.fps;
-  const lo = Math.max(a.start + minLen, free(b) ? -Infinity : b.start - b.in / b.speed);
-  const hi = Math.min(clipEnd(b) - minLen, free(a) ? Infinity : a.start + ((durA ?? Infinity) - a.in) / a.speed);
+  const lo = Math.max(a.start + minLen, free(b) ? -Infinity : b.start - b.in / rate(b));
+  const hi = Math.min(clipEnd(b) - minLen, free(a) ? Infinity : a.start + ((durA ?? Infinity) - a.in) / rate(a));
   const c = Math.max(lo, Math.min(hi, t)), d = c - b.start;
-  a.out = a.in + (c - a.start) * a.speed;
-  b.in += d * b.speed; b.start = c;
+  a.out = a.in + (c - a.start) * rate(a);
+  b.in += d * rate(b); b.start = c;
   for (const ks of Object.values(b.kf || {})) for (const k of ks) k.t -= d;
   return c;
 }
 /* deslizar (slip): o clipe fica no mesmo lugar e com a mesma duração, mas mostra outro trecho da mídia */
 export function slip(c, dt, mediaDur) {
   if (free(c)) return false;
-  const len = c.out - c.in, nin = Math.max(0, Math.min((mediaDur ?? Infinity) - len, c.in + dt * c.speed));
+  const len = c.out - c.in, nin = Math.max(0, Math.min((mediaDur ?? Infinity) - len, c.in + dt * rate(c)));
   c.out = nin + len; c.in = nin;
   return true;
 }
@@ -322,7 +325,7 @@ export function nudge(p, c, frames) {
 export function setImageDur(p, c, d) {   /* vale para título e gerador também */
   const next = onTrack(p, c.track, c.id).find((o) => o.start >= c.start + 1e-4);
   const max = next ? next.start - c.start : Infinity;
-  c.out = c.in + Math.max(1 / p.fps, Math.min(max, d)) * c.speed;
+  c.out = c.in + Math.max(1 / p.fps, Math.min(max, d)) * rate(c);
 }
 /* separar o áudio: o som do vídeo vira um clipe de áudio na faixa de áudio livre, colado embaixo; o vídeo fica mudo */
 export function detachAudio(p, c) {
@@ -350,10 +353,16 @@ export function unlink(p, c, sound = true) {
 export function relink(p, c) { const o = pairOf(p, c); if (!o) return null; delete c.unlinked; delete o.unlinked; return o; }
 
 /* velocidade: a duração na linha do tempo muda junto (o início fica) */
+/* vai e volta: n passagens (0 desliga); não invade o vizinho (o trecho encurta, como na velocidade) */
+export function setBoom(p, c, n) {
+  c.boom = n >= 2 ? n : 0;
+  const next = onTrack(p, c.track, c.id).find((o) => o.start >= c.start + 1e-4);
+  if (next && clipEnd(c) > next.start) c.out = c.in + (next.start - c.start) * rate(c);
+}
 export function setSpeed(p, c, speed) {
   c.speed = Math.max(0.1, Math.min(4, speed));   /* até 10%: câmera lenta (com a suavização, fica sem tranco) */
   const next = onTrack(p, c.track, c.id).find((o) => o.start >= c.start + 1e-4);
-  if (next && clipEnd(c) > next.start) c.out = c.in + (next.start - c.start) * c.speed;   /* não invade o vizinho */
+  if (next && clipEnd(c) > next.start) c.out = c.in + (next.start - c.start) * rate(c);   /* não invade o vizinho */
 }
 
 /* ímã: devolve t grudado na borda mais perto (até `tol` segundos), ou t */

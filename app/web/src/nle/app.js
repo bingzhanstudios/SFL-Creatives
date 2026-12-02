@@ -636,7 +636,8 @@ function elOf(c) {
 const srcOf = (c) => {
   if (c.kind === 'image') return media.get(c.media)?.bmp || null;
   const el = elOf(c); if (!el || el.readyState < 2) return null;
-  return c.kind === 'video' && c.smooth && c.speed < 1 ? smoothSrc(el, c) : el;
+  if (c.kind === 'video' && c.boom) { const f = boomSrc(c); if (f) return f; }   /* vai e volta: dos quadros guardados */
+  return c.kind === 'video' && c.smooth && c.speed < 1 && !c.boom ? smoothSrc(el, c) : el;
 };
 /* ---------- câmera lenta suave (mistura de quadros, como o Frame Blending dos editores profissionais) ----------
    Em velocidade baixa, o mesmo quadro do vídeo fica parado vários quadros da montagem e o movimento anda aos
@@ -676,7 +677,48 @@ function warmFlow() {
   if (fluxo !== undefined || !p.clips.some((c) => c.kind === 'video' && c.smooth && c.speed < 1)) return;
   setTimeout(() => { const f = flowOf(); if (!f) return; try { const a = new OffscreenCanvas(64, 36); a.getContext('2d').fillRect(0, 0, 8, 8); f.interp(a, a, 0.5, 'aquecer'); f.key = null; } catch (e) { /* segue sem */ } }, 300);
 }
-const mediaTime = (c, t) => Math.max(0, Math.min((media.get(c.media)?.duration || 0) - 0.04, c.in + (t - c.start) * c.speed));
+const mediaTime = (c, t) => {
+  let u = (t - c.start) * c.speed;   /* segundos do arquivo andados desde o começo do clipe */
+  if (c.boom) { const seg = Math.max(1e-3, c.out - c.in), ph = ((u % (2 * seg)) + 2 * seg) % (2 * seg); u = ph < seg ? ph : 2 * seg - ph; }   /* vai e volta */
+  return Math.max(0, Math.min((media.get(c.media)?.duration || 0) - 0.04, c.in + u));
+};
+/* ---------- vai e volta (como o Boomerang): o trecho toca indo e voltando, liso nos dois sentidos ----------
+   O player do Chromium não toca de trás para frente; então os quadros do trecho ficam guardados (até 640 px e 150
+   quadros, decodificados uma vez pelo FrameReader) e a prévia desenha deles. A exportação usa o quadro exato do
+   arquivo. Sem som: áudio de trás para frente não faz sentido (como no Boomerang) */
+const boomCache = new Map();
+const boomKey = (c) => `${c.media}|${c.in.toFixed(3)}|${c.out.toFixed(3)}`;
+function boomSrc(c) {
+  const key = boomKey(c); let e = boomCache.get(key);
+  if (!e) { e = { times: [], frames: [], ready: false }; boomCache.set(key, e); buildBoom(c, key, e); }
+  if (!e.ready || !e.frames.length) return null;
+  const mt = mediaTime(c, st.t), ts = e.times;
+  let lo = 0, hi = ts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ts[m] <= mt + 1e-4) lo = m; else hi = m - 1; }
+  return e.frames[lo];
+}
+async function buildBoom(c, key, e) {
+  const m = media.get(c.media); if (!m) return;
+  for (const [k, x] of boomCache) if (k !== key && !p.clips.some((o) => o.boom && boomKey(o) === k)) { boomCache.delete(k); x.dead = true; }   /* trechos que ninguém usa saem da memória */
+  const rd = await FrameReader.open(m.url).catch(() => null);
+  let times = [];
+  if (rd) { const ix = rd.ix; for (let i = 0; i < ix.n; i++) { const tt = ix.pts[ix.order[i]] / ix.scale; if (tt >= c.in - 1e-3 && tt <= c.out + 1e-3) times.push(tt); } }
+  else for (let tt = c.in; tt <= c.out + 1e-6; tt += 1 / 30) times.push(tt);
+  if (times.length > 150) { const k = times.length / 150; times = Array.from({ length: 150 }, (_, i) => times[Math.floor(i * k)]); }
+  const k = Math.min(1, 640 / Math.max(m.w || 640, m.h || 360)), w = Math.max(2, Math.round((m.w || 640) * k)), h = Math.max(2, Math.round((m.h || 360) * k));
+  let vid = null;
+  if (!rd) { vid = document.createElement('video'); vid.muted = true; vid.src = m.url; await new Promise((ok) => { vid.onloadeddata = ok; vid.onerror = ok; }); }
+  for (const tt of times) {
+    if (e.dead) break;
+    let src;
+    if (rd) src = await rd.at(tt).catch(() => null);
+    else { vid.currentTime = tt; await new Promise((ok) => { vid.onseeked = ok; setTimeout(ok, 1500); }); src = vid; }
+    if (!src) continue;
+    const cv = new OffscreenCanvas(w, h); cv.getContext('2d').drawImage(src, 0, 0, w, h);
+    e.times.push(tt); e.frames.push(cv);
+  }
+  rd?.close(); if (vid) { vid.removeAttribute('src'); vid.load(); }
+  e.ready = true; st.dirty = true;
+}
 /* o clipe está "vivo" no tempo t (tocando, ou servindo de fundo para o dissolver do próximo) */
 function live(c, t) {
   if (t >= c.start && t < P.clipEnd(c)) return true;
@@ -715,6 +757,11 @@ function syncMedia(t) {
     const el = elOf(c); if (!el) continue;
     if (!live(c, t) || c.off) { if (!el.paused) el.pause(); el.gainNode.gain.value = 0; continue; }   /* mudo e solo ficam no mixer; clipe desativado fica quieto */
     const mt = mediaTime(c, t);
+    if (c.boom) {   /* vai e volta: sem som; o player só mostra o quadro enquanto os quadros guardados não ficam prontos */
+      el.gainNode.gain.value = 0; if (!el.paused) el.pause();
+      if (c.kind === 'video' && !boomCache.get(boomKey(c))?.ready && !el.seeking && Math.abs(el.currentTime - mt) > 0.5 / p.fps) el.currentTime = mt;
+      continue;
+    }
     el.gainNode.gain.value = clipGain(c, t - c.start);
     el.playbackRate = c.speed * Math.min(4, Math.abs(st.rate || 1));
     /* sem trecho: a transição pede o clipe além do fim do arquivo. Segura o último quadro, parado (como os editores
@@ -911,6 +958,7 @@ function renderTimeline() {
     return row;
   }));
   drawRuler(width);
+  $('tlInner').style.setProperty('--tlh', `${$('rows').offsetHeight + 26}px`);   /* a altura das faixas: as linhas dos marcadores param na última */
   /* marcadores (clique vai até ele; duplo clique troca a cor; botão direito apaga) e o trecho de entrada/saída */
   $('tlInner').querySelectorAll('.tl__marker, .tl__range, .tl__rh').forEach((x) => x.remove());
   if (p.range) { const r = Object.assign(document.createElement('div'), { className: 'tl__range' }); r.style.left = `${p.range.in * st.pps}px`; r.style.width = `${(p.range.out - p.range.in) * st.pps}px`; $('tlInner').append(r); }
@@ -984,7 +1032,7 @@ function clipEl(c) {
     + `<span class="clip__fade clip__fade--in" style="left:${c.trans.in !== 'nenhuma' ? c.trans.inDur * st.pps : 0}px" data-title="Clique: fade de entrada. Puxe para mudar a duração"></span>`
     + `<span class="clip__fade clip__fade--out" style="right:${(c.trans.fadeOut || 0) * st.pps}px" data-title="Clique: fade de saída. Puxe para mudar a duração"></span>`;
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!isSel(c)) { st.sel = c.id; st.multi.clear(); renderAll(); } clipMenu(e.clientX, e.clientY); });
-  el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? `, ${Math.round(c.speed * 100)}%` : ''}${(c.link || c.detached) && !c.unlinked ? ', vinculado' : ''}`;
+  el.querySelector('.clip__label').textContent = `${c.name}${c.speed !== 1 ? `, ${Math.round(c.speed * 100)}%` : ''}${c.boom ? ', vai e volta' : ''}${(c.link || c.detached) && !c.unlinked ? ', vinculado' : ''}`;
   clipFlags(c, el, m);
   if (c.kind === 'title' || c.kind === 'solid') {
     el.insertAdjacentHTML('afterbegin', `<span class="clip__kind">${c.kind === 'title' ? 'T' : '■'}</span>`);
@@ -1157,7 +1205,7 @@ function rateStretch(e, c, left) {
   const mv = (ev) => {
     let t = P.snapFrame(p, timeAtX(ev.clientX));
     const dur0 = left ? end0 - Math.max(t, prevEnd) : Math.min(t, nextStart) - start0;
-    const speed = Math.max(0.1, Math.min(4, span / Math.max(1 / p.fps, dur0))), dur = span / speed;
+    const B = c.boom || 1, speed = Math.max(0.1, Math.min(4, span * B / Math.max(1 / p.fps, dur0))), dur = span * B / speed;   /* o vai e volta toca o trecho B vezes */
     c.speed = speed; c.start = left ? end0 - dur : start0;
     if (c.kind === 'video') c.smooth = speed < 1 ? true : smooth0;   /* câmera lenta já sai suave */
     if (pr) { pr.speed = speed; pr.start = c.start + prOff; }
@@ -1259,8 +1307,8 @@ function clipDown(e, c, el0) {
         tip.textContent = `Rolar o corte, ${P.timecode(b.start, p.fps)}`;
         for (const x of [a, b]) { const xe = document.querySelector(`.clip[data-clip="${x.id}"]`); if (xe) { xe.style.left = `${x.start * st.pps}px`; xe.style.width = `${Math.max(6, P.clipDur(x) * st.pps)}px`; } }
       } else {
-        P.slip(c, Math.round((timeAtX(ev.clientX) - timeAtX(sx)) * p.fps) / p.fps - (c.in - in0) / c.speed, m?.duration);
-        const d = (c.in - in0) / c.speed;
+        P.slip(c, Math.round((timeAtX(ev.clientX) - timeAtX(sx)) * p.fps) / p.fps - (c.in - in0) / P.rate(c), m?.duration);
+        const d = (c.in - in0) / P.rate(c);
         tip.textContent = `Deslizar, ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2).replace('.', ',')} s, começa em ${P.timecode(c.in, p.fps)} do arquivo`;
       }
       st.dirty = true; syncMedia(st.t); return;
@@ -1613,7 +1661,8 @@ function renderInspector() {
   $('jitLine').hidden = c.kind === 'title';   /* o texto tem o tremido dele, no Texto */
   $('jitRow').hidden = c.kind === 'title' || !(c.jit > 0); $('jitFps').querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (c.jitFps || 12))));
   renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c); renderLook(c);
-  document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video' || !!c.detached; });
+  document.querySelectorAll('[data-videoonly]').forEach((s) => { s.hidden = c.kind !== 'video'; });   /* câmera lenta e vai e volta valem também com o áudio separado */
+  if (c.kind === 'video') $('boomSeg').querySelectorAll('[data-boom]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.boom === (c.boom || 0))));
   if (c.kind === 'video') { $('smoothBtn').setAttribute('aria-pressed', String(!!c.smooth)); $('smoothBtn').textContent = c.smooth ? 'Suave, ligado' : 'Suave'; }
   document.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === (c.fit || 'encaixar'))));
   document.querySelectorAll('[data-move]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.move === (c.move || 'nenhum'))));
@@ -1794,7 +1843,7 @@ async function exportFrames(o) {
     for (const el of els.values()) delete el.xb;
     exportBlend.clear();
     for (const rd of exportReaders.values()) rd.then((x) => x?.close());
-    exportReaders.clear();
+    exportReaders.clear(); exportBoom.clear();
     st.rec = null; st.out = null; $('busy').hidden = true; $('exportBtn').disabled = !p.clips.length;
     seek(t0);
   }
@@ -1817,7 +1866,8 @@ function exactMedia(t) {
     const el = elOf(c); if (!el) continue;
     if (!el.paused) el.pause();
     const mt = mediaTime(c, t);
-    if (c.smooth && c.speed < 1) { jobs.push(blendAt(c, el, mt)); continue; }
+    if (c.smooth && c.speed < 1 && !c.boom) { jobs.push(blendAt(c, el, mt)); continue; }
+    if (c.boom) { jobs.push(boomAt(c, mt)); continue; }
     if (!exportReaders.has(c.id)) exportReaders.set(c.id, FrameReader.open(media.get(c.media).url));
     jobs.push(exportReaders.get(c.id).then(async (rd) => {
       if (rd) { try { exportBlend.set(c.id, await rd.at(mt)); return; } catch (e) { rd.close(); exportReaders.set(c.id, Promise.resolve(null)); exportBlend.delete(c.id); } }
@@ -1825,6 +1875,30 @@ function exactMedia(t) {
     }));
   }
   return Promise.all(jobs);
+}
+/* vai e volta na exportação: os quadros do trecho em resolução cheia, decodificados uma vez para a frente e guardados
+   em JPEG de alta qualidade (voltar no leitor custaria decodificar desde o quadro-chave a cada quadro) */
+const exportBoom = new Map();
+async function boomAt(c, mt) {
+  const key = boomKey(c); let e = exportBoom.get(key);
+  if (!e) {
+    e = (async () => {
+      const m = media.get(c.media), rd = await FrameReader.open(m.url).catch(() => null), out = { times: [], blobs: [] };
+      if (!rd) return null;
+      const ix = rd.ix;
+      for (let i = 0; i < ix.n; i++) {
+        const tt = ix.pts[ix.order[i]] / ix.scale; if (tt < c.in - 1e-3 || tt > c.out + 1e-3) continue;
+        const cv = await rd.at(tt); out.times.push(tt); out.blobs.push(await cv.convertToBlob({ type: 'image/jpeg', quality: 0.95 }));
+      }
+      rd.close(); return out;
+    })();
+    exportBoom.set(key, e);
+  }
+  const f = await e;
+  if (!f || !f.times.length) { const el = elOf(c); if (el) await seekTo(el, mt); return; }   /* sem o leitor: o elemento */
+  let lo = 0, hi = f.times.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (f.times[m] <= mt + 1e-4) lo = m; else hi = m - 1; }
+  exportBlend.get(c.id)?.close?.();   /* o quadro anterior deste clipe (um ImageBitmap nosso) sai da memória */
+  exportBlend.set(c.id, await createImageBitmap(f.blobs[lo]));
 }
 /* câmera lenta suave na exportação: os dois quadros do arquivo em volta do tempo, misturados (como no preview) */
 async function blendAt(c, el, mt) {
@@ -1854,7 +1928,7 @@ async function renderMix(a0, len) {
   await m.voiceReady;
   let any = false;
   for (const c of p.clips) {
-    if ((c.kind !== 'video' && c.kind !== 'audio') || c.off) continue;
+    if ((c.kind !== 'video' && c.kind !== 'audio') || c.off || c.boom) continue;   /* vai e volta: sem som */
     const end = Math.min(liveEnd(c), b0); if (end <= a0 || c.start >= b0) continue;
     const md = media.get(c.media); if (!md) continue;
     if (!bufs.has(md.id)) bufs.set(md.id, await fetch(md.url).then((x) => x.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).catch(() => null));   /* vídeo sem som: fica de fora */
@@ -2080,7 +2154,7 @@ async function mixdown(a, b) {
   const SR = 16000, ctx = new OfflineAudioContext(1, Math.max(1, Math.ceil((b - a) * SR)), SR);
   const solo = p.tracks.some((t) => t.solo), bufs = new Map();
   for (const c of p.clips) {
-    if ((c.kind !== 'video' && c.kind !== 'audio') || c.off || !(c.vol > 0)) continue;
+    if ((c.kind !== 'video' && c.kind !== 'audio') || c.off || c.boom || !(c.vol > 0)) continue;
     const t = P.trackOf(p, c.track); if (!t || t.muted || (solo && !t.solo)) continue;
     if (P.clipEnd(c) <= a || c.start >= b) continue;
     const m = media.get(c.media); if (!m) continue;
@@ -2372,6 +2446,75 @@ async function saveAs() {
 }
 function rippleCut() { if (!selected().length) return; copySel(false); removeSel(true); announce('Recortado, e o buraco fechou'); }
 /* colar os ajustes (como o Paste Attributes): cor, efeito, acabamento, transformar, encaixe e volume do clipe copiado */
+/* ---------- suporte (Ajuda → Suporte) ----------
+   Dois caminhos: falar com a equipe por e-mail, ou o GitHub para quem relata bug, ideia ou falha de segurança (esta
+   em particular, só a equipe vê). Os dados do computador vão só se a pessoa marcar, e ela vê o texto antes; nada sai
+   sozinho: o app abre o e-mail ou o formulário já preenchidos e a pessoa revisa e envia */
+const GH = 'https://github.com/sfl-creatives/atualizacoes/issues/new';
+const SEC = 'https://github.com/sfl-creatives/SFL-Creatives/security/advisories/new';
+let sup = { kind: 'Problema', info: null };
+/* o nome do sistema pela versão (o Windows 11 ainda diz 10.0, com a compilação 22000 ou mais) */
+function osName(i) {
+  if (i.platform === 'win32') { const b = +String(i.system).split('.')[2] || 0; return `Windows ${b >= 22000 ? 11 : 10} (${i.system})`; }
+  if (i.platform === 'darwin') return `macOS ${i.system}`;
+  return `Linux ${i.system}`;
+}
+/* a placa de vídeo pelo WebGL (o nome que o Chromium mostra) e o que o computador suporta */
+async function machine() {
+  const i = (await app?.sysInfo?.().catch(() => null)) || { app: '?', platform: navigator.platform, system: '', cpu: '', cores: navigator.hardwareConcurrency, ram: navigator.deviceMemory || '?' };
+  let gpu = '', gl2 = false, flt = false;
+  try {
+    const g = new OffscreenCanvas(1, 1).getContext('webgl2'); gl2 = !!g;
+    if (g) { const x = g.getExtension('WEBGL_debug_renderer_info'); gpu = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER); flt = !!g.getExtension('EXT_color_buffer_float'); }
+  } catch (e) { /* sem WebGL */ }
+  let h264 = false; try { h264 = !!(await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: 1920, height: 1080, bitrate: 8e6 })).supported; } catch (e) { /* sem WebCodecs */ }
+  return [
+    `Safelayer Creatives© ${i.app} (${i.portable ? 'portátil' : 'instalador'}), Safelayer Cut`,
+    `Sistema: ${osName(i)}, ${i.arch || ''}`,
+    `Processador: ${i.cpu || '?'} (${i.cores} núcleos)`,
+    `Memória: ${i.ram} GB`,
+    `Placa de vídeo: ${gpu || '?'}${i.gpuIds ? ` [${i.gpuIds}]` : ''}`,
+    `Tela: ${screen.width} × ${screen.height}, escala ${devicePixelRatio}`,
+    `Suporte: WebGL2 ${gl2 ? 'sim' : 'não'}, fluxo óptico ${flt ? 'sim' : 'não'}, H.264 ${h264 ? 'sim' : 'não'}`,
+    `Electron ${i.electron || '?'}, Chromium ${i.chrome || '?'}, idioma ${navigator.language}`,
+  ].join('\n');
+}
+async function openSupport() {
+  $('supDlg').hidden = false;
+  $('supMail').hidden = !(await app?.sysInfo?.().catch(() => null))?.support && !!app;
+  if (!sup.info) { $('supInfo').textContent = 'Lendo o computador…'; sup.info = await machine(); }
+  $('supInfo').textContent = sup.info;
+  setTimeout(() => $('supMsg').focus(), 0);
+}
+const supWith = () => $('supSend').getAttribute('aria-checked') === 'true';
+const closeSup = () => { $('supDlg').hidden = true; };
+$('supKind').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; sup.kind = b.dataset.v; $('supKind').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+$('supSend').addEventListener('click', () => $('supSend').setAttribute('aria-checked', String(!supWith())));
+$('supShow').addEventListener('click', () => { const on = $('supInfo').hidden; $('supInfo').hidden = !on; $('supShow').textContent = on ? 'Esconder' : 'Ver o que vai'; });
+$('supMsg').addEventListener('keydown', (e) => e.stopPropagation());
+$('supMailBtn').addEventListener('click', () => {
+  const msg = $('supMsg').value.trim();
+  if (!msg) { $('supMsg').focus(); return; }
+  const body = `${msg}\n\n${supWith() ? `--- Computador ---\n${sup.info}\n` : ''}`;
+  app?.mail({ subject: `${sup.kind}: ${msg.split('\n')[0].slice(0, 70)}`, body }); closeSup(); announce('Abrindo o seu e-mail');
+});
+/* GitHub: o formulário do repositório dos instaladores, já preenchido (versão, software, distribuição, computador) */
+function openGh(tpl) {
+  const i = sup.info || '', ver = (i.match(/Creatives© ([\d.]+)/) || [])[1] || '', q = new URLSearchParams({ template: tpl, software: 'Safelayer Cut' });
+  if (tpl === 'bug.yml') {
+    q.set('versao', ver); q.set('distribuicao', /portátil/.test(i) ? 'Portátil' : 'Instalador');
+    q.set('sistema', (i.match(/Sistema: ([^\n]+)/) || [])[1] || '');
+    if (supWith()) q.set('computador', i);
+    if ($('supMsg').value.trim()) q.set('esperado', $('supMsg').value.trim());
+  }
+  app?.open(`${GH}?${q}`); closeSup();
+}
+$('supBug').addEventListener('click', () => openGh('bug.yml'));
+$('supIdea').addEventListener('click', () => openGh('sugestao.yml'));
+$('supSec').addEventListener('click', () => { app?.open(SEC); closeSup(); });
+$('supClose').addEventListener('click', closeSup);
+$('supDlg').addEventListener('pointerdown', (e) => { if (e.target === $('supDlg')) closeSup(); });
+$('supDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSup(); } });
 /* ---------- copiar e colar os ajustes (o "Colar atributos" dos editores profissionais) ----------
    Copiar os ajustes guarda tudo o que foi feito num clipe; Colar os ajustes… abre uma janela para escolher o que vai
    para os clipes escolhidos. Vêm marcadas as partes que o clipe de origem usa de fato; as que não servem para o clipe
@@ -2691,6 +2834,12 @@ function ask(title, value) {
 /* ---------- mixer: um canal por faixa (fader, pan, mudo, solo, medidor) e o master ---------- */
 const fmtDb = (db) => (db <= DB_MIN ? '−∞' : `${db > 0 ? '+' : ''}${(Math.round(db * 10) / 10).toString().replace('.', ',')}`);
 const dbToPos = (db) => (Math.max(DB_MIN, Math.min(DB_MAX, db)) - DB_MIN) / (DB_MAX - DB_MIN);
+const sideOn = (side) => layout.slot('insp') !== 'oculto' && st.side === side;
+function showSide(side) {
+  if (sideOn(side)) { layout.toggle('insp'); return; }   /* já à vista nesse modo: esconde */
+  if (layout.slot('insp') === 'oculto') layout.toggle('insp');
+  setSide(side);
+}
 function setSide(side) {
   st.side = side;
   document.querySelectorAll('[data-side]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
@@ -3304,6 +3453,11 @@ for (const [id, k, show] of TXT_RANGES) $(id).addEventListener('input', () => {
   if (id === 'tWig') $('tWigRow').hidden = !(+$(id).value > 0);
   clearTimeout(textTimer); textTimer = setTimeout(commit, 300);
 });
+$('boomSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-boom]'), c = selClip(); if (!b || c?.kind !== 'video') return;
+  const n = +b.dataset.boom; P.setBoom(p, c, n); const pr = partner(c); if (pr) P.setBoom(p, pr, n);   /* o áudio vinculado acompanha a duração (mudo) */
+  commit(); announce(n ? 'Vai e volta ligado' : 'Vai e volta desligado');
+});
 $('smoothBtn').addEventListener('click', () => {
   const c = selClip(); if (c?.kind !== 'video') return;
   c.smooth = !c.smooth;
@@ -3656,6 +3810,11 @@ const MENUS = [
     { label: 'Excluir', key: keyOf('del'), enabled: sel, run: () => removeSel(false) },
     { label: 'Excluir e fechar o buraco', key: keyOf('ripple'), enabled: sel, run: () => removeSel(true) },
     { label: 'Tirar a seleção', key: keyOf('deselect'), enabled: sel, run: () => KEYS.deselect() },
+    { sep: true },
+    /* as ferramentas da tela (as mesmas da barra do visualizador) */
+    { label: 'Ferramenta mover', checked: () => VT.tool === 'mover', run: () => setVTool('mover') },
+    { label: 'Ferramenta texto', key: keyOf('textTool'), checked: () => VT.tool === 'texto', run: () => setVTool('texto') },
+    { label: 'Ferramenta cortar', checked: () => VT.tool === 'cortar', run: () => setVTool('cortar') },
   ] },
   { label: 'Clipe', items: [
     { label: 'Título no cursor', key: keyOf('title'), enabled: has, run: () => KEYS.title() },
@@ -3732,17 +3891,16 @@ const MENUS = [
     { sep: true },
     { label: 'Tocar em laço', key: keyOf('loop'), checked: () => st.loop, run: () => setLoop(!st.loop) },
   ] },
+  /* Ver: o que aparece e o que some (um lugar só). O painel da direita mostra o Inspetor, o Mixer ou o Texto: o item
+     mostra o painel naquele modo e, se ele já está à vista assim, esconde */
   { label: 'Ver', items: [
-    { label: 'Inspetor', checked: () => st.side === 'insp', run: () => setSide('insp') },
-    { label: 'Mixer de áudio', key: keyOf('mixer'), checked: () => st.side === 'mixer', run: () => setSide('mixer') },
-    { sep: true },
-    { label: 'Ferramenta mover (na tela)', checked: () => VT.tool === 'mover', run: () => setVTool('mover') },
-    { label: 'Ferramenta texto (na tela)', key: keyOf('textTool'), checked: () => VT.tool === 'texto', run: () => setVTool('texto') },
-  ] },
-  { label: 'Janela', items: [
     { label: 'Biblioteca', checked: () => layout.slot('lib') !== 'oculto', run: () => layout.toggle('lib') },
-    { label: 'Inspetor e mixer', checked: () => layout.slot('insp') !== 'oculto', run: () => layout.toggle('insp') },
-    { sep: true },
+    { label: 'Inspetor', checked: () => sideOn('insp'), run: () => showSide('insp') },
+    { label: 'Mixer de áudio', key: keyOf('mixer'), checked: () => sideOn('mixer'), run: () => showSide('mixer') },
+    { label: 'Texto da fala', checked: () => sideOn('texto'), run: () => showSide('texto') },
+  ] },
+  /* Janela: onde as coisas ficam (lados, monitores, janelas soltas) */
+  { label: 'Janela', items: [
     { label: 'Trocar os lados', run: () => layout.swap() },
     { label: 'Linha do tempo no segundo monitor', checked: () => !!st.dual, run: () => setDual(!st.dual) },
     { sep: true },
@@ -3766,6 +3924,8 @@ const MENUS = [
     { sep: true },
     { label: 'Mapa de teclas', key: 'F1', run: () => openMenu('mapa') },
     { label: 'Procurar atualização', enabled: () => !!app, run: () => app.check() },
+    { sep: true },
+    { label: 'Suporte…', run: openSupport },
     { label: 'Sobre e privacidade', run: () => openMenu('sobre') },
   ] },
 ];
@@ -3914,7 +4074,7 @@ addEventListener('keydown', (e) => {
      remix rápido). Essas só valem na primeira descida; o resto (setas, quadros) continua repetindo */
   if (e.repeat && ['play', 'pause', 'fwd', 'back', 'stopBack', 'replay'].includes(id)) { e.preventDefault(); return; }
   if (!st.open && id !== 'projects') return;   /* no gerenciador de projetos, só o atalho de projetos */
-  if (!$('exportDlg').hidden || !$('capDlg').hidden || !$('askDlg').hidden || !$('markDlg').hidden || !$('attrDlg').hidden || $('palDlg')?.hidden === false) return;
+  if (!$('exportDlg').hidden || !$('capDlg').hidden || !$('askDlg').hidden || !$('markDlg').hidden || !$('attrDlg').hidden || !$('supDlg').hidden || $('palDlg')?.hidden === false) return;
   e.preventDefault(); KEYS[id]();
 });
 
