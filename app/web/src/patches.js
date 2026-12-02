@@ -8,6 +8,14 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.71', date: '2026-12-01',
+    notes: [
+      "Segure Ctrl e puxe a ponta de um clipe para mudar a velocidade: para fora fica em câmera lenta, para dentro fica mais rápido, com o áudio junto",
+      "A câmera lenta Suave agora usa fluxo óptico: o app descobre para onde a imagem andou e cria os quadros do meio, sem o fantasma da mistura",
+      "Simplificamos o Inspetor do clipe: aparar, cortar, duplicar e excluir ficam nos atalhos, no menu Clipe e no botão direito",
+    ],
+  },
+  {
     version: '1.0.70', date: '2026-12-01',
     notes: [
       "Criamos a ferramenta Cortar no visualizador, ao lado de Mover e Texto: isole uma área do vídeo ou da foto em retângulo, elipse ou contornando à mão livre com o Laço, como um recorte de colagem",
