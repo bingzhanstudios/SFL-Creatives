@@ -666,6 +666,11 @@ function syncMedia(t) {
     const mt = mediaTime(c, t);
     el.gainNode.gain.value = clipGain(c, t - c.start);
     el.playbackRate = c.speed * Math.min(4, Math.abs(st.rate || 1));
+    /* sem trecho: a transição pede o clipe além do fim do arquivo. Segura o último quadro, parado (como os editores
+       profissionais). Tocar ali fazia o vídeo terminar, parar, pular de volta e tocar de novo a cada quadro, e o
+       decodificador engasgava: a prévia e a música travavam durante a transição */
+    const dur = media.get(c.media)?.duration || 0, beyond = dur > 0 && c.in + (t - c.start) * c.speed >= dur - 0.05;
+    if (beyond) { el.waiting = false; if (!el.paused) el.pause(); if (!el.seeking && Math.abs(el.currentTime - mt) > 0.5 / p.fps) el.currentTime = mt; continue; }
     if (st.playing && !(st.rate < 0)) {   /* para trás o vídeo não toca: só salta de quadro em quadro */
       /* nunca pula em cima de um pulo que ainda não terminou: com vídeo que demora para pular (quadros-chave
          espaçados, máquina lenta), cada pulo atrasava e pedia outro, sem fim, e o preview ficava preto e mudo */
