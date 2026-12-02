@@ -1053,11 +1053,14 @@ $('rows').addEventListener('pointerdown', (e) => {
   const add = e.ctrlKey || e.metaKey || e.shiftKey, x0 = e.clientX, y0 = e.clientY, inner = $('tlInner');
   const keep = add ? new Set([...(st.sel ? [st.sel] : []), ...st.multi]) : new Set();
   let box = null;
+  /* o ponto de partida fica preso na linha do tempo (não na tela): rolando pela borda, a caixa cresce junto */
+  const r0 = inner.getBoundingClientRect(), ax = x0 - r0.left, ay = y0 - r0.top;
   const mv = (ev) => {
     if (!box && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
     if (!box) { box = Object.assign(document.createElement('div'), { className: 'tl__marquee' }); inner.append(box); play(false); }
-    const r = inner.getBoundingClientRect(), L = Math.min(x0, ev.clientX), T = Math.min(y0, ev.clientY), W = Math.abs(ev.clientX - x0), H = Math.abs(ev.clientY - y0);
-    Object.assign(box.style, { left: `${L - r.left}px`, top: `${T - r.top}px`, width: `${W}px`, height: `${H}px` });
+    const r = inner.getBoundingClientRect(), cx = ev.clientX - r.left, cy = ev.clientY - r.top;
+    const lc = Math.min(ax, cx), tc = Math.min(ay, cy), W = Math.abs(cx - ax), H = Math.abs(cy - ay), L = r.left + lc, T = r.top + tc;
+    Object.assign(box.style, { left: `${lc}px`, top: `${tc}px`, width: `${W}px`, height: `${H}px` });
     const hit = new Set(keep);
     for (const ce of document.querySelectorAll('.clip')) {
       const b = ce.getBoundingClientRect();
@@ -1065,13 +1068,14 @@ $('rows').addEventListener('pointerdown', (e) => {
     }
     const ids = [...hit]; st.sel = ids[0] || null; st.multi = new Set(ids.slice(1)); markSel();
   };
+  const edge = edgeScroll((ev) => { if (box) mv(ev); }), mvF = (ev) => { edge.feed(ev); mv(ev); };   /* na borda, a linha do tempo corre junto */
   const up = () => {
-    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    edge.stop(); removeEventListener('pointermove', mvF); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (box) { box.remove(); renderInspector(); const n = (st.sel ? 1 : 0) + st.multi.size; announce(n ? `${n} clipe(s) escolhido(s)` : 'Nada escolhido'); return; }
     if (!add) { st.sel = null; st.multi.clear(); renderAll(); }
     scrubAt(x0);
   };
-  addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  addEventListener('pointermove', mvF); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 
 /* clipe: lâmina corta; seleção move (inclusive para outra faixa do mesmo tipo) ou apara pelas pontas */
