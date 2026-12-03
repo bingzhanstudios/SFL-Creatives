@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.75', date: '2026-12-03',
+    notes: [
+      "Renovamos a tela de início: o Safelayer Cut em destaque com a arte da equipe da SFL, o botão Abrir grande e a atualização na barra de cima",
+      "Corrigimos o editor em telas de notebook: os painéis agora se ajustam ao tamanho da janela, sem cortar o Inspetor nem esconder o visualizador",
+    ],
+  },
+  {
     version: '1.0.74', date: '2026-12-02',
     notes: [
       "Criamos o Vai e volta, como o Boomerang: o trecho toca indo e voltando, liso nos dois sentidos, uma, duas ou três vezes (Inspetor → Clipe)",
