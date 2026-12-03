@@ -116,8 +116,24 @@ if (app) {
 } else { $('ver').textContent = installed; $('cutVer').textContent = installed; onUpdate({ type: 'off' }); }
 
 /* menu do Esc com as configurações (idioma, tamanho, início, atalhos…); também no item Configurações */
-initMenu({ app: 'launcher' });
-$('navConfig').addEventListener('click', () => openMenu());
+initMenu({ app: 'launcher', escOpens: false });   /* só as configurações: sair e o resto ficam no menu do logo */
+/* o menu no logo (como nos launchers de jogos): configurações, notas, suporte e sair, num lugar só */
+const GH = 'https://github.com/sfl-creatives/atualizacoes/issues/new';
+$('brandMenu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const r = $('brandMenu').getBoundingClientRect(), q = (t) => `${GH}?${new URLSearchParams({ template: t, software: 'Safelayer Cut', ...(t === 'bug.yml' ? { versao: installed } : {}) })}`;
+  popupMenu(r.left, r.bottom + 4, [
+    { label: 'Configurações…', run: () => openMenu() },
+    { label: 'Notas da versão', run: () => app?.open(`https://github.com/sfl-creatives/atualizacoes/releases/tag/v${installed}`) },
+    { sep: true },
+    { label: 'Falar com a equipe (e-mail)', enabled: () => !!app?.mail, run: () => app.mail({ subject: `Suporte: Safelayer Creatives© ${installed}`, body: '' }) },
+    { label: 'Relatar um erro', run: () => app?.open(q('bug.yml')) },
+    { label: 'Enviar uma sugestão', run: () => app?.open(q('sugestao.yml')) },
+    { label: 'Comunidade no GitHub', run: () => app?.open('https://github.com/sfl-creatives/SFL-Creatives') },
+    { sep: true },
+    { label: 'Sair', enabled: () => !!app, run: () => app.quit() },
+  ], { anchor: $('brandMenu') });
+});
 $('cutCfg').addEventListener('click', (e) => { e.stopPropagation(); openMenu('video'); });   /* a engrenagem do destaque: os padrões do vídeo */
 
 /* projetos recentes do Safelayer Cut (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido

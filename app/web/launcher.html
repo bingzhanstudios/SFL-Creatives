@@ -13,15 +13,15 @@
 <body class="hub">
 <!-- barra de cima: marca, versão e configurações; os botões da janela entram no fim (controles.js) -->
 <header class="hub__top">
-  <div class="brand hub__brand">
+  <button class="brand hub__brand" type="button" id="brandMenu" aria-haspopup="menu" aria-label="Menu da Safelayer Creatives©">
     <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
     <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
-  </div>
+    <svg class="ico hub__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
   <span class="hub__ver">SFL <span id="ver"></span></span>
   <!-- ícones do Lucide (lucide.dev, licença ISC): download e engrenagem -->
   <div class="hub__acts">
     <button class="iconbtn hub__upd" type="button" id="updBtn" hidden aria-haspopup="dialog" aria-expanded="false" aria-label="Atualização" data-title="Atualização"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span class="hub__updk" id="updK" hidden></span><i class="hub__dot" aria-hidden="true"></i></button>
-    <button class="iconbtn hub__cfg" type="button" id="navConfig" aria-label="Configurações" data-title="Configurações"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 </header>
 <div class="hubpop" id="updPop" role="dialog" aria-label="Atualização" hidden>

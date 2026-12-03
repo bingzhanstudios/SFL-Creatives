@@ -6,8 +6,8 @@
 .emenu__title{ margin:2px 8px 14px; font-family:'Space Grotesk', Inter, sans-serif; font-size:20px; font-weight:600 }
 .emenu__title small{ display:block; margin-top:2px; font-family:Inter, sans-serif; font-size:11px; font-weight:400; color:var(--faint) }
 .emenu__acts{ display:grid; gap:2px; margin-bottom:14px }
-.emenu__act, .emenu__sec{ height:34px; padding:0 10px; border:0; border-radius:9px; background:transparent; color:var(--muted); font:inherit; font-size:13px; text-align:left; cursor:pointer; transition:background var(--fast), color var(--fast) }
-.emenu__act:hover, .emenu__sec:hover{ background:var(--card); color:var(--ink) }
+.emenu__act, .emenu__sec{ flex:none; min-height:34px; padding:7px 10px; line-height:1.4;   /* o texto longo cresce o botão (antes vazava da altura fixa e o fundo do hover ficava torto) */ border:0; border-radius:9px; background:transparent; color:var(--muted); font:inherit; font-size:13px; text-align:left; cursor:pointer; transition:background var(--fast), color var(--fast) }
+.emenu__act:hover, .emenu__sec:hover{ background:color-mix(in srgb, var(--raise) 45%, transparent); color:var(--ink) }   /* mais leve que a seção escolhida, para não parecer marcada */
 .emenu__act.is-main{ background:var(--lime); color:var(--lime-ink); font-weight:600 }
 .emenu__sec[aria-pressed="true"]{ background:var(--raise); color:var(--ink); font-weight:500 }
 .emenu__label{ margin:10px 10px 4px; font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--faint) }

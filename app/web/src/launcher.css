@@ -64,7 +64,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hubsec__more{ margin-left:auto; font-size:12px }
 
 /* recentes: cartões deitados (miniatura à esquerda), 2 colunas × 3 linhas */
-.quick{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px }
+.quick{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px }   /* janela estreita: quebra em duas linhas em vez de cortar o nome */
 .quickcard{ display:grid; grid-template-columns:30px minmax(0, 1fr); grid-template-rows:auto auto; align-items:center; column-gap:10px; height:54px; padding:0 12px; border:1px solid var(--line); border-radius:11px; background:var(--card); color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
 .quickcard:hover, .quickcard:focus-visible{ border-color:var(--lime); background:var(--raise); outline:none }
 .quickcard__shape{ grid-row:1 / 3; justify-self:center; border:1.5px solid var(--muted); border-radius:3px; transition:border-color var(--fast) }
@@ -168,3 +168,17 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .appcard__state{ display:block; margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .apps:not(.is-one) .appcard__label, .apps:not(.is-one) .appcard__pick{ display:none }
 .hub__upd[hidden]{ display:none }
+
+/* o logo abre o menu do app (sem a engrenagem solta: as configurações ficam nele) */
+.hub__brand{ display:flex; align-items:center; gap:6px; height:32px; margin-left:-8px; padding:0 8px; border:0; border-radius:8px; background:transparent; color:var(--ink); cursor:pointer }
+.hub__brand:hover, .hub__brand[aria-expanded="true"]{ background:var(--raise) }
+.hub__chev{ width:14px; height:14px; color:var(--muted) }
+
+/* janela estreita: miniatura menor nos projetos e as novidades descem para baixo deles */
+@media (max-width:1000px){ .reccard__thumb{ width:96px; height:54px } }
+@media (max-width:900px){
+  .hub__row{ grid-template-columns:minmax(0, 1fr); grid-template-rows:auto auto auto minmax(200px, auto) auto minmax(220px, auto) }
+  .hub__row .hubsec--news > *{ grid-column:1 }
+  .hubsec--news > .hubsec__head{ grid-row:5; margin-top:14px }
+  .news{ grid-row:6 }
+}
