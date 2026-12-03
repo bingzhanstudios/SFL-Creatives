@@ -9,11 +9,13 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hub__brand .brand__logo{ width:17px; height:20px }
 .hub__brand .brand__word{ width:66px; height:auto }
 .hub__ver{ font-size:11.5px; color:var(--faint); font-variant-numeric:tabular-nums }
-.hub__cfg{ margin-left:auto; color:var(--muted) }
+.hub__acts{ margin-left:auto; display:flex; align-items:center; gap:2px }
+.hub__cfg, .hub__upd{ position:relative; color:var(--muted) }
+.hub__upd:hover{ color:var(--ink) }
 .hub__top .winctl{ margin-left:4px }
 .hub__cfg:hover{ color:var(--ink) }
 
-.hub__main{ flex:1; min-height:0; display:flex; flex-direction:column; gap:14px; padding:16px 20px 18px }
+.hub__main{ flex:1; min-height:0; display:flex; flex-direction:column; gap:14px; padding:16px 20px 18px; overflow-y:auto }   /* tela baixa (notebook com escala): a página rola em vez de espremer os cartões */
 .hub__head{ display:flex; align-items:baseline; gap:14px }
 .hub__title{ margin:0; font:700 22px/1.1 var(--brand); letter-spacing:-.02em; white-space:nowrap }
 .hub__sub{ margin:0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
@@ -44,14 +46,16 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* embaixo: recentes (à esquerda) e a coluna da atualização e das novidades (à direita) */
 /* uma grade de 4 linhas nas duas colunas (título, caixas, título, lista): cada linha tem a mesma altura dos dois
    lados, então as caixas e os títulos ficam alinhados. As seções viram parte da grade (display:contents) */
-.hub__row{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 330px; grid-template-rows:auto auto auto minmax(0, 1fr); column-gap:12px }
+.hub__row{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 330px; grid-template-rows:auto auto auto minmax(0, 1fr); column-gap:12px; min-height:340px }   /* os recentes nunca ficam mais baixos que a miniatura */
 .hub__row > .hubsec--rec, .hub__row > .hubside, .hub__row .hubsec--news{ display:contents }
 .hubsec--rec > :nth-child(1), .hubsec--rec > :nth-child(2), .hubsec--rec > :nth-child(3), .hubsec--rec > :nth-child(4){ grid-column:1 }
-.hubside__head, .hubupd, .hubsec--news > *{ grid-column:2 }
+.hubsec--news > *{ grid-column:2 }
 .hubsec--rec > :nth-child(1), .hubside__head{ grid-row:1 }
-.quick, .hubupd{ grid-row:2; margin-bottom:12px }
-.hubsec--rec > :nth-child(3), .hubsec--news > .hubsec__head{ grid-row:3 }
-.recents, .news{ grid-row:4 }
+.quick{ grid-row:2; margin-bottom:12px }
+.hubsec--rec > :nth-child(3){ grid-row:3 }
+.hubsec--news > .hubsec__head{ grid-row:1 }   /* as novidades ocupam a coluna da direita inteira */
+.recents{ grid-row:4 }
+.news{ grid-row:2 / 5 }
 .hubsec{ min-height:0; display:flex; flex-direction:column }
 .hubsec__head{ flex:none; display:flex; align-items:baseline; gap:8px; margin-bottom:8px }
 .hubsec__head h2{ margin:0; font-size:13px; font-weight:600 }
@@ -108,3 +112,45 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .appcard__addbtn small{ font-size:11.5px; color:var(--faint) }
 .appcard--add:hover{ border-color:var(--lime) }
 .appcard--add:hover .appcard__addbtn{ color:var(--ink) }
+
+/* ---------- barra de cima: atualização e configurações (ícones do Lucide) ---------- */
+.hub__updk{ position:absolute; left:50%; bottom:-1px; transform:translateX(-50%); font-size:8.5px; font-weight:700; color:var(--lime); font-variant-numeric:tabular-nums }
+.hub__updk[hidden]{ display:none }
+.hub__upd.is-busy{ color:var(--lime) }
+.hub__dot{ display:none; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:var(--lime) }
+.hub__upd.is-ready .hub__dot{ display:block }
+/* o painel da atualização, preso ao botão de download */
+.hubpop{ position:fixed; z-index:60; width:min(380px, calc(100vw - 16px)); padding:4px; border:1px solid var(--line-2); border-radius:14px; background:var(--panel) }
+.hubpop[hidden]{ display:none }
+.hubpop .hubupd{ border:0; background:transparent }
+
+/* ---------- um software só: o destaque grande (a arte da equipe no fundo, abrir à direita) ---------- */
+.apps.is-one .appcard{ display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:1fr auto; column-gap:24px; min-height:clamp(210px, 36vh, 340px); padding:22px 26px; border-radius:16px }
+.apps.is-one .appcard:hover{ transform:none }
+.apps.is-one .appcard::before{ inset:0 }
+.apps.is-one .appcard::after{ background:
+  linear-gradient(90deg, color-mix(in srgb, var(--card) 72%, transparent) 0, transparent 40%, transparent 58%, color-mix(in srgb, var(--card) 82%, transparent) 100%),
+  linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--card) 80%, transparent) 100%) }
+.apps.is-one .appcard__art{ position:absolute; inset:0; height:auto; pointer-events:none }
+.apps.is-one .appcard__art > *{ pointer-events:auto }
+.apps.is-one .appcard__kind{ left:16px; top:16px }
+.apps.is-one .appcard__body{ grid-column:1; grid-row:2; align-self:end; padding:0 }
+.apps.is-one .appcard h2{ font-size:30px; letter-spacing:-.02em }
+.apps.is-one .appcard__tags span{ background:rgba(11,11,12,.6); color:var(--ink) }
+.apps.is-one .appcard__side{ grid-column:2; grid-row:1 / 3; align-self:center; width:min(280px, 32vw); margin:0 }
+.appcard__side{ display:grid; gap:8px; margin:10px 14px 12px }
+.appcard__play{ display:flex }
+.appcard__side .appcard__open{ flex:1; margin:0; border-radius:10px 0 0 10px }
+.apps.is-one .appcard__open{ height:52px; font-size:16px; font-weight:700 }
+.appcard__gear{ flex:none; width:44px; display:grid; place-items:center; border:0; border-left:1px solid rgba(11,11,12,.18); border-radius:0 10px 10px 0; background:var(--lime); color:var(--lime-ink); cursor:pointer }
+.apps.is-one .appcard__gear{ width:52px }
+.appcard__gear .ico{ width:20px; height:20px }
+.appcard__gear:hover{ filter:brightness(1.08) }
+.appcard__ver{ margin:0; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums }
+.apps.is-one .appcard__ver{ color:var(--ink); opacity:.8 }
+
+/* janela estreita: o abrir desce para baixo do nome */
+@media (max-width:760px){
+  .apps.is-one .appcard{ grid-template-columns:minmax(0, 1fr); grid-template-rows:1fr auto auto; row-gap:14px }
+  .apps.is-one .appcard__side{ grid-column:1; grid-row:3; width:auto }
+}

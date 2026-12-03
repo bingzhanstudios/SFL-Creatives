@@ -29,6 +29,7 @@ function renderApps() {
   $('addApp').hidden = !off.length;
   $('addAppList').textContent = off.map((k) => NAMES[k].replace('safelayer ', '')).join(', ');
   document.querySelector('.apps').style.setProperty('--n', String(Math.min(4, on.length + (off.length ? 1 : 0))));
+  document.querySelector('.apps').classList.toggle('is-one', on.length === 1 && !off.length);   /* um software só: vira o destaque grande */
 }
 function setApps(list) { C.set('apps', ALL.filter((k) => list.includes(k))); renderApps(); }
 /* "⋯" em cada cartão: tirar do início (sempre fica pelo menos um) */
@@ -78,7 +79,21 @@ function state(title, sub, label, run, k = null, cls = '') {
   $('updMain').textContent = label; $('updMain').hidden = !run; act = run;   /* sem ação (procurando, baixando): o botão some, a barra mostra */
   $('updMain').className = `btn hubupd__btn${cls === 'is-ready' ? ' btn--lime' : ''}`;
   $('upd').className = `hubupd ${cls}`; bar(k);
+  /* o botão de download na barra de cima conta o estado: a porcentagem baixando e o ponto verde quando está pronta */
+  const busy = k != null && k >= 0 && k < 100 && !run;
+  $('updBtn').classList.toggle('is-busy', busy); $('updBtn').classList.toggle('is-ready', cls === 'is-ready');
+  $('updK').hidden = !busy; $('updK').textContent = busy ? `${Math.round(k)}%` : '';
+  $('updBtn').setAttribute('data-title', `${title}. ${sub}`);
 }
+/* o painel da atualização: abre pelo botão de download, preso a ele */
+function updPop(on) {
+  $('updPop').hidden = !on; $('updBtn').setAttribute('aria-expanded', String(on));
+  if (on) { const r = $('updBtn').getBoundingClientRect(); $('updPop').style.top = `${r.bottom + 6}px`; $('updPop').style.right = `${Math.max(8, innerWidth - r.right)}px`; }
+}
+$('updBtn').addEventListener('click', (e) => { e.stopPropagation(); updPop($('updPop').hidden); });
+addEventListener('pointerdown', (e) => { if (!$('updPop').hidden && !e.target.closest('#updPop, #updBtn')) updPop(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('updPop').hidden) { e.preventDefault(); updPop(false); } });
+addEventListener('resize', () => updPop(false));
 let newV = null;
 function onUpdate(d) {
   if (d.type === 'checking') state(`Versão ${installed}`, 'Procurando atualização…', 'Procurando…', null, -1);
@@ -94,13 +109,14 @@ $('updMain').addEventListener('click', () => act?.());
 installedNotes();
 if (app) {
   app.onUpdate(onUpdate);
-  app.info().then((i) => { installed = i.version; $('ver').textContent = i.version; installedNotes(); if (!i.updates) onUpdate({ type: 'off' }); });
+  app.info().then((i) => { installed = i.version; $('ver').textContent = i.version; $('cutVer').textContent = i.version; installedNotes(); if (!i.updates) onUpdate({ type: 'off' }); });
   app.updateState().then((d) => d && onUpdate(d));
-} else { $('ver').textContent = installed; onUpdate({ type: 'off' }); }
+} else { $('ver').textContent = installed; $('cutVer').textContent = installed; onUpdate({ type: 'off' }); }
 
 /* menu do Esc com as configurações (idioma, tamanho, início, atalhos…); também no item Configurações */
 initMenu({ app: 'launcher' });
 $('navConfig').addEventListener('click', () => openMenu());
+$('cutCfg').addEventListener('click', (e) => { e.stopPropagation(); openMenu('video'); });   /* a engrenagem do destaque: os padrões do vídeo */
 
 /* projetos recentes do Safelayer Cut (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido
    vai pelo localStorage, que o editor lê ao abrir ou, se já estiver aberto, pelo evento storage */

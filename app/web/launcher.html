@@ -18,8 +18,23 @@
     <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
   </div>
   <span class="hub__ver">SFL <span id="ver"></span></span>
-  <button class="iconbtn hub__cfg" type="button" id="navConfig" aria-label="Configurações" data-title="Configurações (Esc)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.5l2.6 1.5M17.2 16l2.6 1.5M4.2 17.5 6.8 16M17.2 8l2.6-1.5"/></svg></button>
+  <!-- ícones do Lucide (lucide.dev, licença ISC): download e engrenagem -->
+  <div class="hub__acts">
+    <button class="iconbtn hub__upd" type="button" id="updBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Atualização" data-title="Atualização"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span class="hub__updk" id="updK" hidden></span><i class="hub__dot" aria-hidden="true"></i></button>
+    <button class="iconbtn hub__cfg" type="button" id="navConfig" aria-label="Configurações" data-title="Configurações"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
 </header>
+<div class="hubpop" id="updPop" role="dialog" aria-label="Atualização" hidden>
+      <!-- atualização: estado, porcentagem e o botão -->
+      <section class="hubupd" id="upd" aria-live="polite">
+        <div class="hubupd__txt">
+          <b class="hubupd__title" id="updTitle">Safelayer Creatives©</b>
+          <span class="hubupd__sub" id="updSub">Procurando atualização…</span>
+        </div>
+        <button class="btn hubupd__btn" type="button" id="updMain">Procurar atualização</button>
+        <div class="pbar hubupd__bar" id="updBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+      </section>
+</div>
 
 <main class="hub__main">
   <header class="hub__head">
@@ -41,7 +56,10 @@
             <h2>Safelayer Cut</h2>
             <p class="appcard__tags"><span>Linha do tempo</span><span>29 transições</span><span>39 idiomas</span></p>
           </div>
-          <button class="btn btn--lime appcard__open" type="button" data-app="video">Abrir <kbd>2</kbd></button>
+          <div class="appcard__side">
+            <div class="appcard__play"><button class="btn btn--lime appcard__open" type="button" data-app="video">Abrir <kbd>2</kbd></button><button class="appcard__gear" type="button" id="cutCfg" aria-label="Padrões do vídeo" data-title="Padrões do vídeo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+            <p class="appcard__ver">Versão <span id="cutVer"></span></p>
+          </div>
         </article>
         <article class="appcard" role="listitem" style="--art:url(/assets/launcher/motion.webp)">
           <div class="appcard__art"><span class="appcard__kind">Animação</span></div>
@@ -73,16 +91,6 @@
     </section>
 
     <aside class="hubside">
-      <div class="hubsec__head hubside__head"><h2>Versão</h2></div>
-      <!-- atualização: estado, porcentagem e o botão -->
-      <section class="hubupd" id="upd" aria-live="polite">
-        <div class="hubupd__txt">
-          <b class="hubupd__title" id="updTitle">Safelayer Creatives©</b>
-          <span class="hubupd__sub" id="updSub">Procurando atualização…</span>
-        </div>
-        <button class="btn hubupd__btn" type="button" id="updMain">Procurar atualização</button>
-        <div class="pbar hubupd__bar" id="updBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
-      </section>
       <section class="hubsec hubsec--news" aria-labelledby="notesTitle">
         <div class="hubsec__head"><h2 id="notesTitle">O que mudou</h2></div>
         <ul class="news" id="newsList"></ul>

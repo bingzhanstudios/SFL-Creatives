@@ -47,7 +47,7 @@ export function initLayout(opts) {
     g.addEventListener('pointerdown', (e) => drag(e, k, g));
   }
 
-  const clampW = (k, v) => (k === 'tl' ? Math.max(150, Math.min(innerHeight - 56 - 240, v)) : Math.max(220, Math.min(k === 'lib' ? 560 : k === 'view' ? 1400 : 680, v)));
+  const clampW = (k, v) => (k === 'tl' ? Math.max(150, Math.min(Math.round((innerHeight - 90) * 0.55), innerHeight - 56 - 240, v)) :   /* a linha do tempo fica com no máximo 55% da altura: o visualizador não some em tela baixa */ Math.max(220, Math.min(k === 'lib' ? 560 : k === 'view' ? 1400 : 680, v)));
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lay)); } catch (e) { /* tudo bem */ } };
   const inCol = (c) => ['lib', 'view', 'insp'].filter((k) => lay.slots[k] === c);
   const widthOf = (k) => (k === 'insp' ? Math.max(lay.insp, opts.minInsp()) : lay[k]);
@@ -124,7 +124,22 @@ export function initLayout(opts) {
      enquanto se arrasta uma divisória. Antes o arrasto remontava a tela inteira a cada movimento do mouse, e os
      painéis piscavam vazios (30/11/2026) */
   function sizes() {
-    const cols = COLS.map((c) => { const here = inCol(c); return !here.length ? '0px' : here.includes('view') ? 'minmax(360px, 1fr)' : `${Math.max(...here.map(widthOf))}px`; });
+    /* tela pequena (notebook): as larguras salvas vêm de uma tela maior e não cabiam (o Inspetor saía cortado e o
+       visualizador sumia). As laterais encolhem na mesma proporção até um mínimo e o visualizador fica com o resto;
+       o que foi salvo não muda: numa tela grande, tudo volta ao tamanho escolhido */
+    const W = grid.clientWidth || innerWidth, MIN = { lib: 200, insp: 260, view: 220 };
+    const want = COLS.map((c) => { const here = inCol(c); return !here.length || here.includes('view') ? 0 : Math.max(...here.map(widthOf)); });
+    const mins = COLS.map((c, i) => (want[i] ? Math.max(...inCol(c).map((k) => MIN[k] || 200)) : 0));
+    const fixed = want.reduce((a, b) => a + b, 0), hasView = COLS.some((c) => inCol(c).includes('view'));
+    let viewMin = hasView ? 360 : 240;
+    const room = W - 10 - viewMin;
+    let px = want;
+    if (fixed > room) {
+      const k = Math.max(0, room) / fixed;
+      px = want.map((v, i) => (v ? Math.max(mins[i], Math.round(v * k)) : 0));
+      const left = W - 10 - px.reduce((a, b) => a + b, 0); if (left < viewMin) viewMin = Math.max(240, left);
+    }
+    const cols = COLS.map((c, i) => { const here = inCol(c); return !here.length ? '0px' : here.includes('view') ? `minmax(${viewMin}px, 1fr)` : `${px[i]}px`; });
     /* sem o visualizador encaixado, o meio estica (ou a coluna mais à direita que tiver painel) */
     if (!cols.some((x) => x.includes('fr'))) { const i = cols[1] !== '0px' ? 1 : cols.findLastIndex((x) => x !== '0px'); if (i >= 0) cols[i] = 'minmax(240px, 1fr)'; }
     const on = cols.map((x) => x !== '0px');
