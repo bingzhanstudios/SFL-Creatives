@@ -8,6 +8,15 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.76', date: '2026-12-03',
+    notes: [
+      "Na tela de início, agora você escolhe o que o Abrir abre: o último projeto, um projeto novo num formato ou a lista de projetos",
+      "A engrenagem ao lado do Abrir reúne as opções do Safelayer Cut: padrões do vídeo, pasta das exportações, atalho na área de trabalho e Verificar e reparar",
+      "O logo da safelayer, no canto de cima, abre o menu do app com configurações, suporte e sair",
+      "Corrigimos os botões das configurações, que vazavam com textos longos, e os cartões do início em janelas estreitas",
+    ],
+  },
+  {
     version: '1.0.75', date: '2026-12-03',
     notes: [
       "Renovamos a tela de início: o Safelayer Cut em destaque com a arte da equipe da SFL, o botão Abrir grande e a atualização na barra de cima",
