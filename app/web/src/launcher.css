@@ -26,15 +26,11 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* a imagem é o fundo do cartão inteiro e desce em degraus até a cor do cartão, como as camadas do símbolo da
    safelayer (material do Figma: faixas que vão escurecendo até o fundo). Nada de faixa de imagem separada do texto */
 .appcard__art{ position:relative; height:104px }
-.appcard::before{ content:''; position:absolute; inset:0 0 36% 0; z-index:-2; background:var(--art, none) center 35% / cover no-repeat; transition:transform var(--slow) var(--ease) }
+.appcard::before{ content:''; position:absolute; inset:0 0 36% 0; z-index:-2; background:var(--art, none) var(--art-pos, center 35%) / cover no-repeat; transition:transform var(--slow) var(--ease) }
 .appcard:hover::before{ transform:scale(1.05) }
 .appcard::after{ content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:linear-gradient(180deg,
-    transparent 0 22%,
-    color-mix(in srgb, var(--card) 28%, transparent) 26% 32%,
-    color-mix(in srgb, var(--card) 52%, transparent) 36% 42%,
-    color-mix(in srgb, var(--card) 76%, transparent) 46% 52%,
-    var(--card) 60% 100%) }
+  /* a arte da equipe some liso no fundo do cartão (os degraus eram da arte antiga, de retícula, e riscavam a nova) */
+  background:linear-gradient(180deg, transparent 0 30%, color-mix(in srgb, var(--card) 55%, transparent) 46%, var(--card) 62% 100%) }
 .appcard--add::before, .appcard--add::after{ content:none }
 .appcard__kind{ position:absolute; left:10px; top:10px; padding:2px 7px; border-radius:6px; background:rgba(11,11,12,.72); font-size:10.5px; font-weight:600; color:var(--ink) }
 .appcard__body{ flex:1; padding:10px 14px 0 }
