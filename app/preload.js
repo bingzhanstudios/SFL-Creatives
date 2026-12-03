@@ -16,7 +16,10 @@ const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('effectsApp', {
   info: () => ipcRenderer.invoke('app:info'),
-  sysInfo: () => ipcRenderer.invoke('sys:info'),   /* suporte: o computador, sem nada pessoal (Ajuda → Suporte) */
+  sysInfo: () => ipcRenderer.invoke('sys:info'),
+  showExports: () => ipcRenderer.invoke('tool:exports'),   /* a engrenagem do Abrir, no início */
+  shortcut: (k) => ipcRenderer.invoke('tool:shortcut', k),
+  repair: () => ipcRenderer.invoke('tool:repair'),   /* suporte: o computador, sem nada pessoal (Ajuda → Suporte) */
   mail: (m) => ipcRenderer.send('support:mail', m),   /* abre o e-mail da pessoa, já para o suporte, com assunto e texto */
   onUpdate: (fn) => { ipcRenderer.on('update', (_e, data) => fn(data)); },
   updateState: () => ipcRenderer.invoke('update:state'),

@@ -154,3 +154,17 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
   .apps.is-one .appcard{ grid-template-columns:minmax(0, 1fr); grid-template-rows:1fr auto auto; row-gap:14px }
   .apps.is-one .appcard__side{ grid-column:1; grid-row:3; width:auto }
 }
+
+/* o que o Abrir abre: um cartão com a miniatura do projeto, o nome e a seta (como a escolha de versão e conta) */
+.appcard__label{ margin:0 0 -2px; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); opacity:.75 }
+.appcard__pick{ display:flex; align-items:center; gap:10px; width:100%; min-width:0; padding:8px 10px 8px 8px; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:rgba(11,11,12,.62); color:var(--ink); text-align:left; cursor:pointer; transition:border-color var(--fast), background var(--fast) }
+.appcard__pick:hover, .appcard__pick[aria-expanded="true"]{ border-color:rgba(255,255,255,.3); background:rgba(11,11,12,.8) }
+.appcard__pickart{ flex:none; display:grid; place-items:center; width:46px; height:32px; border-radius:6px; background:var(--well) center / cover no-repeat; color:var(--muted) }
+.appcard__pickart.has-img .ico{ display:none }
+.appcard__picktxt{ flex:1; min-width:0; display:grid; gap:1px }
+.appcard__picktxt b{ font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.appcard__picktxt small{ font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.appcard__pick > .ico{ flex:none; width:18px; height:18px; color:var(--muted) }
+.appcard__state{ display:block; margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.apps:not(.is-one) .appcard__label, .apps:not(.is-one) .appcard__pick{ display:none }
+.hub__upd[hidden]{ display:none }

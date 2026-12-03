@@ -179,6 +179,30 @@ function syncShortcuts(choiceChanged) {
     if (choiceChanged) { if (some && chosen.includes(k)) link(d, k); else drop(d); } else if (hadDesk && chosen.includes(k)) link(d, k);
   }
 }
+/* ferramentas do início (a engrenagem do Abrir): a pasta das exportações, o atalho na área de trabalho e o reparo */
+const exportFolder = () => {
+  const own = conf.exportDir === 'pasta' && typeof conf.exportPath === 'string' && conf.exportPath && require('node:fs').existsSync(conf.exportPath) ? conf.exportPath : null;
+  return own || app.getPath({ downloads: 'downloads', videos: 'videos', imagens: 'pictures', mesa: 'desktop' }[conf.exportDir] || 'downloads');
+};
+ipcMain.handle('tool:exports', () => shell.openPath(exportFolder()).then((err) => !err));
+ipcMain.handle('tool:shortcut', (_e, k) => {
+  if (!APPS[k] || !DISPONIVEIS.has(k)) return { ok: false };
+  const T = process.env.EFFECTS_ATALHOS;
+  if (!T && (process.platform !== 'win32' || !app.isPackaged || PORTABLE)) return { ok: false, why: 'só no app instalado do Windows' };
+  const file = path.join(T ? path.join(T, 'mesa') : app.getPath('desktop'), `${APPS[k]}.lnk`);
+  if (T) require('node:fs').mkdirSync(path.dirname(file), { recursive: true });
+  const ok = shell.writeShortcutLink(file, require('node:fs').existsSync(file) ? 'replace' : 'create', { target: process.execPath, args: `--app=${k}`, description: `${APPS[k]}, Safelayer Creatives©`, icon: process.execPath, iconIndex: 0 });
+  return { ok };
+});
+/* verificar e reparar: limpa os caches do Chromium (vídeo, shaders, código), que às vezes corrompem e travam a prévia,
+   e confere o pacote de IA. Os projetos e as mídias não são tocados */
+ipcMain.handle('tool:repair', async () => {
+  const s = session.defaultSession;
+  await s.clearCache().catch(() => {});
+  await s.clearCodeCaches({}).catch(() => {});
+  await s.clearStorageData({ storages: ['shadercache', 'cachestorage'] }).catch(() => {});
+  return { ia: IA ? iaReady() : null };
+});
 ipcMain.on('app:quit', () => app.quit());
 /* botões da janela desenhados pelo app (minimizar, maximizar ou restaurar, fechar): valem para a janela que pediu */
 /* modo dois monitores (Safelayer Cut): a janela cresce e cobre o monitor onde está e o vizinho; a página põe a linha

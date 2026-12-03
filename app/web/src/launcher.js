@@ -14,7 +14,7 @@ initWindowControls(document.querySelector('.hub__top'), { max: false });   /* o 
 
 /* abrir: botão, ou as teclas 1, 2, 3 */
 const open = (kind) => { if (!C.DISPONIVEIS.includes(kind)) return; if (app) app.openApp(kind); else location.assign(`index.html?app=${kind}`); };
-document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => open(b.dataset.app)));
+document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => (b.closest('.appcard__play') && b.dataset.app === 'video' ? openCut() : open(b.dataset.app))));
 /* ---------- meus softwares: cada pessoa escolhe quais aparecem no início (config "apps"; sem escolha, todos) ----------
    O código dos quatro já vem no app (é pequeno: o peso do instalador é o motor, que todos usam igual), então
    adicionar e tirar é na hora, sem baixar nada. As teclas 1 a 4 seguem a ordem dos que estão no início */
@@ -46,7 +46,7 @@ $('addAppBtn').addEventListener('click', () => {
 });
 C.onChange(renderApps);
 renderApps();
-addEventListener('keydown', (e) => { const k = mine()[+e.key - 1]; if (k && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea')) open(k); });
+addEventListener('keydown', (e) => { const k = mine()[+e.key - 1]; if (k && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.target.closest?.('input, textarea')) (k === 'video' ? openCut() : open(k)); });
 
 /* notas: as da versão instalada (patches.js) ou as da versão nova (vêm do servidor, uma por linha com "- ") */
 let installed = PATCHES[0].version;
@@ -84,6 +84,8 @@ function state(title, sub, label, run, k = null, cls = '') {
   $('updBtn').classList.toggle('is-busy', busy); $('updBtn').classList.toggle('is-ready', cls === 'is-ready');
   $('updK').hidden = !busy; $('updK').textContent = busy ? `${Math.round(k)}%` : '';
   $('updBtn').setAttribute('data-title', `${title}. ${sub}`);
+  $('cutState').textContent = sub;
+  $('updBtn').hidden = !(busy || cls === 'is-ready' || /disponível|conexão/.test(title + sub));   /* como nos launchers de jogos: aparece quando há algo a fazer */
 }
 /* o painel da atualização: abre pelo botão de download, preso a ele */
 function updPop(on) {
@@ -132,7 +134,8 @@ $('quick').addEventListener('click', (e) => {
   open('video');
 });
 async function recents() {
-  const list = (await listProjects().catch(() => [])).slice(0, 4);
+  const all = await listProjects().catch(() => []); projs = all; paintAlvo();
+  const list = all.slice(0, 4);
   if (!list.length) {
     $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique</span></div>';
     return;
@@ -144,5 +147,53 @@ async function recents() {
   }));
 }
 recents();
-addEventListener('focus', recents);   /* voltou ao início: a lista pode ter mudado */
+addEventListener('focus', recents);
+
+/* ---------- o que o Abrir abre: o último projeto, um projeto novo num formato ou a tela de projetos ----------
+   Fica guardado (safelayer:alvo); sem escolha, vale o projeto mais recente */
+const ALVO = 'safelayer:alvo';
+let projs = [];
+const alvo = () => { try { const a = JSON.parse(localStorage.getItem(ALVO) || 'null'); if (a?.t === 'proj' && !projs.some((p) => p.id === a.id)) return null; return a; } catch (e) { return null; } };
+const curAlvo = () => alvo() || (projs[0] ? { t: 'proj', id: projs[0].id } : { t: 'lista' });
+function paintAlvo() {
+  const a = curAlvo(), pr = a.t === 'proj' && projs.find((p) => p.id === a.id), q = a.t === 'novo' && QUICK.find(([k]) => k === a.fmt);
+  $('cutPickName').textContent = pr ? pr.name : q ? `Novo projeto ${q[0]}` : 'Projetos';
+  $('cutPickSub').textContent = pr ? `${pr.id === projs[0]?.id ? 'Último projeto' : 'Projeto'}, ${when(pr.updated || pr.created || Date.now())}` : q ? q[1] : 'Escolher na tela de projetos';
+  $('cutPickArt').style.backgroundImage = pr && /^data:image\//.test(pr.thumb || '') ? `url(${pr.thumb})` : '';
+  $('cutPickArt').classList.toggle('has-img', !!(pr && /^data:image\//.test(pr.thumb || '')));
+}
+function setAlvo(a) { try { localStorage.setItem(ALVO, JSON.stringify(a)); } catch (e) { /* sem armazenamento */ } paintAlvo(); }
+function openCut() {
+  const a = curAlvo(), req = a.t === 'proj' ? { id: a.id } : a.t === 'novo' ? { novo: a.fmt } : null;
+  if (req) try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ ...req, at: Date.now() })); } catch (e) { /* abre a tela de projetos */ }
+  open('video');
+}
+$('cutPick').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const a = curAlvo(), r = $('cutPick').getBoundingClientRect();
+  popupMenu(r.left, r.bottom + 4, [
+    ...projs.slice(0, 6).map((p) => ({ label: p.name, checked: () => a.t === 'proj' && a.id === p.id, run: () => setAlvo({ t: 'proj', id: p.id }) })),
+    ...(projs.length ? [{ sep: true }] : []),
+    ...QUICK.map(([k, use]) => ({ label: `Novo projeto ${k}, ${use}`, checked: () => a.t === 'novo' && a.fmt === k, run: () => setAlvo({ t: 'novo', fmt: k }) })),
+    { sep: true },
+    { label: 'Todos os projetos', checked: () => a.t === 'lista', run: () => setAlvo({ t: 'lista' }) },
+  ], { anchor: $('cutPick'), maxHeight: 360 });
+});
+
+/* ---------- a engrenagem do Abrir: as opções do Safelayer Cut ---------- */
+let lastCheck = 0;
+function cutTool(text) { $('cutState').textContent = text; }
+$('cutCfg').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const r = $('cutCfg').getBoundingClientRect(), wait = Math.max(0, 60 - Math.round((Date.now() - lastCheck) / 1000));
+  popupMenu(r.left, r.bottom + 4, [
+    { label: 'Padrões do vídeo…', run: () => openMenu('video') },
+    { label: 'Mostrar a pasta das exportações', enabled: () => !!app, run: () => app.showExports() },
+    { label: 'Criar atalho na área de trabalho', enabled: () => !!app, run: async () => { const r2 = await app.shortcut('video'); cutTool(r2?.ok ? 'Atalho criado na área de trabalho' : `Atalho: ${r2?.why || 'não deu para criar'}`); } },
+    { label: 'Notas da versão', run: () => app?.open(`https://github.com/sfl-creatives/atualizacoes/releases/tag/v${installed}`) },
+    { sep: true },
+    { label: 'Verificar e reparar', enabled: () => !!app, run: async () => { cutTool('Verificando…'); const r2 = await app.repair(); cutTool(r2?.ia === false ? 'Caches limpos. O pacote de IA será baixado de novo no próximo uso' : 'Tudo certo: caches limpos'); } },
+    { label: wait ? `Procurar atualização (${wait} s)` : 'Procurar atualização', enabled: () => !!app && !wait, run: () => { lastCheck = Date.now(); app.check(); } },
+  ], { anchor: $('cutCfg') });
+});   /* voltou ao início: a lista pode ter mudado */
 initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
