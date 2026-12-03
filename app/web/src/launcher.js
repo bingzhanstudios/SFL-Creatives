@@ -78,14 +78,16 @@ function state(title, sub, label, run, k = null, cls = '') {
   $('updTitle').textContent = title; $('updSub').textContent = sub;
   $('updMain').textContent = label; $('updMain').hidden = !run; act = run;   /* sem ação (procurando, baixando): o botão some, a barra mostra */
   $('updMain').className = `btn hubupd__btn${cls === 'is-ready' ? ' btn--lime' : ''}`;
-  $('upd').className = `hubupd ${cls}`; bar(k);
+  $('upd').className = `hubupd ${cls}`; bar(run ? null : k);   /* a barra só enquanto procura ou baixa: pronta, fica o botão */
   /* o botão de download na barra de cima conta o estado: a porcentagem baixando e o ponto verde quando está pronta */
   const busy = k != null && k >= 0 && k < 100 && !run;
   $('updBtn').classList.toggle('is-busy', busy); $('updBtn').classList.toggle('is-ready', cls === 'is-ready');
   $('updK').hidden = !busy; $('updK').textContent = busy ? `${Math.round(k)}%` : '';
+  $('updBtn').style.setProperty('--k', String(busy ? Math.max(0, Math.min(100, k)) : 0));   /* o anel em volta da seta */
   $('updBtn').setAttribute('data-title', `${title}. ${sub}`);
   $('cutState').textContent = sub;
   $('updBtn').hidden = !(busy || cls === 'is-ready' || /disponível|conexão/.test(title + sub));   /* como nos launchers de jogos: aparece quando há algo a fazer */
+  if ($('updBtn').hidden && typeof updPop === 'function' && !$('updPop').hidden) updPop(false);   /* o botão saiu: o painel dele fecha junto */
 }
 /* o painel da atualização: abre pelo botão de download, preso a ele */
 function updPop(on) {
@@ -168,15 +170,23 @@ addEventListener('focus', recents);
 /* ---------- aviso da equipe: correção a caminho, manutenção ou novidade, sem precisar de versão nova ----------
    Vem do aviso.json do repositório das atualizações; some depois da data "ate" e quando a pessoa dispensa (por id) */
 const FECHADO = 'safelayer:aviso-fechado';
+function avisoPop(on) {
+  $('avisoPop').hidden = !on; $('aviso').setAttribute('aria-expanded', String(on));
+  if (on) { const r = $('aviso').getBoundingClientRect(); $('avisoPop').style.left = `${r.left}px`; $('avisoPop').style.top = `${r.bottom + 8}px`; }
+}
 app?.aviso?.().then((a) => {
   if (!a) return;
   if (a.ate && new Date(`${a.ate}T23:59:59`) < new Date()) return;
   try { if (localStorage.getItem(FECHADO) === a.id) return; } catch (e) { /* sem armazenamento: mostra */ }
-  $('aviso').className = `hubnote is-${a.tipo}`; $('avisoT').textContent = a.titulo; $('avisoX').textContent = a.texto;
+  $('aviso').className = `avisopill is-${a.tipo}`; $('avisoT').textContent = a.titulo.replace(/:\s*$/, '');
+  $('avisoPT').textContent = a.titulo.replace(/:\s*$/, ''); $('avisoX').textContent = a.texto; $('avisoPop').className = `avisopop is-${a.tipo}`;
   $('avisoMais').hidden = !a.link; $('avisoMais').onclick = () => app.open(a.link);
-  $('avisoFechar').onclick = () => { $('aviso').hidden = true; try { localStorage.setItem(FECHADO, a.id); } catch (e) { /* tudo bem */ } };
+  $('avisoFechar').onclick = () => { avisoPop(false); $('aviso').hidden = true; try { localStorage.setItem(FECHADO, a.id); } catch (e) { /* tudo bem */ } };
+  $('aviso').onclick = (e) => { e.stopPropagation(); avisoPop($('avisoPop').hidden); };
   $('aviso').hidden = false;
 }).catch(() => {});
+addEventListener('pointerdown', (e) => { if (!$('avisoPop').hidden && !e.target.closest('#avisoPop, #aviso')) avisoPop(false); });
+addEventListener('resize', () => avisoPop(false));
 
 /* ---------- o que o Abrir abre: o último projeto, um projeto novo num formato ou a tela de projetos ----------
    Fica guardado (safelayer:alvo); sem escolha, vale o projeto mais recente */

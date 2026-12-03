@@ -499,7 +499,7 @@ async function checkPortable() {   /* lê o latest.yml do servidor e, se houver 
     const yml = await (await net.fetch(`${FEED}/latest.yml`)).text();
     const version = (yml.match(/^version:\s*(.+)$/m) || [])[1]?.trim(), file = (yml.match(/^path:\s*(.+)$/m) || [])[1]?.trim();
     if (version && newer(version, app.getVersion())) {
-      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `patch ${version} disponível`, body: 'baixe a versão nova da Safelayer Creatives©' });
+      tell('manual', { version, url: MAC ? FEED.replace(/\/download\/?$/, '') : `${FEED}/${(file || '').replace('instalador', 'portatil')}` }, { title: `Versão ${version} disponível`, body: 'Baixe a versão nova da Safelayer Creatives© e troque o arquivo portátil.' });
     } else tell('current', { version: app.getVersion(), quiet: !asked });
   } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
   asked = false;
@@ -518,7 +518,7 @@ function setupUpdates() {
   updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
   updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
   updater.on('download-progress', (p) => tell('progress', { percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `patch ${i.version} pronto`, body: 'reinicie a Safelayer Creatives© para atualizar' }));
+  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `Versão ${i.version} pronta para instalar`, body: 'Reinicie a Safelayer Creatives©: o app fecha e já abre na versão nova.' }));
   updater.on('error', (e) => { tell('error', { message: 'não deu para buscar a atualização', quiet: !asked }); asked = false; console.warn('atualização:', e.message); });
   /* procurar sozinho pode ser desligado nas configurações (o "procurar agora" continua) */
   const auto = () => { if (conf.updates?.auto !== false) updater.checkForUpdates().catch(() => {}); };

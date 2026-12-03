@@ -97,8 +97,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* novidades: só esta lista rola */
 .hubsec--news{ flex:1 }
 .news{ flex:1; min-height:0; overflow-y:auto; display:grid; align-content:start; gap:6px; margin:0; padding:0 4px 0 0; list-style:none }
-.news li{ position:relative; padding:9px 10px 9px 26px; border:1px solid var(--line); border-radius:9px; background:var(--card); font-size:11.5px; line-height:1.5; color:var(--muted) }
-.news li::before{ content:''; position:absolute; left:11px; top:15px; width:5px; height:5px; border-radius:2px; background:var(--lime) }
+.news li{ position:relative; padding:9px 12px; border:1px solid var(--line); border-radius:9px; background:var(--card); font-size:11.5px; line-height:1.5; color:var(--muted) }
 .news__v{ display:inline-block; margin-right:6px; padding:0 5px; border-radius:4px; background:var(--well); font-size:10.5px; font-weight:600; color:var(--lime); font-variant-numeric:tabular-nums }
 .appcard__new{ position:absolute; right:10px; top:10px; padding:2px 7px; border-radius:6px; background:var(--lime); font-size:10.5px; font-weight:700; color:var(--lime-ink) }
 /* meus softwares: "⋯" no cartão (tirar do início) e o cartão de adicionar os que faltam */
@@ -114,11 +113,20 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .appcard--add:hover .appcard__addbtn{ color:var(--ink) }
 
 /* ---------- barra de cima: atualização e configurações (ícones do Lucide) ---------- */
-.hub__updk{ position:absolute; left:50%; bottom:-1px; transform:translateX(-50%); font-size:8.5px; font-weight:700; color:var(--lime); font-variant-numeric:tabular-nums }
+.hub__upd{ display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 8px; border:0; border-radius:8px; background:transparent; cursor:pointer }
+.hub__upd:hover{ background:var(--raise) }
+.hub__ring{ position:relative; display:grid; place-items:center; width:26px; height:26px }
+.hub__ring .ico{ width:15px; height:15px }
+.hub__arc{ position:absolute; inset:0; width:26px; height:26px; transform:rotate(-90deg); fill:none; stroke-width:2.5; opacity:0 }
+.hub__arc circle{ stroke:var(--line-2) }
+.hub__arc .hub__arcfg{ stroke:var(--lime); stroke-dasharray:calc(var(--k, 0) * 1) 100; stroke-linecap:round; transition:stroke-dasharray var(--mid) }
+.hub__upd.is-busy .hub__arc{ opacity:1 }
+/* a porcentagem fica ao lado da seta (em cima dela, as duas se misturavam) */
+.hub__updk{ font-size:11.5px; font-weight:600; color:var(--lime); font-variant-numeric:tabular-nums }
 .hub__updk[hidden]{ display:none }
 .hub__upd.is-busy{ color:var(--lime) }
 .hub__dot{ display:none; position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; background:var(--lime) }
-.hub__upd.is-ready .hub__dot{ display:block }
+.hub__upd.is-ready{ color:var(--lime) }   /* pronta: o ícone fica verde (sem ponto em cima) */
 /* o painel da atualização, preso ao botão de download */
 .hubpop{ position:fixed; z-index:60; width:min(380px, calc(100vw - 16px)); padding:4px; border:1px solid var(--line-2); border-radius:14px; background:var(--panel) }
 .hubpop[hidden]{ display:none }
@@ -186,12 +194,33 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* texto só para leitores de tela */
 .sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0 }
 
-/* aviso da equipe: uma faixa acima do banner, com o ícone de atenção (âmbar para correção e manutenção, verde para novidade) */
-.hubnote{ --c:#ffb020; flex:none; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 14px; border:1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius:12px; background:color-mix(in srgb, var(--c) 10%, var(--card)) }
-.hubnote[hidden]{ display:none }
-.hubnote.is-info{ --c:var(--lime) }
-.hubnote__ico{ flex:none; width:20px; height:20px; color:var(--c) }
-.hubnote__txt{ flex:1; min-width:0; margin:0; font-size:12.5px; line-height:1.45; color:var(--muted) }
-.hubnote__txt b{ color:var(--ink); font-weight:600 }
-.hubnote__more{ flex:none; color:var(--c) }
-.hubnote__x{ flex:none; color:var(--muted) }
+/* aviso da equipe: um selo na arte do banner, ao lado do tipo (como os selos dos launchers de jogo); a explicação
+   abre num cartão preso a ele. Cor só no ponto: âmbar para correção e manutenção, verde para novidade */
+.appcard__badges{ position:absolute; left:10px; top:10px; display:flex; align-items:center; gap:6px }
+.apps.is-one .appcard__badges{ left:16px; top:16px }
+.appcard__badges .appcard__kind{ position:static }
+.avisopill{ --c:#ffb547; display:inline-flex; align-items:center; gap:7px; height:22px; padding:0 9px; border:1px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius:6px; background:rgba(11,11,12,.72); color:var(--ink); font:600 10.5px var(--sans); cursor:pointer; transition:background var(--fast) }
+.avisopill:hover, .avisopill[aria-expanded="true"]{ background:rgba(11,11,12,.9) }
+.avisopill[hidden]{ display:none }
+.avisopill.is-info{ --c:var(--lime) }
+.avisopill__dot{ width:6px; height:6px; border-radius:50%; background:var(--c); box-shadow:none; animation:avisoPulso 2.4s ease-in-out infinite }
+@keyframes avisoPulso{ 50%{ opacity:.35 } }
+@media (prefers-reduced-motion:reduce){ .avisopill__dot{ animation:none } }
+.avisopop{ --c:#ffb547; position:fixed; z-index:60; width:min(320px, calc(100vw - 32px)); padding:12px 14px; border:1px solid var(--line-2); border-radius:12px; background:var(--panel) }
+.avisopop[hidden]{ display:none }
+.avisopop.is-info{ --c:var(--lime) }
+.avisopop__t{ margin:0 0 4px; font-size:13px; font-weight:600; color:var(--ink) }
+.avisopop__x{ margin:0; font-size:12.5px; line-height:1.5; color:var(--muted) }
+.avisopop__acts{ display:flex; gap:14px; margin-top:10px }
+.avisopop__off{ color:var(--muted) }
+
+/* o painel da atualização: em coluna, com respiro (título, explicação, a barra fina enquanto baixa e o botão embaixo) */
+.hubpop{ padding:0 }
+.hubpop .hubupd{ display:flex; flex-direction:column; align-items:stretch; gap:0; padding:16px }
+.hubpop .hubupd__txt{ gap:4px }
+.hubpop .hubupd__title{ font-size:14px }
+.hubpop .hubupd__sub{ font-size:12px; line-height:1.5 }
+.hubpop .hubupd__bar{ height:6px; margin-top:12px; border-radius:3px }
+.hubpop .hubupd__btn{ width:100%; height:36px; margin-top:14px; font-size:12.5px; font-weight:600 }
+.hubpop .hubupd.is-ready{ border:0 }
+.hubpop .hubupd__bar i{ border-radius:3px }
