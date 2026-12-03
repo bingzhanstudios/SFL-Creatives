@@ -185,3 +185,13 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 
 /* texto só para leitores de tela */
 .sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0 }
+
+/* aviso da equipe: uma faixa acima do banner, com o ícone de atenção (âmbar para correção e manutenção, verde para novidade) */
+.hubnote{ --c:#ffb020; flex:none; display:flex; align-items:center; gap:12px; padding:10px 10px 10px 14px; border:1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius:12px; background:color-mix(in srgb, var(--c) 10%, var(--card)) }
+.hubnote[hidden]{ display:none }
+.hubnote.is-info{ --c:var(--lime) }
+.hubnote__ico{ flex:none; width:20px; height:20px; color:var(--c) }
+.hubnote__txt{ flex:1; min-width:0; margin:0; font-size:12.5px; line-height:1.45; color:var(--muted) }
+.hubnote__txt b{ color:var(--ink); font-weight:600 }
+.hubnote__more{ flex:none; color:var(--c) }
+.hubnote__x{ flex:none; color:var(--muted) }

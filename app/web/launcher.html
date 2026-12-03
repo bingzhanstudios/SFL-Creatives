@@ -39,6 +39,13 @@
 <main class="hub__main">
   <h1 class="sr-only">Safelayer Creatives©</h1>   <!-- o título da página fica só para leitores de tela: o destaque é o banner -->
 
+  <!-- aviso da equipe (aviso.json no repositório das atualizações): correção a caminho, manutenção ou novidade -->
+  <div class="hubnote" id="aviso" role="status" hidden>
+    <svg class="ico hubnote__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+    <p class="hubnote__txt"><b id="avisoT"></b> <span id="avisoX"></span></p>
+    <button class="link hubnote__more" type="button" id="avisoMais" hidden>Saiba mais</button>
+    <button class="iconbtn hubnote__x" type="button" id="avisoFechar" aria-label="Dispensar o aviso">×</button>
+  </div>
   <div class="apps" role="list">
         <article class="appcard" role="listitem" style="--art:url(/assets/launcher/imagem.webp)">
           <div class="appcard__art"><span class="appcard__kind">Foto e texto</span></div>

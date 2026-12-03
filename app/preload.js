@@ -19,7 +19,8 @@ contextBridge.exposeInMainWorld('effectsApp', {
   sysInfo: () => ipcRenderer.invoke('sys:info'),
   showExports: () => ipcRenderer.invoke('tool:exports'),   /* a engrenagem do Abrir, no início */
   shortcut: (k) => ipcRenderer.invoke('tool:shortcut', k),
-  repair: () => ipcRenderer.invoke('tool:repair'),   /* suporte: o computador, sem nada pessoal (Ajuda → Suporte) */
+  repair: () => ipcRenderer.invoke('tool:repair'),
+  aviso: () => ipcRenderer.invoke('aviso:get'),   /* o aviso da equipe no início (aviso.json no repositório das atualizações) */   /* suporte: o computador, sem nada pessoal (Ajuda → Suporte) */
   mail: (m) => ipcRenderer.send('support:mail', m),   /* abre o e-mail da pessoa, já para o suporte, com assunto e texto */
   onUpdate: (fn) => { ipcRenderer.on('update', (_e, data) => fn(data)); },
   updateState: () => ipcRenderer.invoke('update:state'),

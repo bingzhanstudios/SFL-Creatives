@@ -165,6 +165,19 @@ async function recents() {
 recents();
 addEventListener('focus', recents);
 
+/* ---------- aviso da equipe: correção a caminho, manutenção ou novidade, sem precisar de versão nova ----------
+   Vem do aviso.json do repositório das atualizações; some depois da data "ate" e quando a pessoa dispensa (por id) */
+const FECHADO = 'safelayer:aviso-fechado';
+app?.aviso?.().then((a) => {
+  if (!a) return;
+  if (a.ate && new Date(`${a.ate}T23:59:59`) < new Date()) return;
+  try { if (localStorage.getItem(FECHADO) === a.id) return; } catch (e) { /* sem armazenamento: mostra */ }
+  $('aviso').className = `hubnote is-${a.tipo}`; $('avisoT').textContent = a.titulo; $('avisoX').textContent = a.texto;
+  $('avisoMais').hidden = !a.link; $('avisoMais').onclick = () => app.open(a.link);
+  $('avisoFechar').onclick = () => { $('aviso').hidden = true; try { localStorage.setItem(FECHADO, a.id); } catch (e) { /* tudo bem */ } };
+  $('aviso').hidden = false;
+}).catch(() => {});
+
 /* ---------- o que o Abrir abre: o último projeto, um projeto novo num formato ou a tela de projetos ----------
    Fica guardado (safelayer:alvo); sem escolha, vale o projeto mais recente */
 const ALVO = 'safelayer:alvo';

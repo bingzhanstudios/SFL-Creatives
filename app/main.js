@@ -179,6 +179,20 @@ function syncShortcuts(choiceChanged) {
     if (choiceChanged) { if (some && chosen.includes(k)) link(d, k); else drop(d); } else if (hadDesk && chosen.includes(k)) link(d, k);
   }
 }
+/* aviso do launcher: um JSON no repositório das atualizações (aviso.json), editado direto no GitHub, sem versão nova:
+   correção a caminho, manutenção ou novidade. Sem rede, sem arquivo ou com o aviso desligado: null */
+ipcMain.handle('aviso:get', async () => {
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    const res = await net.fetch(`https://raw.githubusercontent.com/sfl-creatives/atualizacoes/main/aviso.json?t=${Date.now()}`, { signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(t);
+    if (!res.ok) return null;
+    const a = await res.json();
+    if (!a || a.ativo === false || !a.titulo) return null;
+    const pick = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    return { id: pick(a.id, 80) || pick(a.titulo, 80), tipo: ['correcao', 'manutencao', 'info'].includes(a.tipo) ? a.tipo : 'info', titulo: pick(a.titulo, 120), texto: pick(a.texto, 400), ate: pick(a.ate, 10), link: /^https:\/\/github\.com\/sfl-creatives\//.test(a.link || '') ? a.link : '' };
+  } catch (e) { return null; }
+});
 /* ferramentas do início (a engrenagem do Abrir): a pasta das exportações, o atalho na área de trabalho e o reparo */
 const exportFolder = () => {
   const own = conf.exportDir === 'pasta' && typeof conf.exportPath === 'string' && conf.exportPath && require('node:fs').existsSync(conf.exportPath) ? conf.exportPath : null;
