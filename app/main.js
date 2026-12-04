@@ -8,7 +8,7 @@
 // Segurança: sem Node na página (contextIsolation, sandbox); a página só fala com o app pelo preload.js.
 // Patches: busca atualização (electron-updater, servidor genérico) e avisa todas as janelas.
 // Safelayer Creatives©, a marca própria do projeto: software da Bingzhan Studio®, feito pela equipe AUREA Studio. Gratuito, sem assinatura, mantido por doações e sem coletar dados.
-const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen, dialog } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, ipcMain, Notification, session, screen, dialog, Tray, nativeImage } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const pkg = require('./package.json');
@@ -395,8 +395,9 @@ function createLauncher() {
       if (APPS[start] && DISPONIVEIS.has(start)) openEditor(start); else { showLauncher(); splash?.close(); }
     }, splash ? Math.max(0, 1600 - (Date.now() - shown)) : 0);
   });
-  /* fechar o início com editores abertos é sair do app: cada editor pergunta antes (guardExit) */
-  launcher.on('close', (e) => { if (editors.size && !quitOk) { e.preventDefault(); app.quit(); } });
+  /* o X do início guarda a Safelayer na bandeja (como os launchers de jogos): ela segue aberta, procurando
+     atualização. Sair de verdade é pelo Sair (menu do logo ou da bandeja) */
+  launcher.on('close', (e) => { if (!saindo) { e.preventDefault(); launcher.hide(); guardar(); } });
   launcher.on('closed', () => { launcher = null; app.quit(); });
   /* se a página não carregar (ou o processo dela cair), carrega de novo */
   let tries = 0;
@@ -438,7 +439,26 @@ function openEditor(kind) {
    (caiu, travou ou ainda está abrindo), a janela fecha direto, para nunca prender. Antes, "ainda carregando"
    (isLoading) fechava sem perguntar, e no app instalado isso valia enquanto um vídeo ou uma imagem carregava: a
    janela saía sem o aviso. Sair do app pergunta em cada editor aberto, um de cada vez; Cancelar em qualquer um para tudo. */
-let quitting = false, quitOk = false;
+let quitting = false, quitOk = false, saindo = false;   /* saindo: o Sair foi pedido (aí o X do início fecha mesmo) */
+/* ---------- a bandeja do sistema: o início guardado perto do relógio ----------
+   Clique no ícone: o início volta. Botão direito: Abrir a Safelayer e Sair. Na primeira vez, um aviso conta onde ela foi */
+let tray = null;
+function guardar() {
+  if (!tray) {
+    tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+    tray.setToolTip('Safelayer Creatives©');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Abrir a Safelayer', click: () => showLauncher() },
+      { type: 'separator' },
+      { label: 'Sair', click: () => app.quit() },
+    ]));
+    tray.on('click', () => showLauncher());
+  }
+  if (!conf.bandejaAvisou && Notification.isSupported()) {
+    new Notification({ title: 'A Safelayer continua aberta', body: 'Ela fica guardada aqui na bandeja, perto do relógio. Clique no ícone para voltar; para fechar de vez, use Sair.', icon: ICON }).show();
+    conf.bandejaAvisou = true; require('node:fs').promises.writeFile(CONFIG(), JSON.stringify(conf)).catch(() => {});
+  }
+}
 function guardExit(w) {
   w.on('close', (e) => {
     const wc = w.webContents;
@@ -457,11 +477,12 @@ ipcMain.on('app:close-ack', (e) => { const w = BrowserWindow.fromWebContents(e.s
 ipcMain.on('app:close-reply', (e, go) => {
   const w = BrowserWindow.fromWebContents(e.sender); if (!w || !editors.has(w)) return;
   w.asking = false;
-  if (go !== 'inicio' && go !== 'desktop') { quitting = false; return; }   /* cancelou: nada fecha */
+  if (go !== 'inicio' && go !== 'desktop') { quitting = false; saindo = false; return; }   /* cancelou: nada fecha (e o X do início volta a guardar na bandeja) */
   if (go === 'desktop') quitting = true;
   w.okClose = true; w.close();
 });
 app.on('before-quit', (e) => {
+  saindo = true;
   const open = [...editors].filter((w) => !w.okClose);
   if (!open.length) { quitOk = true; return; }
   e.preventDefault(); quitting = true; open[0].close();
