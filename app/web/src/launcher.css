@@ -1,3 +1,24 @@
+/* ---------- a paleta da marca: as cores das faixas do billboard (um software por faixa) ----------
+   O launcher é da marca: o destaque dele é o amarelo da marca e, onde cabe, a paleta inteira. O verde-limão é do
+   Safelayer Cut e fica só no botão dele (Abrir e engrenagem). Quando houver troca de software, o botão muda de cor */
+:root{
+  --m-amarelo:#FFC400; --m-laranja:#FF6200; --m-vermelho:#E63648; --m-magenta:#BA21B7; --m-roxo:#690099; --m-azul:#214BBA; --m-verde:#00AA33; --m-limao:#FFEA00; --m-rosa:#E48787;
+  --marca:linear-gradient(90deg, var(--m-amarelo), var(--m-laranja), var(--m-vermelho), var(--m-magenta), var(--m-azul), var(--m-verde));
+  --cut:#c6ff00;
+  --lime:var(--m-amarelo);   /* tudo o que era destaque no launcher passa a ser a marca */
+}
+.appcard__play .appcard__open, .appcard__gear{ --lime:var(--cut); --grad:linear-gradient(90deg, var(--cut) 0%, #8af23a 55%, var(--green) 100%) }   /* o botão do software usa a cor dele (e o degradê dela) */
+.hubsec__head h2 span{ background:var(--marca); -webkit-background-clip:text; background-clip:text; color:transparent }
+.appcard__new{ background:var(--marca) !important }
+/* as versões nas Novidades, cada uma numa cor da paleta (as escuras um pouco mais claras, para ler no fundo escuro) */
+.news li:nth-child(6n+1) .news__v{ color:var(--m-amarelo) }
+.news li:nth-child(6n+2) .news__v{ color:var(--m-laranja) }
+.news li:nth-child(6n+3) .news__v{ color:color-mix(in srgb, var(--m-vermelho) 85%, #fff) }
+.news li:nth-child(6n+4) .news__v{ color:color-mix(in srgb, var(--m-magenta) 75%, #fff) }
+.news li:nth-child(6n+5) .news__v{ color:color-mix(in srgb, var(--m-azul) 60%, #fff) }
+.news li:nth-child(6n+6) .news__v{ color:color-mix(in srgb, var(--m-verde) 80%, #fff) }
+.avisopill.is-info, .avisopop.is-info{ --c:color-mix(in srgb, var(--m-azul) 60%, #fff) !important }
+
 /* launcher (início): janela de tamanho fixo (1120 × 700, main.js), tudo numa tela só e sem espaço sobrando:
    em cima os três softwares; embaixo os projetos recentes e, ao lado, a atualização e as novidades (só a lista
    de novidades rola). Usa os tokens de styles.css */
