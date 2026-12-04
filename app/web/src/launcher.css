@@ -283,3 +283,5 @@ button.notcard:hover .notcard__img{ transform:scale(1.02) }
 .notcard__data{ margin-top:auto; font-size:11px; color:var(--faint) }
 /* janela baixa: o banner encolhe um pouco para as notícias caberem inteiras, sem rolar */
 @media (max-height:700px){ .apps.is-one .appcard{ min-height:clamp(190px, 36vh, 420px) } }
+/* a versão fica em cima do Abrir */
+.appcard__side .appcard__ver{ order:-1 }

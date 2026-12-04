@@ -746,6 +746,10 @@ function dropEl(k, el) { el.pause(); el.removeAttribute('src'); el.load(); el.ga
    um por clipe do projeto inteiro esgotava os decodificadores (os vídeos paravam de aparecer e tudo travava, até a
    música). Abre 3 s antes de o clipe entrar (a troca sai sem pulo) e solta quando o cursor está a mais de 10 s dele */
 const NEAR = 3, FAR = 10;
+/* manda o vídeo para mt e guarda o motivo: um clique novo da pessoa pode interromper o pulo antigo */
+function goTo(el, mt) { el.currentTime = mt; el.alvo = mt; el.jumpSeq = st.jumpSeq || 0; }
+/* o vídeo ainda está pulando para um lugar velho, e a pessoa já pediu outro: vale interromper */
+const staleSeek = (el, mt) => el.seeking && el.jumpSeq !== (st.jumpSeq || 0) && Math.abs((el.alvo ?? el.currentTime) - mt) > 0.5;
 function syncMedia(t) {
   const byKey = new Map(p.clips.map((c) => [`${c.id}:${c.media}`, c]));
   for (const [k, el] of els) {
@@ -760,7 +764,7 @@ function syncMedia(t) {
       if (!el.paused) el.pause(); el.gainNode.gain.value = 0;
       /* o próximo clipe já espera no quadro de entrada: na troca ele só começa a tocar. Pular na hora em que entrava
          fazia o relógio esperar o vídeo (a prévia congelava e a música dava um tranco, uma vez por clipe) */
-      if (!c.off && t < c.start && !el.seeking) { const m0 = mediaTime(c, c.start); if (Math.abs(el.currentTime - m0) > 0.5 / p.fps) el.currentTime = m0; }
+      if (!c.off && t < c.start && !el.seeking && performance.now() - (st.jump || 0) > 800) { const m0 = mediaTime(c, c.start); if (Math.abs(el.currentTime - m0) > 0.5 / p.fps) goTo(el, m0); }   /* logo depois de um clique, o decodificador fica para o pulo pedido */
       continue;
     }
     const mt = mediaTime(c, t);
@@ -779,8 +783,8 @@ function syncMedia(t) {
     if (st.playing && !(st.rate < 0)) {   /* para trás o vídeo não toca: só salta de quadro em quadro */
       /* nunca pula em cima de um pulo que ainda não terminou: com vídeo que demora para pular (quadros-chave
          espaçados, máquina lenta), cada pulo atrasava e pedia outro, sem fim, e o preview ficava preto e mudo */
-      if (el.paused) { if (!el.seeking && Math.abs(el.currentTime - mt) > (st.t - st.playFrom > 0.2 ? 0.12 : 0.5 / p.fps)) el.currentTime = mt; el.play().catch(() => {}); }   /* entrando no meio do play: perto o bastante, só toca (sem pulo) */
-      else if (!el.seeking && Math.abs(el.currentTime - mt) > 0.25) el.currentTime = mt;
+      if (el.paused) { if ((!el.seeking && Math.abs(el.currentTime - mt) > (st.t - st.playFrom > 0.2 ? 0.12 : 0.5 / p.fps)) || staleSeek(el, mt)) goTo(el, mt); el.play().catch(() => {}); }   /* entrando no meio do play: perto o bastante, só toca (sem pulo) */
+      else if ((!el.seeking && Math.abs(el.currentTime - mt) > 0.25) || staleSeek(el, mt)) goTo(el, mt);
     } else {
       if (!el.paused) el.pause();
       if (Math.abs(el.currentTime - mt) > 0.5 / p.fps) el.currentTime = mt;
@@ -811,6 +815,7 @@ function play(on) {
    rola até ele quando sai da tela. follow: rolar até o cursor (as setas e os botões); o arrasto rola pela borda */
 const NAV_MAX = 24 * 3600;
 function seek(t, follow = true) {
+  st.jump = performance.now(); st.jumpSeq = (st.jumpSeq || 0) + 1;   /* um pulo pedido pela pessoa (clique na régua, atalhos) */
   st.t = Math.max(0, Math.min(NAV_MAX, t)); syncMedia(st.t); st.dirty = true; if (selClip()) kfRefresh();
   tlRoom(); if (follow && !st.playing) showPlayhead();
 }
@@ -890,7 +895,8 @@ function frame(now) {
        Premiere e no DaVinci); assim ele alcança em vez de ficar sempre atrasado. Mais de 3 s parado: segue mesmo assim */
     const stalled = stalledMedia();
     if (stalled) st.stall = (st.stall || 0) + (now - st.last); else st.stall = 0;
-    if (!stalled || st.stall > 3000) st.t += (now - st.last) / 1000 * (st.rate || 1);
+    const maxWait = now - (st.jump || 0) < 2000 ? 600 : 3000;   /* logo depois de um clique: espera pouco e segue (o vídeo alcança tocando) */
+    if (!stalled || st.stall > maxWait) st.t += (now - st.last) / 1000 * (st.rate || 1);
     st.last = now;
     if (st.rate < 0 && st.t <= playStart()) { st.t = playStart(); play(false); }   /* para trás: para no começo */
     if (st.t >= end) {
