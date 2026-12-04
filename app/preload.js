@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld('effectsApp', {
   onUpdate: (fn) => { ipcRenderer.on('update', (_e, data) => fn(data)); },
   updateState: () => ipcRenderer.invoke('update:state'),
   install: () => ipcRenderer.send('update:install'),
+  download: () => ipcRenderer.send('update:download'),   /* baixa a versão nova (o Atualizar do início) */
   check: () => ipcRenderer.send('update:check'),
   open: (url) => ipcRenderer.send('open:external', url),
   openApp: (kind) => ipcRenderer.send('open:app', kind),

@@ -513,7 +513,7 @@ function setupUpdates() {
   }
   ({ autoUpdater: updater } = require('electron-updater'));
   updater.setFeedURL({ provider: 'generic', url: FEED });
-  updater.autoDownload = true; updater.autoInstallOnAppQuit = true;   /* se a pessoa não reiniciar, instala ao fechar */
+  updater.autoDownload = false; updater.autoInstallOnAppQuit = true;   /* baixa quando a pessoa aperta Atualizar; se não reiniciar, instala ao fechar */
   updater.on('checking-for-update', () => tell('checking'));
   updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
   updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
@@ -553,6 +553,7 @@ ipcMain.on('support:mail', (_e, m) => {
 ipcMain.handle('update:state', () => lastUpd);
 /* instala em silêncio (sem assistente) e abre o app de novo: para quem usa, é só reiniciar */
 ipcMain.on('update:install', () => updater?.quitAndInstall(true, true));
+ipcMain.on('update:download', () => { updater?.downloadUpdate().catch((e) => tell('error', { message: String(e?.message || e) })); });
 ipcMain.on('update:check', checkNow);
 ipcMain.on('open:external', (_e, url) => openWeb(url));
 

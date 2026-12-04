@@ -14,7 +14,7 @@ initWindowControls(document.querySelector('.hub__top'), { max: false });   /* o 
 
 /* abrir: botão, ou as teclas 1, 2, 3 */
 const open = (kind) => { if (!C.DISPONIVEIS.includes(kind)) return; if (app) app.openApp(kind); else location.assign(`index.html?app=${kind}`); };
-document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => (b.closest('.appcard__play') && b.dataset.app === 'video' ? openCut() : open(b.dataset.app))));
+document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => (b.closest('.appcard__play') && b.dataset.app === 'video' ? (fase?.run ? fase.run() : !fase && openCut()) : open(b.dataset.app))));
 /* ---------- meus softwares: cada pessoa escolhe quais aparecem no início (config "apps"; sem escolha, todos) ----------
    O código dos quatro já vem no app (é pequeno: o peso do instalador é o motor, que todos usam igual), então
    adicionar e tirar é na hora, sem baixar nada. As teclas 1 a 4 seguem a ordem dos que estão no início */
@@ -101,13 +101,28 @@ addEventListener('resize', () => updPop(false));
 let newV = null;
 function onUpdate(d) {
   if (d.type === 'checking') state(`Versão ${installed}`, 'Procurando atualização…', 'Procurando…', null, -1);
-  else if (d.type === 'available') { newV = d.version; serverNotes(d.version, d.notes); state(`Baixando a versão ${d.version}`, 'Baixa sozinha, em segundo plano: você pode seguir usando', 'Baixando…', null, 0); }
-  else if (d.type === 'progress') state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}%, baixa sozinha, você pode seguir usando`, `${d.percent}%`, null, d.percent);
-  else if (d.type === 'ready') { serverNotes(d.version, d.notes); state(`Versão ${d.version} pronta`, 'Reinicie para atualizar: o app fecha e já abre na versão nova', 'Reiniciar e atualizar', () => app?.install(), 100, 'is-ready'); }
+  else if (d.type === 'available') { newV = d.version; serverNotes(d.version, d.notes); state(`Versão ${d.version} disponível`, 'Aperte Atualizar para baixar: você pode seguir usando enquanto baixa', 'Atualizar', () => { app?.download(); onUpdate({ type: 'progress', percent: 0 }); }, null, 'is-ready'); fasePara('atualizar'); }
+  else if (d.type === 'progress') { state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}%, você pode seguir usando`, `${d.percent}%`, null, d.percent); fasePara('atualizando', d.percent); }
+  else if (d.type === 'ready') { serverNotes(d.version, d.notes); state(`Versão ${d.version} pronta`, 'Reinicie para atualizar: o app fecha e já abre na versão nova', 'Reiniciar e atualizar', () => app?.install(), 100, 'is-ready'); fasePara('reiniciar'); }
   else if (d.type === 'manual') state(`Versão ${d.version} disponível`, 'Versão portátil: baixe a nova e troque o arquivo', 'Baixar a versão nova', () => app?.open(d.url), null, 'is-ready');
   else if (d.type === 'current') { installedNotes(); state(`Versão ${installed}`, 'Você está na versão mais nova', 'Procurar de novo', () => app?.check()); }
   else if (d.type === 'off') state(`Versão ${installed}`, 'A busca de atualizações está desligada', 'Procurar agora', () => app?.check());
-  else if (d.type === 'error') state(`Versão ${installed}`, 'Sem conexão com o servidor de atualizações', 'Tentar de novo', () => app?.check());
+  else if (d.type === 'error') { state(`Versão ${installed}`, 'Sem conexão com o servidor de atualizações', 'Tentar de novo', () => app?.check()); if (fase?.id === 'atualizando') fasePara('atualizar'); }
+}
+/* o botão Abrir acompanha a atualização, como nos launchers de jogos: Atualizar (há versão nova) → Atualizando (baixando)
+   → Reiniciar (pronta) → e, depois de reiniciar, Abrir de novo */
+let fase = null;
+const ABRIR = $('cutCfg').previousElementSibling, ABRIR_HTML = ABRIR.innerHTML;
+function fasePara(id, k) {
+  const F = {
+    atualizar: { label: 'Atualizar', run: () => { app?.download(); onUpdate({ type: 'progress', percent: 0 }); } },
+    atualizando: { label: `Atualizando ${Math.round(k || 0)}%`, run: null },
+    reiniciar: { label: 'Reiniciar', run: () => app?.install() },
+  }[id];
+  fase = F ? { id, ...F } : null;
+  if (!fase) { ABRIR.innerHTML = ABRIR_HTML; ABRIR.disabled = false; ABRIR.classList.remove('is-fase'); return; }
+  ABRIR.textContent = fase.label; ABRIR.disabled = !fase.run; ABRIR.classList.add('is-fase');
+  ABRIR.style.setProperty('--k', `${Math.round(k || 0)}%`); ABRIR.classList.toggle('is-baixando', id === 'atualizando');
 }
 $('updMain').addEventListener('click', () => act?.());
 installedNotes();
@@ -234,18 +249,43 @@ $('cutCfg').addEventListener('click', (e) => {
 });   /* voltou ao início: a lista pode ter mudado */
 initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
 
-/* ---------- o billboard do Cut: as faixas entram como SVG na página, para cada uma se desenhar sozinha ----------
-   O arquivo é o do Figma, sem mudança; aqui só marcamos a ordem (a verde, do vídeo, por último) */
-const BILL_MEU = 2;   /* a terceira faixa (verde para amarelo) é a do Safelayer Cut */
-document.querySelectorAll('.bill__faixas[data-svg]').forEach(async (el) => {
+/* ---------- o billboard do Cut: o SVG do Figma entra na página para cada corda se animar ----------
+   O arquivo é o do Figma, sem mudança; aqui só: a ordem de desenhar (a verde, do vídeo, por último), o degradê que
+   corre (cada degradê passa a se repetir espelhado e anda ao longo da corda), o brilho leve da verde e a mão */
+const BILL_MEU = 2;   /* a terceira corda (verde para amarelo) é a do Safelayer Cut */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+document.querySelectorAll('.bill__in[data-svg]').forEach(async (el) => {
   try {
     el.innerHTML = await (await fetch(el.dataset.svg)).text();
-    const ps = [...el.querySelectorAll('path')];
-    let k = 0;
-    ps.forEach((p, i) => {
-      p.setAttribute('pathLength', '1');
-      if (i === BILL_MEU) { p.classList.add('is-meu'); p.style.setProperty('--d', `${0.16 * (ps.length - 1) + 0.12}s`); }   /* a verde se desenha por último (a ordem das camadas é a do Figma) */
-      else p.style.setProperty('--d', `${0.16 * k++}s`);
+    const svg = el.querySelector('svg'), defs = svg.querySelector('defs'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cordas = [...svg.querySelectorAll('g[id="Group 653"] > path')];
+    /* a laranja é de uma cor só: ganha um degradê do próprio laranja, para correr como as outras */
+    const lar = cordas.find((c) => !/url\(/.test(c.getAttribute('stroke') || ''));
+    if (lar) {
+      const g = svgEl('linearGradient', { id: 'bill_laranja', x1: '3000', y1: '2900', x2: '4700', y2: '1700', gradientUnits: 'userSpaceOnUse' });
+      g.append(svgEl('stop', { 'stop-color': '#FF6200' }), svgEl('stop', { offset: '1', 'stop-color': '#FF9440' }));
+      defs.append(g); lar.setAttribute('stroke', 'url(#bill_laranja)');
+    }
+    /* o brilho da verde: um halo desfocado e fraco por baixo dela */
+    const f = svgEl('filter', { id: 'bill_brilho', x: '-10%', y: '-10%', width: '120%', height: '120%', filterUnits: 'objectBoundingBox' });
+    f.append(svgEl('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: '55', result: 'b' }));
+    const ct = svgEl('feComponentTransfer', { in: 'b', result: 'h' }); ct.append(svgEl('feFuncA', { type: 'linear', slope: '0.4' })); f.append(ct);
+    const mg = svgEl('feMerge', {}); mg.append(svgEl('feMergeNode', { in: 'h' }), svgEl('feMergeNode', { in: 'SourceGraphic' })); f.append(mg);
+    defs.append(f);
+    let k = 0; const flows = [];
+    cordas.forEach((c, i) => {
+      c.setAttribute('pathLength', '1'); c.classList.add('bill__corda');
+      if (i === BILL_MEU) { c.style.setProperty('--d', `${0.16 * (cordas.length - 1) + 0.12}s`); c.setAttribute('filter', 'url(#bill_brilho)'); }
+      else c.style.setProperty('--d', `${0.16 * k++}s`);
+      /* o degradê corre: espelhado, anda duas vezes o próprio comprimento e volta ao começo sem emenda */
+      const id = (c.getAttribute('stroke').match(/url\(#([^)]+)\)/) || [])[1], g = id && svg.getElementById(id);
+      if (!g || calm) return;
+      g.setAttribute('spreadMethod', 'reflect');
+      flows.push({ g, dx: (+g.getAttribute('x2') - +g.getAttribute('x1')) * 2, dy: (+g.getAttribute('y2') - +g.getAttribute('y1')) * 2, dur: (9 + i * 1.3) * 1000 });
     });
-  } catch (e) { /* sem as faixas, fica o fundo */ }
+    /* um quadro por vez (a animação nativa do SVG não começa quando entra depois de a página abrir) */
+    if (flows.length) { const tick = (now) => { for (const f of flows) { const u = (now % f.dur) / f.dur; f.g.setAttribute('gradientTransform', `translate(${(f.dx * u).toFixed(1)} ${(f.dy * u).toFixed(1)})`); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+    svg.querySelector('g[id="Vector 6"]')?.classList.add('bill__mao');
+  } catch (e) { /* sem o SVG, fica o fundo */ }
 });
