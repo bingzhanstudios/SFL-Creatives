@@ -8,6 +8,15 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.77', date: '2026-12-04',
+    notes: [
+      "Separamos as configurações: a engrenagem ao lado do Abrir agora abre só as do Safelayer Cut (padrões do vídeo e atalhos), e o logo abre as que valem para o app todo",
+      "Criamos os avisos da equipe na tela de início: quando uma correção ou manutenção estiver a caminho, avisamos ali mesmo, sem precisar de uma versão nova",
+      "A atualização na barra de cima mostra o progresso num anel em volta do ícone e abre num painel mais claro",
+      "Corrigimos a engrenagem do Safelayer Cut, que abria as configurações gerais junto com o menu dela",
+    ],
+  },
+  {
     version: '1.0.76', date: '2026-12-03',
     notes: [
       "Na tela de início, agora você escolhe o que o Abrir abre: o último projeto, um projeto novo num formato ou a lista de projetos",
