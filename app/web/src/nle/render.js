@@ -405,6 +405,9 @@ export class Compositor {
     x.restore();
   }
 
+  /* prepara os shaders dos efeitos usados no projeto (ver Gpu.warm) */
+  warm(clips) { if (this.gpu) this.gpu.warm([...new Set(clips.map((c) => c.fx && EFFECTS[c.fx.id]?.frag).filter(Boolean))]); }
+
   /* efeito do clipe: o shader desenha o quadro num canvas à parte (o tubo e o crt pedem pelo menos 1280 px) */
   look(c, s, sw, sh, now) {
     if (c.kind === 'title') return s;   /* texto não passa pelos efeitos de vídeo */

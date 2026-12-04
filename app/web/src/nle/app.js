@@ -756,7 +756,13 @@ function syncMedia(t) {
     if (c.kind !== 'video' && c.kind !== 'audio') continue;
     if (!els.has(`${c.id}:${c.media}`) && (t < c.start - NEAR || t > liveEnd(c))) continue;   /* longe: nem abre */
     const el = elOf(c); if (!el) continue;
-    if (!live(c, t) || c.off) { if (!el.paused) el.pause(); el.gainNode.gain.value = 0; continue; }   /* mudo e solo ficam no mixer; clipe desativado fica quieto */
+    if (!live(c, t) || c.off) {   /* mudo e solo ficam no mixer; clipe desativado fica quieto */
+      if (!el.paused) el.pause(); el.gainNode.gain.value = 0;
+      /* o próximo clipe já espera no quadro de entrada: na troca ele só começa a tocar. Pular na hora em que entrava
+         fazia o relógio esperar o vídeo (a prévia congelava e a música dava um tranco, uma vez por clipe) */
+      if (!c.off && t < c.start && !el.seeking) { const m0 = mediaTime(c, c.start); if (Math.abs(el.currentTime - m0) > 0.5 / p.fps) el.currentTime = m0; }
+      continue;
+    }
     const mt = mediaTime(c, t);
     if (c.boom) {   /* vai e volta: sem som; o player só mostra o quadro enquanto os quadros guardados não ficam prontos */
       el.gainNode.gain.value = 0; if (!el.paused) el.pause();
@@ -773,7 +779,7 @@ function syncMedia(t) {
     if (st.playing && !(st.rate < 0)) {   /* para trás o vídeo não toca: só salta de quadro em quadro */
       /* nunca pula em cima de um pulo que ainda não terminou: com vídeo que demora para pular (quadros-chave
          espaçados, máquina lenta), cada pulo atrasava e pedia outro, sem fim, e o preview ficava preto e mudo */
-      if (el.paused) { if (!el.seeking && Math.abs(el.currentTime - mt) > 0.5 / p.fps) el.currentTime = mt; el.play().catch(() => {}); }
+      if (el.paused) { if (!el.seeking && Math.abs(el.currentTime - mt) > (st.t - st.playFrom > 0.2 ? 0.12 : 0.5 / p.fps)) el.currentTime = mt; el.play().catch(() => {}); }   /* entrando no meio do play: perto o bastante, só toca (sem pulo) */
       else if (!el.seeking && Math.abs(el.currentTime - mt) > 0.25) el.currentTime = mt;
     } else {
       if (!el.paused) el.pause();
@@ -3037,6 +3043,7 @@ async function openProject(id) {
 }
 function enterProject(np) {
   p = np; st.open = true; st.sel = null; st.t = 0; st.viewEnd = 0;
+  setTimeout(() => comp.warm?.(p.clips), 50);   /* os efeitos do projeto já compilados: nada de travada quando o clipe entra */
   setTimeout(() => videoTour(), 700);   /* o tour da primeira vez, com o editor já na tela */
   hist.list = []; hist.i = -1;
   document.body.classList.remove('pm-on');

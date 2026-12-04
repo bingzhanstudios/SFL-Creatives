@@ -96,6 +96,9 @@ export class Gpu {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   }
 
+  /* compila de antemão (ao abrir o projeto): compilar na hora em que o clipe entra travava a prévia por ~100 ms */
+  warm(frags = []) { for (const f of [COPY, POST, ...frags]) { try { if (f) this.program(f); } catch (e) { /* o efeito mostra o erro quando for usado */ } } }
+
   /* compila uma vez por shader; os locais dos uniforms ficam guardados */
   program(frag) {
     let p = this.progs.get(frag);
