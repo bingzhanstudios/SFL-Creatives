@@ -8,6 +8,12 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.86', date: '2026-12-04',
+    notes: [
+      "Corrigimos a travada ao clicar em vários pontos da linha do tempo com o vídeo tocando, principalmente com vários vídeos empilhados: agora todo vídeo ganha a versão leve, que pula para o ponto clicado em poucos milissegundos. A exportação continua usando os arquivos originais",
+    ],
+  },
+  {
     version: '1.0.85', date: '2026-12-04',
     notes: [
       "Criamos os proxies, como no Premiere e no DaVinci: vídeos 4K ganham uma versão leve, feita no seu computador, para a prévia tocar e pular sem travar. A exportação continua usando o arquivo original, em 4K",
