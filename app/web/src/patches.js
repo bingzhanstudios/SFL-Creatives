@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.85', date: '2026-12-04',
+    notes: [
+      "Criamos os proxies, como no Premiere e no DaVinci: vídeos 4K ganham uma versão leve, feita no seu computador, para a prévia tocar e pular sem travar. A exportação continua usando o arquivo original, em 4K",
+      "Fechar a tela de início no X agora guarda a Safelayer na bandeja do sistema, perto do relógio, como nos launchers de jogos. Para fechar de vez, use Sair",
+    ],
+  },
+  {
     version: '1.0.84', date: '2026-12-04',
     notes: [
       "Corrigimos as travadas ao clicar em vários pontos da linha do tempo com o vídeo tocando: agora cada clique novo cancela o pulo anterior e a prévia segue em menos de um segundo, mesmo com vídeo 4K",
