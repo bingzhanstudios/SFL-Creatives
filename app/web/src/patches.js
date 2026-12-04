@@ -8,6 +8,14 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.79', date: '2026-12-04',
+    notes: [
+      "Renovamos o banner do Safelayer Cut na tela de início com o billboard da marca: cada faixa colorida é um dos nossos softwares, e elas se desenham ao abrir. A verde, a do Cut, entra por último e fica em destaque quando você passa o mouse",
+      "Corrigimos o botão Abrir, que saía para fora do banner quando havia uma atualização pronta para instalar",
+      "Corrigimos os menus da tela de início, que mostravam uma barra de rolagem mesmo com tudo cabendo",
+    ],
+  },
+  {
     version: '1.0.78', date: '2026-12-04',
     destaque: "Chegou a rotoscopia no Safelayer Cut: a IA recorta uma pessoa ou um objeto e acompanha pelo vídeo, direto no seu computador",
     notes: [
