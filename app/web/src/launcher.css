@@ -67,7 +67,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* embaixo: recentes (à esquerda) e a coluna da atualização e das novidades (à direita) */
 /* uma grade de 4 linhas nas duas colunas (título, caixas, título, lista): cada linha tem a mesma altura dos dois
    lados, então as caixas e os títulos ficam alinhados. As seções viram parte da grade (display:contents) */
-.hub__row{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 330px; grid-template-rows:auto auto auto minmax(0, 1fr); column-gap:12px; min-height:340px }   /* os recentes nunca ficam mais baixos que a miniatura */
+.hub__row{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1fr) 330px; grid-template-rows:auto auto auto minmax(0, 1fr); column-gap:12px }
 .hub__row > .hubsec--rec, .hub__row > .hubside, .hub__row .hubsec--news{ display:contents }
 .hubsec--rec > :nth-child(1), .hubsec--rec > :nth-child(2), .hubsec--rec > :nth-child(3), .hubsec--rec > :nth-child(4){ grid-column:1 }
 .hubsec--news > *{ grid-column:2 }
@@ -269,3 +269,17 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 /* o Abrir em, embaixo do banner (no lugar do Começar um vídeo): o que o botão Abrir abre */
 .quick .appcard__pick{ max-width:420px; border-color:var(--line); background:var(--card) }
 .quick .appcard__pick:hover, .quick .appcard__pick[aria-expanded="true"]{ border-color:var(--line-2); background:var(--raise) }
+/* ---------- notícias: duas caixas lado a lado, o post em pé à esquerda e o texto ao lado ---------- */
+.noticias{ grid-row:4; flex:1; min-height:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px }
+.notcard{ display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:minmax(0, 1fr); gap:14px; min-height:0; max-height:280px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); font:inherit; text-align:left; overflow:hidden; transition:border-color var(--fast), background var(--fast) }
+button.notcard{ cursor:pointer }
+button.notcard:hover, button.notcard:focus-visible{ border-color:var(--line-2); background:var(--raise); outline:none }
+.notcard__img{ height:100%; min-height:0; aspect-ratio:4 / 5; object-fit:cover; border-radius:8px; background:#373737; transition:transform var(--slow) var(--ease) }
+button.notcard:hover .notcard__img{ transform:scale(1.02) }
+.notcard__txt{ display:flex; flex-direction:column; gap:6px; min-width:0; padding:4px 4px 4px 0 }
+.notcard__tag{ align-self:flex-start; padding:2px 8px; border-radius:6px; background:color-mix(in srgb, var(--c) 22%, transparent); color:color-mix(in srgb, var(--c) 55%, #fff); font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase }
+.notcard__tit{ font-family:'Space Grotesk', Inter, sans-serif; font-size:17px; font-weight:600; line-height:1.2 }
+.notcard__res{ font-size:12.5px; line-height:1.45; color:var(--muted) }
+.notcard__data{ margin-top:auto; font-size:11px; color:var(--faint) }
+/* janela baixa: o banner encolhe um pouco para as notícias caberem inteiras, sem rolar */
+@media (max-height:700px){ .apps.is-one .appcard{ min-height:clamp(190px, 36vh, 420px) } }

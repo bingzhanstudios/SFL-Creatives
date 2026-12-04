@@ -14,7 +14,7 @@
 <!-- barra de cima: marca, versão e configurações; os botões da janela entram no fim (controles.js) -->
 <header class="hub__top">
   <button class="brand hub__brand" type="button" id="brandMenu" aria-haspopup="menu" aria-label="Menu da Safelayer Creatives©">
-    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
+    <svg class="brand__logo" viewBox="0 0 1401 1635" aria-hidden="true"><defs><linearGradient id="marcaLogo" x1="0" y1="0" x2="1401" y2="1635" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFC400"/><stop offset=".22" stop-color="#FF6200"/><stop offset=".42" stop-color="#E63648"/><stop offset=".6" stop-color="#BA21B7"/><stop offset=".8" stop-color="#214BBA"/><stop offset="1" stop-color="#00AA33"/></linearGradient></defs><!-- o símbolo no degradê da marca (as cores das faixas) --><path fill="url(#marcaLogo)" fill-rule="evenodd" d="M700.422 0C1087.25 0 1400.84 313.59 1400.84 700.422V1167.37C1400.84 1425.26 1191.78 1634.32 933.896 1634.32H0V700.422C0 313.59 313.59 0 700.422 0ZM700.422 217.909C443.966 217.909 236.068 425.807 236.068 682.263C236.068 688.344 236.186 694.398 236.418 700.422H420.841C420.453 694.419 420.253 688.364 420.253 682.263C420.253 528.963 544.528 404.688 697.828 404.688C736.678 404.688 773.662 412.675 807.233 427.088C783.252 446.095 767.87 475.478 767.87 508.454C767.87 565.763 814.328 612.221 871.636 612.221C904.613 612.221 933.991 596.833 952.997 572.852C967.412 606.426 975.402 643.41 975.402 682.263C975.402 688.364 975.202 694.419 974.815 700.422H1164.43C1164.66 694.398 1164.78 688.344 1164.78 682.263C1164.78 425.807 956.877 217.909 700.422 217.909Z"/></svg>
     <img class="brand__word" src="assets/marca/logo.svg" alt="safelayer" width="73" height="15">
     <svg class="ico hub__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
   </button>
@@ -91,8 +91,8 @@
     <section class="hubsec hubsec--rec" aria-labelledby="recTitle">
       <div class="hubsec__head"><h2 id="recTitle">Abrir em</h2></div>
       <div class="quick"><button class="appcard__pick" type="button" id="cutPick" aria-haspopup="menu" aria-label="O que o Abrir abre"><span class="appcard__pickart" id="cutPickArt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></svg></span><span class="appcard__picktxt"><b id="cutPickName">Projetos</b><small id="cutPickSub">Escolher na tela de projetos</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
-      <div class="hubsec__head"><h2>Projetos recentes</h2><span class="hubsec__hint">Safelayer Cut</span><button class="link hubsec__more" type="button" data-app="video">Ver todos</button></div>
-      <div class="recents" id="recents"></div>
+      <div class="hubsec__head"><h2>Notícias</h2></div>
+      <div class="noticias" id="noticias" role="list"></div>
     </section>
 
     <aside class="hubside">

@@ -151,21 +151,19 @@ const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora'
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /* os formatos de projeto novo (como os presets de sequência dos editores grandes): aparecem no Abrir em */
 const QUICK = [['9:16', 'Reels, TikTok', 9, 16], ['16:9', 'YouTube', 16, 9], ['1:1', 'Post', 1, 1], ['4:5', 'Feed', 4, 5]];
-async function recents() {
-  const all = await listProjects().catch(() => []); projs = all; paintAlvo();
-  const list = all.slice(0, 4);
-  if (!list.length) {
-    $('recents').innerHTML = '<div class="recents__empty"><span>Os projetos do Safelayer Cut aparecem aqui, para voltar a eles num clique</span></div>';
-    return;
-  }
-  $('recents').innerHTML = list.map((pr) => `<button class="reccard" type="button" data-pid="${esc(pr.id)}"><span class="reccard__thumb" ${/^data:image\//.test(pr.thumb || '') ? `style="background-image:url(${esc(pr.thumb)})"` : ''}>${pr.thumb ? '' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>'}</span><span class="reccard__name">${esc(pr.name)}</span><span class="reccard__meta">${when(pr.updated)}, ${mmss(+pr.dur || 0)}, ${esc(pr.format)}</span></button>`).join('');
-  $('recents').querySelectorAll('[data-pid]').forEach((b) => b.addEventListener('click', () => {
-    try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ id: b.dataset.pid, at: Date.now() })); } catch (e) { /* sem armazenamento: abre o gerenciador */ }
-    open('video');
-  }));
-}
+/* os projetos do Cut alimentam o Abrir em (o último projeto, os recentes no seletor) */
+async function recents() { projs = await listProjects().catch(() => []); paintAlvo(); }
 recents();
 addEventListener('focus', recents);
+
+/* ---------- notícias da marca (como nos launchers de jogos): o post e, ao lado, a etiqueta, o título e o resumo ----------
+   Por enquanto a lista vem daqui; depois pode vir do servidor, como o aviso. A etiqueta usa uma cor da paleta */
+const NOTICIAS = [
+  { img: 'assets/noticias/open-source.webp', tag: 'Safelayer', cor: 'var(--m-magenta)', titulo: 'Softwares criativos grátis e open source', texto: 'Todos os softwares da Safelayer são gratuitos e de código aberto. Crie sem limites.', data: 'Dezembro de 2026', link: 'https://github.com/sfl-creatives/SFL-Creatives' },
+  { img: 'assets/noticias/privacidade.webp', tag: 'Privacidade', cor: 'var(--m-azul)', titulo: 'Não espere ter seus dados vazados', texto: 'No Safelayer, seus vídeos e projetos ficam no seu computador. Nada vai para a nuvem, nem a IA.', data: 'Dezembro de 2026' },
+];
+$('noticias').innerHTML = NOTICIAS.map((n, i) => `<${n.link ? 'button type="button"' : 'div'} class="notcard" role="listitem" data-i="${i}" style="--c:${n.cor}"><img class="notcard__img" src="${n.img}" alt="" loading="lazy"><span class="notcard__txt"><span class="notcard__tag">${esc(n.tag)}</span><b class="notcard__tit">${esc(n.titulo)}</b><span class="notcard__res">${esc(n.texto)}</span><span class="notcard__data">${esc(n.data)}</span></span></${n.link ? 'button' : 'div'}>`).join('');
+$('noticias').addEventListener('click', (e) => { const b = e.target.closest('button.notcard'); if (b) app?.open(NOTICIAS[+b.dataset.i].link); });
 
 /* ---------- aviso da equipe: correção a caminho, manutenção ou novidade, sem precisar de versão nova ----------
    Vem do aviso.json do repositório das atualizações; some depois da data "ate" e quando a pessoa dispensa (por id) */
