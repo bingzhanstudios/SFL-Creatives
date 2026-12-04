@@ -8,6 +8,12 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.87', date: '2026-12-04',
+    notes: [
+      "No Linux com Wayland, as janelas da Safelayer agora abrem no centro da tela, e não mais no canto",
+    ],
+  },
+  {
     version: '1.0.86', date: '2026-12-04',
     notes: [
       "Corrigimos a travada ao clicar em vários pontos da linha do tempo com o vídeo tocando, principalmente com vários vídeos empilhados: agora todo vídeo ganha a versão leve, que pula para o ponto clicado em poucos milissegundos. A exportação continua usando os arquivos originais",
