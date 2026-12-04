@@ -504,25 +504,31 @@ async function checkPortable() {   /* lê o latest.yml do servidor e, se houver 
   } catch (e) { tell('error', { message: 'não deu para falar com o servidor de atualizações', quiet: !asked }); }
   asked = false;
 }
+const AUTO_MS = 10 * 60e3;   /* de quanto em quanto tempo procura atualização sozinho */
 function setupUpdates() {
   if (!FEED) return;
   if (PORTABLE || MAC || !app.isPackaged) {   /* portátil, Mac (ou rodando do código): só avisa */
     const auto = () => { if (conf.updates?.auto !== false) checkPortable(); };
-    setTimeout(auto, 4000); setInterval(auto, 6 * 3600e3);
+    setTimeout(auto, 4000); setInterval(auto, AUTO_MS);
     return;
   }
   ({ autoUpdater: updater } = require('electron-updater'));
   updater.setFeedURL({ provider: 'generic', url: FEED });
   updater.autoDownload = false; updater.autoInstallOnAppQuit = true;   /* baixa quando a pessoa aperta Atualizar; se não reiniciar, instala ao fechar */
-  updater.on('checking-for-update', () => tell('checking'));
+  let baixando = false;   /* baixando ou já baixada: a busca automática para (senão o botão voltava para Atualizar) */
+  updater.on('checking-for-update', () => { if (asked) tell('checking'); });   /* a busca automática é silenciosa: nada pisca na tela */
   updater.on('update-available', (i) => { asked = false; tell('available', { version: i.version, notes: notesOf(i) }); });
   updater.on('update-not-available', () => { tell('current', { version: app.getVersion(), quiet: !asked }); asked = false; });
-  updater.on('download-progress', (p) => tell('progress', { percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (i) => tell('ready', { version: i.version, notes: notesOf(i) }, { title: `Versão ${i.version} pronta para instalar`, body: 'Reinicie a Safelayer Creatives©: o app fecha e já abre na versão nova.' }));
+  updater.on('download-progress', (p) => { baixando = true; tell('progress', { percent: Math.round(p.percent) }); });
+  updater.on('update-downloaded', (i) => (baixando = true) && tell('ready', { version: i.version, notes: notesOf(i) }, { title: `Versão ${i.version} pronta para instalar`, body: 'Reinicie a Safelayer Creatives©: o app fecha e já abre na versão nova.' }));
   updater.on('error', (e) => { tell('error', { message: 'não deu para buscar a atualização', quiet: !asked }); asked = false; console.warn('atualização:', e.message); });
   /* procurar sozinho pode ser desligado nas configurações (o "procurar agora" continua) */
-  const auto = () => { if (conf.updates?.auto !== false) updater.checkForUpdates().catch(() => {}); };
-  setTimeout(auto, 4000); setInterval(auto, 6 * 3600e3);
+  /* a versão nova aparece pouco depois de publicada, sem fechar o app: procura a cada 10 min e quando a janela volta
+     ao foco (no máximo a cada 2 min). O botão Abrir do início vira Atualizar sozinho */
+  let ultima = 0;
+  const auto = () => { if (conf.updates?.auto !== false && !baixando && Date.now() - ultima > 110e3) { ultima = Date.now(); updater.checkForUpdates().catch(() => {}); } };
+  setTimeout(auto, 4000); setInterval(auto, AUTO_MS);
+  app.on('browser-window-focus', auto);
 }
 function checkNow() {
   asked = true;

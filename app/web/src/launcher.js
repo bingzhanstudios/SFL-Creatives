@@ -92,6 +92,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('updPop').hidd
 addEventListener('resize', () => updPop(false));
 let newV = null;
 function onUpdate(d) {
+  if (d.quiet && fase && (d.type === 'error' || d.type === 'current')) return;   /* busca automática no meio de uma fase (Atualizar, Atualizando, Reiniciar): não desfaz o botão */
   if (d.type === 'checking') state(`Versão ${installed}`, 'Procurando atualização…', 'Procurando…', null, -1);
   else if (d.type === 'available') { newV = d.version; serverNotes(d.version, d.notes); state(`Versão ${d.version} disponível`, 'Aperte Atualizar para baixar: você pode seguir usando enquanto baixa', 'Atualizar', () => { app?.download(); onUpdate({ type: 'progress', percent: 0 }); }, null, 'is-ready'); fasePara('atualizar'); }
   else if (d.type === 'progress') { state(`Baixando a versão ${newV || 'nova'}`, `${d.percent}%, você pode seguir usando`, `${d.percent}%`, null, d.percent); fasePara('atualizando', d.percent); }
