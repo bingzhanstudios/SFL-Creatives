@@ -748,13 +748,17 @@ function clipGain(c, k) {
    computador (FrameReader decodifica, encodeMp4 grava em H.264). A prévia toca a cópia, que pula e decodifica leve:
    nada de travar ao clicar na régua. A exportação continua usando o arquivo original, em 4K. As cópias ficam no
    IndexedDB "safelayer-proxies" (por mídia), uma vez só; uma de cada vez, em segundo plano */
-const PROXY_MIN = 1920, PROXY_W = 1280;
+/* PROXY_V: versão do formato da versão leve (mudou: as antigas são refeitas). 2: quadro-chave a cada 1/3 s, para o
+   pulo do clique sair em poucos quadros (com um a cada 2 s, cada pulo decodificava até 60 quadros) */
+const PROXY_MIN = 1920, PROXY_W = 1280, PROXY_V = 2, proxyKey = (m) => `${m.id}:${PROXY_V}`;
 const proxyDb = new Promise((ok) => { const r = indexedDB.open('safelayer-proxies', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
-const precisaProxy = (m) => m?.kind === 'video' && Math.max(m.w || 0, m.h || 0) > PROXY_MIN;
+/* todo vídeo ganha a versão leve: o 4K fica com 1280 px, o menor mantém o tamanho; os quadros-chave próximos deixam
+   todo pulo rápido (vídeo de celular e do WhatsApp costuma ter um quadro-chave a cada vários segundos) */
+const precisaProxy = (m) => m?.kind === 'video' && m.w > 0 && m.h > 0;
 async function proxyLoad(m) {
   if (!precisaProxy(m) || m.proxy) return !!m?.proxy;
   const d = await proxyDb; if (!d) return false;
-  const b = await new Promise((ok) => { const q = d.transaction('p').objectStore('p').get(m.id); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); });
+  const b = await new Promise((ok) => { const q = d.transaction('p').objectStore('p').get(proxyKey(m)); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); });
   if (b) { m.proxy = URL.createObjectURL(b); return true; }
   return false;
 }
@@ -765,10 +769,10 @@ async function proxyRun() {
   try {
     while (proxyFila.length) {
       const m = proxyFila.shift(); if (m.proxy || !media.has(m.id)) continue;
-      if (!proxyAvisou) { proxyAvisou = true; notice({ title: 'Preparando a versão leve dos vídeos 4K', text: 'Em segundo plano: a prévia vai tocar e pular sem travar. A exportação continua em 4K', timeout: 6000 }); }
+      if (!proxyAvisou && Math.max(m.w, m.h) > PROXY_MIN) { proxyAvisou = true; notice({ title: 'Preparando a versão leve dos vídeos 4K', text: 'Em segundo plano: a prévia vai tocar e pular sem travar. A exportação continua em 4K', timeout: 6000 }); }
       const blob = await makeProxy(m).catch((e) => { console.warn('proxy:', e); return null; });
       if (!blob) continue;
-      const d = await proxyDb; if (d) d.transaction('p', 'readwrite').objectStore('p').put(blob, m.id);
+      const d = await proxyDb; if (d) { const os = d.transaction('p', 'readwrite').objectStore('p'); os.put(blob, proxyKey(m)); os.delete(m.id); }   /* a antiga (sem versão) sai */
       m.proxy = URL.createObjectURL(blob);
       for (const [k, el] of [...els]) if (k.endsWith(`:${m.id}`)) dropEl(k, el);   /* os vídeos abertos voltam já com a versão leve */
       st.dirty = true;
@@ -778,7 +782,8 @@ async function proxyRun() {
 async function makeProxy(m) {
   const rd = await FrameReader.open(m.url); if (!rd) return null;   /* formato que o decodificador não lê: fica sem proxy */
   try {
-    const k = PROXY_W / Math.max(m.w, m.h), w = Math.round(m.w * k / 2) * 2, h = Math.round(m.h * k / 2) * 2, fps = 30;
+    const k = Math.min(1, PROXY_W / Math.max(m.w, m.h)), w = Math.round(m.w * k / 2) * 2, h = Math.round(m.h * k / 2) * 2;
+    const fps = rd.ix?.n / (m.duration || 1) > 40 ? 60 : 30;   /* vídeo de 60 quadros continua liso na prévia */
     const frames = Math.max(1, Math.floor((m.duration || 0) * fps));
     if (!(await canEncodeMp4(w, h, fps))) return null;
     let audio = null;
@@ -788,7 +793,7 @@ async function makeProxy(m) {
       else if (buf) return null;   /* sem como gravar o som: melhor ficar com o original */
     }
     const cv = new OffscreenCanvas(w, h), g = cv.getContext('2d');
-    return await encodeMp4({ w, h, fps, frames, audio, bitrate: 4e6, cancelled: () => !media.has(m.id), draw: async (i) => { g.drawImage(await rd.at(i / fps), 0, 0, w, h); return cv; } });
+    return await encodeMp4({ w, h, fps, frames, audio, bitrate: Math.max(1.5e6, 5e6 * (w * h) / (1280 * 720)) * fps / 30, gop: fps / 3, cancelled: () => !media.has(m.id), draw: async (i) => { g.drawImage(await rd.at(i / fps), 0, 0, w, h); return cv; } });
   } finally { rd.close(); }
 }
 /* sincroniza cada mídia com o tempo da montagem: toca, pausa, salta, volume (com fades) */

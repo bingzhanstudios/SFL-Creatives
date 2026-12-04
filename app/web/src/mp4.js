@@ -37,7 +37,7 @@ export async function canEncodeAac(sampleRate = 48000, channels = 2) {
 
 /* frames: quantos quadros; draw(i) desenha o quadro i e devolve o canvas com ele (pode ser assíncrono: espera
    os vídeos saltarem para o quadro certo). audio: { sampleRate, data: [Float32Array por canal] } ou nada */
-export async function encodeMp4({ w, h, fps = 30, frames, draw, bitrate = 16e6, kind = 'h264', audio = null, onProgress, cancelled = () => false }) {
+export async function encodeMp4({ w, h, fps = 30, frames, draw, bitrate = 16e6, kind = 'h264', audio = null, onProgress, cancelled = () => false, gop = fps * 2 }) {   /* gop: quadros entre quadros-chave */
   const K = KINDS[kind] || KINDS.h264;
   const snd = audio ? await encodeAac(audio, cancelled) : null;
   if (cancelled()) return null;
@@ -58,7 +58,7 @@ export async function encodeMp4({ w, h, fps = 30, frames, draw, bitrate = 16e6, 
     const src = await draw(i);
     if (cancelled()) break;
     const vf = new VideoFrame(src, { timestamp: Math.round(i * us), duration: Math.round(us) });
-    enc.encode(vf, { keyFrame: i % (fps * 2) === 0 }); vf.close();
+    enc.encode(vf, { keyFrame: i % gop === 0 }); vf.close();
     onProgress?.((i + 1) / frames);
     /* não deixa a fila do codificador crescer e devolve a vez para a tela (barra de progresso, Cancelar) */
     while (enc.encodeQueueSize > 3 && !fail) await new Promise((r) => setTimeout(r, 1));
