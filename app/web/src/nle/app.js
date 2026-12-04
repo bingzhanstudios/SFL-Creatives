@@ -93,6 +93,7 @@ async function importFiles(files) {
     media.set(m.id, m);
     p.pool.push(m.id); st.allMedia.add(m.id);
     await B.putMedia(rec).catch(() => notice({ title: 'Não deu para guardar', text: `${f.name} fica só nesta sessão (falta espaço?)`, timeout: 6000 }));
+    proxyAsk(m);   /* vídeo 4K: a versão leve para a prévia, em segundo plano */
     /* forma de onda (som de áudio e de vídeo), sem travar a importação */
     if (m.kind !== 'image') peaksOf(f, actx).then((pk) => {
       if (!pk) { m.noAudio = rec.noAudio = true; B.putMedia(rec).catch(() => {}); }
@@ -616,9 +617,11 @@ function elOf(c) {
   if (c.kind !== 'video' && c.kind !== 'audio') return null;   /* foto, título e gerador não têm som */
   const key = `${c.id}:${c.media}`;   /* depois de desfazer, um id pode voltar com outra mídia */
   let el = els.get(key);
+  /* exportando, o vídeo é o original (4K); na prévia, a versão leve quando existe: troca o elemento se precisar */
+  if (el) { const quer = !st.rec && !!media.get(c.media)?.proxy; if (!!el.usaProxy !== quer) { dropEl(key, el); el = null; } }
   if (!el) {
     const m = media.get(c.media); if (!m) return null;
-    el = document.createElement(c.kind); el.preload = 'auto'; el.playsInline = true; el.src = m.url; el.crossOrigin = 'anonymous';
+    el = document.createElement(c.kind); el.preload = 'auto'; el.playsInline = true; el.usaProxy = !st.rec && !!m.proxy; el.src = el.usaProxy ? m.proxy : m.url; el.crossOrigin = 'anonymous';   /* a prévia toca a versão leve (proxy) do 4K; a exportação, o original */
     el.addEventListener('seeked', () => { st.dirty = true; el.waiting = false; }); el.addEventListener('loadeddata', () => { st.dirty = true; });
     /* "parei esperando dados": o aviso oficial do vídeo de que travou (o readyState sozinho oscila no meio da
        reprodução normal num computador ocupado, e o relógio parava e voltava: a reprodução engasgava) */
@@ -738,6 +741,55 @@ function clipGain(c, k) {
   if (c.trans.in !== 'nenhuma' && k >= 0 && k < c.trans.inDur) g *= k / c.trans.inDur;
   if (c.trans.fadeOut > 0 && d - k < c.trans.fadeOut) g *= Math.max(0, (d - k) / c.trans.fadeOut);
   return Math.max(0, g);
+}
+
+/* ---------- proxies: a versão leve dos vídeos grandes (como no Premiere e no DaVinci) ----------
+   Vídeo acima de 1920 px (4K, 2,7K…) ganha uma cópia em 1280 px, 30 quadros por segundo, com o som, feita no próprio
+   computador (FrameReader decodifica, encodeMp4 grava em H.264). A prévia toca a cópia, que pula e decodifica leve:
+   nada de travar ao clicar na régua. A exportação continua usando o arquivo original, em 4K. As cópias ficam no
+   IndexedDB "safelayer-proxies" (por mídia), uma vez só; uma de cada vez, em segundo plano */
+const PROXY_MIN = 1920, PROXY_W = 1280;
+const proxyDb = new Promise((ok) => { const r = indexedDB.open('safelayer-proxies', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+const precisaProxy = (m) => m?.kind === 'video' && Math.max(m.w || 0, m.h || 0) > PROXY_MIN;
+async function proxyLoad(m) {
+  if (!precisaProxy(m) || m.proxy) return !!m?.proxy;
+  const d = await proxyDb; if (!d) return false;
+  const b = await new Promise((ok) => { const q = d.transaction('p').objectStore('p').get(m.id); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); });
+  if (b) { m.proxy = URL.createObjectURL(b); return true; }
+  return false;
+}
+const proxyFila = []; let proxyRodando = false, proxyAvisou = false;
+function proxyAsk(m) { if (precisaProxy(m) && !m.proxy && !proxyFila.includes(m)) { proxyFila.push(m); proxyRun(); } }
+async function proxyRun() {
+  if (proxyRodando) return; proxyRodando = true;
+  try {
+    while (proxyFila.length) {
+      const m = proxyFila.shift(); if (m.proxy || !media.has(m.id)) continue;
+      if (!proxyAvisou) { proxyAvisou = true; notice({ title: 'Preparando a versão leve dos vídeos 4K', text: 'Em segundo plano: a prévia vai tocar e pular sem travar. A exportação continua em 4K', timeout: 6000 }); }
+      const blob = await makeProxy(m).catch((e) => { console.warn('proxy:', e); return null; });
+      if (!blob) continue;
+      const d = await proxyDb; if (d) d.transaction('p', 'readwrite').objectStore('p').put(blob, m.id);
+      m.proxy = URL.createObjectURL(blob);
+      for (const [k, el] of [...els]) if (k.endsWith(`:${m.id}`)) dropEl(k, el);   /* os vídeos abertos voltam já com a versão leve */
+      st.dirty = true;
+    }
+  } finally { proxyRodando = false; }
+}
+async function makeProxy(m) {
+  const rd = await FrameReader.open(m.url); if (!rd) return null;   /* formato que o decodificador não lê: fica sem proxy */
+  try {
+    const k = PROXY_W / Math.max(m.w, m.h), w = Math.round(m.w * k / 2) * 2, h = Math.round(m.h * k / 2) * 2, fps = 30;
+    const frames = Math.max(1, Math.floor((m.duration || 0) * fps));
+    if (!(await canEncodeMp4(w, h, fps))) return null;
+    let audio = null;
+    if (!m.noAudio) {   /* o som vai junto: a prévia toca o som do próprio vídeo */
+      const buf = await fetch(m.url).then((r) => r.arrayBuffer()).then((ab) => actx.decodeAudioData(ab)).catch(() => null);
+      if (buf && (await canEncodeAac(buf.sampleRate, Math.min(2, buf.numberOfChannels)))) audio = { sampleRate: buf.sampleRate, data: Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, i) => buf.getChannelData(i)) };
+      else if (buf) return null;   /* sem como gravar o som: melhor ficar com o original */
+    }
+    const cv = new OffscreenCanvas(w, h), g = cv.getContext('2d');
+    return await encodeMp4({ w, h, fps, frames, audio, bitrate: 4e6, cancelled: () => !media.has(m.id), draw: async (i) => { g.drawImage(await rd.at(i / fps), 0, 0, w, h); return cv; } });
+  } finally { rd.close(); }
 }
 /* sincroniza cada mídia com o tempo da montagem: toca, pausa, salta, volume (com fades) */
 /* libera o vídeo (ou áudio) de um clipe: o decodificador e o buffer voltam para o sistema */
@@ -3042,7 +3094,9 @@ async function openProject(id) {
     if (!r) { missing++; continue; }
     const m = { id: r.id, name: r.name, kind: r.kind, url: URL.createObjectURL(r.blob), duration: r.duration, w: r.w, h: r.h, thumb: r.thumb, peaks: r.peaks, noAudio: !!r.noAudio };
     if (m.kind === 'image') m.bmp = await createImageBitmap(r.blob).catch(() => null);
+    else await proxyLoad(m);   /* 4K: a versão leve já feita */
     media.set(m.id, m);
+    if (m.kind === 'video' && !m.proxy) proxyAsk(m);   /* ainda sem ela: faz agora, em segundo plano */
   }
   enterProject(np);
   if (missing) notice({ title: 'Faltam mídias', text: `${missing} arquivo(s) deste projeto não estão mais no app. Os clipes deles ficam vermelhos: dois cliques num deles para escolher o arquivo de novo`, timeout: 9000 });
