@@ -265,7 +265,7 @@ document.querySelectorAll('.bill__in[data-svg]').forEach(async (el) => {
     mao?.classList.add('bill__mao');
     const verde = cordas[BILL_MEU], brilho = f.querySelector('feFuncA');
     cordas.forEach((c) => { c.setAttribute('pathLength', '1'); c.classList.add('bill__corda'); });
-    verde?.setAttribute('filter', 'url(#bill_brilho)');
+    verde?.setAttribute('filter', 'url(#bill_brilho)'); verde?.classList.add('is-meu');
     if (!M || calm) { cordas.forEach((c) => c.style.setProperty('--off', '0')); if (mao) { mao.style.opacity = '1'; mao.style.transform = `translateX(${RECUO}px)`; } return; }
     const { animate, stagger } = M, ordem = [...cordas.filter((c) => c !== verde), verde];
     /* 1. as cordas se desenham, uma depois da outra; a verde, do Cut, por último */
@@ -277,6 +277,30 @@ document.querySelectorAll('.bill__in[data-svg]').forEach(async (el) => {
       const dx = (+g.getAttribute('x2') - +g.getAttribute('x1')) * 2, dy = (+g.getAttribute('y2') - +g.getAttribute('y1')) * 2;
       animate(0, 1, { duration: 9 + i * 1.3, repeat: Infinity, ease: 'linear', onUpdate: (u) => g.setAttribute('gradientTransform', `translate(${(dx * u).toFixed(1)} ${(dy * u).toFixed(1)})`) });
     });
+    /* 2b. as cordas ondulam como fita no vento: cada ponto do desenho é empurrado por um campo suave que muda com o
+       tempo (pontos vizinhos andam quase juntos, então as curvas não quebram); cada corda tem o seu ritmo. O balanço
+       entra aos poucos, depois que as cordas terminam de se desenhar */
+    const ondas = cordas.map((c, i) => ({ c, d0: c.getAttribute('d'), nums: (c.getAttribute('d').match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || []).map(Number), s: i * 1.7 }));
+    const AMP = 110;   /* o quanto a corda se afasta do desenho original (em unidades do quadro de 6002) */
+    let vento = 0;
+    animate(0, 1, { duration: 2.4, delay: 2, ease: 'easeInOut', onUpdate: (v) => { vento = v; } });
+    const ondula = (now) => {
+      if (vento > 0) {
+        const t = now / 1000;
+        for (const o of ondas) {
+          let n = 0;
+          o.c.setAttribute('d', o.d0.replace(/-?\d*\.?\d+(?:e-?\d+)?/gi, () => {
+            const k = n++, x = o.nums[k & ~1], y = o.nums[(k & ~1) + 1];
+            const off = k & 1
+              ? Math.sin(x / 1300 + t * 0.55 + o.s) * 0.7 + Math.sin(x / 520 - t * 0.9 + o.s * 2) * 0.3
+              : Math.sin(y / 1100 + t * 0.45 + o.s) * 0.7 + Math.sin(y / 600 + t * 0.8 - o.s) * 0.3;
+            return (o.nums[k] + off * AMP * vento).toFixed(1);
+          }));
+        }
+      }
+      requestAnimationFrame(ondula);
+    };
+    requestAnimationFrame(ondula);
     /* 3. a verde brilha de leve, respirando */
     if (brilho) animate(0.28, 0.48, { duration: 3.2, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut', delay: 1.6, onUpdate: (v) => brilho.setAttribute('slope', v.toFixed(3)) });
     /* 4. a mão chega com uma mola suave, já recuada, e depois balança girando no pulso */

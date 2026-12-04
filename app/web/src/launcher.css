@@ -238,6 +238,9 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .bill__in{ position:absolute; left:50%; top:50%; width:max(100cqw, calc(100cqh * 6002 / 3002)); aspect-ratio:6002 / 3002; transform:translate(-50%, -50%) }
 .bill__in svg{ display:block; width:100%; height:100% }
 .bill__in .bill__corda{ stroke-dasharray:1; stroke-dashoffset:var(--off, 1) }   /* o Motion desenha (launcher.js) */
+/* com o mouse no Abrir, o destaque fica só na corda do Cut: as outras apagam um pouco */
+.bill__in .bill__corda{ transition:opacity .45s var(--ease) }
+.apps.is-one .appcard:has(.appcard__open:hover) .bill__corda:not(.is-meu){ opacity:.4 }
 .bill__in .bill__mao{ transform-box:fill-box; transform-origin:100% 70%; opacity:0 }
 /* o Abrir durante a atualização: Atualizando enche o botão da esquerda para a direita */
 .appcard__open.is-baixando{ background:linear-gradient(90deg, var(--lime) var(--k, 0%), color-mix(in srgb, var(--lime) 45%, #1b1b1d) var(--k, 0%)); cursor:progress; opacity:1 }
