@@ -1543,7 +1543,7 @@ function kset(c, k, v) { if (c.kf?.[k]?.length) P.setKey(p, c, k, tcOf(c), v); e
 document.querySelectorAll('[data-kf]').forEach((b) => b.addEventListener('click', (e) => {
   e.preventDefault(); e.stopPropagation();
   const c = selClip(); if (!c) return; const k = b.dataset.kf, tc = tcOf(c);
-  if (P.keyAt(p, c, k, tc)) P.delKey(p, c, k, tc); else P.setKey(p, c, k, tc, kv(c, k));
+  if (P.keyAt(p, c, k, tc)) P.delKey(p, c, k, tc); else { const v = kv(c, k); P.setKey(p, c, k, tc, v && typeof v === 'object' ? structuredClone(v) : v); }
   commit();
 }));
 /* losangos: vazio (sem chave), violeta (tem chaves), limão (chave no cursor) */
@@ -2528,7 +2528,7 @@ const ATTRS = [
     put: (d, s) => { d.post = { ...d.post, bloom: s.post?.bloom || 0, grain: s.post?.grain || 0, chroma: s.post?.chroma || 0, vig: s.post?.vig || 0 }; } },
   { id: 'xform', name: 'Transformar', ok: visual, used: (s) => s.scale !== 1 || !!s.x || !!s.y || !!s.rot || s.opacity !== 1 || (s.fit || 'encaixar') !== 'encaixar' || (s.move || 'nenhum') !== 'nenhum' || !!s.blend || !!s.jit,
     put: (d, s) => { Object.assign(d, { scale: s.scale, x: s.x, y: s.y, rot: s.rot, opacity: s.opacity, fit: s.fit, move: s.move, blend: s.blend, jit: s.jit || 0, jitFps: s.jitFps || 12 }); } },
-  { id: 'crop', name: 'Recorte', ok: (c) => c.kind === 'video' || c.kind === 'image', used: (s) => !!s.crop, put: (d, s) => { if (s.crop) d.crop = structuredClone(s.crop); else delete d.crop; } },
+  { id: 'crop', name: 'Recorte', ok: (c) => c.kind === 'video' || c.kind === 'image', used: (s) => !!s.crop, put: (d, s) => { if (s.crop) d.crop = structuredClone(s.crop); else delete d.crop; d.kf ??= {}; if (s.kf?.crop) d.kf.crop = structuredClone(s.kf.crop); else delete d.kf.crop; } },   /* o recorte animado vai com as chaves */
   { id: 'vel', name: 'Velocidade e câmera lenta', ok: (c) => c.kind === 'video' || c.kind === 'audio', used: (s) => s.speed !== 1 || !!s.smooth,
     put: (d, s) => { P.setSpeed(p, d, s.speed); if (d.kind === 'video') d.smooth = !!s.smooth; const pr = partner(d); if (pr) P.setSpeed(p, pr, s.speed); } },
   { id: 'trans', name: 'Transições e fades', ok: () => true, used: (s) => s.trans?.in !== 'nenhuma' || !!s.trans?.fadeOut, put: (d, s) => { d.trans = structuredClone(s.trans); } },
@@ -3123,7 +3123,7 @@ function clipBox(c, full = false) {   /* full: a imagem inteira, sem o recorte (
   if (c.kind === 'title') { const g = comp.genCache?.get(c.id); if (!g?.box) return null; sw = g.width; sh = g.height; ({ x: bx, y: by, w: bw, h: bh } = g.box); }
   else if (c.kind === 'solid') { sw = p.w; sh = p.h; bw = sw; bh = sh; }
   else { const m = media.get(c.media); if (!m?.w) return null; sw = m.w; sh = m.h; bw = sw; bh = sh; }
-  const cr = c.crop; if (cr && !full && c.kind !== 'title') { bx = cr.l * sw; by = cr.t * sh; bw = sw * (1 - cr.l - cr.r); bh = sh * (1 - cr.t - cr.b); }
+  const cr = e.crop; if (cr && !full && c.kind !== 'title') { bx = cr.l * sw; by = cr.t * sh; bw = sw * (1 - cr.l - cr.r); bh = sh * (1 - cr.t - cr.b); }
   const mode = c.kind === 'title' ? 'preencher' : e.fit || 'encaixar';
   let fx = (mode === 'preencher' ? Math.max(p.w / sw, p.h / sh) : Math.min(p.w / sw, p.h / sh)) * e.scale, fy = fx;
   if (mode === 'esticar') { fx = p.w / sw * e.scale; fy = p.h / sh * e.scale; }
@@ -3154,7 +3154,32 @@ function setCrop(on) {
   }
   st.dirty = true;
 }
-const cropOf = (c) => ({ l: 0, t: 0, r: 0, b: 0, shape: 'ret', ...c.crop });
+const cropOf = (c) => ({ l: 0, t: 0, r: 0, b: 0, shape: 'ret', ...P.valAt(c, 'crop', tcOf(c)) });
+/* muda o recorte: com quadros-chave, grava (ou cria) a chave no cursor, como o resto do inspetor */
+function putCrop(c, v) {
+  c.crop = v;
+  if (c.kf?.crop?.length) P.setKey(p, c, 'crop', tcOf(c), structuredClone(v));
+  st.dirty = true;
+}
+/* o contorno à mão vira poucos pontos (Douglas-Peucker), para dar para ajustar ponto a ponto */
+function simplify(pts, eps = 0.003) {
+  if (pts.length < 4) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const st2 = [[0, pts.length - 1]];
+  while (st2.length) {
+    const [a, b] = st2.pop(); let md = 0, mi = -1;
+    const [ax, ay] = pts[a], [bx, by] = pts[b], L = Math.hypot(bx - ax, by - ay);
+    for (let i = a + 1; i < b; i++) {   /* laço fechado: começo e fim no mesmo ponto, então vale a distância até ele */
+      const d = L < 1e-6 ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay) : Math.abs((bx - ax) * (ay - pts[i][1]) - (ax - pts[i][0]) * (by - ay)) / L;
+      if (d > md) { md = d; mi = i; }
+    }
+    if (md > eps) { keep[mi] = 1; st2.push([a, mi], [mi, b]); }
+  }
+  const out = pts.filter((_, i) => keep[i]);
+  if (out.length > 24 && eps < 0.05) return simplify(pts, eps * 1.4);   /* poucas alças: a curva suave cuida do resto */
+  return out.length >= 3 ? out : pts;
+}
+const inPath = (path, [x, y]) => { let n = false; for (let i = 0, j = path.length - 1; i < path.length; j = i++) { const [xi, yi] = path[i], [xj, yj] = path[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) n = !n; } return n; };
 function placeCrop() {
   const c = selClip(), f = $('cropFrame');
   if (!st.crop || !c || c.id !== st.crop || !onScreenNow(c)) { f.hidden = true; $('cropBar').hidden = true; if (st.crop && (!c || c.id !== st.crop)) setCrop(false); return; }
@@ -3167,19 +3192,24 @@ function placeCrop() {
   /* o contorno da elipse e do laço, em SVG (0 a 100 na imagem): o de fora escurecido e a linha */
   let d = '';
   if (cr.shape === 'elipse') { const cx = (cr.l + (1 - cr.l - cr.r) / 2) * 100, cy = (cr.t + (1 - cr.t - cr.b) / 2) * 100, rx = (1 - cr.l - cr.r) * 50, ry = (1 - cr.t - cr.b) * 50; d = `M${cx - rx},${cy}A${rx},${ry} 0 1 0 ${cx + rx},${cy}A${rx},${ry} 0 1 0 ${cx - rx},${cy}Z`; }
-  else if (cr.shape === 'laco' && cr.path?.length > 1) d = `M${cr.path.map(([u, v]) => `${(u * 100).toFixed(2)},${(v * 100).toFixed(2)}`).join('L')}${cr.done ? 'Z' : ''}`;
+  else if (cr.shape === 'laco' && cr.done && cr.path?.length > 2) { const f = ([u, v]) => `${(u * 100).toFixed(2)},${(v * 100).toFixed(2)}`; d = `M${f(cr.path[0])}${P.smoothPath(cr.path).map(([a, b, q]) => `C${f(a)} ${f(b)} ${f(q)}`).join('')}Z`; }
+  else if (cr.shape === 'laco' && cr.path?.length > 1) d = `M${cr.path.map(([u, v]) => `${(u * 100).toFixed(2)},${(v * 100).toFixed(2)}`).join('L')}`;   /* desenhando: a linha segue o mouse */
   if (f.dataset.d !== d) { f.dataset.d = d; $('cropDim').setAttribute('d', cr.shape === 'laco' && !cr.done ? '' : `M-2000,-2000H2100V2100H-2000Z${d}`); $('cropLine').setAttribute('d', d || 'M0,0'); }
   $('cropShape').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === cr.shape)));
+  const pts = $('cropPts'), path = cr.shape === 'laco' && cr.done && cr.path?.length > 2 ? cr.path : [];
+  if (pts.children.length !== path.length) pts.replaceChildren(...path.map((_, i) => { const d = document.createElement('i'); d.className = 'cropf__pt'; d.dataset.pt = i; return d; }));
+  path.forEach(([u, v], i) => { const s = pts.children[i].style; s.left = `${u * 100}%`; s.top = `${v * 100}%`; });
 }
 $('cropShape').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c) return;
   const cr = cropOf(c);
   /* trocar de formato: o laço começa vazio (contorne a área); retângulo e elipse herdam as bordas */
-  c.crop = b.dataset.v === 'laco' ? (cr.shape === 'laco' ? c.crop : { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: null }) : { l: cr.l, t: cr.t, r: cr.r, b: cr.b, shape: b.dataset.v };
-  st.dirty = true;
+  if (b.dataset.v === cr.shape) return;
+  if (c.kf?.crop) delete c.kf.crop;   /* as chaves eram de outro formato: o recorte volta a ser um só */
+  putCrop(c, b.dataset.v === 'laco' ? { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: null } : { l: cr.l, t: cr.t, r: cr.r, b: cr.b, shape: b.dataset.v });
 });
 $('cropDone').addEventListener('click', () => setCrop(false));
-$('cropReset').addEventListener('click', () => { const c = selClip(); if (!c) return; delete c.crop; commit(); });
+$('cropReset').addEventListener('click', () => { const c = selClip(); if (!c) return; delete c.crop; if (c.kf?.crop) delete c.kf.crop; commit(); });
 /* um ponto da tela → fração da imagem (girada) */
 function cropPoint(c, ev) {
   const b = clipBox(c, true), r = compRect(), a = -b.rot * Math.PI / 180;
@@ -3192,18 +3222,33 @@ $('cropFrame').addEventListener('pointerdown', (e) => {
   e.preventDefault(); e.stopPropagation();
   const cr0 = cropOf(c);
   $('cropFrame').setPointerCapture(e.pointerId);
-  if (cr0.shape === 'laco') {   /* laço: o contorno segue o mouse; ao soltar, fecha */
-    const pts = [cropPoint(c, e)];
+  if (cr0.shape === 'laco') {
+    const q0 = cropPoint(c, e), done = cr0.done && cr0.path?.length > 2;
+    /* contorno pronto: arrastar um ponto ajusta só ele; arrastar por dentro leva o contorno inteiro. Com quadros-chave,
+       cada ajuste vira a chave do quadro atual (é assim que o recorte acompanha o que se mexe no vídeo) */
+    const pi = e.target.dataset.pt != null ? +e.target.dataset.pt : -1;
+    if (done && (pi >= 0 || inPath(cr0.path, q0))) {
+      const path0 = cr0.path.map((q) => q.slice());
+      const mv = (ev) => {
+        const q = cropPoint(c, ev), du = q[0] - q0[0], dv = q[1] - q0[1];
+        const path = pi >= 0 ? path0.map((x, i) => (i === pi ? q : x)) : path0.map(([u, v]) => [Math.max(0, Math.min(1, u + du)), Math.max(0, Math.min(1, v + dv))]);
+        putCrop(c, { shape: 'laco', done: true, path, ...P.cropBounds(path) });
+      };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); commit(); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+      return;
+    }
+    const pts = [q0];   /* fora do contorno (ou sem contorno): desenha um novo seguindo o mouse; ao soltar, fecha */
     const mv = (ev) => {
       const q = cropPoint(c, ev), l = pts.at(-1);
       if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 0.004) return;
-      pts.push(q); c.crop = { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: pts.slice() }; st.dirty = true;
+      pts.push(q); putCrop(c, { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: pts.slice() });
     };
     const up = () => {
       removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
-      if (pts.length < 3) { c.crop = cr0; st.dirty = true; return; }
-      const us = pts.map((q) => q[0]), vs = pts.map((q) => q[1]);
-      c.crop = { shape: 'laco', done: true, path: pts, l: Math.min(...us), t: Math.min(...vs), r: 1 - Math.max(...us), b: 1 - Math.max(...vs) };   /* as bordas abraçam o contorno */
+      if (pts.length < 3) { putCrop(c, cr0); return; }
+      const path = simplify(pts);
+      putCrop(c, { shape: 'laco', done: true, path, ...P.cropBounds(path) });   /* as bordas abraçam o contorno */
       commit();
     };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
@@ -3223,7 +3268,7 @@ $('cropFrame').addEventListener('pointerdown', (e) => {
       if (h.includes('t')) n.t = Math.max(0, Math.min(1 - cr0.b - CROP_MIN, cr0.t + v));
       if (h.includes('b')) n.b = Math.max(0, Math.min(1 - cr0.t - CROP_MIN, cr0.b - v));
     }
-    c.crop = n; st.dirty = true;
+    putCrop(c, n);
   };
   const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); commit(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up);

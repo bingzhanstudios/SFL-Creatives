@@ -174,14 +174,63 @@ export const hasMedia = (c) => c.kind === 'video' || c.kind === 'image' || c.kin
 export const free = (c) => c.kind === 'image' || c.kind === 'title' || c.kind === 'solid';
 
 /* ---------- quadros-chave ---------- */
-export const KF_PROPS = ['scale', 'x', 'y', 'rot', 'opacity', 'vol'];
+export const KF_PROPS = ['scale', 'x', 'y', 'rot', 'opacity', 'vol', 'crop'];
 const ease = (u) => u * u * (3 - 2 * u);   /* suave na chegada e na saída */
+/* ---------- recorte animado (rotoscopia à mão) ----------
+   A chave do recorte guarda o recorte inteiro: bordas (l, t, r, b) e, no laço, o contorno (path, pontos em fração da
+   imagem). Entre duas chaves, as bordas andam juntas; no laço, cada ponto vai até o ponto correspondente. Quando os
+   contornos têm números de pontos diferentes (laço desenhado de novo), os dois são refeitos com pontos igualmente
+   espaçados, começando no ponto mais próximo, para o contorno não girar nem se torcer no caminho */
+/* o laço pronto é uma curva suave pelos pontos (Catmull-Rom fechada, em Bézier): poucos pontos e contorno redondo.
+   Devolve, para cada trecho, [controle 1, controle 2, ponto final], em fração da imagem */
+export function smoothPath(path) {
+  const n = path.length, out = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = path[(i - 1 + n) % n], p1 = path[i], p2 = path[(i + 1) % n], p3 = path[(i + 2) % n];
+    out.push([[p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]);
+  }
+  return out;
+}
+export const cropBounds = (path) => { const us = path.map((q) => q[0]), vs = path.map((q) => q[1]); return { l: Math.min(...us), t: Math.min(...vs), r: 1 - Math.max(...us), b: 1 - Math.max(...vs) }; };
+function resample(path, n) {
+  const pts = [...path, path[0]], len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const total = len.at(-1) || 1, out = [];
+  for (let k = 0, j = 1; k < n; k++) {
+    const d = (k / n) * total; while (j < len.length - 1 && len[j] < d) j++;
+    const a = pts[j - 1], b = pts[j], u = (d - len[j - 1]) / Math.max(1e-9, len[j] - len[j - 1]);
+    out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
+  }
+  return out;
+}
+const area = (path) => path.reduce((s, q, i) => { const r = path[(i + 1) % path.length]; return s + q[0] * r[1] - r[0] * q[1]; }, 0);
+function matchPaths(a, b) {
+  if (a.length === b.length) return [a, b];
+  const n = Math.max(a.length, b.length, 32), A = resample(a, n); let B = resample(b, n);
+  if (Math.sign(area(A)) !== Math.sign(area(B))) B = B.reverse();   /* os dois no mesmo sentido */
+  let best = 0, bd = Infinity;
+  for (let s = 0; s < n; s++) { let d = 0; for (let i = 0; i < n; i += 4) { const p = A[i], q = B[(i + s) % n]; d += (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; } if (d < bd) { bd = d; best = s; } }
+  return [A, B.map((_, i) => B[(i + best) % n])];
+}
+export function lerpCrop(a, b, u) {
+  if (!a || !b) return u < 0.5 ? a : b;
+  if ((a.shape || 'ret') !== (b.shape || 'ret')) return u < 0.5 ? a : b;   /* formatos diferentes: troca no meio */
+  if (a.shape === 'laco' && a.path?.length > 2 && b.path?.length > 2) {
+    const [A, B] = matchPaths(a.path, b.path), path = A.map((q, i) => [q[0] + (B[i][0] - q[0]) * u, q[1] + (B[i][1] - q[1]) * u]);
+    return { shape: 'laco', done: true, path, ...cropBounds(path) };
+  }
+  const m = (k) => (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * u;
+  return { ...a, l: m('l'), t: m('t'), r: m('r'), b: m('b') };
+}
 /* valor da propriedade no tempo tc (segundos dentro do clipe) */
 export function valAt(c, prop, tc) {
   const ks = c.kf?.[prop];
   if (!ks || !ks.length) return c[prop];
   if (tc <= ks[0].t) return ks[0].v;
-  for (let i = 1; i < ks.length; i++) if (tc <= ks[i].t) { const a = ks[i - 1], b = ks[i]; return a.v + (b.v - a.v) * ease((tc - a.t) / Math.max(1e-6, b.t - a.t)); }
+  for (let i = 1; i < ks.length; i++) if (tc <= ks[i].t) {
+    const a = ks[i - 1], b = ks[i], u = ease((tc - a.t) / Math.max(1e-6, b.t - a.t));
+    return prop === 'crop' ? lerpCrop(a.v, b.v, u) : a.v + (b.v - a.v) * u;
+  }
   return ks.at(-1).v;
 }
 /* cópia do clipe com os valores do tempo t (para desenhar) */
@@ -230,7 +279,7 @@ export function split(p, c, t) {
   const b = structuredClone(c);
   b.id = `c${p.nextId++}`; b.start = t; b.in = mt; b.trans = { ...c.trans, in: 'nenhuma' };
   const d = t - c.start;   /* os quadros-chave seguem no lugar certo da segunda parte */
-  b.kf = Object.fromEntries(Object.entries(c.kf || {}).map(([k, ks]) => [k, ks.map((x) => ({ t: x.t - d, v: x.v }))]));
+  b.kf = Object.fromEntries(Object.entries(c.kf || {}).map(([k, ks]) => [k, ks.map((x) => ({ t: x.t - d, v: structuredClone(x.v) }))]));   /* o recorte é um objeto: cada metade com o seu */
   delete b.detached; delete b.link;
   c.out = mt; c.trans = { ...c.trans, fadeOut: 0 };
   p.clips.push(b);

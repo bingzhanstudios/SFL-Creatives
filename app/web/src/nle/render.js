@@ -5,7 +5,7 @@
 // Quadros-chave: o clipe é desenhado com os valores do tempo t (at). Títulos e geradores viram uma imagem do
 // tamanho do quadro (gen), guardada enquanto nada muda; a animação do título entra por cima.
 import { Gpu, PASS, gradeOn } from '../gl.js';
-import { clipAt, clipEnd, prevTouching, at, TRANS_IN, TRANS_DIRS } from './projeto.js';
+import { clipAt, clipEnd, prevTouching, at, smoothPath, TRANS_IN, TRANS_DIRS } from './projeto.js';
 
 /* contorno das formas da íris, centrado em (cx, cy), do tamanho r */
 function shapePath(g, shape, cx, cy, r) {
@@ -398,8 +398,9 @@ export class Compositor {
       const X = (u) => -sw * fx / 2 + u * sw * fx, Y = (v) => -sh * fy / 2 + v * sh * fy;   /* fração da imagem → quadro */
       /* elipse e laço: só o que fica dentro do contorno aparece (o resto some, como um recorte de colagem) */
       if (cr.shape === 'elipse') { x.beginPath(); x.ellipse(X(cr.l + kw / 2), Y(cr.t + kh / 2), kw * sw * fx / 2, kh * sh * fy / 2, 0, 0, Math.PI * 2); x.clip(); }
-      else if (cr.shape === 'laco' && cr.path?.length > 2) { x.beginPath(); cr.path.forEach(([u, v], i) => (i ? x.lineTo(X(u), Y(v)) : x.moveTo(X(u), Y(v)))); x.closePath(); x.clip(); }
-      x.drawImage(frame, cr.l * fw, cr.t * fh, kw * fw, kh * fh, X(cr.l), Y(cr.t), kw * sw * fx, kh * sh * fy);
+      else if (cr.shape === 'laco' && cr.path?.length > 2) { x.beginPath(); x.moveTo(X(cr.path[0][0]), Y(cr.path[0][1])); for (const [a, b, q] of smoothPath(cr.path)) x.bezierCurveTo(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), X(q[0]), Y(q[1])); x.closePath(); x.clip(); }
+      if (cr.shape === 'laco') x.drawImage(frame, X(0), Y(0), sw * fx, sh * fy);   /* o contorno (curva) recorta: pode passar um pouco das bordas */
+      else x.drawImage(frame, cr.l * fw, cr.t * fh, kw * fw, kh * fh, X(cr.l), Y(cr.t), kw * sw * fx, kh * sh * fy);
     } else x.drawImage(frame, -sw * fx / 2, -sh * fy / 2, sw * fx, sh * fy);
     x.restore();
   }

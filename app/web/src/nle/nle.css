@@ -688,6 +688,9 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 .cropf.is-elipse .cropf__win{ outline:1px dashed rgba(198,255,0,.5) }
 .cropf.is-laco{ pointer-events:auto; cursor:crosshair }
 .cropf.is-laco .cropf__win{ display:none }
+.cropf__pts{ position:absolute; inset:0; pointer-events:none }
+.cropf__pt{ position:absolute; width:9px; height:9px; margin:-5px 0 0 -5px; border:1.5px solid var(--lime); border-radius:50%; background:#fff; pointer-events:auto; cursor:move }
+.cropf__pt:hover{ background:var(--lime) }
 .croprow__val{ font-size:12px; color:var(--ink) }
 
 /* colar os ajustes: a lista do que vai, com marcação própria (sem a caixa nativa do sistema) */
