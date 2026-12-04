@@ -180,9 +180,14 @@ self.onmessage = async ({ data }) => {
       const { list, present } = await masks(f, e, { points: [[pt[0] + dx, pt[1] + dy, 1]], box });
       /* a máscara que mais combina com o objeto anterior (no lugar para onde ele andou) */
       let best = null, bs = -1, bo = 0;
-      for (const m of list) { const ov = iou(prev.mask, m.mask, f.w, f.h, dx, dy), s = m.score * (0.25 + ov); if (s > bs) { bs = s; best = m; bo = ov; } }
+      for (const m of list) {
+        let a = 0; for (let i = 0; i < m.mask.length; i += 4) a += m.mask[i]; a *= 4;
+        const ov = iou(prev.mask, m.mask, f.w, f.h, dx, dy), same = a ? Math.min(a, prev.area) / Math.max(a, prev.area) : 0;   /* o objeto quase não muda de tamanho de um quadro para o outro */
+        const s = m.score * (0.25 + ov) * (0.3 + same);
+        if (s > bs) { bs = s; best = m; bo = ov; }
+      }
       const o = keep(f, best);
-      const lost = !present || !o || bo < 0.2 || o.area < prev.area * 0.25 || o.area > prev.area * 4;
+      const lost = !present || !o || bo < 0.2 || o.area < prev.area * 0.5 || o.area > prev.area * 2;   /* melhor parar e pedir outra caixa do que seguir errado */
       if (!lost) prev = o;
       reply(lost ? null : o, best.score, !lost);
     }

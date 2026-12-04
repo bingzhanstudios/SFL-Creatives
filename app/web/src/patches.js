@@ -8,6 +8,19 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.78', date: '2026-12-04',
+    destaque: "Chegou a rotoscopia no Safelayer Cut: a IA recorta uma pessoa ou um objeto e acompanha pelo vídeo, direto no seu computador",
+    notes: [
+      "Criamos o Objeto, na ferramenta Cortar: arraste uma caixa em volta de uma pessoa ou de um objeto e a IA contorna sozinha. A IA é o EdgeTAM, da Meta, e roda no seu computador; o vídeo não sai da máquina. Baixa uma vez, cerca de 40 MB",
+      "Criamos o Acompanhar: a IA segue o objeto pelo clipe, para a frente e para trás, e grava o recorte quadro a quadro. Se ela perder o objeto, avisamos o segundo exato: desenhe a caixa de novo ali e ela continua de onde parou",
+      "O recorte agora tem quadros-chave, como a escala e a posição: mude o recorte em outro ponto do vídeo e ele anda entre os dois",
+      "O Laço ficou ajustável: arraste os pontos para corrigir o contorno ou arraste por dentro para mover tudo, e a borda sai numa curva suave",
+    ],
+    conhecidos: [
+      "Em movimentos muito rápidos, o Acompanhar pode deixar uma pontinha do fundo na borda em alguns quadros. Já estamos trabalhando para deixá-lo ainda mais preciso; por enquanto, dá para corrigir arrastando os pontos naquele quadro",
+    ],
+  },
+  {
     version: '1.0.77', date: '2026-12-04',
     notes: [
       "Separamos as configurações: a engrenagem ao lado do Abrir agora abre só as do Safelayer Cut (padrões do vídeo e atalhos), e o logo abre as que valem para o app todo",

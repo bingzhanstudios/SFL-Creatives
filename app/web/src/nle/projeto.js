@@ -228,7 +228,8 @@ export function valAt(c, prop, tc) {
   if (!ks || !ks.length) return c[prop];
   if (tc <= ks[0].t) return ks[0].v;
   for (let i = 1; i < ks.length; i++) if (tc <= ks[i].t) {
-    const a = ks[i - 1], b = ks[i], u = ease((tc - a.t) / Math.max(1e-6, b.t - a.t));
+    const a = ks[i - 1], b = ks[i], lin = (tc - a.t) / Math.max(1e-6, b.t - a.t);
+    const u = prop === 'crop' && a.v?.ai && b.v?.ai ? lin : ease(lin);   /* chaves da IA seguem um movimento contínuo: entre elas, em linha reta */
     return prop === 'crop' ? lerpCrop(a.v, b.v, u) : a.v + (b.v - a.v) * u;
   }
   return ks.at(-1).v;
