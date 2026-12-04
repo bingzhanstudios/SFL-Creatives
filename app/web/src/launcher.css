@@ -233,22 +233,15 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 
 /* ---------- o billboard do Cut (Figma safelayer®, "Billboard", 6002 x 3002) ----------
    Fundo, as cinco cordas (uma por software) e a mão, num SVG só, cobrindo o banner. Motion: as cordas se desenham ao
-   abrir; depois o degradê de cada uma corre ao longo dela, sem parar (feito no SVG, em launcher.js); a verde, do Cut,
-   brilha de leve; a mão fica recuada (o corte do pulso fora do banner) e balança devagar girando no pulso */
+   abrir; depois o degradê de cada uma corre ao longo dela, sem parar; a verde, do Cut, brilha de leve; a mão fica
+   recuada (o corte do pulso fora do banner) e balança devagar girando no pulso. Os movimentos são do Motion (launcher.js) */
 .bill{ display:none }
 .apps.is-one .bill{ display:block; position:absolute; inset:0; z-index:-2; overflow:hidden; border-radius:inherit; background:#3b3b3b; container-type:size }
 .apps.is-one .appcard:has(.bill)::before{ display:none }
 .bill__in{ position:absolute; left:50%; top:50%; width:max(100cqw, calc(100cqh * 6002 / 3002)); aspect-ratio:6002 / 3002; transform:translate(-50%, -50%) }
 .bill__in svg{ display:block; width:100%; height:100% }
-.bill__in .bill__corda{ stroke-dasharray:1; stroke-dashoffset:1; animation:billDesenha 1.5s cubic-bezier(.65, 0, .35, 1) var(--d, 0s) forwards }
-.bill__in .bill__mao{ transform-box:fill-box; transform-origin:100% 70%; transform:translate(9%, 0); opacity:0; animation:billMaoEntra 1.1s cubic-bezier(.22, 1, .36, 1) 1.3s forwards, billMao 7s ease-in-out 2.4s infinite alternate }
-@keyframes billDesenha{ to{ stroke-dashoffset:0 } }
-@keyframes billMaoEntra{ from{ opacity:0; transform:translate(15%, 2%) } to{ opacity:1; transform:translate(9%, 0) } }
-@keyframes billMao{ from{ opacity:1; transform:translate(9%, 0) rotate(0deg) } to{ opacity:1; transform:translate(9%, 1.2%) rotate(-1.4deg) } }
-@media (prefers-reduced-motion:reduce){
-  .bill__in .bill__corda{ animation:none; stroke-dashoffset:0 }
-  .bill__in .bill__mao{ animation:none; opacity:1 }
-}
+.bill__in .bill__corda{ stroke-dasharray:1; stroke-dashoffset:var(--off, 1) }   /* o Motion desenha (launcher.js) */
+.bill__in .bill__mao{ transform-box:fill-box; transform-origin:100% 70%; opacity:0 }
 /* o Abrir durante a atualização: Atualizando enche o botão da esquerda para a direita */
 .appcard__open.is-baixando{ background:linear-gradient(90deg, var(--lime) var(--k, 0%), color-mix(in srgb, var(--lime) 45%, #1b1b1d) var(--k, 0%)); cursor:progress; opacity:1 }
 .appcard__open.is-fase:disabled{ opacity:1 }

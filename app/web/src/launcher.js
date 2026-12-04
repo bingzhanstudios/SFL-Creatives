@@ -273,19 +273,30 @@ document.querySelectorAll('.bill__in[data-svg]').forEach(async (el) => {
     const ct = svgEl('feComponentTransfer', { in: 'b', result: 'h' }); ct.append(svgEl('feFuncA', { type: 'linear', slope: '0.4' })); f.append(ct);
     const mg = svgEl('feMerge', {}); mg.append(svgEl('feMergeNode', { in: 'h' }), svgEl('feMergeNode', { in: 'SourceGraphic' })); f.append(mg);
     defs.append(f);
-    let k = 0; const flows = [];
+    /* o motion, com o Motion (motion.dev, MIT): curvas e molas de verdade; sem ele (ou com o sistema pedindo menos
+       movimento), tudo aparece parado, no lugar final */
+    const M = window.Motion, mao = svg.querySelector('g[id="Vector 6"]'), RECUO = 205;   /* a mão recuada: o corte do pulso fica fora do banner */
+    mao?.classList.add('bill__mao');
+    const verde = cordas[BILL_MEU], brilho = f.querySelector('feFuncA');
+    cordas.forEach((c) => { c.setAttribute('pathLength', '1'); c.classList.add('bill__corda'); });
+    verde?.setAttribute('filter', 'url(#bill_brilho)');
+    if (!M || calm) { cordas.forEach((c) => c.style.setProperty('--off', '0')); if (mao) { mao.style.opacity = '1'; mao.style.transform = `translateX(${RECUO}px)`; } return; }
+    const { animate, stagger } = M, ordem = [...cordas.filter((c) => c !== verde), verde];
+    /* 1. as cordas se desenham, uma depois da outra; a verde, do Cut, por último */
+    animate(ordem, { '--off': [1, 0] }, { duration: 1.5, delay: stagger(0.16), ease: [0.65, 0, 0.35, 1] });
+    /* 2. o degradê de cada corda corre ao longo dela, sem parar (espelhado: volta ao começo sem emenda) */
     cordas.forEach((c, i) => {
-      c.setAttribute('pathLength', '1'); c.classList.add('bill__corda');
-      if (i === BILL_MEU) { c.style.setProperty('--d', `${0.16 * (cordas.length - 1) + 0.12}s`); c.setAttribute('filter', 'url(#bill_brilho)'); }
-      else c.style.setProperty('--d', `${0.16 * k++}s`);
-      /* o degradê corre: espelhado, anda duas vezes o próprio comprimento e volta ao começo sem emenda */
-      const id = (c.getAttribute('stroke').match(/url\(#([^)]+)\)/) || [])[1], g = id && svg.getElementById(id);
-      if (!g || calm) return;
+      const id = (c.getAttribute('stroke').match(/url\(#([^)]+)\)/) || [])[1], g = id && svg.getElementById(id); if (!g) return;
       g.setAttribute('spreadMethod', 'reflect');
-      flows.push({ g, dx: (+g.getAttribute('x2') - +g.getAttribute('x1')) * 2, dy: (+g.getAttribute('y2') - +g.getAttribute('y1')) * 2, dur: (9 + i * 1.3) * 1000 });
+      const dx = (+g.getAttribute('x2') - +g.getAttribute('x1')) * 2, dy = (+g.getAttribute('y2') - +g.getAttribute('y1')) * 2;
+      animate(0, 1, { duration: 9 + i * 1.3, repeat: Infinity, ease: 'linear', onUpdate: (u) => g.setAttribute('gradientTransform', `translate(${(dx * u).toFixed(1)} ${(dy * u).toFixed(1)})`) });
     });
-    /* um quadro por vez (a animação nativa do SVG não começa quando entra depois de a página abrir) */
-    if (flows.length) { const tick = (now) => { for (const f of flows) { const u = (now % f.dur) / f.dur; f.g.setAttribute('gradientTransform', `translate(${(f.dx * u).toFixed(1)} ${(f.dy * u).toFixed(1)})`); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
-    svg.querySelector('g[id="Vector 6"]')?.classList.add('bill__mao');
+    /* 3. a verde brilha de leve, respirando */
+    if (brilho) animate(0.28, 0.48, { duration: 3.2, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut', delay: 1.6, onUpdate: (v) => brilho.setAttribute('slope', v.toFixed(3)) });
+    /* 4. a mão chega com uma mola suave, já recuada, e depois balança girando no pulso */
+    if (mao) {
+      animate(mao, { opacity: [0, 1], x: [RECUO + 160, RECUO], y: [40, 0] }, { delay: 1.2, type: 'spring', bounce: 0.18, duration: 1.3 })
+        .then(() => animate(mao, { y: [0, 28], rotate: [0, -1.4] }, { duration: 7, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }));
+    }
   } catch (e) { /* sem o SVG, fica o fundo */ }
 });

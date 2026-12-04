@@ -1,7 +1,7 @@
 {
   "name": "effects-dae",
   "productName": "safelayer editor",
-  "version": "1.0.80",
+  "version": "1.0.81",
   "description": "Suíte gratuita para criativos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações.",
   "license": "GPL-3.0-only",
   "homepage": "https://github.com/sfl-creatives/atualizacoes",
@@ -32,6 +32,7 @@
     "@huggingface/transformers": "4.3.2",
     "electron": "44.9.3",
     "electron-builder": "26.17.0",
+    "motion": "^14.14.0",
     "three": "0.180.0"
   },
   "build": {

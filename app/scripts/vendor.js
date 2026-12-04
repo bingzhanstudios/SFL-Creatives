@@ -86,3 +86,12 @@ for (const [from, to] of T_FILES) {
   const dst = path.join(T_OUT, to);
   if (!fs.existsSync(dst) || fs.readFileSync(dst, 'utf8') !== txt) fs.writeFileSync(dst, txt);
 }
+
+/* Motion (motion.dev, licença MIT): as animações do início (o billboard do Cut). Vai o arquivo pronto, que cria window.Motion */
+const MOTION = path.join(__dirname, '..', 'web', 'vendor', 'motion');
+fs.mkdirSync(MOTION, { recursive: true });
+for (const [from, to] of [['motion/dist/motion.js', 'motion.js'], ['motion/LICENSE.md', 'LICENSE-motion.md']]) {
+  const src = path.join(NM, from);
+  if (!fs.existsSync(src)) { console.error(`vendor: falta ${from} (rode npm install em app/)`); process.exit(1); }
+  fs.copyFileSync(src, path.join(MOTION, to));
+}
