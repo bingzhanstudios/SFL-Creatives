@@ -8,6 +8,13 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.82', date: '2026-12-04',
+    notes: [
+      "As cordas do banner agora ondulam como fita no vento, cada uma no seu ritmo. Com o mouse no Abrir, só a verde, a do Safelayer Cut, fica em destaque",
+      "Organizamos a tela de início: o Abrir em fica embaixo do banner, no lugar do Começar um vídeo, e os formatos de projeto novo estão dentro dele",
+    ],
+  },
+  {
     version: '1.0.81', date: '2026-12-04',
     notes: [
       "O botão Abrir agora acompanha a atualização, como nos launchers de jogos: Atualizar quando há versão nova, Atualizando enquanto baixa, Reiniciar quando fica pronta e Abrir de novo depois. Decidimos que a versão nova só baixa quando você aperta Atualizar",
