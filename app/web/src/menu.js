@@ -10,7 +10,7 @@ import { setLang, LANGS, t } from './i18n.js';
 
 const fx = window.effectsApp;
 const APP_NAMES = { video: 'Safelayer Cut', imagem: 'Safelayer Stroke e Motion' };
-let opts = { app: 'launcher', extra: [], onConfig: null }, root = null, section = 'geral', keysApp = 'video', capture = null;
+let opts = { app: 'launcher', extra: [], onConfig: null }, root = null, section = 'geral', keysApp = 'video', capture = null, scope = null;
 
 export function initMenu(o = {}) {
   opts = { ...opts, ...o };
@@ -42,9 +42,15 @@ function build() {
   root.addEventListener('pointerdown', (e) => { if (e.target === root) closeMenu(); });
   document.body.append(root);
 }
-export function openMenu(sec) {
+/* escopo: no início, as Configurações só têm o que vale para o app todo; a engrenagem de cada software abre só as dele
+   (openMenu(seção, 'video')). No editor, que já é o software, aparece tudo */
+const ESCOPOS = { launcher: ['geral', 'atualizacoes', 'exportar', 'armazenamento', 'sobre'], video: ['video', 'atalhos', 'mapa'] };
+export function openMenu(sec, sc) {
   if (!root) build();
+  scope = sc || (opts.app === 'launcher' ? 'launcher' : null);
   if (sec) section = sec;
+  if (scope && !ESCOPOS[scope].includes(section)) section = ESCOPOS[scope][0];
+  if (scope && scope !== 'launcher') keysApp = scope;
   root.hidden = false; render();
   root.querySelector(`[data-sec="${section}"]`)?.focus();
 }
@@ -59,8 +65,9 @@ function render() {
   const acts = only ? [] : [['Continuar', closeMenu], ...opts.extra.map((x) => [x.label, () => { closeMenu(); x.run(); }])];
   if (!only && opts.app !== 'launcher' && fx) acts.push(['Voltar ao início', () => { closeMenu(); fx.home(); }]);
   if (!only && fx) acts.push(['Sair da Safelayer Creatives©', () => fx.quit()]);
-  side.innerHTML = `<p class="emenu__title">${only ? 'Configurações' : 'Menu'} <small>${only ? 'Esc fecha' : 'Esc abre e fecha este menu'}</small></p><div class="emenu__acts"${acts.length ? '' : ' hidden'}>${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
-    + `${only ? '' : '<p class="emenu__label">Configurações</p>'}${SECS.filter(([id]) => id !== 'imagem' || ['imagem', 'motion', 'marca'].some((k) => C.DISPONIVEIS.includes(k))).map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
+  const title = scope && APP_NAMES[scope] ? APP_NAMES[scope] : only ? 'Configurações' : 'Menu';
+  side.innerHTML = `<p class="emenu__title">${title} <small>${only ? 'Esc fecha' : 'Esc abre e fecha este menu'}</small></p><div class="emenu__acts"${acts.length ? '' : ' hidden'}>${acts.map(([l], i) => `<button class="emenu__act${i ? '' : ' is-main'}" type="button" data-act="${i}">${l}</button>`).join('')}</div>`
+    + `${only ? '' : '<p class="emenu__label">Configurações</p>'}${SECS.filter(([id]) => !scope || ESCOPOS[scope].includes(id)).filter(([id]) => id !== 'imagem' || ['imagem', 'motion', 'marca'].some((k) => C.DISPONIVEIS.includes(k))).map(([id, l]) => `<button class="emenu__sec" type="button" data-sec="${id}" aria-pressed="${id === section}">${l}</button>`).join('')}`;
   side.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => acts[+b.dataset.act][1]()));
   side.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => { section = b.dataset.sec; capture = null; render(); }));
   const main = root.querySelector('.emenu__main');
@@ -118,8 +125,6 @@ function exportar(main) {
   head(main, 'Exportações', 'Vale para os quatro softwares');
   saveIn(main);
   choice(main, 'Depois de exportar', 'openAfter', [[false, 'Só avisar'], [true, 'Abrir a pasta']]);
-  choice(main, 'Qualidade do vídeo', 'video.quality', [['maxima', 'Máxima'], ['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']]);
-  choice(main, 'Arquivo de vídeo', 'video.container', [['mp4', 'MP4'], ['webm', 'WebM']]);
 }
 /* Salvar em: as pastas do sistema e "Outra pasta…" (o seletor de pastas); o caminho escolhido aparece embaixo */
 function saveIn(main) {
@@ -198,6 +203,17 @@ function armazenamento(main) {
   const sum = h('<div class="emenu__row"><span>Total guardado pelo app</span><div class="emenu__ver"><b>…</b></div></div>');
   const total = () => navigator.storage?.estimate?.().then((e) => { sum.querySelector('b').textContent = mb(e.usage || 0); }).catch(() => {});
   total(); main.append(sum);
+  if (fx?.repair) {
+    const fix = h('<div class="emenu__row"><span>Verificar e reparar<small>Limpa os caches do app. Nada dos seus projetos é apagado</small></span><div class="emenu__ver"><button class="btn" type="button">Verificar</button></div></div>');
+    const b = fix.querySelector('button');
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.textContent = 'Verificando…';
+      const r = await fx.repair().catch(() => null); total();
+      b.disabled = false; b.textContent = 'Verificar';
+      flash(main, r?.ia === false ? 'Caches limpos. O pacote de IA será baixado de novo no próximo uso' : 'Tudo certo: caches limpos');
+    });
+    main.append(fix);
+  }
   main.append(h('<p class="emenu__note">O motor do app (o que mais pesa no instalador) é um só para os quatro softwares. Os softwares que você não abre não gastam memória nem processador: cada um só roda com a janela dele aberta.</p>'));
 }
 function video(main) {
@@ -222,6 +238,7 @@ function flash(main, text) { const p = h(`<p class="emenu__flash">${t(text)}</p>
 /* atalhos: lista por grupo; clique numa ação e aperte a tecla nova */
 const cap = (combo) => combo.split('+').map((k) => `<kbd>${k === 'Space' ? 'Espaço' : k}</kbd>`).join('<i>+</i>');
 function appTabs(main) {
+  if (scope && scope !== 'launcher') return;   /* no painel de um software, as teclas são só as dele */
   const tabs = h(`<div class="seg emenu__apps" role="group">${Object.entries(APP_NAMES).map(([k, n]) => `<button class="chip" type="button" data-app="${k}" aria-pressed="${k === keysApp}">${n}</button>`).join('')}</div>`);
   tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-app]'); if (b) { keysApp = b.dataset.app; capture = null; render(); } });
   main.append(tabs);

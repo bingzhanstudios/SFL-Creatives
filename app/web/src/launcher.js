@@ -136,7 +136,6 @@ $('brandMenu').addEventListener('click', (e) => {
     { label: 'Sair', enabled: () => !!app, run: () => app.quit() },
   ], { anchor: $('brandMenu') });
 });
-$('cutCfg').addEventListener('click', (e) => { e.stopPropagation(); openMenu('video'); });   /* a engrenagem do destaque: os padrões do vídeo */
 
 /* projetos recentes do Safelayer Cut (o mesmo banco do editor): clicar abre o vídeo direto nesse projeto. O pedido
    vai pelo localStorage, que o editor lê ao abrir ou, se já estiver aberto, pelo evento storage */
@@ -220,19 +219,17 @@ $('cutPick').addEventListener('click', (e) => {
 });
 
 /* ---------- a engrenagem do Abrir: as opções do Safelayer Cut ---------- */
-let lastCheck = 0;
 function cutTool(text) { $('cutState').textContent = text; }
 $('cutCfg').addEventListener('click', (e) => {
   e.stopPropagation();
-  const r = $('cutCfg').getBoundingClientRect(), wait = Math.max(0, 60 - Math.round((Date.now() - lastCheck) / 1000));
+  /* só o que é do Cut: o que vale para o app todo (atualização, notas, reparar) fica no menu do logo e nas Configurações */
+  const r = $('cutCfg').getBoundingClientRect();
   popupMenu(r.left, r.bottom + 4, [
-    { label: 'Padrões do vídeo…', run: () => openMenu('video') },
+    { label: 'Configurações do Safelayer Cut…', run: () => openMenu('video', 'video') },
+    { label: 'Atalhos do teclado…', run: () => openMenu('atalhos', 'video') },
+    { sep: true },
     { label: 'Mostrar a pasta das exportações', enabled: () => !!app, run: () => app.showExports() },
     { label: 'Criar atalho na área de trabalho', enabled: () => !!app, run: async () => { const r2 = await app.shortcut('video'); cutTool(r2?.ok ? 'Atalho criado na área de trabalho' : `Atalho: ${r2?.why || 'não deu para criar'}`); } },
-    { label: 'Notas da versão', run: () => app?.open(`https://github.com/sfl-creatives/atualizacoes/releases/tag/v${installed}`) },
-    { sep: true },
-    { label: 'Verificar e reparar', enabled: () => !!app, run: async () => { cutTool('Verificando…'); const r2 = await app.repair(); cutTool(r2?.ia === false ? 'Caches limpos. O pacote de IA será baixado de novo no próximo uso' : 'Tudo certo: caches limpos'); } },
-    { label: wait ? `Procurar atualização (${wait} s)` : 'Procurar atualização', enabled: () => !!app && !wait, run: () => { lastCheck = Date.now(); app.check(); } },
   ], { anchor: $('cutCfg') });
 });   /* voltou ao início: a lista pode ter mudado */
 initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
