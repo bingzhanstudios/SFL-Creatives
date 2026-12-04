@@ -352,7 +352,7 @@ let splash = null;
 function createSplash() {
   splash = new BrowserWindow({
     width: 640, height: 378, frame: false,   /* a proporção da arte da abertura (1280 × 756) */ resizable: false, movable: false, transparent: true, hasShadow: false,
-    alwaysOnTop: true, skipTaskbar: true, show: false, icon: ICON, webPreferences: prefs,
+    alwaysOnTop: true, skipTaskbar: true, show: false, center: true, icon: ICON, webPreferences: prefs,
   });
   splash.loadURL('app://effects/splash.html');
   splash.once('ready-to-show', () => splash?.show());

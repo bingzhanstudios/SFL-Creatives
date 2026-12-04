@@ -124,6 +124,9 @@
       "synopsis": "Suíte gratuita para criativos: Safelayer Cut (vídeo), Stroke (imagem), Motion e Mark (brand kit). Sem assinatura, mantida por doações.",
       "maintainer": "Renato Sousa <170044799+myangdae@users.noreply.github.com>",
       "executableName": "safelayer-editor",
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ],
       "syncDesktopName": true
     },
     "appImage": {
