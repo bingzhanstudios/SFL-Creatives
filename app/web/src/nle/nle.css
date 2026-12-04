@@ -691,6 +691,15 @@ body.is-dual.dual-left .nle__grid > .nle__tl{ right:auto; left:0; border-left:0;
 .cropf__pts{ position:absolute; inset:0; pointer-events:none }
 .cropf__pt{ position:absolute; width:9px; height:9px; margin:-5px 0 0 -5px; border:1.5px solid var(--lime); border-radius:50%; background:#fff; pointer-events:auto; cursor:move }
 .cropf__pt:hover{ background:var(--lime) }
+.cropf.is-ai{ cursor:crosshair }
+.cropf__box{ position:absolute; border:1.5px dashed var(--lime); background:rgba(198,255,0,.08); pointer-events:none }
+.cropf__box[hidden]{ display:none }
+.cropf.is-thinking{ cursor:progress }
+.cropf.is-thinking .cropf__svg path:last-child{ animation:objPensa 1s ease-in-out infinite }
+@keyframes objPensa{ 50%{ opacity:.35 } }
+@media (prefers-reduced-motion:reduce){ .cropf.is-thinking .cropf__svg path:last-child{ animation:none } }
+.cropbar__track{ height:30px; padding:0 14px }
+.cropbar__track[hidden]{ display:none }
 .croprow__val{ font-size:12px; color:var(--ink) }
 
 /* colar os ajustes: a lista do que vai, com marcação própria (sem a caixa nativa do sistema) */

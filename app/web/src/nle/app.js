@@ -6,6 +6,7 @@
 // transições) → exportar quadro a quadro (H.264 + AAC num MP4, ou só o som num WAV; WebM ainda em tempo real).
 // O modelo e as operações ficam em projeto.js (puro); o desenho do quadro em render.js.
 import * as P from './projeto.js';
+import { simplify, maskContour, biggest } from './contorno.js';
 import { Compositor } from './render.js';
 import { Fluxo } from './fluxo.js';
 import { mjpegMov, convertMov } from './mov.js';
@@ -1657,7 +1658,7 @@ function renderInspector() {
   document.querySelectorAll('[data-titleonly]').forEach((s) => { s.hidden = c.kind !== 'title'; });
   document.querySelectorAll('[data-notitle]').forEach((s) => { if (c.kind === 'title') s.hidden = true; });   /* cor, efeito e acabamento são de vídeo e foto */
   document.querySelectorAll('[data-solidonly]').forEach((s) => { s.hidden = c.kind !== 'solid'; });
-  $('cropRow').hidden = !c.crop || c.kind === 'title'; if (c.crop) $('cropVal').textContent = CROP_NAME[c.crop.shape || 'ret'];   /* o recorte se faz no visualizador (Cortar); aqui só o resultado */
+  $('cropRow').hidden = !c.crop || c.kind === 'title'; if (c.crop) $('cropVal').textContent = CROP_NAME[c.crop.ai ? 'objeto' : c.crop.shape || 'ret'];   /* o recorte se faz no visualizador (Cortar); aqui só o resultado */
   $('jitLine').hidden = c.kind === 'title';   /* o texto tem o tremido dele, no Texto */
   $('jitRow').hidden = c.kind === 'title' || !(c.jit > 0); $('jitFps').querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (c.jitFps || 12))));
   renderGenControls(c); renderTextExtras(c); kfRefresh(); paintWheels(c); renderKey(c); renderCut(c); renderLook(c);
@@ -3139,7 +3140,9 @@ const onScreenNow = (c) => c && c.kind !== 'audio' && st.t >= c.start && st.t < 
    formato (shape) e, no laço, o contorno (path, pontos em fração da imagem). As bordas abraçam o contorno: a caixa de
    seleção e o recorte seguem só a área escolhida */
 const CROP_MIN = 0.05;
-const CROP_NAME = { ret: 'Retângulo', elipse: 'Elipse', laco: 'Laço' };
+const CROP_NAME = { ret: 'Retângulo', elipse: 'Elipse', laco: 'Laço', objeto: 'Objeto' };
+let objWk = null, objReady = null, objJob = null, objMark = null, objPts = [];   /* objMark: { clip, tc } do último clique */
+
 function setCrop(on) {
   const c = selClip(), ok = on && c && (c.kind === 'video' || c.kind === 'image');
   if (on && !ok) notice({ title: 'Escolha um vídeo ou uma foto', text: 'O Cortar isola uma área de um clipe de vídeo ou de foto', timeout: 4000 });
@@ -3161,24 +3164,6 @@ function putCrop(c, v) {
   if (c.kf?.crop?.length) P.setKey(p, c, 'crop', tcOf(c), structuredClone(v));
   st.dirty = true;
 }
-/* o contorno à mão vira poucos pontos (Douglas-Peucker), para dar para ajustar ponto a ponto */
-function simplify(pts, eps = 0.003) {
-  if (pts.length < 4) return pts;
-  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
-  const st2 = [[0, pts.length - 1]];
-  while (st2.length) {
-    const [a, b] = st2.pop(); let md = 0, mi = -1;
-    const [ax, ay] = pts[a], [bx, by] = pts[b], L = Math.hypot(bx - ax, by - ay);
-    for (let i = a + 1; i < b; i++) {   /* laço fechado: começo e fim no mesmo ponto, então vale a distância até ele */
-      const d = L < 1e-6 ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay) : Math.abs((bx - ax) * (ay - pts[i][1]) - (ax - pts[i][0]) * (by - ay)) / L;
-      if (d > md) { md = d; mi = i; }
-    }
-    if (md > eps) { keep[mi] = 1; st2.push([a, mi], [mi, b]); }
-  }
-  const out = pts.filter((_, i) => keep[i]);
-  if (out.length > 24 && eps < 0.05) return simplify(pts, eps * 1.4);   /* poucas alças: a curva suave cuida do resto */
-  return out.length >= 3 ? out : pts;
-}
 const inPath = (path, [x, y]) => { let n = false; for (let i = 0, j = path.length - 1; i < path.length; j = i++) { const [xi, yi] = path[i], [xj, yj] = path[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) n = !n; } return n; };
 function placeCrop() {
   const c = selClip(), f = $('cropFrame');
@@ -3195,7 +3180,10 @@ function placeCrop() {
   else if (cr.shape === 'laco' && cr.done && cr.path?.length > 2) { const f = ([u, v]) => `${(u * 100).toFixed(2)},${(v * 100).toFixed(2)}`; d = `M${f(cr.path[0])}${P.smoothPath(cr.path).map(([a, b, q]) => `C${f(a)} ${f(b)} ${f(q)}`).join('')}Z`; }
   else if (cr.shape === 'laco' && cr.path?.length > 1) d = `M${cr.path.map(([u, v]) => `${(u * 100).toFixed(2)},${(v * 100).toFixed(2)}`).join('L')}`;   /* desenhando: a linha segue o mouse */
   if (f.dataset.d !== d) { f.dataset.d = d; $('cropDim').setAttribute('d', cr.shape === 'laco' && !cr.done ? '' : `M-2000,-2000H2100V2100H-2000Z${d}`); $('cropLine').setAttribute('d', d || 'M0,0'); }
-  $('cropShape').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === cr.shape)));
+  const shapeNow = c.crop?.ai ? 'objeto' : cr.shape;
+  $('cropShape').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === shapeNow)));
+  f.classList.toggle('is-ai', !!c.crop?.ai);
+  $('cropTrack').hidden = !(c.crop?.ai && objMark?.clip === c.id);
   const pts = $('cropPts'), path = cr.shape === 'laco' && cr.done && cr.path?.length > 2 ? cr.path : [];
   if (pts.children.length !== path.length) pts.replaceChildren(...path.map((_, i) => { const d = document.createElement('i'); d.className = 'cropf__pt'; d.dataset.pt = i; return d; }));
   path.forEach(([u, v], i) => { const s = pts.children[i].style; s.left = `${u * 100}%`; s.top = `${v * 100}%`; });
@@ -3204,12 +3192,15 @@ $('cropShape').addEventListener('click', (e) => {
   const b = e.target.closest('[data-v]'), c = selClip(); if (!b || !c) return;
   const cr = cropOf(c);
   /* trocar de formato: o laço começa vazio (contorne a área); retângulo e elipse herdam as bordas */
-  if (b.dataset.v === cr.shape) return;
+  const want = b.dataset.v, now = c.crop?.ai ? 'objeto' : cr.shape;
+  if (want === now) return;
   if (c.kf?.crop) delete c.kf.crop;   /* as chaves eram de outro formato: o recorte volta a ser um só */
-  putCrop(c, b.dataset.v === 'laco' ? { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: null } : { l: cr.l, t: cr.t, r: cr.r, b: cr.b, shape: b.dataset.v });
+  objMark = null;
+  if (want === 'objeto') { putCrop(c, { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: null, ai: true }); objWarm(); return; }   /* clique no que quer recortar */
+  putCrop(c, want === 'laco' ? { l: 0, t: 0, r: 0, b: 0, shape: 'laco', path: null } : { l: cr.l, t: cr.t, r: cr.r, b: cr.b, shape: want });
 });
 $('cropDone').addEventListener('click', () => setCrop(false));
-$('cropReset').addEventListener('click', () => { const c = selClip(); if (!c) return; delete c.crop; if (c.kf?.crop) delete c.kf.crop; commit(); });
+$('cropReset').addEventListener('click', () => { const c = selClip(); if (!c) return; delete c.crop; if (c.kf?.crop) delete c.kf.crop; objMark = null; commit(); });
 /* um ponto da tela → fração da imagem (girada) */
 function cropPoint(c, ev) {
   const b = clipBox(c, true), r = compRect(), a = -b.rot * Math.PI / 180;
@@ -3227,6 +3218,21 @@ $('cropFrame').addEventListener('pointerdown', (e) => {
     /* contorno pronto: arrastar um ponto ajusta só ele; arrastar por dentro leva o contorno inteiro. Com quadros-chave,
        cada ajuste vira a chave do quadro atual (é assim que o recorte acompanha o que se mexe no vídeo) */
     const pi = e.target.dataset.pt != null ? +e.target.dataset.pt : -1;
+    if (c.crop?.ai && pi < 0) {   /* Objeto: arrastar desenha uma caixa em volta; clique rápido marca um ponto (Alt: isso não) */
+      const bx = $('cropBox'), alt = e.altKey; let q1 = q0;
+      const mv = (ev) => {
+        q1 = cropPoint(c, ev);
+        const [l, r] = [Math.min(q0[0], q1[0]), Math.max(q0[0], q1[0])], [t, b2] = [Math.min(q0[1], q1[1]), Math.max(q0[1], q1[1])];
+        bx.hidden = false; Object.assign(bx.style, { left: `${l * 100}%`, top: `${t * 100}%`, width: `${(r - l) * 100}%`, height: `${(b2 - t) * 100}%` });
+      };
+      const up = () => {
+        removeEventListener('pointermove', mv); removeEventListener('pointerup', up); bx.hidden = true;
+        if (Math.abs(q1[0] - q0[0]) > 0.015 && Math.abs(q1[1] - q0[1]) > 0.015) objAsk(c, { box: [Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1]), Math.max(q0[0], q1[0]), Math.max(q0[1], q1[1])] });
+        else objAsk(c, { point: [q0[0], q0[1], alt ? 0 : 1] });
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+      return;
+    }
     if (done && (pi >= 0 || inPath(cr0.path, q0))) {
       const path0 = cr0.path.map((q) => q.slice());
       const mv = (ev) => {
@@ -3273,6 +3279,106 @@ $('cropFrame').addEventListener('pointerdown', (e) => {
   const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); commit(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up);
 });
+/* ---------- Objeto (IA): clique no que quer recortar e a IA contorna; Acompanhar segue o objeto pelo clipe ----------
+   objeto.js (EdgeTAM, no computador) devolve o contorno, que vira um laço normal: as alças ajustam à mão. Acompanhar
+   grava chaves do recorte (umas 10 por segundo) indo para a frente e para trás a partir do quadro clicado, até o fim
+   do clipe, até perder o objeto ou até chegar numa chave que já existe (assim dá para continuar de onde parou). */
+const OBJ_KEYS_PER_S = 10;
+let objVid = null;
+function objCall(msg, tr) {
+  return new Promise((ok) => {
+    objWk.onmessage = ({ data }) => {
+      if (data.type === 'baixando') { $('busy').hidden = false; $('busyTitle').textContent = 'Preparando a IA…'; setBusy(data.total ? data.loaded / data.total : null, 'Baixando o modelo de recorte de objetos, uma vez só', 'Baixando'); return; }
+      ok(data);
+    };
+    objWk.postMessage(msg, tr || []);
+  });
+}
+/* abre o Worker (na placa de vídeo; sem ela, no processador) e baixa o modelo na primeira vez */
+function objWarm() {
+  if (objReady) return objReady;
+  objReady = (async () => {
+    if (!(await ensureIa())) return false;
+    for (const device of ['webgpu', 'wasm']) {
+      if (device === 'webgpu' && !navigator.gpu) continue;
+      objWk = new Worker(new URL('./objeto.js', import.meta.url), { type: 'module' });
+      const r = await objCall({ type: 'carregar', device });
+      $('busy').hidden = true;
+      if (r.type === 'pronto') return true;
+      console.warn('objeto:', device, r.msg); objWk.terminate(); objWk = null;
+      if (device === 'wasm') { notice({ title: 'Não deu para preparar a IA', text: /fetch|network|Failed to/i.test(r.msg) ? 'Sem internet para baixar o modelo na primeira vez. Conecte e tente de novo' : r.msg, timeout: 7000 }); return false; }
+    }
+    return false;
+  })();
+  objReady.then((ok) => { if (!ok) objReady = null; });
+  return objReady;
+}
+/* o quadro do clipe no tempo tc (segundos dentro do clipe), com no máximo 1024 px no lado maior (o tamanho que a IA usa) */
+async function objFrame(c, tc) {
+  const m = media.get(c.media); if (!m) return null;
+  const k = Math.min(1, 1024 / Math.max(m.w, m.h)), w = Math.round(m.w * k), h = Math.round(m.h * k);
+  if (c.kind === 'image') return createImageBitmap(m.bmp, { resizeWidth: w, resizeHeight: h });
+  if (objVid?.dataset.src !== m.url) { objVid = document.createElement('video'); objVid.muted = true; objVid.dataset.src = m.url; objVid.src = m.url; await new Promise((ok, no) => { objVid.onloadeddata = ok; objVid.onerror = no; }); }
+  objVid.currentTime = mediaTime(c, c.start + tc); await new Promise((ok) => { objVid.onseeked = ok; });
+  for (let i = 0; i < 100 && objVid.readyState < 2; i++) await new Promise((ok) => setTimeout(ok, 20));
+  return createImageBitmap(objVid, { resizeWidth: w, resizeHeight: h });
+}
+const objFrameId = (c, tc) => `${c.media}@${mediaTime(c, c.start + tc).toFixed(3)}`;
+/* um clique: soma o ponto (Alt: "isso não") aos do mesmo quadro e pede o contorno */
+let objBusy = false, objBoxNow = null;
+async function objAsk(c, { point = null, box = null }) {
+  if (objBusy) return;
+  const tc = P.snapFrame(p, tcOf(c));
+  if (!objMark || objMark.clip !== c.id || Math.abs(objMark.tc - tc) > 1e-4) { objPts = []; objBoxNow = null; }
+  if (box) { objBoxNow = box; objPts = []; }   /* caixa nova: começa do zero; os cliques depois refinam dentro dela */
+  if (point) objPts.push(point);
+  objBusy = true; $('cropFrame').classList.add('is-thinking');
+  try {
+    if (!(await objWarm())) { if (point) objPts.pop(); return; }
+    const bm = await objFrame(c, tc); if (!bm) return;
+    const r = await objCall({ type: 'segmentar', id: objFrameId(c, tc), bitmap: bm, points: objPts.map(([u, v, l]) => [u * bm.width, v * bm.height, l]), box: objBoxNow && [objBoxNow[0] * bm.width, objBoxNow[1] * bm.height, objBoxNow[2] * bm.width, objBoxNow[3] * bm.height] }, [bm]);
+    if (r.type === 'erro') throw new Error(r.msg);
+    if (!r.path) { if (point) objPts.pop(); notice({ title: 'Não achamos um objeto aí', text: 'Clique bem em cima do que quer recortar', timeout: 4000 }); return; }
+    objMark = { clip: c.id, tc };
+    putCrop(c, { shape: 'laco', done: true, ai: true, path: r.path, ...P.cropBounds(r.path) });
+    commit();
+  } catch (e) { console.error('objeto:', e); notice({ title: 'Não deu para recortar o objeto', text: String(e.message || e), timeout: 6000 }); }
+  finally { objBusy = false; $('cropFrame').classList.remove('is-thinking'); }
+}
+/* Acompanhar: segue o objeto pelo clipe e grava as chaves do recorte */
+async function objTrack() {
+  const c = selClip(); if (!c || !objMark || objMark.clip !== c.id || objJob) return;
+  if (!(await objWarm())) return;
+  const dur = P.clipDur(c), step = Math.max(1, Math.round(p.fps / OBJ_KEYS_PER_S)) / p.fps, t0 = objMark.tc;
+  const job = objJob = { cancel: false };
+  const had = (c.kf?.crop || []).map((k) => k.t), hasKey = (t) => had.some((x) => Math.abs(x - t) < 0.5 / p.fps);
+  const total = Math.max(1, Math.round(dur / step)); let done = 0, lost = null;
+  c.kf ??= {}; c.kf.crop = (c.kf.crop || []).filter((k) => Math.abs(k.t - t0) > 0.5 / p.fps);
+  P.setKey(p, c, 'crop', t0, structuredClone(c.crop));
+  $('busy').hidden = false; $('busyTitle').textContent = 'Acompanhando o objeto…';
+  try {
+    for (const dir of [1, -1]) {
+      let first = true;
+      for (let t = t0 + dir * step; dir > 0 ? t <= dur - 0.5 / p.fps : t >= -1e-6; t += dir * step) {
+        if (job.cancel) break;
+        const tt = Math.max(0, P.snapFrame(p, t));
+        if (hasKey(tt)) break;   /* já tem chave aqui (de antes): segue de lá */
+        const bm = await objFrame(c, tt); if (!bm) break;
+        const r = await objCall({ type: 'seguir', bitmap: bm, from: first ? 'ancora' : null }, [bm]); first = false;
+        if (r.type === 'erro') throw new Error(r.msg);
+        if (!r.present) { if (lost == null || (dir > 0 ? tt < lost : tt > lost)) lost = tt; break; }
+        P.setKey(p, c, 'crop', tt, { shape: 'laco', done: true, ai: true, path: r.path, ...P.cropBounds(r.path) });
+        done++; setBusy(Math.min(1, done / total), `${done} de ${total} quadros, no seu computador`, 'Acompanhando');
+        st.dirty = true;
+      }
+    }
+    commit();
+    if (lost != null) notice({ title: `Perdemos o objeto em ${(c.start + lost).toFixed(1).replace('.', ',')} s`, text: 'Vá até esse ponto, clique no objeto de novo e aperte Acompanhar: continuamos de lá', timeout: 9000 });
+  } catch (e) { console.error('acompanhar:', e); notice({ title: 'Não deu para acompanhar o objeto', text: String(e.message || e), timeout: 6000 }); commit(); }
+  finally { if (objJob === job) objJob = null; $('busy').hidden = true; }
+}
+$('cropTrack').addEventListener('click', objTrack);
+$('busyCancel').addEventListener('click', () => { if (objJob) objJob.cancel = true; });
 addEventListener('keydown', (e) => { if (st.crop && (e.key === 'Enter' || e.key === 'Escape') && !typing(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); setCrop(false); } }, true);
 function placeStage() {
   placeCrop();
