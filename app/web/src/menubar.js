@@ -48,6 +48,7 @@ addEventListener('resize', () => current?.close());
 /* anchor: o botão que abriu (a lista fica presa a ele: embaixo, ou em cima se não couber); maxHeight: a lista rola
    em vez de ocupar a tela inteira (as de idioma têm mais de 30 itens) */
 export function popupMenu(x, y, items, { anchor, maxHeight } = {}) {
+  if (anchor && current?.owner === anchor) { current.close(); return; }   /* o mesmo botão de novo: recolhe a lista */
   current?.close();
   const close = () => { list.remove(); if (current?.list === list) current = null; };
   const list = buildList(items, close);
