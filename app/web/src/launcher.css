@@ -133,7 +133,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hubpop .hubupd{ border:0; background:transparent }
 
 /* ---------- um software só: o destaque grande (a arte da equipe no fundo, abrir à direita) ---------- */
-.apps.is-one .appcard{ display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:1fr auto; column-gap:24px; min-height:clamp(230px, 42vh, 420px);   /* sem o título em cima, o banner ganha a altura */ padding:22px 26px; border-radius:16px }
+.apps.is-one .appcard{ display:grid; grid-template-columns:minmax(0, 1fr) min(280px, 32vw);   /* a coluna do Abrir tem largura certa: texto comprido não a empurra para fora */ grid-template-rows:1fr auto; column-gap:24px; min-height:clamp(230px, 42vh, 420px);   /* sem o título em cima, o banner ganha a altura */ padding:22px 26px; border-radius:16px }
 .apps.is-one .appcard:hover{ transform:none }
 .apps.is-one .appcard::before{ inset:0 }
 .apps.is-one .appcard::after{ background:
@@ -145,7 +145,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .apps.is-one .appcard__body{ grid-column:1; grid-row:2; align-self:end; padding:0 }
 .apps.is-one .appcard h2{ font-size:30px; letter-spacing:-.02em }
 .apps.is-one .appcard__tags span{ background:rgba(11,11,12,.6); color:var(--ink) }
-.apps.is-one .appcard__side{ grid-column:2; grid-row:1 / 3; align-self:center; width:min(280px, 32vw); margin:0 }
+.apps.is-one .appcard__side{ grid-column:2; grid-row:1 / 3; align-self:center; width:auto; min-width:0; margin:0 }
 .appcard__side{ display:grid; gap:8px; margin:10px 14px 12px }
 .appcard__play{ display:flex }
 .appcard__side .appcard__open{ flex:1; margin:0; border-radius:10px 0 0 10px }
@@ -157,8 +157,10 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .appcard__ver{ margin:0; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums }
 .apps.is-one .appcard__ver{ color:var(--ink); opacity:.8 }
 
-/* janela estreita: o abrir desce para baixo do nome */
-@media (max-width:760px){
+/* banner estreito (janela pequena ou o painel de novidades ao lado): o abrir desce para baixo do nome. Vale a
+   largura do próprio banner, não a da janela */
+.apps.is-one{ container-type:inline-size }
+@container (max-width:640px){
   .apps.is-one .appcard{ grid-template-columns:minmax(0, 1fr); grid-template-rows:1fr auto auto; row-gap:14px }
   .apps.is-one .appcard__side{ grid-column:1; grid-row:3; width:auto }
 }
@@ -173,7 +175,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .appcard__picktxt b{ font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .appcard__picktxt small{ font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .appcard__pick > .ico{ flex:none; width:18px; height:18px; color:var(--muted) }
-.appcard__state{ display:block; margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.appcard__state{ display:block; margin-top:2px; color:var(--muted); overflow-wrap:anywhere }   /* a frase da atualização quebra a linha em vez de alargar a coluna */
 .apps:not(.is-one) .appcard__label, .apps:not(.is-one) .appcard__pick{ display:none }
 .hub__upd[hidden]{ display:none }
 
