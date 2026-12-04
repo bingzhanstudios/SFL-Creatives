@@ -8,6 +8,12 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.84', date: '2026-12-04',
+    notes: [
+      "Corrigimos as travadas ao clicar em vários pontos da linha do tempo com o vídeo tocando: agora cada clique novo cancela o pulo anterior e a prévia segue em menos de um segundo, mesmo com vídeo 4K",
+    ],
+  },
+  {
     version: '1.0.83', date: '2026-12-04',
     notes: [
       "Criamos as Notícias na tela de início: as novidades da Safelayer aparecem em caixas com o post e um resumo, como nos launchers de jogos",
