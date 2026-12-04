@@ -8,6 +8,12 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.80', date: '2026-12-04',
+    notes: [
+      "Corrigimos as travadas da prévia quando vários clipes entram juntos: a imagem congelava e a música dava um tranco, uma vez por clipe. Agora o próximo vídeo já espera pronto no quadro de entrada e os efeitos do projeto são preparados quando ele abre",
+    ],
+  },
+  {
     version: '1.0.79', date: '2026-12-04',
     notes: [
       "Renovamos o banner do Safelayer Cut na tela de início com o billboard da marca: cada faixa colorida é um dos nossos softwares, e elas se desenham ao abrir. A verde, a do Cut, entra por último e fica em destaque quando você passa o mouse",
