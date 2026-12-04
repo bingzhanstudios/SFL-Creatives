@@ -32,14 +32,6 @@ function renderApps() {
   document.querySelector('.apps').classList.toggle('is-one', on.length === 1 && !off.length);   /* um software só: vira o destaque grande */
 }
 function setApps(list) { C.set('apps', ALL.filter((k) => list.includes(k))); renderApps(); }
-/* "⋯" em cada cartão: tirar do início (sempre fica pelo menos um) */
-for (const k of ALL) {
-  const art = cardOf(k)?.querySelector('.appcard__art'); if (!art) continue;
-  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'appcard__more', textContent: '⋯' });
-  b.setAttribute('aria-label', `Opções do ${NAMES[k]}`);
-  b.addEventListener('click', (e) => { e.stopPropagation(); const r = b.getBoundingClientRect(); popupMenu(r.left, r.bottom + 4, [{ label: `Abrir o ${NAMES[k]}`, run: () => open(k) }, { sep: true }, { label: 'Tirar do início', enabled: () => mine().length > 1, run: () => setApps(mine().filter((x) => x !== k)) }]); });
-  art.append(b);
-}
 $('addAppBtn').addEventListener('click', () => {
   const r = $('addAppBtn').getBoundingClientRect(), off = ON.filter((k) => !mine().includes(k));
   popupMenu(r.left + 12, r.top + 12, off.map((k) => ({ label: `Adicionar o ${NAMES[k]}`, run: () => setApps([...mine(), k]) })));
@@ -157,14 +149,8 @@ $('brandMenu').addEventListener('click', (e) => {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const when = (t) => { const d = (Date.now() - t) / 1000; return d < 60 ? 'Agora' : d < 3600 ? `Há ${Math.floor(d / 60)} min` : d < 86400 ? `Há ${Math.floor(d / 3600)} h` : new Date(t).toLocaleDateString('pt-BR'); };
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-/* começar um vídeo já no formato (como os presets de sequência dos editores grandes): abre o vídeo direto no projeto novo */
+/* os formatos de projeto novo (como os presets de sequência dos editores grandes): aparecem no Abrir em */
 const QUICK = [['9:16', 'Reels, TikTok', 9, 16], ['16:9', 'YouTube', 16, 9], ['1:1', 'Post', 1, 1], ['4:5', 'Feed', 4, 5]];
-$('quick').innerHTML = QUICK.map(([k, use, w, h]) => { const s = 22 / Math.max(w, h); return `<button class="quickcard" type="button" role="listitem" data-fmt="${k}"><i class="quickcard__shape" style="width:${Math.round(w * s)}px;height:${Math.round(h * s)}px"></i><b>${use}</b><span>${k}</span></button>`; }).join('');
-$('quick').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-fmt]'); if (!b) return;
-  try { localStorage.setItem('safelayer:abrir-projeto', JSON.stringify({ novo: b.dataset.fmt, at: Date.now() })); } catch (err) { /* sem armazenamento: abre o gerenciador */ }
-  open('video');
-});
 async function recents() {
   const all = await listProjects().catch(() => []); projs = all; paintAlvo();
   const list = all.slice(0, 4);

@@ -62,8 +62,6 @@
             <p class="appcard__tags"><span>Linha do tempo</span><span>29 transições</span><span>39 idiomas</span></p>
           </div>
           <div class="appcard__side">
-            <p class="appcard__label">Abrir em</p>
-            <button class="appcard__pick" type="button" id="cutPick" aria-haspopup="menu" aria-label="O que o Abrir abre"><span class="appcard__pickart" id="cutPickArt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></svg></span><span class="appcard__picktxt"><b id="cutPickName">Projetos</b><small id="cutPickSub">Escolher na tela de projetos</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
             <div class="appcard__play"><button class="btn btn--lime appcard__open" type="button" data-app="video">Abrir <kbd>2</kbd></button><button class="appcard__gear" type="button" id="cutCfg" aria-haspopup="menu" aria-label="Opções do Safelayer Cut" data-title="Opções"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
             <p class="appcard__ver">Versão <span id="cutVer"></span><span class="appcard__state" id="cutState"></span></p>
           </div>
@@ -91,8 +89,8 @@
 
   <div class="hub__row">
     <section class="hubsec hubsec--rec" aria-labelledby="recTitle">
-      <div class="hubsec__head"><h2 id="recTitle">Começar um vídeo</h2><span class="hubsec__hint">já no formato certo</span></div>
-      <div class="quick" id="quick" role="list"></div>
+      <div class="hubsec__head"><h2 id="recTitle">Abrir em</h2></div>
+      <div class="quick"><button class="appcard__pick" type="button" id="cutPick" aria-haspopup="menu" aria-label="O que o Abrir abre"><span class="appcard__pickart" id="cutPickArt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/></svg></span><span class="appcard__picktxt"><b id="cutPickName">Projetos</b><small id="cutPickSub">Escolher na tela de projetos</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
       <div class="hubsec__head"><h2>Projetos recentes</h2><span class="hubsec__hint">Safelayer Cut</span><button class="link hubsec__more" type="button" data-app="video">Ver todos</button></div>
       <div class="recents" id="recents"></div>
     </section>
