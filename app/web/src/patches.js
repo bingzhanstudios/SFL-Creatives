@@ -8,6 +8,14 @@
 // conhecidos (lista de problemas conhecidos que ainda estamos corrigindo).
 export const PATCHES = [
   {
+    version: '1.0.83', date: '2026-12-04',
+    notes: [
+      "Criamos as Notícias na tela de início: as novidades da Safelayer aparecem em caixas com o post e um resumo, como nos launchers de jogos",
+      "A tela de início ganhou as cores da marca, as mesmas das faixas do banner. O verde fica só no botão do Safelayer Cut, e o símbolo da Safelayer usa o degradê da marca",
+      "Com o app aberto, a versão nova aparece sozinha pouco depois de sair: o botão vira Atualizar sem precisar fechar e abrir",
+    ],
+  },
+  {
     version: '1.0.82', date: '2026-12-04',
     notes: [
       "As cordas do banner agora ondulam como fita no vento, cada uma no seu ritmo. Com o mouse no Abrir, só a verde, a do Safelayer Cut, fica em destaque",
