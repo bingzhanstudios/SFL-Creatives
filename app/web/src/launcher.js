@@ -233,3 +233,19 @@ $('cutCfg').addEventListener('click', (e) => {
   ], { anchor: $('cutCfg') });
 });   /* voltou ao início: a lista pode ter mudado */
 initMotion();   /* fundo deslizante nos segmentos (movimento.js) */
+
+/* ---------- o billboard do Cut: as faixas entram como SVG na página, para cada uma se desenhar sozinha ----------
+   O arquivo é o do Figma, sem mudança; aqui só marcamos a ordem (a verde, do vídeo, por último) */
+const BILL_MEU = 2;   /* a terceira faixa (verde para amarelo) é a do Safelayer Cut */
+document.querySelectorAll('.bill__faixas[data-svg]').forEach(async (el) => {
+  try {
+    el.innerHTML = await (await fetch(el.dataset.svg)).text();
+    const ps = [...el.querySelectorAll('path')];
+    let k = 0;
+    ps.forEach((p, i) => {
+      p.setAttribute('pathLength', '1');
+      if (i === BILL_MEU) { p.classList.add('is-meu'); p.style.setProperty('--d', `${0.16 * (ps.length - 1) + 0.12}s`); }   /* a verde se desenha por último (a ordem das camadas é a do Figma) */
+      else p.style.setProperty('--d', `${0.16 * k++}s`);
+    });
+  } catch (e) { /* sem as faixas, fica o fundo */ }
+});

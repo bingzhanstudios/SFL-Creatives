@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="2282" height="1547" viewBox="0 0 2282 1547" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Vector 6" filter="url(#filter0_n_0_4)">
+<path d="M926.927 1013.55L1137.4 1164.94L1352.19 1268.4C1352.19 1268.4 1500.13 1328 1571.31 1280.28C1606.22 1256.87 1639.06 1196.65 1639.06 1196.65C1639.06 1196.65 1489.07 1099.18 1415.62 1013.55C1326.07 909.155 1248.4 703.575 1248.4 703.575L1094.15 481.545L926.927 441.176L739.524 513.264C739.524 513.264 882.837 600.449 951.434 680.507C999.395 736.481 1053.79 839.1 1053.79 839.1C1053.79 839.1 788.537 703.575 712.134 703.575C650.172 703.575 572.302 728.085 560.769 751.153C549.237 774.221 555.824 808.823 560.769 839.1C565.715 869.377 926.927 1013.55 926.927 1013.55Z" fill="#E48787"/>
+<path d="M1722.67 728.085L1280.11 239.331H847.641L612.666 402.249L586.718 426.759L449.769 585.351C507.768 620.81 575.185 637.254 612.666 617.07C650.147 596.885 739.524 513.264 739.524 513.264L926.927 441.176L1094.15 481.545L1248.4 703.575C1248.4 703.575 1326.07 909.155 1415.62 1013.55C1489.07 1099.18 1639.06 1196.65 1639.06 1196.65C1639.06 1196.65 1606.22 1256.87 1571.31 1280.28C1500.13 1328 1352.19 1268.4 1352.19 1268.4C1352.19 1268.4 1411.32 1301.08 1451.66 1316.32C1614.39 1377.8 1897.1 1316.32 1897.1 1316.32L2250.29 1547L2282 791.522H1804.84L1722.67 728.085Z" fill="#FFA1A1"/>
+<path d="M1280.11 239.331L1094.15 194.637L951.434 152.22L739.524 126.874L413.73 325.836L147.04 504.613C166.549 541.372 191.021 567.178 275.339 585.351C348.859 572.376 449.769 504.613 449.769 504.613L586.718 426.759L612.666 402.249L847.641 239.331H1280.11Z" fill="#FFA1A1"/>
+<path d="M951.434 152.22L788.537 103.806L680.419 87.206L250.833 183.251L0 239.331C0.0113645 305.53 24.5029 334.558 112.442 373.414C219.118 373.414 413.73 325.836 413.73 325.836L739.524 126.874L951.434 152.22Z" fill="#FFA1A1"/>
+<path d="M680.419 87.206L112.442 0C59.1042 72.0876 122.533 152.22 250.833 183.251L680.419 87.206Z" fill="#FFA1A1"/>
+</g>
+<defs>
+<filter id="filter0_n_0_4" x="0" y="0" width="2282" height="1547" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="9801" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(255, 255, 255, 0.25)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect1_noise_0_4">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+</filter>
+</defs>
+</svg>
