@@ -215,7 +215,7 @@ $('cutPick').addEventListener('click', (e) => {
     ...QUICK.map(([k, use]) => ({ label: `Novo projeto ${k}, ${use}`, checked: () => a.t === 'novo' && a.fmt === k, run: () => setAlvo({ t: 'novo', fmt: k }) })),
     { sep: true },
     { label: 'Todos os projetos', checked: () => a.t === 'lista', run: () => setAlvo({ t: 'lista' }) },
-  ], { anchor: $('cutPick'), maxHeight: 360 });
+  ], { anchor: $('cutPick') });   /* a lista do tamanho do conteúdo: só o espaço da janela limita */
 });
 
 /* ---------- a engrenagem do Abrir: as opções do Safelayer Cut ---------- */

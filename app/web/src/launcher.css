@@ -145,7 +145,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .apps.is-one .appcard__body{ grid-column:1; grid-row:2; align-self:end; padding:0 }
 .apps.is-one .appcard h2{ font-size:30px; letter-spacing:-.02em }
 .apps.is-one .appcard__tags span{ background:rgba(11,11,12,.6); color:var(--ink) }
-.apps.is-one .appcard__side{ grid-column:2; grid-row:1 / 3; align-self:center; width:auto; min-width:0; margin:0 }
+.apps.is-one .appcard__side{ grid-column:2; grid-row:1 / 3; align-self:end;   /* no canto de baixo, na linha do nome */ width:auto; min-width:0; margin:0 }
 .appcard__side{ display:grid; gap:8px; margin:10px 14px 12px }
 .appcard__play{ display:flex }
 .appcard__side .appcard__open{ flex:1; margin:0; border-radius:10px 0 0 10px }
@@ -226,3 +226,7 @@ body.hub{ display:flex; flex-direction:column; height:100vh; overflow:hidden; ba
 .hubpop .hubupd__btn{ width:100%; height:36px; margin-top:14px; font-size:12.5px; font-weight:600 }
 .hubpop .hubupd.is-ready{ border:0 }
 .hubpop .hubupd__bar i{ border-radius:3px }
+
+/* no início, nada de barra de rolagem nativa: o conteúdo cabe no espaço; onde sobrar, a roda do mouse rola sem a barrinha */
+*{ scrollbar-width:none }
+*::-webkit-scrollbar{ display:none }

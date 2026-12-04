@@ -57,7 +57,8 @@ export function popupMenu(x, y, items, { anchor, maxHeight } = {}) {
   if (anchor) {
     document.body.append(list);
     const r = anchor.getBoundingClientRect(), below = innerHeight - r.bottom - 12, above = r.top - 12;
-    const h = Math.min(list.scrollHeight, maxHeight || Infinity, Math.max(below, above));
+    const full = list.scrollHeight + (list.offsetHeight - list.clientHeight);   /* o conteúdo mais a borda: senão faltam 2 px e aparece a barra de rolar */
+    const h = Math.min(full, maxHeight || Infinity, Math.max(below, above));
     list.style.maxHeight = `${h}px`;
     list.style.left = `${Math.max(8, Math.min(r.left, innerWidth - list.offsetWidth - 8))}px`;
     list.style.top = `${below >= h || below >= above ? r.bottom + 4 : r.top - 4 - h}px`;
